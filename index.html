@@ -3650,6 +3650,8 @@
 .rcp-kal-t{position:relative;height:40px;border-radius:9px;display:grid;place-items:center;min-width:0;
   background:rgba(194,201,208,var(--kal-a,.04));box-shadow:inset 0 0 0 1px rgba(194,201,208,var(--kal-r,.1))}
 .rcp-kal-t small{position:absolute;left:5px;top:3px;font-size:8px;color:var(--faint);line-height:1}
+.rcp-kal-t.k2 small{color:var(--muted)}
+.rcp-kal-t.k3 small,.rcp-kal-t.k4 small{color:var(--ink2)}
 .rcp-kal-t b{font-family:'Archivo Black',sans-serif;font-weight:400;font-size:14px;line-height:1;color:var(--ink);margin-top:6px}
 .rcp-kal-t.k0{background:none;box-shadow:inset 0 0 0 1px rgba(194,201,208,.07)}
 .rcp-kal-t.k1{--kal-a:.07;--kal-r:.14}
@@ -7189,7 +7191,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.01.49096e5a';
+const BUILD_VERSION='2026.12.01.423ec9a0';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -38497,7 +38499,7 @@ const PRESTIGE_AUSZEICHNUNG = {
   negative: {basis:0,  abnahme:1}
 };
 const PRESTIGE_AUSZEICHNUNG_SPEZIAL = {
-  champion:       {basis:150, abnahme:0.05},
+  champion:       {basis:150, abnahme:0.10},
   wins200:        {basis:150, abnahme:0.18},
   streak20:       {basis:120, abnahme:0.10},
   dynasty_600:    {basis:120, abnahme:0.10},

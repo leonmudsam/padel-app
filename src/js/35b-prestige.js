@@ -98,7 +98,10 @@ const PRESTIGE_AUSZEICHNUNG = {
 // 10er Serie 25 und die 5er 3, und die Stufen dazwischen sagten nichts.
 // Ihre Abnahme bleibt die ihrer Klasse.
 const PRESTIGE_AUSZEICHNUNG_SPEZIAL = {
-  champion:       {basis:150, abnahme:0.05},
+  // Der dritte und vierte Titel zählen 10 % weniger, nicht 5 %: wer jeden
+  // Monat Meister wird, stieg sonst fast linear weiter, schneller als jede
+  // andere Quelle des Prestiges, und die Leiter hielt nicht.
+  champion:       {basis:150, abnahme:0.10},
   wins200:        {basis:150, abnahme:0.18},
   streak20:       {basis:120, abnahme:0.10},
   dynasty_600:    {basis:120, abnahme:0.10},

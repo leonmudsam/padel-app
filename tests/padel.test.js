@@ -759,6 +759,8 @@ ok(bogen[0].sterne === 3 && bogen[0].zahl === null && bogen.slice(1).every(b => 
   ok(!!e.fn && !!e.prestige && !!e.medaille && !!e.abschluss && !!e.ehrung,
     'Einmalige Auszeichnungen heißen freigeschaltet und tragen keine Abstufung: ' + JSON.stringify(e));
 }
+// Der dritte und vierte Meistertitel zählen 10 % weniger, nicht 5 %.
+ok(J(`_auszeichnungsRegel('champion').abnahme`) === 0.10, 'Meister der Saison: der dritte und vierte Titel zählen 10 % weniger');
 // Der Anschluss läuft asynchron (Speichern); das Ergebnis erst danach.
 Promise.all([ANSCHLUSS, GERAET]).catch(e => ok(false, 'Anschluss abgebrochen: ' + (e && e.message))).then(() => {
   console.log(fails ? `\n${fails} von ${checks} CHECKS FEHLGESCHLAGEN` : `\nALLE ${checks} CHECKS BESTANDEN`);
