@@ -2071,6 +2071,190 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
     .ff-se i,.ff-wd-r,.ff-mt-r{animation:ffAuf .45s ease both;animation-delay:calc(var(--k,0) * 40ms)}
   }
 
+  /* ── Jede Frage ihr eigenes Bild [§C33] ──────────────────────────────
+     Das Podest gehört der Ewigen Tafel; Seite, Prestige und Duos zeichnen
+     ihre Sache. Gemessen bei 191, 263 und 293 px Breite der Karte: kein
+     Name bricht um, nichts ragt hinaus, keine Schrift unter 9 px. */
+  /* Der halbe Court: hinten Glas, rechts das Netz, die Seite hell. */
+  .ff-ct{position:relative;height:124px}
+  .ff-ct svg{position:absolute;inset:0;width:100%;height:100%}
+  .ff-ct-boden{fill:rgba(238,242,247,.025);stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}
+  .ff-ct-s{fill:rgba(var(--story-rgb),.07)}
+  .ff-ct-box{fill:rgba(var(--story-rgb),.09)}
+  .ff-ct-glas{fill:none;stroke:var(--ink2);stroke-width:2.2;opacity:.55;vector-effect:non-scaling-stroke}
+  .ff-ct-linie{fill:none;stroke:var(--line2);stroke-width:1;vector-effect:non-scaling-stroke}
+  .ff-ct-netz{stroke:var(--ink2);stroke-width:3;stroke-dasharray:2 2;vector-effect:non-scaling-stroke}
+  .ff-ct-a{position:absolute;left:50%;transform:translate(-50%,-50%);font-family:'Sometype Mono',monospace;font-size:9px;
+    letter-spacing:.1em;text-transform:uppercase;color:var(--faint);pointer-events:none}
+  .ff-ct-p{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px}
+  .ff-ct-p .ff-nm{font-size:10.5px;white-space:nowrap;color:var(--muted);font-weight:500;text-shadow:0 1px 3px var(--surface)}
+  .ff-ct-p.eins .ff-nm{color:var(--ink);font-weight:600;font-size:11.5px}
+  .ff-ct-p.eins .rcp-av{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px rgb(var(--story-rgb));border-radius:50%}
+  .ff.gross .ff-ct{height:164px}
+  /* Die Insignium-Leiter: die höchste Stufe oben, jede eine Sprosse weiter. */
+  .ff-il{display:flex;flex-direction:column;gap:4px}
+  .ff-il-z{display:flex;align-items:center;gap:8px;min-width:0;margin-left:calc(var(--e,0) * 12px);padding:3px 8px 3px 3px;
+    border-radius:9px;background:var(--surface2);border:1px solid var(--line)}
+  .ff-il-z.ziel{background:none;border-style:dashed;opacity:.75}
+  .ff-il-i{flex:0 0 34px;height:34px;display:flex}
+  .ff-il-i svg{width:34px;height:34px}
+  .ff-il-z.ziel .ff-il-i{opacity:.5}
+  .ff-il-p{display:flex;flex-wrap:wrap;gap:3px 10px;min-width:0}
+  .ff-il-p>span{display:flex;align-items:center;gap:5px}
+  .ff-il-p .ff-nm{white-space:nowrap;color:var(--muted);font-weight:500}
+  .ff-il-p .eins .ff-nm{color:var(--ink);font-weight:600}
+  .ff-il-p .eins .rcp-av{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px rgb(var(--story-rgb));border-radius:50%}
+  .ff.gross .ff-il-i,.ff.gross .ff-il-i svg{width:38px;height:38px;flex-basis:38px}
+  /* Das Duo im Ring seiner Siegquote. */
+  .ff-dr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
+  .ff-dr-r{position:relative;width:76px;height:76px;display:grid;place-items:center}
+  .ff-dr-r svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .ff-dr-v{fill:none;stroke:rgb(var(--story-rgb));stroke-width:5;stroke-linecap:round;filter:none}
+  .ff-dr-t{stroke:var(--ink2);stroke-width:1.6;opacity:.8}
+  .ff-dr-tn{font-family:'Sometype Mono',monospace;font-size:9px;fill:var(--muted);text-anchor:middle}
+  .ff-dr-r .ff-duo-k .av{--av:22px}
+  .ff.gross .ff-dr-r .ff-duo-k .av{--av:28px}
+  .ff-dr-m{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .ff-dr-n{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 5px}
+  .ff-dr-n .ff-nm{white-space:nowrap}
+  .ff-dr-n i{font-style:normal;font-size:11px;color:var(--muted)}
+  .ff-dr-m>b{font-family:'Archivo Black',sans-serif;font-size:20px;line-height:1.05;color:var(--ink);margin-top:3px}
+  .ff.gross .ff-dr-r{width:92px;height:92px}
+  /* Der Bogen zwischen den beiden eines Duos. */
+  .ff-bg{position:relative;padding-bottom:16px}
+  .ff-bg svg{display:block;width:100%;height:auto;overflow:visible}
+  .ff-bg-h{fill:none;stroke:var(--surface3);stroke-width:8;stroke-linecap:round}
+  .ff-bg-w{fill:none;stroke:rgb(var(--story-rgb));stroke-width:8;stroke-linecap:round}
+  .ff-bg-m{fill:none;stroke:var(--acid);stroke-width:8;stroke-linecap:round}
+  .ff-bg-e{stroke:var(--ink);stroke-width:2}
+  .ff-bg-l{position:absolute;transform:translate(-50%,-50%);font-size:9px;color:var(--ink2);white-space:nowrap}
+  .ff-bg-z{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center}
+  .ff-bg-z b{font-family:'Archivo Black',sans-serif;font-size:19px;line-height:1;color:var(--ink)}
+  .ff-bg-z small{margin-top:2px;white-space:nowrap}
+  .ff-bg-p{position:absolute;transform:translate(-50%,-17px);display:flex;flex-direction:column;align-items:center;gap:3px}
+  .ff-bg-p .ff-nm{white-space:nowrap}
+  /* Das Netz eines neuen Duos: die eine Verbindung hell, die alten leise. */
+  .ff-nz{position:relative}
+  .ff-nz svg{display:block;width:100%;height:auto}
+  .ff-nz-alt{stroke:var(--line2);fill:none;stroke-linecap:round;opacity:.8}
+  .ff-nz-l{stroke:rgb(var(--story-rgb));stroke-width:3.2;stroke-linecap:round}
+  .ff-nz-gl{stroke:rgba(var(--story-rgb),.22);stroke-width:10;stroke-linecap:round}
+  .ff-nz-o,.ff-nz-p{position:absolute;transform:translate(-50%,-50%);display:flex}
+  .ff-nz-o .av{--av:20px;opacity:.8}
+  .ff-nz-p .rcp-av{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px rgb(var(--story-rgb));border-radius:50%}
+  .ff-nz-n{display:flex;justify-content:center;align-items:baseline;gap:5px;margin-top:3px}
+  .ff-nz-n .ff-nm{white-space:nowrap}
+  .ff-nz-n i{font-style:normal;font-size:11px;color:var(--muted)}
+  /* Das Tauziehen: ein Seil, der Knoten, die Mitte. */
+  .ff-tz{position:relative;padding:0 2px}
+  .ff-tz svg{display:block;width:100%;height:auto}
+  .ff-tz-s{fill:none;stroke:var(--surface3);stroke-width:6;stroke-linecap:round}
+  .ff-tz-d{fill:none;stroke:var(--ink2);stroke-width:6;stroke-dasharray:1.5 3.5;opacity:.35}
+  .ff-tz-m{stroke:var(--ink2);stroke-width:1;stroke-dasharray:2 3;opacity:.7}
+  .ff-tz-k path{fill:rgb(var(--story-rgb))}
+  .ff-tz-k circle{fill:rgb(var(--story-rgb));stroke:var(--surface);stroke-width:1.5}
+  .ff-tz-p{position:absolute;top:50%;transform:translateY(-50%);display:flex}
+  .ff-tz-p.l{left:0}
+  .ff-tz-p.r{right:0}
+  .ff-tz-n{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:4px}
+  .ff-tz-n>span{display:flex;align-items:center;gap:6px;min-width:0}
+  .ff-tz-n .ff-nm{white-space:nowrap}
+  .ff-tz-n b{font-family:'Archivo Black',sans-serif;font-size:17px;line-height:1;color:var(--muted)}
+  .ff-tz-n b.vorn{color:var(--ink)}
+  .ff-tz-n small{white-space:nowrap}
+  /* Die Perlen: jeder Satz gegeneinander, oben der eine, unten der andere. */
+  .ff-pr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:stretch}
+  .ff-pr-k{display:flex;flex-direction:column;justify-content:space-around;gap:6px}
+  .ff-pr-k>span{display:flex;align-items:center;gap:5px}
+  .ff-pr-k .ff-nm{white-space:nowrap;font-size:11px}
+  .ff-pr-k .av{--av:20px}
+  .ff-pr-r{display:flex;align-items:stretch;gap:1px;min-width:0;padding:2px 0;border-radius:7px;
+    background:linear-gradient(180deg,transparent calc(50% - .5px),var(--line) calc(50% - .5px),var(--line) calc(50% + .5px),transparent calc(50% + .5px))}
+  .ff-pr-c{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;position:relative;padding:3px 0}
+  .ff-pr-c i{display:block;width:min(100%,8px);aspect-ratio:1;border-radius:50%;background:var(--muted);opacity:.38}
+  .ff-pr-c i.u{margin-top:auto}
+  .ff-pr-c.jetzt i{opacity:1;background:var(--ink2)}
+  .ff-pr-c.jetzt i.o{background:rgb(var(--story-rgb));box-shadow:0 0 6px rgba(var(--story-rgb),.55)}
+  .ff-pr-c.ab{margin-left:4px}
+  .ff-pr-c.ab::before{content:'';position:absolute;left:-3px;top:0;bottom:0;border-left:1px dashed var(--line2)}
+  .ff:not(.gross) .ff-pr-c.fr{display:none}
+  .ff-pr-x{display:flex;justify-content:space-between;margin-top:4px;font-family:'Sometype Mono',monospace;font-size:9px;color:var(--muted)}
+  .ff-pr-x span:last-child{color:var(--ink2)}
+  /* Die Treppe der Serie. */
+  .ff-tr{position:relative;height:70px;margin-top:14px}
+  .ff-tr svg{position:absolute;inset:0;width:100%;height:100%}
+  .ff-tr rect.w{fill:rgb(var(--story-rgb))}
+  .ff-tr rect.leer{fill:none;stroke:var(--line2);stroke-width:1;stroke-dasharray:2 2;vector-effect:non-scaling-stroke}
+  .ff-tr-b{stroke:var(--ink);stroke-width:1.2;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
+  .ff-tr-p{position:absolute;transform:translate(-50%,-100%);display:flex;margin-top:-2px}
+  .ff-tr-p .rcp-av{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px rgb(var(--story-rgb));border-radius:50%}
+  .ff-tr+.ff-se-l .ff-nm{font-size:10px;color:var(--ink2);font-weight:500}
+  .ff.gross .ff-tr{height:92px}
+  /* Der Tacho des Tempos. */
+  .ff-tc{position:relative;max-width:260px;margin:0 auto}
+  .ff-tc svg{display:block;width:100%;height:auto;overflow:visible}
+  .ff-tc-h{fill:none;stroke:var(--surface3);stroke-width:9;stroke-linecap:round}
+  .ff-tc-v{fill:none;stroke:rgb(var(--story-rgb));stroke-width:9;stroke-linecap:round}
+  .ff-tc-o{fill:var(--muted);opacity:.75}
+  .ff-tc-n{stroke:var(--ink);stroke-width:2.6;stroke-linecap:round}
+  .ff-tc-hub{fill:var(--ink)}
+  .ff-tc-m{position:absolute;transform:translate(-50%,-50%);font-family:'Sometype Mono',monospace;font-size:9px;color:var(--ink2)}
+  .ff-tc-z{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
+  .ff-tc-z b{font-family:'Archivo Black',sans-serif;font-size:18px;line-height:1;color:var(--ink);background:var(--surface);padding:0 4px;border-radius:4px}
+  .ff-tc-z small{white-space:nowrap;margin-top:2px}
+  .ff-tc{padding-bottom:16px}
+  /* Die Rolle: die eigene Hälfte des Courts von hinten, oben das Netz,
+     Revés links, Drive rechts; die Füllung ist der Anteil der Sätze. */
+  .ff-hf{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:3px;height:104px;padding-top:7px;margin-top:2px}
+  .ff-hf-n{position:absolute;left:-2px;right:-2px;top:0;height:3px;border-radius:2px;
+    background:repeating-linear-gradient(90deg,var(--ink2) 0 3px,transparent 3px 6px);opacity:.7}
+  .ff-hf-b{position:relative;border:1px solid var(--line2);border-top:none;border-radius:0 0 9px 9px;
+    background:rgba(238,242,247,.03);overflow:visible}
+  .ff-hf-b>i{position:absolute;left:0;right:0;bottom:0;border-radius:0 0 8px 8px;background:var(--surface3)}
+  .ff-hf-b.gut>i{background:color-mix(in srgb,var(--acid) 32%,transparent);box-shadow:inset 0 2px 0 var(--acid)}
+  .ff-hf-b.schwach>i{background:color-mix(in srgb,var(--red) 30%,transparent);box-shadow:inset 0 2px 0 var(--red)}
+  .ff-hf-b>u{position:absolute;left:4px;right:4px;height:0;border-top:1.5px dashed var(--ink);opacity:.75}
+  .ff-hf-b>em{position:absolute;left:8px;bottom:6px;font-style:normal;font-size:12px;line-height:1}
+  .ff-hf-b.gut>em{color:var(--acid)}
+  .ff-hf-b.schwach>em{color:var(--red)}
+  .ff-hf-p{position:absolute;left:50%;transform:translate(-50%,50%);display:flex}
+  .ff-hf-p .rcp-av{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px rgb(var(--story-rgb));border-radius:50%}
+  .ff-hf-x{display:flex;justify-content:space-between;gap:8px;margin-top:6px}
+  .ff-hf-x span{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
+  .ff-hf-x b{font-family:'Sometype Mono',monospace;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .ff-hf-x i{font-style:normal;font-family:'Archivo Black',sans-serif;font-size:15px;color:var(--ink)}
+  .ff-hf-lg{display:flex;align-items:center;gap:5px;white-space:nowrap}
+  .ff-hf-lg u{width:14px;border-top:1.5px dashed var(--ink);opacity:.75}
+  .ff.gross .ff-hf{height:136px}
+  /* Knappe Sätze: zwei Anzeigetafeln. */
+  .ff-az{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  .ff-az-t{display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 8px 9px;border-radius:9px;
+    background:var(--surface2);border:1px solid var(--line);min-width:0}
+  .ff-az-t.hl{background:rgba(var(--story-rgb),.1);border-color:rgba(var(--story-rgb),.45)}
+  .ff-az-t small{letter-spacing:.12em;text-transform:uppercase;font-size:9px}
+  .ff-az-t b{font-family:'Archivo Black',sans-serif;font-size:22px;line-height:1;color:var(--muted);white-space:nowrap}
+  .ff-az-t b em{font-style:normal;opacity:.5;margin:0 1px}
+  .ff-az-t.hl b{color:var(--ink)}
+  .ff-az-t .ff-bar{align-self:stretch}
+  .ff-az-t.hl .ff-bar i{background:rgb(var(--story-rgb));box-shadow:0 0 8px rgba(var(--story-rgb),.45)}
+  /* Die Zahlen unter einem Fun Fact im Blatt (`nd-ff-z`, 31a): keine
+     Aufschrift unter 9 px, umbrochen nur zwischen Wörtern, kein Name mit
+     Auslassung. Die Zellen der Rückblicke setzten 8,5 px und brachen jedes
+     Wort an jeder Stelle; „Clara und Hannes" stand bei 288 px als „Clara
+     und Ha…". */
+  .nd-ff-z .rcp-z-l{font-size:9px;letter-spacing:.06em;overflow-wrap:normal;word-break:normal;hyphens:manual}
+  .nd-ff-z .rcp-z-s{padding:10px 7px;display:flex;flex-direction:column;align-items:center;gap:6px}
+  .nd-ff-z .rcp-z-l{margin-top:0}
+  /* Die Köpfe der Spalten in 9 px brechen zwischen ihren Wörtern um, statt
+     die Tabelle auf 288 px über den Rand zu schieben („Karriere-Elo"). */
+  .nd-ff-z .sp-rl th{font-size:9px;white-space:normal;vertical-align:bottom;line-height:1.2}
+  .nd-ff-z .rcp-zeile-n{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal}
+  .nd-ff-z .rcp-zeile-s{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal}
+  @media (prefers-reduced-motion:no-preference){
+    .ff-ct-p,.ff-il-z,.ff-pr-c,.ff-tr rect,.ff-az-t{animation:ffAuf .45s ease both;animation-delay:calc(var(--k,0) * 40ms)}
+    .ff-pr-c{animation-delay:calc(var(--k,0) * 15ms)}
+  }
+
 /* ── Die Ehrung [§11.6f] ───────────────────────────────────────────── */
 /* Die Bühne der Karte: je Geehrtem eine Säule wie im Säulenbild eines
    Spieltags, unten das Gesicht, oben die Zeichenkachel seiner wertvollsten

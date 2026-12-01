@@ -275,7 +275,20 @@ const _ND_FF_WEGE = {
   ergebnisse:() => [['reiter', 'history']],
   tempo:() => [['reiter', 'history']],
   awmonat:() => [['reiter', 'awards', 'awards']],
-  rekordziel:b => [['chron', b.id], ['profil', b.p]]
+  rekordziel:b => [['chron', b.id], ['profil', b.p]],
+  // Jede Frage ihr eigenes Bild [§C33]: derselbe Weg wie die Form, die es
+  // vorher trug.
+  court:b => [['reiter', 'positions', b.s]],
+  insleiter:b => [['laufbahn', ((b.r || [])[0] || [])[0]]],
+  duoring:b => [['duo', ((b.r || [])[0] || []).slice(0, 2).join('|')]],
+  bogen:b => [['duo', b.a + '|' + b.b]],
+  duonetz:b => [['duo', b.a + '|' + b.b]],
+  tau:b => [['h2h', b.a + '|' + b.b]],
+  perlen:b => [['h2h', b.a + '|' + b.b]],
+  treppe:b => [['profil', b.p]],
+  tacho:() => [['reiter', 'history']],
+  anzeige:b => [['profil', b.p]],
+  haelfte:() => [['reiter', 'positions', 'rollen']]
 };
 function _newsRueckblickKnopf(s){
   const d = (s && s.dataRef) || {};

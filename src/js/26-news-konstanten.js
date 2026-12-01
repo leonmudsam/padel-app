@@ -494,9 +494,8 @@ function _storyFolge(a, b){
 //   Anti-Spam:     IDs sind tages+stunden-deterministisch (`ambient_<datum>_<stunde>`)
 //                  → ON CONFLICT DO NOTHING → keine Doppel über Geräte/Syncs.
 //   Auswahl:       tages-seeded gezogen (Pseudo-Zufall, überall identisch) plus
-//                  COOLDOWN: zuletzt (letzte AMBIENT_COOLDOWN_DAYS Tage)
-//                  verwendete Fun-Fact-Typen werden gesperrt → Rotation statt
-//                  vorhersehbarer Reihenfolge, keine schnellen Wiederholungen.
+//                  Sperren: jede Frage höchstens einmal in FF_MIN.vorlageTage,
+//                  nie dieselbe Bildfamilie hintereinander (`FF_FAMILIE`).
 const AMBIENT_SLOTS = [15];
 // Ein Fun Fact gehört zu einer Liga, die gerade spielt [§11.0]. Liegt der
 // letzte Satz vor dem Slot drei Tage (72 Stunden) oder länger zurück, bleibt
@@ -545,9 +544,6 @@ const AMBIENT_SLOT_ROLLE = {
 };
 function _ambientRolleVon(key){ return AMBIENT_SLOT_ROLLE[key] || null; }
 function _ambientRolleFuerSlot(){ return 'mix'; }
-// Cooldown-Fenster (Tage): so lange wird ein bereits gezeigter Fun-Fact-Typ
-// nicht erneut gewählt.
-const AMBIENT_COOLDOWN_DAYS = 7;
 // Auch verschiedene Templates koennen dieselbe Erzaehlrichtung haben. Diese
 // Rubriken-Sperre mischt Fuehrung, Form, Duelle, Laufbahn und Geschichte, ohne
 // kleine Datenbestaende leer laufen zu lassen (der Notnagel lockert sie).

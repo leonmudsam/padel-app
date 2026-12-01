@@ -149,7 +149,7 @@ const FF_FRAGEN = ['form_aufwind','form_erwartung','form_laufbahn','laufbahn_mar
   'form_serie','form_wende','spieler_knapp','seite_spitze','duo_spitze','duo_neu','duell_gleichauf','duell_wende','gesamt_tafel',
   'gesamt_wettlauf','gesamt_prestige','saison_stand','saison_vormonat','liga_ergebnisse','liga_tempo','auszeichnung_monat','rekord_reichweite'];
 const ffs = J(`(()=>{const pm=pmap(), nameOf=pid=>(pm[pid]||{}).name||'?';
-  const falsch=[], gesehen=new Set(), pool=new Set(), karte_satz=[], doppelt=[], blatt=[]; let karten=0;
+  const falsch=[], gesehen=new Set(), pool=new Set(), karte_satz=[], doppelt=[], blatt=[], formen={}; let karten=0;
   // Über die ganze Testliga, März bis August: „Über der Erwartung“ zieht
   // nur an gut jedem sechsten Tag, die letzten zwei Monate allein trafen keinen.
   // Der Tag nach dem letzten Satz dazu: Prestige und Rekord in Reichweite
@@ -184,12 +184,15 @@ const ffs = J(`(()=>{const pm=pmap(), nameOf=pid=>(pm[pid]||{}).name||'?';
       const zahlen=t=>{ t=String(t).replace(/(\\d)\\.(\\d{3})/g,'$1$2').replace(/\\d+:\\d+|\\d{1,2}\\.\\d{1,2}\\.(\\d{2,4})?/g,' '); return t.match(/\\d+(,\\d+)?/g)||[]; };
       const zt=new Set(zahlen(ti)), dop=[...new Set(zahlen(bildTxt).filter(z=>zt.has(z)))];
       karten++; if(dop.length) doppelt.push(x.key+' '+dop.join(',')+': '+ti);
+      const bf=(c.dataRef.bild||{}).f; if(bf){ (formen[bf]=formen[bf]||{})[x.key]=1; }
       const bl=_ndFaktBlatt(s)||{}, k=String(bl.kopf||'');
       if(de && !(k.indexOf('nd-buehne')>=0 && k.indexOf('nd-ff-erkl')>k.indexOf('nd-buehne'))) blatt.push(x.key);
     });
   }
   return {falsch:[...new Set(falsch)], n:gesehen.size, gesehen:[...gesehen], pool:[...pool],
-    karten, karte_satz:[...new Set(karte_satz)], doppelt:[...new Set(doppelt)], blatt:[...new Set(blatt)]};})()`);
+    karten, karte_satz:[...new Set(karte_satz)], doppelt:[...new Set(doppelt)], blatt:[...new Set(blatt)],
+    geteilt:Object.keys(formen).filter(f=>Object.keys(formen[f]).length>1).map(f=>f+': '+Object.keys(formen[f]).join(', ')),
+    podest:[...new Set(Object.keys(formen).filter(f=>((typeof FF_FAMILIE==='object' && FF_FAMILIE[f]) || (/^(ewig|seite|duos|prestige)$/.test(f) ? 'podest' : f))==='podest').flatMap(f=>Object.keys(formen[f])))]};})()`);
 ok(Array.isArray(ffs.pool) && ffs.pool.filter(k => !/^rueckblick_/.test(k)).sort().join() === FF_FRAGEN.slice().sort().join(),
   `Der Pool der Fun Facts trägt genau die ${FF_FRAGEN.length} Fragen, dazu Halbzeit und Jahresrückblick (${(ffs.pool || []).join(', ')})`);
 ok(FF_FRAGEN.every(k => (ffs.gesehen || []).includes(k)),
@@ -200,6 +203,9 @@ ok(ffs.n >= FF_FRAGEN.length && Array.isArray(ffs.falsch) && !ffs.falsch.length,
 ok(ffs.karten > 100 && !ffs.karte_satz.length,
   `Die Karte eines Fun Facts trägt Titel und Grafik ohne Satz darunter (${ffs.karte_satz.join(', ') || ffs.karten + ' Karten'})`);
 ok(!ffs.doppelt.length, `Keine Zahl steht auf der Karte zweimal, in Titel und Grafik (${ffs.doppelt.slice(0, 3).join(' · ') || 'keine'})`);
+// Jede Frage hat ihr eigenes Bild: vier Vorlagen trugen ein Podest.
+ok(!ffs.geteilt.length && ffs.podest.length <= 1,
+  `Keine Bildform gehört zwei Vorlagen, das Podest höchstens einer (${ffs.geteilt.concat(ffs.podest.length > 1 ? ['Podest: ' + ffs.podest.join(', ')] : []).join(' · ') || 'keine'})`);
 ok(!ffs.blatt.length, `Das Blatt trägt den erklärenden Satz unter der Grafik (${ffs.blatt.join(', ') || 'alle'})`);
 
 // ── Keine These über dieselbe Person zweimal in 30 Tagen ────────────
@@ -208,7 +214,7 @@ ok(!ffs.blatt.length, `Das Blatt trägt den erklärenden Satz unter der Grafik (
 // dieselbe Person stand nach wenigen Tagen wieder da. Nachgespielt wird die
 // ganze Testliga Tag für Tag, mit dem Bestand der Tage davor.
 const thesen = J(`(()=>{const pm=pmap(), nameOf=id=>(pm[id]||{}).name||'?';
-  const bestand=[], wann={}, falsch=[]; let karten=0;
+  const bestand=[], wann={}, falsch=[], frage={}, wieder=[]; let karten=0, folge=0, famVor=null;
   for(let t=new Date('2026-04-01T19:00:00').getTime(); t<=new Date('2026-08-15T19:00:00').getTime(); t+=86400000){
     _cache._stories=bestand.map(s=>Object.assign({}, s));
     let neu=[]; try{ neu=_buildAmbientStories(new Date(t), pm, nameOf) || []; }catch(e){ neu=[]; }
@@ -220,6 +226,12 @@ const thesen = J(`(()=>{const pm=pmap(), nameOf=id=>(pm[id]||{}).name||'?';
       // auch im gewöhnlichen Losverfahren, und „Der November ist zur Hälfte
       // gespielt" stand am 26.11. im Feed.
       const tagKey=String(x.id).slice(8, 18);
+      // Jede Frage höchstens einmal in 30 Tagen, über wen auch immer, und nie
+      // zweimal dieselbe Bildfamilie hintereinander (FF_FAMILIE): am 27. und
+      // 28.11. standen zwei Podeste hintereinander im Feed.
+      if(!/^rueckblick_/.test(d.sub)){ if(frage[d.sub]!=null && tag-frage[d.sub]<30) wieder.push(d.sub+' nach '+(tag-frage[d.sub])+' Tagen'); frage[d.sub]=tag; }
+      const bf=(d.bild||{}).f, fam=bf ? ((typeof FF_FAMILIE==='object' && FF_FAMILIE[bf]) || bf) : null;
+      if(fam && fam===famVor) folge++; famVor=fam;
       if((d.sub==='rueckblick_halbzeit' && tagKey.slice(8)!=='15') || (d.sub==='rueckblick_jahr' && tagKey.slice(5)!=='01-01')) falsch.push(d.sub+' am '+tagKey);
       if(!/^rueckblick_/.test(d.sub)) pids.forEach(pid=>{ const k=d.sub+'|'+pid;
         if(wann[k]!=null && tag-wann[k]<30) falsch.push(k.split('|')[0]+' '+((pm[pid]||{}).name||'')+' nach '+(tag-wann[k])+' Tagen'); wann[k]=tag; });
@@ -227,9 +239,12 @@ const thesen = J(`(()=>{const pm=pmap(), nameOf=id=>(pm[id]||{}).name||'?';
     });
   }
   _cache._stories=[];
-  return {karten, falsch};})()`);
+  return {karten, falsch, wieder, folge};})()`);
 ok(thesen.karten >= 55 && Array.isArray(thesen.falsch) && !thesen.falsch.length,
   `Keine These über dieselbe Person zweimal in 30 Tagen, auch wenn ein Slot dafür leer bleibt (${thesen.karten} Karten${(thesen.falsch || []).length ? ' — ' + thesen.falsch.slice(0, 3).join(' · ') : ''})`);
+
+ok(Array.isArray(thesen.wieder) && !thesen.wieder.length && thesen.folge === 0,
+  `Jede Frage höchstens einmal in 30 Tagen, nie dieselbe Bildfamilie hintereinander (${(thesen.wieder || []).slice(0, 3).join(' · ') || 'keine Wiederholung'}, ${thesen.folge} Folgen)`);
 
 // ── Die Halbzeit zeigt die beiden Seiten ────────────────────────────
 // Sie zeigte nur die Tafel der Monatschroniken, und ihr Blatt die letzten

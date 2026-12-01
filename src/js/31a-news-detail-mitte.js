@@ -576,12 +576,22 @@ function _ndMitteRoh(s){
               {v:komma((b.vor || [])[i] / 10, 0) + '\u00a0%', l:'in den Monaten davor'}]]; },
           tempo:b => { const m = (b.mon || [])[b.hl | 0] || [];
             return ['Die Monate', [{v:komma((m[1] | 0) / 10), l:'Sätze je Spieltag'}, {v:String((b.mon || []).length), l:'Monate gezeigt'}]]; }
-        }[ff.f];
+        };
+        // Die eigenen Bilder der Fragen [§C33] tragen dieselben Zahlen wie
+        // die Form davor.
+        Object.assign(zahlen, {bogen:zahlen.chemie, anzeige:zahlen.knapp, treppe:zahlen.serie, duonetz:zahlen.duoneu, tacho:zahlen.tempo, haelfte:zahlen.landkarte});
+        const zahlenJe = zahlen[ff.f];
         // Die Spitzen und Tabellen der zweiten Reihe nennen ihre Zahlen je
         // Spieler (`_spRangliste` [§C27]), die Sätze gegeneinander als Liste
         // (`h2hBegegnungenHtml`).
-        const liste = (kopf, l, o) => l.length ? `<div class="nd-section">${esc(kopf)}</div>` + _spRangliste(l, o) : '';
-        if(ff.f === 'seite'){
+        // Die Zahlen eines Fun-Fact-Blatts stehen in einer eigenen Zone
+        // (`nd-ff-z`): dort ist keine Aufschrift kleiner als 9 px, kein Wort
+        // wird mitten umbrochen und kein Name abgeschnitten. Die Bauteile
+        // der Rückblicke setzten ihre Aufschrift in 8,5 px und umbrachen sie
+        // an jeder Stelle, in der Kicker-Liga stand „104 Partienschlechter".
+        const zone = h => h ? `<div class="nd-ff-z">${h}</div>` : '';
+        const liste = (kopf, l, o) => l.length ? zone(`<div class="nd-section">${esc(kopf)}</div>` + _spRangliste(l, o)) : '';
+        if(ff.f === 'seite' || ff.f === 'court'){
           const r = (ff.r || []).filter(x => pm[x[0]]);
           return liste('Die Rangliste der Seite', r.map(x => ({id:x[0], wert:x[1], zahl:String(x[1]), neben:`${x[2]} von ${x[3]}`})),
             {kopf:['Wertung', 'Siege'], max:Math.max(1, ...r.map(x => x[1])), hervor:(r[0] || [])[0]});
@@ -605,40 +615,50 @@ function _ndMitteRoh(s){
           return liste('Die Auszeichnungen des Monats', r.map(x => ({id:x[0], wert:x[1], zahl:String(x[1]), neben:String(x[2] | 0)})),
             {kopf:['geholt', 'legendär'], max:Math.max(1, ...r.map(x => x[1])), hervor:(r[0] || [])[0]});
         }
-        if(ff.f === 'duos'){
+        if(ff.f === 'duos' || ff.f === 'duoring'){
           const r = (ff.r || []).filter(x => pm[x[0]] && pm[x[1]]);
-          return r.length ? `<div class="nd-section">Die Duos</div>` + r.map(x => rcpZeileHtml({ic:'duo', name:`${nameOf(x[0])} und ${nameOf(x[1])}`,
-            sub:`${x[3]} von ${x[4]} Sätzen`, rechts:x[2] + '\u00a0%', attr:`data-ff-weg="${esc('duo|' + x[0] + '|' + x[1])}"`})).join('') : '';
+          return r.length ? zone(`<div class="nd-section">Die Duos</div>` + r.map(x => rcpZeileHtml({ic:'duo', name:`${nameOf(x[0])} und ${nameOf(x[1])}`,
+            sub:`${x[3]} von ${x[4]} Sätzen`, rechts:x[2] + '\u00a0%', attr:`data-ff-weg="${esc('duo|' + x[0] + '|' + x[1])}"`})).join('')) : '';
         }
-        if(ff.f === 'rivalen') return pm[ff.a] && pm[ff.b] ? h2hBegegnungenHtml(ff.a, ff.b) : '';
+        if(ff.f === 'rivalen' || ff.f === 'tau' || ff.f === 'perlen') return pm[ff.a] && pm[ff.b] ? h2hBegegnungenHtml(ff.a, ff.b) : '';
         if(ff.f === 'rekordziel'){
           const def = CHRONICLE_BY_ID[ff.id];
-          return def ? `<div class="nd-section">Der Rekord</div>` + rcpZeileHtml({ic:def.ic || 'trophy', name:def.name,
-            sub:def.cond || '', rechts:ff.stand || '', attr:`data-chron="${esc(ff.id)}"`}) : '';
+          return def ? zone(`<div class="nd-section">Der Rekord</div>` + rcpZeileHtml({ic:def.ic || 'trophy', name:def.name,
+            sub:def.cond || '', rechts:ff.stand || '', attr:`data-chron="${esc(ff.id)}"`})) : '';
         }
         // Tabelle, Plätze und Podest des Prestiges stehen ganz im Bild. Das
         // Zeichen darunter zeigte den Stand des Lesers neben den Punkten des
         // Tages, an dem die Karte stand; die Laufbahn ist einen Knopf weiter.
         if(ff.f === 'monat' || ff.f === 'vormonat' || ff.f === 'prestige') return '';
+        // Die Leiter zeigt Stufen und Gesichter; hier stehen die Punkte jedes
+        // Spielers und was ihm am Tag der Karte zum nächsten Grad fehlte. Der
+        // Name der Stufe als Spalte trug die Tabelle auf 288 px über den Rand.
+        if(ff.f === 'insleiter'){
+          const r = (ff.r || []).filter(x => pm[x[0]]);
+          const rest = x => { const st = x[2] | 0, z = insigniumGradSchwellen(st).concat(INSIGNIEN[st + 1] ? [INSIGNIEN[st + 1].min] : []).find(v => v > x[1]);
+            return z == null ? '–' : 'noch ' + _ffZl(z - x[1]); };
+          return liste('Die Prestige-Rangliste', r.map(x => ({id:x[0], wert:x[1], zahl:_ffZl(x[1]), neben:rest(x)})),
+            {kopf:['Prestige', 'zum Grad'], max:Math.max(1, ...r.map(x => x[1])), hervor:(r[0] || [])[0]});
+        }
         // Die Hantel zeigt die Quoten nur als Punkte; ihr Blatt nennt sie je
         // Spieler als Rangliste der vierzehn Tage, die Laufbahn daneben
         // (`_spRangliste` [§C27]).
         if(ff.f === 'hantel'){
           const r = (ff.r || []).filter(x => pm[x[0]]);
-          return r.length ? `<div class="nd-section">Siegquote in 14 Tagen und in der Laufbahn davor</div>`
+          return r.length ? zone(`<div class="nd-section">Siegquote in 14 Tagen und in der Laufbahn davor</div>`
             + _spRangliste(r.map(x => ({id:x[0], wert:x[2], zahl:x[2] + '\u00a0%', neben:x[1] + '\u00a0%'})),
-              {kopf:['14 Tage', 'davor'], max:100, hervor:r[0][0]}) : '';
+              {kopf:['14 Tage', 'davor'], max:100, hervor:r[0][0]})) : '';
         }
         // Die Reihe der Chronik: je Monat der Eintrag, der in der Zelle steht,
         // der jüngste zuerst; ein Tippen öffnet ihn in seinem Monat.
         if(ff.f === 'reihe'){
           const z = (ff.z || []).filter(x => x[1] && x[1] !== '-' && x[3]).reverse();
-          return z.length ? `<div class="nd-section">Die Einträge</div>` + z.map(x => rcpZeileHtml({ic:x[2] || 'scroll', name:x[3],
-            sub:seasonLabel(x[0]), ton:CHRONIK_STUFE_TON[x[1]] || 'silver', attr:x[4] ? `data-disz="${esc(x[4] + '|' + x[0])}"` : ''})).join('') : '';
+          return z.length ? zone(`<div class="nd-section">Die Einträge</div>` + z.map(x => rcpZeileHtml({ic:x[2] || 'scroll', name:x[3],
+            sub:seasonLabel(x[0]), ton:CHRONIK_STUFE_TON[x[1]] || 'silver', attr:x[4] ? `data-disz="${esc(x[4] + '|' + x[0])}"` : ''})).join('')) : '';
         }
         if(ff.f === 'marke' && ff.art === 'prestige') return pm[ff.p] ? `<div class="nd-section">Der Stand am Zeichen</div>` + _newsInsigniumBlock(ff.p) : '';
-        if(zahlen){
-          let z = null; try { z = zahlen(ff); } catch(e){ z = null; }
+        if(zahlenJe){
+          let z = null; try { z = zahlenJe(ff); } catch(e){ z = null; }
           // Was Schlagzeile, Bild und Satz darüber schon sagen, steht hier
           // nicht noch einmal (`_ndOben`) [§C33]. Das Bild zählt mit, seit
           // der Satz nicht mehr auf der Karte steht: was die Bühne als Zahl
@@ -647,7 +667,7 @@ function _ndMitteRoh(s){
           try { bildText = _ndNormal(String(_faktBild(s, true) || '').replace(/<svg[\s\S]*?<\/svg>/g, ' ')); } catch(e){ bildText = ''; }
           const oben = ' ' + _ndOben + ' ' + bildText + ' ';
           const neu = z ? z[1].filter(c => oben.indexOf(' ' + _ndNormal(c.v) + ' ') < 0) : [];
-          return neu.length ? `<div class="nd-section">${esc(z[0])}</div>` + rcpZahlenHtml(neu) : '';
+          return neu.length ? zone(`<div class="nd-section">${esc(z[0])}</div>` + rcpZahlenHtml(neu)) : '';
         }
         // Vorher stand hier „Im Fokus: Stefan" — ein Wappen mit dem Namen, den
         // der Kopf zwei Zeilen darüber schon zeigt, und sonst NICHTS. Wer eine

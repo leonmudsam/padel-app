@@ -745,6 +745,270 @@ const _FF_FORM = {
   // Ohne Kopf mit dem Namen des Rekords: den nennt die Schlagzeile [§C33].
   rekordziel(b){
     return _ffZiel(b);
+  },
+
+  // ═══ Jede Frage ihr eigenes Bild [§C33] ═════════════════════════════
+  // Vier Fragen trugen dasselbe Podest (Seite, Duo, Tafel, Prestige), zwei
+  // dasselbe Tauziehen mit derselben Linie, und gezogen wurde nach Rubrik:
+  // am 27. und 28.11. standen „führt die Prestige-Rangliste an" und „führt
+  // die Rangliste der Drive-Seite an" als dasselbe Bild untereinander. Das
+  // Podest gehört jetzt allein der Ewigen Tafel; jede andere Frage zeichnet
+  // ihre Sache. Die Formen darüber bleiben für gespeicherte Karten.
+
+  // ── Die Spitze einer Seite: der halbe Court, die Seite hell ─────────
+  // Der Court quer wie in der Satz-Eingabe und auf der Karte eines Satzes
+  // (`SP_FELD_PLATZ`): hinten das Glas, rechts das Netz, Revés oben, Drive
+  // unten, wie Team A zum Netz blickt [§C44]. Der Erste steht vorn am Netz,
+  // die beiden dahinter; die Größe des Gesichts ist die Wertung der Seite.
+  court(b){
+    const pm = pmap(), r = (b.r || []).filter(x => pm[x[0]]).slice(0, 3);
+    if(r.length < 3) return '';
+    const d = b.s === 'drive', max = Math.max(1, ...r.map(x => x[1] | 0));
+    const X = [74, 44, 17], Y = d ? 75 : 25;
+    const spieler = r.map((x, k) => { const px = Math.round(22 + 14 * Math.max(0, (x[1] | 0) / max) ** 2);
+      return `<span class="ff-ct-p${k ? '' : ' eins'}" data-pid="${esc(x[0])}" style="left:${X[k]}%;top:${Y}%;--k:${k}">`
+        + `${rcpAvHtml(x[0], k ? Math.min(px, 30) : Math.max(px, 32), {})}${_ffNm(x[0])}</span>`; }).join('');
+    return `<div class="ff-sd-k">${svgI(d ? 'posDrive' : 'posReves')}<b>${d ? 'Drive' : 'Revés'}</b><small>${d ? 'rechts' : 'links'}</small></div>`
+      + `<div class="ff-ct"><svg viewBox="0 0 200 110" preserveAspectRatio="none" aria-hidden="true">`
+      + `<rect class="ff-ct-boden" x="1" y="1" width="198" height="108" rx="3"/>`
+      + `<rect class="ff-ct-s" x="1" y="${d ? 55 : 1}" width="198" height="54"/>`
+      + `<rect class="ff-ct-box" x="61" y="${d ? 55 : 1}" width="138" height="54"/>`
+      + `<path class="ff-ct-glas" d="M1 1V109M1 1H41M1 109H41"/>`
+      + `<path class="ff-ct-linie" d="M61 1V109M61 55H199"/>`
+      + `<path class="ff-ct-netz" d="M199 0V110"/></svg>`
+      + `<span class="ff-ct-a" style="top:${d ? 25 : 75}%">${d ? 'Revés' : 'Drive'}</span>${spieler}</div>`;
+  },
+
+  // ── Das Prestige: die Insignium-Leiter mit denen, die darauf stehen ─
+  // Die Stufen von der des Dritten bis eine über der des Ersten, die
+  // höchste oben, jede eine Sprosse weiter rechts; an jeder ihr Zeichen
+  // (`insigniumStufeSvg` [§C30]) und wer sie an diesem Tag trug. Die
+  // Sprosse über dem Ersten ist leer: sie ist das Ziel. Im Violett der
+  // Liga (`INS_BILD_RANG`), weil die Karte keinem Rang gehört.
+  insleiter(b){
+    const pm = pmap(), r = (b.r || []).filter(x => pm[x[0]] && x[2] != null);
+    if(r.length < 3) return '';
+    const oben = Math.min(INSIGNIEN.length - 1, Math.max(...r.map(x => x[2] | 0)) + 1);
+    let stufen = [];
+    for(let i = oben; i >= Math.min(...r.map(x => x[2] | 0)); i--) stufen.push(i);
+    // Mehr als vier Sprossen passen nicht; leere in der Mitte fallen weg.
+    if(stufen.length > 4) stufen = stufen.filter((i, k) => k === 0 || r.some(x => (x[2] | 0) === i)).slice(0, 4);
+    const n = stufen.length;
+    return `<div class="ff-il">` + stufen.map((i, k) => {
+      const da = r.filter(x => (x[2] | 0) === i), ins = INSIGNIEN[i];
+      let z = ''; try { z = insigniumStufeSvg(ins.key, INS_BILD_RANG, da.length ? Math.max(...da.map(x => x[3] | 0)) : 0, {bild:true}) || ''; } catch(e){ z = ''; }
+      return `<div class="ff-il-z${da.length ? '' : ' ziel'}" style="--e:${n - 1 - k};--k:${k}"><span class="ff-il-i">${z}</span>`
+        + `<span class="ff-il-p">${da.map(x => `<span class="${x === r[0] ? 'eins' : ''}" data-pid="${esc(x[0])}">`
+          + `${rcpAvHtml(x[0], 22, {})}${_ffNm(x[0])}</span>`).join('')}</span></div>`;
+    }).join('') + `</div>`;
+  },
+
+  // ── Das erfolgreichste Duo: die beiden in einem Ring ────────────────
+  // Der Ring ist die Siegquote des Duos, die Striche darauf die der Duos
+  // auf Platz zwei und drei: man sieht den Abstand, ohne dass ein zweites
+  // Duo auf der Karte steht.
+  duoring(b){
+    const pm = pmap(), r = (b.r || []).filter(x => pm[x[0]] && pm[x[1]]);
+    if(r.length < 2) return '';
+    const R = 30, U = 2 * Math.PI * R, q = Math.max(0, Math.min(100, r[0][2] | 0));
+    const strich = (x, k) => { const w = (Math.max(0, Math.min(100, x[2] | 0)) / 100) * 2 * Math.PI - Math.PI / 2;
+      const p = (rr) => `${(36 + rr * Math.cos(w)).toFixed(1)} ${(36 + rr * Math.sin(w)).toFixed(1)}`;
+      return `<path class="ff-dr-t" d="M${p(R - 5.5)}L${p(R + 5.5)}"/><text class="ff-dr-tn" x="${(36 + (R + 10) * Math.cos(w)).toFixed(1)}" y="${(36 + (R + 10) * Math.sin(w) + 3).toFixed(1)}">${k + 2}</text>`; };
+    return `<div class="ff-dr"><span class="ff-dr-r"><svg viewBox="-4 -4 80 80" aria-hidden="true">`
+      + `<circle class="ff-mk-h" cx="36" cy="36" r="${R}"/><circle class="ff-dr-v" cx="36" cy="36" r="${R}" transform="rotate(-90 36 36)" stroke-dasharray="${(U * q / 100).toFixed(1)} ${U.toFixed(1)}"/>`
+      + r.slice(1, 3).map(strich).join('') + `</svg>`
+      + `<span class="ff-duo-k">${_ffChip(r[0][0])}${_ffChip(r[0][1])}</span></span>`
+      + `<span class="ff-dr-m"><span class="ff-dr-n">${_ffNm(r[0][0])}<i>und</i>${_ffNm(r[0][1])}</span>`
+      + `<b class="num">${q} %</b><small>Siegquote</small></span></div>`;
+  },
+
+  // ── Duo-Chemie: der Bogen zwischen den beiden ──────────────────────
+  // Der Bogen sind die gemeinsamen Sätze, gefüllt, was sie gewonnen haben;
+  // der Strich ist die Erwartung aus der Elo aller vier, das Stück darüber
+  // grün [§C25]. Vorher stand unter dem Bogen dieselbe Bahn wie bei „mehr
+  // Siege als erwartet", und beide Karten sahen gleich aus.
+  bogen(b){
+    const pm = pmap();
+    if(!pm[b.a] || !pm[b.b] || !(b.g > 0)) return '';
+    const g = b.g | 0, w = Math.max(0, Math.min(g, b.w | 0)), e = Math.max(0, Math.min(g, Number(b.e) || 0));
+    const CX = 130, CY = 70, R = 58, f = x => x.toFixed(1);
+    const P = (t, rr) => [CX - (rr || R) * Math.cos(Math.PI * t), CY - (rr || R) * Math.sin(Math.PI * t)];
+    const bog = (t0, t1) => { const [x0, y0] = P(t0), [x1, y1] = P(t1); return `M${f(x0)} ${f(y0)}A${R} ${R} 0 0 1 ${f(x1)} ${f(y1)}`; };
+    const tw = w / g, te = e / g, [ex0, ey0] = P(te, R - 7), [ex1, ey1] = P(te, R + 7), [lx, ly] = P(te, R + 15);
+    const pc = (x, y) => `left:${(x / 260 * 100).toFixed(2)}%;top:${(y / 104 * 100).toFixed(2)}%`;
+    const seite = (id, x) => `<span class="ff-bg-p" data-pid="${esc(id)}" style="${pc(x, CY)}">${rcpAvHtml(id, 34, {})}${_ffNm(id)}</span>`;
+    return `<div class="ff-bg"><svg viewBox="0 0 260 104" aria-hidden="true">`
+      + `<path class="ff-bg-h" d="${bog(0, 1)}"/>`
+      + (tw > 0 ? `<path class="ff-bg-w" d="${bog(0, Math.min(tw, te))}"/>` : '')
+      + (tw > te ? `<path class="ff-bg-m" d="${bog(te, tw)}"/>` : '')
+      + `<path class="ff-bg-e" d="M${f(ex0)} ${f(ey0)}L${f(ex1)} ${f(ey1)}"/></svg>`
+      + `<span class="ff-bg-l num" style="${pc(lx, ly)}">erwartet ${_ffZl(e)}</span>`
+      + `<span class="ff-bg-z" style="${pc(CX, CY - 16)}"><b class="num">${_ffZl(w)}</b><small class="num">von ${_ffZl(g)}</small></span>`
+      + seite(b.a, CX - R) + seite(b.b, CX + R) + `</div>`;
+  },
+
+  // ── Ein neues Duo: das Netz der beiden ─────────────────────────────
+  // Wie im Netz der Duos [§C44]: die beiden verbunden, hell, weil die
+  // Verbindung neu ist; an jedem die Partner, mit denen er vorher stand,
+  // so dick wie die gemeinsamen Sätze.
+  duonetz(b){
+    const pm = pmap();
+    if(!pm[b.a] || !pm[b.b]) return '';
+    const W = 260, H = 96, A = [98, 46], B = [162, 46], f = x => x.toFixed(1);
+    const max = Math.max(1, ...[].concat(b.pa || [], b.pb || []).map(x => x[1] | 0));
+    const pc = (x, y) => `left:${(x / W * 100).toFixed(2)}%;top:${(y / H * 100).toFixed(2)}%`;
+    const kreis = (l, o, links) => (l || []).filter(x => pm[x[0]]).slice(0, 3).map((x, k, all) => {
+      const t = all.length === 1 ? 0 : (k / (all.length - 1) - .5) * 1.7;
+      const px = o[0] + (links ? -1 : 1) * 64 * Math.cos(t), py = o[1] + 40 * Math.sin(t);
+      return {x:px, y:py, id:x[0], d:(1 + 2.5 * (x[1] | 0) / max).toFixed(1), o};
+    });
+    const pk = kreis(b.pa, A, true).concat(kreis(b.pb, B, false));
+    return `<div class="ff-nz"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true">`
+      + pk.map(q => `<path class="ff-nz-alt" d="M${f(q.o[0])} ${f(q.o[1])}L${f(q.x)} ${f(q.y)}" style="stroke-width:${q.d}"/>`).join('')
+      + `<path class="ff-nz-gl" d="M${A[0]} ${A[1]}L${B[0]} ${B[1]}"/><path class="ff-nz-l" d="M${A[0]} ${A[1]}L${B[0]} ${B[1]}"/></svg>`
+      + pk.map(q => `<span class="ff-nz-o" data-pid="${esc(q.id)}" style="${pc(q.x, q.y)}">${_ffChip(q.id)}</span>`).join('')
+      + [[b.a, A], [b.b, B]].map(([id, o]) => `<span class="ff-nz-p" data-pid="${esc(id)}" style="${pc(o[0], o[1])}">${rcpAvHtml(id, 32, {})}</span>`).join('')
+      + `</div><div class="ff-nz-n">${_ffNm(b.a)}<i>und</i>${_ffNm(b.b)}</div>`;
+  },
+
+  // ── Gleichauf: das Tauziehen ───────────────────────────────────────
+  // Ein Seil zwischen den beiden, der Knoten so weit zur Seite gezogen, wie
+  // einer vorn liegt; die Mitte ist markiert. Das Seil zeigt den Ausschnitt
+  // von 35 bis 65 % der Sätze: gleichauf heißt, nah an der Mitte, und auf
+  // der ganzen Breite stünde jeder Knoten auf dem Strich.
+  tau(b){
+    const pm = pmap();
+    if(!pm[b.a] || !pm[b.b]) return '';
+    const wa = b.wa | 0, wb = b.wb | 0, n = wa + wb, pa = n ? wa / n : .5;
+    const kx = 130 - Math.max(-1, Math.min(1, (pa - .5) / .15)) * 84;
+    const seil = 'M40 30C70 33 100 27 130 30S190 33 220 30';
+    return `<div class="ff-tz"><svg viewBox="0 0 260 60" aria-hidden="true">`
+      + `<path class="ff-tz-m" d="M130 12V48"/><path class="ff-tz-s" d="${seil}"/><path class="ff-tz-d" d="${seil}"/>`
+      + `<g class="ff-tz-k" transform="translate(${kx.toFixed(1)} 30)"><path d="M0 -3L-5 -13H5Z"/><path d="M0 3L-5 13H5Z"/><circle r="4"/></g></svg>`
+      + `<span class="ff-tz-p l" data-pid="${esc(b.a)}">${rcpAvHtml(b.a, 32, {})}</span><span class="ff-tz-p r" data-pid="${esc(b.b)}">${rcpAvHtml(b.b, 32, {})}</span></div>`
+      + `<div class="ff-tz-n"><span>${_ffNm(b.a)}<b class="num${wa >= wb ? ' vorn' : ''}">${wa}</b></span>`
+      + `<small class="num">${n} Sätze</small><span class="re"><b class="num${wb > wa ? ' vorn' : ''}">${wb}</b>${_ffNm(b.b)}</span></div>`;
+  },
+
+  // ── Die Wende gegeneinander: jeder Satz eine Perle ─────────────────
+  // Oben, was der eine gewann, unten der andere, in der Folge der Sätze;
+  // die letzten hell. Man sieht, wie die Perlen von unten nach oben
+  // wandern. Auf der Karte die letzten zwanzig, im Blatt alle gespeicherten.
+  perlen(b){
+    const pm = pmap(), s = String(b.s || '').replace(/[^01]/g, '');
+    if(!pm[b.a] || !pm[b.b] || s.length < 4) return '';
+    const l = Math.max(1, Math.min(s.length, b.l | 0)), ab = s.length - l;
+    const zelle = (c, i) => `<span class="ff-pr-c${i >= ab ? ' jetzt' : ''}${i < s.length - 20 ? ' fr' : ''}${i === ab && ab > 0 ? ' ab' : ''}" style="--k:${i}">`
+      + `<i class="${c === '1' ? 'o' : 'u'}"></i></span>`;
+    return `<div class="ff-pr"><span class="ff-pr-k"><span data-pid="${esc(b.a)}">${_ffChip(b.a)}${_ffNm(b.a)}</span>`
+      + `<span data-pid="${esc(b.b)}">${_ffChip(b.b)}${_ffNm(b.b)}</span></span>`
+      + `<span class="ff-pr-r">${s.split('').map(zelle).join('')}</span></div>`
+      + `<div class="ff-pr-x"><span>davor</span><span>zuletzt</span></div>`;
+  },
+
+  // ── Die Serie: eine Treppe, die Bestmarke als Kante ────────────────
+  // Jeder Sieg eine Stufe höher; die gestrichelte Linie ist die längste
+  // Serie der Laufbahn davor, die Stufen bis dorthin stehen leer. Oben auf
+  // der letzten gewonnenen Stufe das Gesicht.
+  treppe(b, d, imTitel){
+    if(!pmap()[b.p] || !(b.k > 0)) return '';
+    const k = b.k | 0, best = b.best | 0, n = Math.min(24, Math.max(k, best) + 1);
+    const W = 260, H = 64, sw = W / n, h = i => 8 + (i + 1) * (H - 8) / n, f = x => x.toFixed(1);
+    const stufen = Array.from({length:n}, (_, i) => `<rect class="${i < k ? 'w' : 'leer'}" x="${f(i * sw + .8)}" y="${f(H - h(i))}" width="${f(sw - 1.6)}" height="${f(h(i))}" rx="1.5" style="--k:${i}"/>`).join('');
+    const yb = H - h(best - 1);
+    const bz = imTitel && imTitel(best) ? '' : ' ' + best;
+    return `<div class="ff-tr"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${stufen}`
+      + (best > 0 ? `<path class="ff-tr-b" d="M0 ${f(yb)}H${W}"/>` : '') + `</svg>`
+      + `<span class="ff-tr-p" data-pid="${esc(b.p)}" style="left:${((k - .5) * sw / W * 100).toFixed(2)}%;top:${((H - h(k - 1)) / H * 100).toFixed(2)}%">${rcpAvHtml(b.p, 24, {})}</span></div>`
+      + `<div class="ff-se-l num"><span>${_ffNm(b.p)} seit ${esc(datumFmt(b.ab, 'tm'))}</span><span>${(k > best ? 'davor' : 'Bestmarke') + bz}</span></div>`;
+  },
+
+  // ── Das Tempo: der Tacho der Sätze je Spieltag ─────────────────────
+  // Die Nadel ist der laufende Monat, die Punkte am Rand die Monate davor;
+  // benannt ist nur der schnellste von ihnen, gegen den die Nadel misst.
+  tacho(b){
+    const mon = (b.mon || []).filter(x => x && x[0]);
+    if(mon.length < 2) return '';
+    const MON = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+    const hl = Math.max(0, Math.min(mon.length - 1, b.hl | 0)), v = mon.map(x => (x[1] | 0) / 10);
+    const lo = Math.max(0, Math.floor(Math.min(...v) * .8)), hi = Math.ceil(Math.max(...v) * 1.1 + .01);
+    const CX = 100, CY = 92, R = 74, f = x => x.toFixed(1);
+    const P = (val, rr) => { const t = Math.max(0, Math.min(1, (val - lo) / Math.max(.1, hi - lo)));
+      return [CX - rr * Math.cos(Math.PI * t), CY - rr * Math.sin(Math.PI * t)]; };
+    const bog = (a, z) => { const [x0, y0] = P(a, R), [x1, y1] = P(z, R); return `M${f(x0)} ${f(y0)}A${R} ${R} 0 0 1 ${f(x1)} ${f(y1)}`; };
+    const vor = v.map((x, i) => [x, i]).filter(([, i]) => i !== hl);
+    const schnell = vor.slice().sort((a, c) => c[0] - a[0])[0];
+    const [nx, ny] = P(v[hl], R - 14), [sx, sy] = schnell ? P(schnell[0], R + 13) : [0, 0];
+    return `<div class="ff-tc"><svg viewBox="0 0 200 104" aria-hidden="true">`
+      + `<path class="ff-tc-h" d="${bog(lo, hi)}"/><path class="ff-tc-v" d="${bog(lo, v[hl])}"/>`
+      + vor.map(([x]) => { const [px, py] = P(x, R + 7); return `<circle class="ff-tc-o" cx="${f(px)}" cy="${f(py)}" r="2.2"/>`; }).join('')
+      + `<path class="ff-tc-n" d="M${CX} ${CY}L${f(nx)} ${f(ny)}"/><circle class="ff-tc-hub" cx="${CX}" cy="${CY}" r="5"/></svg>`
+      + (schnell ? `<span class="ff-tc-m" style="left:${f(sx / 2)}%;top:${f(sy / 104 * 100)}%">${esc(MON[Number(mon[schnell[1]][0].slice(5, 7)) - 1] || '')}</span>` : '')
+      + `<span class="ff-tc-z"><b class="num">${esc(komma(v[hl]))}</b><small>Sätze je Spieltag</small></span></div>`;
+  },
+
+  // ── Die Rolle: die eigene Hälfte des Courts von hinten ───────────
+  // Wie ein Spieler zum Netz blickt: Revés links, Drive rechts [§C44]. Jede
+  // Seite ist so hoch gefüllt, wie viele Sätze dort stehen, grün die Seite,
+  // auf der die Leistung über dem eigenen Schnitt liegt, rot die darunter
+  // [§C25]; das Gesicht steht auf der Seite, wo er meist spielt. Ein
+  // Wechsel zeigt mit einem Strich, wie hoch die Seite davor stand. Vorher
+  // stand hier ein Ausschnitt der Seiten-Landkarte: ein leeres Viereck mit
+  // einem Gesicht in der Mitte und blassen Feldnamen, aus dem niemand las,
+  // wo der Spieler steht.
+  haelfte(b){
+    if(!pmap()[b.p]) return '';
+    const a = Math.max(0, Math.min(1, Number(b.a) || 0)), rA = Number(b.rA) || 0, rD = Number(b.rD) || 0;
+    const besser = Math.abs(rA - rD) < .03 ? '' : rA > rD ? 'drive' : 'reves';
+    const wechsel = b.art === 'wechsel' && b.av != null;
+    const bahn = (seite, q, qv) => {
+      const ton = !besser ? '' : besser === seite ? ' gut' : ' schwach';
+      const ich = (seite === 'drive') === (a >= .5);
+      const h = (q * 100).toFixed(1);
+      return `<span class="ff-hf-b${ton}" style="--k:${seite === 'drive' ? 1 : 0}"><i style="height:${h}%"></i>`
+        + (wechsel ? `<u style="bottom:${(qv * 100).toFixed(1)}%"></u>` : '')
+        + (ton ? `<em>${ton === ' gut' ? '▲' : '▼'}</em>` : '')
+        + (ich ? `<span class="ff-hf-p" data-pid="${esc(b.p)}" style="bottom:${Math.min(100, q * 100).toFixed(1)}%">${rcpAvHtml(b.p, 28, {})}</span>` : '')
+        + `</span>`;
+    };
+    return `<div class="ff-kopf"><span class="ff-kopf-p" data-pid="${esc(b.p)}">${_ffNm(b.p)}</span>`
+      + (wechsel ? `<small class="ff-hf-lg"><u></u>davor</small>` : '') + `</div>`
+      + `<div class="ff-hf"><span class="ff-hf-n"></span>${bahn('reves', 1 - a, 1 - (Number(b.av) || 0))}${bahn('drive', a, Number(b.av) || 0)}</div>`
+      + `<div class="ff-hf-x"><span><b>Revés</b><i class="num">${Math.round((1 - a) * 100)} %</i></span>`
+      + `<span><i class="num">${Math.round(a * 100)} %</i><b>Drive</b></span></div>`;
+  },
+
+  // ── Knappe Sätze: zwei Anzeigetafeln ───────────────────────────────
+  // Links die knappen Sätze, rechts die übrigen, je die Bilanz und darunter
+  // die Quote als Balken; die knappen in der Farbe der Karte.
+  anzeige(b){
+    if(!pmap()[b.p] || !(b.kn > 0) || !(b.on > 0)) return '';
+    const tafel = (wort, w, n, hl) => { const q = Math.round((w | 0) / (n | 0) * 100);
+      return `<span class="ff-az-t${hl ? ' hl' : ''}"><small>${wort}</small><b class="num">${w | 0}<em>:</em>${(n | 0) - (w | 0)}</b>`
+        + `<span class="ff-bar"><i style="width:${q}%"></i></span></span>`; };
+    return `<div class="ff-kopf"><span class="ff-kopf-p" data-pid="${esc(b.p)}">${rcpAvHtml(b.p, 24, {})}${_ffNm(b.p)}</span></div>`
+      + `<div class="ff-az">${tafel('knapp', b.kw, b.kn, true)}${tafel('übrige', b.ow, b.on, false)}</div>`;
   }
 
+};
+
+// ── Die Familien der Bilder [§C33] ─────────────────────────────────────
+// Was auf dem Bildschirm gleich aussieht, ist eine Familie, und dieselbe
+// Familie steht nie zweimal hintereinander im Feed (`_buildAmbientStories`).
+// Die Liste steht hier, neben den Zeichnern, und nennt auch die alten
+// Formen: gespeicherte Karten zählen mit ihrem `bild.f`. Eine Form, die
+// hier fehlt, ist ihre eigene Familie.
+const FF_FAMILIE = {
+  aufwind:'kurve', wettlauf:'kurve', rivalen:'kurve',
+  erwartung:'bahn', rekordziel:'bahn', ziel:'bahn', chemie:'bahn', knapp:'bahn', rennen:'bahn', stufe:'bahn', rolle:'bahn',
+  hantel:'punkte',
+  marke:'ring', duoring:'ring',
+  reihe:'monate',
+  ligaband:'saeulen', ergebnisse:'saeulen', verteilung:'saeulen', saeulen:'saeulen', duoneu:'saeulen', tempo:'saeulen',
+  serie:'felder', awmonat:'felder', sammlung:'felder', tafel:'felder', duo:'felder', lauf:'felder', vitrine:'felder',
+  ewig:'podest', podest:'podest', seite:'podest', duos:'podest', prestige:'podest',
+  monat:'tabelle', halbzeit:'seiten', vormonat:'plaetze', platz:'plaetze',
+  wende:'saetze', tau:'tau', duell:'tau', perlen:'perlen', treppe:'treppe', tacho:'tacho', anzeige:'anzeige',
+  bogen:'bogen', duonetz:'netz', landkarte:'landkarte', haelfte:'haelfte', court:'court', insleiter:'leiter',
+  zaehler:'zahl', zahl:'zahl', sterne:'zeichen', medaille:'zeichen'
 };
