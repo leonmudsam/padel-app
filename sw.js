@@ -1,4 +1,4 @@
-const SW_FASSUNG = '2026.12.01.ddb5b5b3';
+const SW_FASSUNG = '2026.12.01.49096e5a';
 const SEITE = 'padel-seite-' + SW_FASSUNG;
 const FREMD = 'padel-fremd';
 const FREMDE_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net'];

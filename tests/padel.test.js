@@ -742,6 +742,23 @@ ok(bogen[0].sterne === 3 && bogen[0].zahl === null && bogen.slice(1).every(b => 
   ok(!c.fremd && c.bahn, 'Die Duo-Chemie zeigt nur ihr Duo und die Bahn der Erwartung: ' + JSON.stringify(c));
 }
 
+// Eine einmalige Auszeichnung (300 Siege, die erste Partie …) ist
+// freigeschaltet, nicht „zum ersten Mal" geholt, und hat keine Abstufung:
+// die Siegermaschine kam im Feed „zum ersten Mal" und trug im Prestige
+// „3. + 4. Mal −18 %". Eine Liste für alle (`badgeEinmalig`).
+{
+  let e; try { e = J(`(()=>{const _p=players;players=[{id:'e1',name:'Eins',hidden:false,elo:0}];invalidateCache();
+    try{const liste=_prestigeRegelListe(), zeile=(liste.split('data-id="wins200"')[1]||'').split('</div>')[0];
+      const med=_spMedailleBild({id:'wins200',name:'Siegermaschine',ic:'trophy',klasse:'rare',ids:['e1'],traeger:['e1'],alle:[{pid:'e1',rang:1}]})||'';
+      const abs=_newsAbschlussHtml([{id:'wins200',name:'Siegermaschine',ic:'trophy',klasse:'rare',spieler:[{pid:'e1',mal:1}]}])||'';
+      const ehr=_ehrungBrkSatz([{pid:'e1',id:'wins200',name:'Siegermaschine',bis:1}],'tag')||'';
+      return {fn:typeof badgeEinmalig==='function' && badgeEinmalig('wins200') && !badgeEinmalig('champion'),
+        prestige:/einmalig/.test(zeile) && !/Mal −/.test(zeile), medaille:/freigeschaltet/.test(med) && !/ersten/.test(med),
+        abschluss:/frei/.test(abs) && !/ersten/.test(abs), ehrung:!/ersten Mal/.test(ehr)};}
+    finally{players=_p;invalidateCache();}})()`); } catch(x) { e = {fehler:String(x).slice(0, 80)}; }
+  ok(!!e.fn && !!e.prestige && !!e.medaille && !!e.abschluss && !!e.ehrung,
+    'Einmalige Auszeichnungen heißen freigeschaltet und tragen keine Abstufung: ' + JSON.stringify(e));
+}
 // Der Anschluss läuft asynchron (Speichern); das Ergebnis erst danach.
 Promise.all([ANSCHLUSS, GERAET]).catch(e => ok(false, 'Anschluss abgebrochen: ' + (e && e.message))).then(() => {
   console.log(fails ? `\n${fails} von ${checks} CHECKS FEHLGESCHLAGEN` : `\nALLE ${checks} CHECKS BESTANDEN`);
