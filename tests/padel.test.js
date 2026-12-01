@@ -761,6 +761,17 @@ ok(bogen[0].sterne === 3 && bogen[0].zahl === null && bogen.slice(1).every(b => 
 }
 // Der dritte und vierte Meistertitel zählen 10 % weniger, nicht 5 %.
 ok(J(`_auszeichnungsRegel('champion').abnahme`) === 0.10, 'Meister der Saison: der dritte und vierte Titel zählen 10 % weniger');
+// Die Tagesmuster greifen ab drei Sätzen an einem Tag: ein Spieler kommt
+// meist auf zwei bis drei, und mit fünf gab es den Schwarzen Tag, den
+// Comeback-Tag und den Zusammenbruch fast nie.
+{
+  const t = J(`(()=>{const mk=(i,a,b)=>({id:'t'+i,a1:'p1',a2:'p2',b1:'p3',b2:'p4',a1_side:'reves',a2_side:'drive',b1_side:'reves',b2_side:'drive',
+      ...partieFelder([{a,b,art:'n'}]),created_at:new Date(2026,7,4,18,i*20).toISOString()});
+    const ms=[mk(0,3,6),mk(1,4,6),mk(2,2,6)], bis=new Date(2026,7,6).getTime();
+    return {tag:BG.tag, schwarz:BADGES.find(b=>b.id==='black_day').count('p1',ms,bis)};})()`);
+  ok(t.tag === 3 && t.schwarz === 1, 'Die Tagesmuster greifen ab drei Sätzen: drei verlorene Sätze an einem Tag sind ein Schwarzer Tag: ' + JSON.stringify(t));
+}
+
 // Der Anschluss läuft asynchron (Speichern); das Ergebnis erst danach.
 Promise.all([ANSCHLUSS, GERAET]).catch(e => ok(false, 'Anschluss abgebrochen: ' + (e && e.message))).then(() => {
   console.log(fails ? `\n${fails} von ${checks} CHECKS FEHLGESCHLAGEN` : `\nALLE ${checks} CHECKS BESTANDEN`);

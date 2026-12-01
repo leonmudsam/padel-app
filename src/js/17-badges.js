@@ -42,11 +42,13 @@ const BG = {
   talfahrt: 5,
   krimi: 5, krimiNied: 3, tbSerie: 3, bagelSaison: 5,
   angstgegner: 5, serienbrecher: 5,
-  tag: 5,                       // Sätze an einem Tag für die Tagesmuster
-  // Unschlagbar schon ab drei Sätzen: an einem Tag mit drei langen Sätzen
-  // ohne Satzverlust stand nichts, weil die Schwelle der anderen
-  // Tagesmuster galt. Schwarzer Tag, Comeback-Tag und Zusammenbruch
-  // brauchen einen Verlauf und bleiben bei BG.tag.
+  // Sätze an einem Tag für Schwarzer Tag, Comeback-Tag und Zusammenbruch.
+  // Ein Spieler kommt an einem Tag meist auf zwei bis drei Sätze; mit fünf
+  // griffen die drei Tagesmuster fast nie. Drei Sätze tragen schon einen
+  // Verlauf (Anfang, Mitte, Ende).
+  tag: 3,
+  // Unschlagbar ab drei Sätzen: an einem Tag mit drei langen Sätzen ohne
+  // Satzverlust stand nichts, solange die Tagesmuster fünf verlangten.
   unschlagbar: 3,
   // Saison-Elo für Aufsteiger, Dominator und Dynastie, von der Liga
   // vorgegeben: 150 und 300 für die beiden legendären, die Hälfte davon
