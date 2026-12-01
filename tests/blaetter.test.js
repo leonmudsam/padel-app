@@ -75,6 +75,27 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
     await gruppe('Rekorde', L.ch.map(c => [c, `showChronicle('${c}')`]));
     await gruppe('Monatschroniken', L.di.map(d => [d, `showDisziplin('${d}')`]));
     await gruppe('Auszeichnungen', L.b.map(b => [b, `showBadgePopover('${b}','${L.p[0]}')`]));
+    // Die Detailansicht einer Auszeichnung sagt, was sie zum Prestige des
+    // Spielers beiträgt, und führt zur Laufbahn. Vorher stand dort nur, wie
+    // oft sie kam; wie viel das wiegt, stand drei Blätter tiefer.
+    const bpPrestige = await K(`(async()=>{
+      for(const p of activePlayers()){
+        const q=(prestigeOf(p.id).quellen||[]).find(x=>x.q==='auszeichnung'&&x.p>0);
+        if(!q) continue;
+        closeSheet(true);showBadgePopover(q.id,p.id);
+        const z=document.querySelector('#bp .bp-status-p'), v=Math.round(q.p*10)/10;
+        const soll='+'+(Number.isInteger(v)?String(v):v.toFixed(1)).replace('.',',')+' Prestige';
+        const lb=document.getElementById('bpLaufbahnBtn');
+        const r={zeile:z?z.textContent.trim():null,soll,knopf:!!lb};
+        if(lb){lb.click();await new Promise(f=>setTimeout(f,400));
+          const bg=document.getElementById('sheetBg'),bpBg=document.getElementById('bpBg');
+          r.laufbahn=!!(bg&&bg.classList.contains('show')&&document.querySelector('#sheet .lb-feld'));
+          r.zu=!(bpBg&&bpBg.classList.contains('show'));}
+        closeSheet(true);return JSON.stringify(r);
+      }
+      return 'null';})()`).then(JSON.parse);
+    ok(bpPrestige && bpPrestige.zeile === bpPrestige.soll && bpPrestige.knopf && bpPrestige.laufbahn && bpPrestige.zu,
+      `Die Detailansicht einer Auszeichnung nennt ihren Beitrag zum Prestige und öffnet die Laufbahn ${JSON.stringify(bpPrestige)}`);
     // Saisons so, wie die Testliga sie hat: ohne gespeicherten Titel.
     await gruppe('Saison-Rückblicke', L.s.map(s => [s, `showSeasonRecap(seasons.find(x=>x.id==='${s}')||{id:'${s}'})`]));
     await gruppe('Rückblicke und Übersichten', ['showRangSystem()', 'showLigaChronik()', 'showPositionHistory()',
