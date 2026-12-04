@@ -813,7 +813,10 @@ function _buildStories(){
         id: 'badge_'+ev.playerId+'_'+ev.badge.id+'_'+ev.matchId,
         cat: 'badge',
         ic: ev.badge.ic || 'trophy',
-        title: `${nameOf(ev.playerId)}: ${ev.badge.name}`,
+        // Kein Etikett mit Doppelpunkt: „Leon: Dominator" las sich wie eine
+        // Zelle in einer Tabelle. Dieselbe Form wie die Zeile der kleinen
+        // Marken darunter („Leon holt „Carry" zum 5. Mal").
+        title: `${nameOf(ev.playerId)} holt „${ev.badge.name}“`,
         desc: _bdesc,
         when: ev.when,
         prio: rarPrio,
@@ -1788,7 +1791,8 @@ function _buildStories(){
         stories.push({
           id: 'streak_record_'+rec.streakRec.matchId,
           cat: 'highlight', ic: 'crownFlame',
-          title: `Serien-Rekord: ${nameOf(pid)}`,
+          // „Serien-Rekord: Leon" war ein Etikett; der Satz nennt, wer es tut.
+          title: `${nameOf(pid)} stellt den Serien-Rekord auf`,
           desc: `${rec.streakRec.val} Siege am Stück. Die längste Siegesserie, die die Liga je gesehen hat.`,
           when: new Date(rec.streakRec.when), prio: STORY_PRIO.streak_record,
           dataRef: {type:'streak_record', pid, streak: rec.streakRec.val, matchId: rec.streakRec.matchId}

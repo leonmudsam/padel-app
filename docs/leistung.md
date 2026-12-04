@@ -593,9 +593,32 @@ und traf nie mehr. Der Deckel wächst jetzt mit der Liga (`_monatsDeckel`,
 `docs/laufzeit.md`); dazu kommen Gedächtnisse für `partie`, die Begegnung
 eines Satzes, die Statistik über eine Teilmenge und die Meisterliste.
 
-Offen bleibt das Prestige zu jedem Schnitt: im Browser braucht ein Lauf bei
-11.311 Sätzen 28,8 s, auf dem Telefon rund das Vierfache. Jeder der 24
-Schnitte eines Fensters rechnet die Auszeichnungen aller Spieler über alle
-Sätze bis dahin neu. Der Generator läuft im Worker, die Oberfläche wartet
-nicht auf ihn; spürbar wird es erst nach Jahren. Der Weg ist, das Prestige
-je Tag fortzuschreiben, statt es je Schnitt neu zu rechnen.
+## Zwölfte Runde: was ein neuer Satz nicht ändert
+
+Gemessen im Browser an der großen Liga bis 10.000 Sätze, abgeschlossene
+Monate eingefroren wie in der Datenbank, in ms:
+
+| | vorher | nachher |
+|--|--:|--:|
+| Liga kalt | 1.266 | 951 |
+| Prestige kalt | 1.020 | 680 |
+| Generator nach einem neuen Satz | 18.544 | 5.955 |
+| Generator nach vier weiteren, am nächsten Tag | 16.722 | 7.186 |
+| Generator kalt | 19.574 | 19.419 |
+
+Jeder der rund dreißig Schnitte eines Laufs rechnete Prestige, Rekorde und
+Monatstitel über alle Sätze bis dahin neu, nach jedem Satz wieder, obwohl
+ein Satz am Ende keinen davon ändert. Sie stehen jetzt in einem Gedächtnis,
+dessen Schlüssel der Inhalt bis zum Schnitt ist (`_schnittGedaechtnis`,
+`docs/laufzeit.md`). Dazu filterte `matchesInSeason` je Monat die ganze
+Liga (`_monatsFaecher`), und die Seitenzähler liefen je Spieler durch die
+ganze Liga (`_posPerfAlle`). Dabei fiel auf, dass die Monatstabelle an
+einem Schnitt nach der Elo von heute sortierte; sie liest jetzt den Stand
+am Schnitt.
+
+Offen bleiben der erste Lauf einer Sitzung (der Worker rechnet alle
+Schnitte einmal) und das Prestige von jetzt auf dem Hauptthread: Liga und
+Profil warten nach jedem Satz fast nur darauf, bei 10.000 Sätzen rund
+0,7 s auf dem Rechner. Der Weg dorthin ist, Auszeichnungen und Rekorde je
+Satz fortzuschreiben statt über alle Sätze neu zu zählen; bei 28 Sätzen in
+der Datenbank ist das nicht nötig.

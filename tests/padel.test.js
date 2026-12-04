@@ -912,6 +912,128 @@ const Jt = s => { try { return J(s); } catch(e){ return {fehler:String(e && e.me
   })()`); } catch(e){ r = {fehler:String(e).slice(0, 80)}; }
   ok(!!r && r.nennt && r.punkt, 'Der Jahresrückblick zeigt das Gesicht dessen, den sein Satz nennt, und große Zahlen mit Punkt: ' + JSON.stringify(r));
 }
+// Die Schlagzeilen der Auszeichnung und des Serien-Rekords waren Etiketten
+// mit Doppelpunkt („Clara: Dominator", „Serien-Rekord: Clara"). Über jeden
+// zweiten Spieltag der Testliga, die Uhr jeweils am Ende des Tages: jede
+// ist ein Satz, auch gebündelt.
+{
+  const L = require('./fixture.js').ladeLiga();
+  const gesehen = {}, etikett = [];
+  let fehler = null;
+  K(`window.__alt={m:matches,p:players,s:seasons};players=${JSON.stringify(L.players)};seasons=${JSON.stringify(L.seasons)};0`);
+  const tage = [...new Set(L.matches.map(m => String(m.created_at).slice(0, 10)))].sort().filter((_, i) => i % 2 === 0);
+  for(const t of tage){
+    const bis = new Date(t + 'T23:59:59').getTime();
+    setNow(bis);
+    try {
+      JSON.parse(K(`matches=${JSON.stringify(L.matches.filter(m => new Date(m.created_at).getTime() <= bis))};
+        invalidateCache();_cache._stories=[];(()=>{const r=_buildStories()||[];let f=[];try{f=_consolidateStories(r)||[];}catch(e){}
+        return JSON.stringify(r.concat(f).map(x=>[/^badgegrp_/.test(x.id||'')?'badgegrp':(x.dataRef||{}).type, x.title]));})()`))
+        .forEach(([ty, ti]) => {
+          if(!['badge_unlocked', 'badgegrp', 'streak_record'].includes(ty)) return;
+          gesehen[ty] = (gesehen[ty] || 0) + 1;
+          if(/: /.test(ti || '')) etikett.push(ti);
+        });
+    } catch(e){ fehler = String(e).slice(0, 80); }
+  }
+  K(`matches=__alt.m;players=__alt.p;seasons=__alt.s;invalidateCache();0`);
+  ok(!fehler && gesehen.badge_unlocked > 0 && gesehen.streak_record > 0 && etikett.length === 0,
+     'Auszeichnung und Serien-Rekord sprechen als Satz, nicht als Etikett: '
+     + JSON.stringify({gesehen, etikett:[...new Set(etikett)].slice(0, 4), fehler}));
+}
+// Das Gedächtnis der Schnitte: Prestige, Rekorde und Monatstitel an einem
+// früheren Zeitpunkt überleben einen neuen Satz am Ende. Der Generator
+// rechnete dieselben dreißig Schnitte nach jedem Satz von vorn, bei 10.000
+// Sätzen 12 s. Ein geänderter alter Satz oder ein Karriereende gibt einen
+// neuen Stand, und jeder gemerkte Stand ist der frisch gerechnete — auch
+// mit einem Satz nach dem Schnitt: die Monatstabelle an einem Schnitt
+// sortierte nach der Elo von heute. Dazu die Monate in einem Durchlauf und
+// die Seitenzähler aller Spieler in einem: dieselben Werte wie je Monat und
+// je Spieler.
+{
+  const L = require('./fixture.js').ladeLiga();
+  setNow(new Date(L.matches[L.matches.length - 1].created_at).getTime() + 3600e3);
+  let G; try { G = JSON.parse(K(`JSON.stringify((() => {
+    const _p = players, _m = matches, _s = seasons;
+    try {
+      players = ${JSON.stringify(L.players)}; seasons = ${JSON.stringify(L.seasons)};
+      const alle = ${JSON.stringify(L.matches)}, n = alle.length;
+      // Mit Elo-Deltas wie aus der Datenbank: ohne sie hat die Monatstabelle
+      // keine Reihenfolge, und die Elo von heute fiele nicht auf.
+      matches = alle; invalidateCache();
+      const deltas = new Map(simulateEloWithSliders(alle).history.map(h => [h.matchId, h.deltas]));
+      alle.forEach(m => { m.deltas = deltas.get(m.id) || {}; });
+      const schnitte = [200, 120, 60, 25, 5].map(k => [mts(alle[n - k]), seasonOf(alle[n - k].created_at).id]);
+      const bis = schnitte[2][0];
+      const drei = () => schnitte.flatMap(([b, sid]) => [prestigeTabelle(b), allChronicles(b), seasonTitles(sid, b)]);
+      const json = l => JSON.stringify(l);
+      matches = alle.slice(0, n - 1); invalidateCache(); _schnittGedaechtnis.clear();
+      const a = drei();
+      matches = alle.slice(); invalidateCache();
+      const b = drei();
+      const bleibt = a.every((x, i) => x === b[i]);
+      _schnittGedaechtnis.clear(); invalidateCache();
+      const frisch = json(drei()) === json(a);
+      // Die Monatstitel am Schnitt ohne die Sätze danach und mit ihnen.
+      const [b60, s60] = schnitte[2];
+      matches = alle.slice(0, n - 59); _schnittGedaechtnis.clear(); invalidateCache();
+      const ohne = json(seasonTitles(s60, b60));
+      matches = alle.slice(); _schnittGedaechtnis.clear(); invalidateCache();
+      const leck = ohne !== json(seasonTitles(s60, b60));
+      // Ein alter Satz dreht sein Ergebnis: ein neuer Stand, wieder der frische.
+      matches = alle.map((m, i) => i === 10 ? Object.assign({}, m, {games_a:m.games_b, games_b:m.games_a,
+        sets:(m.sets || []).map(x => [x[1], x[0]]), sets_a:m.sets_b, sets_b:m.sets_a, winner:m.winner === 'A' ? 'B' : 'A'}) : m);
+      invalidateCache();
+      const c = drei(), cj = json(c);
+      _schnittGedaechtnis.clear(); invalidateCache();
+      const edit = c[0] !== a[0] && cj === json(drei());
+      players = players.map((p, i) => i === 0 ? Object.assign({}, p, {retired_at:new Date(bis - 30 * 864e5).toISOString()}) : p);
+      invalidateCache();
+      const ruhe = drei()[0] !== c[0];
+      players = ${JSON.stringify(L.players)}; matches = alle; invalidateCache();
+      const monate = [...new Set(alle.map(m => seasonOf(m.created_at).id))];
+      const faecher = monate.every(id => {
+        const st = seasonStart(id), en = seasonEnd(id);
+        return json(matchesInSeason(id).map(m => m.id)) === json(alle.filter(m => { const d = new Date(m.created_at); return d >= st && d <= en; }).map(m => m.id));
+      });
+      const teil = alle.slice(0, n - 30);
+      const pos = players.every(p => json(posPerfFrom(p.id, teil))
+        === json(posPerfFrom(p.id, teil.filter(m => [m.a1, m.a2, m.b1, m.b2].indexOf(p.id) >= 0))));
+      return {bleibt, frisch, leck, edit, ruhe, faecher, monate:monate.length, pos};
+    } finally { players = _p; matches = _m; seasons = _s; invalidateCache(); }
+  })())`)); } catch(e){ G = {fehler:String(e).slice(0, 100)}; }
+  ok(G.bleibt && G.frisch && G.leck === false, 'Prestige, Rekorde und Monatstitel eines früheren Schnitts überleben einen neuen Satz und sind der frisch gerechnete Stand: ' + JSON.stringify(G));
+  ok(G.edit && G.ruhe, 'Ein geänderter alter Satz und ein Karriereende geben einen neuen Stand, gleich dem frisch gerechneten');
+  ok(G.faecher && G.monate > 1 && G.pos, 'Die Monate in einem Durchlauf und die Seitenzähler aller Spieler in einem rechnen dasselbe wie je Monat und je Spieler');
+}
+// Ein neuer Kalendertag ohne neuen Satz ändert keinen Schnitt: der erste
+// Lauf jedes Spieltags rechnete sonst alle dreißig Schnitte neu. Gemerkt am
+// Abend, am nächsten Tag aus dem Gedächtnis — und gleich dem, was der neue
+// Tag frisch rechnet.
+{
+  const L = require('./fixture.js').ladeLiga();
+  const T = new Date(L.matches[L.matches.length - 1].created_at).getTime() + 3600e3;
+  K(`window.__alt={m:matches,p:players,s:seasons};players=${JSON.stringify(L.players)};seasons=${JSON.stringify(L.seasons)};
+    matches=${JSON.stringify(L.matches)};invalidateCache();
+    const d=new Map(simulateEloWithSliders(matches).history.map(h=>[h.matchId,h.deltas]));
+    matches.forEach(m=>{m.deltas=d.get(m.id)||{};});invalidateCache();0`);
+  const ziehe = frisch => K(`(() => { if(${frisch}) _schnittGedaechtnis.clear(); invalidateCache();
+    const n = matches.length;
+    const l = [200, 60, 5].flatMap(k => { const b = mts(matches[n - k]);
+      return [prestigeTabelle(b), allChronicles(b), seasonTitles(seasonOf(matches[n - k].created_at).id, b)]; });
+    if(${frisch}) window.__tagA = l; else window.__tagB = l;
+    return JSON.stringify(l); })()`);
+  let T1 = null;
+  try {
+    setNow(T); const abend = ziehe(true);
+    setNow(T + 30 * 3600e3); ziehe(false);
+    const gleich = K(`window.__tagA.every((x, i) => x === window.__tagB[i])`);
+    const frisch = ziehe(true);
+    T1 = {gleich, frisch:frisch === abend};
+  } catch(e){ T1 = {fehler:String(e).slice(0, 100)}; }
+  K(`matches=__alt.m;players=__alt.p;seasons=__alt.s;invalidateCache();0`);
+  ok(T1.gleich && T1.frisch, 'Ein neuer Kalendertag ohne neuen Satz ändert keinen gemerkten Schnitt: ' + JSON.stringify(T1));
+}
 Promise.all([ANSCHLUSS, GERAET]).catch(e => ok(false, 'Anschluss abgebrochen: ' + (e && e.message))).then(() => {
   console.log(fails ? `\n${fails} von ${checks} CHECKS FEHLGESCHLAGEN` : `\nALLE ${checks} CHECKS BESTANDEN`);
   process.exit(fails ? 1 : 0);
