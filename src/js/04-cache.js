@@ -215,9 +215,11 @@ function _schnittAbdruck(){
   // Datumsangaben); ob ein Tag zu ist, fragt ein Schnitt nach dem Schnitt
   // und nicht nach der Uhr (`_tagZu(tag, bis)`). Mit dem Kalendertag im
   // Schlüssel rechnete der erste Lauf jedes Spieltags alle Schnitte neu.
-  const umfeld = JSON.stringify([
-    (players || []).map(p => [p.id, p.name, !!p.hidden, p.retired_at || null, p.retired_stand || null]),
-    seasons || [], cfg || null, currentSeason().id]);
+  // Die Spieler gehen ganz ein, nicht als Auswahl von Feldern: wer
+  // `sichtbar` und `ligaAktiv` umgeht, um ein Feld einzeln zu lesen, umgeht
+  // die Regel des Karriereendes [§C40], und ein Feld, das später dazukommt,
+  // fehlte im Schlüssel, ohne dass es jemand merkt.
+  const umfeld = JSON.stringify([players || [], seasons || [], cfg || null, currentSeason().id]);
   let u1 = 0x811c9dc5, u2 = 5381;
   for(let j = 0; j < umfeld.length; j++){
     const c = umfeld.charCodeAt(j);

@@ -7226,7 +7226,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.04.baad965c';
+const BUILD_VERSION='2026.12.04.9103e1ae';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -8206,9 +8206,7 @@ function _schnittAbdruck(){
     }
     abdruck[i] = (h1 >>> 0).toString(36) + '.' + (h2 >>> 0).toString(36);
   }
-  const umfeld = JSON.stringify([
-    (players || []).map(p => [p.id, p.name, !!p.hidden, p.retired_at || null, p.retired_stand || null]),
-    seasons || [], cfg || null, currentSeason().id]);
+  const umfeld = JSON.stringify([players || [], seasons || [], cfg || null, currentSeason().id]);
   let u1 = 0x811c9dc5, u2 = 5381;
   for(let j = 0; j < umfeld.length; j++){
     const c = umfeld.charCodeAt(j);
