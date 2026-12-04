@@ -69,11 +69,25 @@ function playerStats(id, matchSubset){
     // der schreibt, verdürbe sonst den Topf.
     if (allStats[id]) return { ...allStats[id] };
   }
-  const s = _statLeer();
-  let run = 0;
-  ms.forEach(m => { run = _statZaehlen(s, m, id, run); });
-  return _statAbschluss(s, run);
+  // Eine Teilmenge wird je Spieler einmal gezählt: drei Auszeichnungen
+  // (Allrounder, Revés- und Drive-Spezialist) fragen dieselbe, und das
+  // Prestige zu jedem Zeitpunkt des Fensters fragt sie wieder. In einer Liga
+  // mit 5.000 Sätzen waren das 20 Sekunden eines Generatorlaufs. Gemerkt
+  // wird je Feld, Länge und Fassung des Caches (die Elo-Summe liest die
+  // Deltas der Partien, und ein Neurechnen setzt sie neu), zurück geht eine
+  // Kopie wie oben.
+  let slot = _statTeilMemo.get(ms);
+  if(!slot || slot.n !== ms.length || slot.v !== _cache.version){
+    slot = {n:ms.length, v:_cache.version, je:Object.create(null)}; _statTeilMemo.set(ms, slot); }
+  if(!slot.je[id]){
+    const s = _statLeer();
+    let run = 0;
+    ms.forEach(m => { run = _statZaehlen(s, m, id, run); });
+    slot.je[id] = _statAbschluss(s, run);
+  }
+  return { ...slot.je[id] };
 }
+const _statTeilMemo = new WeakMap();
 
 // Alle Spieler auf einmal, in einem Durchlauf über die Matches und gemerkt;
 // playerStats(id) liest daraus, wenn nach allen Matches gefragt wird.

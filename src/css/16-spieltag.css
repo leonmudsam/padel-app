@@ -54,7 +54,7 @@
 .sp-f-sc b{font-family:'Archivo Black',sans-serif;font-weight:400;font-size:24px;line-height:1.1;color:var(--muted);padding:3px 10px;border-radius:9px;
   background:var(--surface);box-shadow:0 0 0 1px var(--line2)}
 .sp-f-sc b em{font-style:normal}.sp-f-sc b em.w{color:var(--acid);text-shadow:0 0 14px rgba(228,242,74,.2)}.sp-f-sc b i{font-style:normal;margin:0 1px}
-.sp-f-sc span{font:600 8.5px 'Sometype Mono',monospace;letter-spacing:.06em;color:var(--muted);white-space:nowrap;
+.sp-f-sc span{font:600 9px 'Sometype Mono',monospace;letter-spacing:.06em;color:var(--muted);white-space:nowrap;
   background:var(--surface2);padding:0 4px;border-radius:4px}
 /* Jede Ecke: Wappen und daneben Seite, Name, Elo. Team A liest nach rechts
    zum Netz, Team B gespiegelt nach links. */
@@ -65,7 +65,7 @@
 .sp-f-txt{display:flex;flex-direction:column;gap:1px;min-width:0}
 .sp-f-sp.bo .sp-f-txt,.sp-f-sp.bu .sp-f-txt{align-items:flex-end}
 .sp-f-sp.ao .sp-f-txt,.sp-f-sp.au .sp-f-txt{align-items:flex-start}
-.sp-f-rolle{font:600 8px 'Sometype Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.sp-f-rolle{font:600 9px 'Sometype Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
 .sp-f-sp .rav{opacity:.5;flex:none}
 .sp-f-sp.w .rav{opacity:1}
 .sp-f-n{font-size:10.5px;font-weight:600;line-height:1.25;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
@@ -78,7 +78,7 @@
 .sp-aufst > div{display:flex;flex-direction:column;gap:2px;min-width:0;opacity:.7}
 .sp-aufst > div.w{opacity:1}
 .sp-aufst > div.re{text-align:right}
-.sp-aufst i{font:600 8px 'Sometype Mono',monospace;font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-right:6px}
+.sp-aufst i{font:600 9px 'Sometype Mono',monospace;font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-right:6px}
 .sp-aufst > div.w b{color:var(--ink)}
 
 /* ── Die Anzeigetafel ── */
@@ -121,7 +121,7 @@
 .sp-vt-s.andere i{background:rgba(182,193,207,.14)}
 .sp-vt-s.andere em{font-style:italic}
 .sp-vt-s.jetzt i{background:var(--acid);box-shadow:0 0 12px rgba(228,242,74,.25)}
-.sp-vt-s em{font:600 8.5px 'Sometype Mono',monospace;font-style:normal;color:var(--faint);line-height:1}
+.sp-vt-s em{font:600 9px 'Sometype Mono',monospace;font-style:normal;color:var(--faint);line-height:1}
 .sp-vt-s.jetzt em{color:var(--acid)}
 .sp-vt-f{font-size:11px;color:var(--muted)}
 .sp-vt-f b{color:var(--ink);font-family:'Sometype Mono',monospace}
@@ -383,7 +383,7 @@
 .sp-rms{display:flex;flex-direction:column;gap:10px}
 .sp-rm{display:grid;grid-template-columns:20px repeat(var(--n),minmax(0,30px));gap:4px;align-items:center}
 .sp-rm .av{--av:20px;width:20px;height:20px;font-size:8px;box-shadow:0 0 0 2px var(--surface);flex:0 0 auto}
-.sp-rm-u{font-size:8.5px;color:var(--faint);text-align:center;line-height:1}
+.sp-rm-u{font-size:9px;color:var(--faint);text-align:center;line-height:1}
 .sp-rm-z{display:flex;align-items:center;justify-content:center;height:20px;border-radius:5px;
   font:700 9px 'Sometype Mono',monospace;color:var(--bg)}
 .sp-rm-z.w{background:var(--acid);opacity:.85}
@@ -432,7 +432,7 @@
 .sp-nz > span.re{text-align:right;align-items:flex-end}
 .sp-nz b{font-weight:600;color:var(--ink2)}
 .sp-nz .w b{color:var(--ink)}
-.sp-nz-gg{font:600 8.5px 'Sometype Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);align-self:center}
+.sp-nz-gg{font:600 9px 'Sometype Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);align-self:center}
 .sp-fk + .sp-lg{padding:0 13px}
 /* Die Namenszeile: Team A links, Team B rechts (`_spTeamZeile`), jede
    Seite mit einer Kante in ihrer Farbe — grün die Sieger, rot die
@@ -469,7 +469,9 @@
 .sp-kl{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;margin-top:8px;border-radius:9px;overflow:hidden}
 .sp-kl span{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px;background:rgba(255,255,255,.035)}
 .sp-kl b{font:400 14px/1.1 'Archivo Black',sans-serif;color:var(--ink);white-space:nowrap}
-.sp-kl small{font:600 8px 'Sometype Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+/* Die Aufschrift bricht am Wortende: in einer Zeile lief „Chance vorher" bei
+   schmaler Karte in „Elo der Sieger" hinein. */
+.sp-kl small{font:600 9px/1.15 'Sometype Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:center}
 
 /* Anzeigetafel: Klappziffern, daneben je Paar das Elo jedes Spielers. */
 .sp-ag{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px}
@@ -479,7 +481,7 @@
 .sp-ag-s.w span.num{color:var(--acid)}
 .sp-ag-s:not(.w) .sp-kp{opacity:.78}
 .sp-ag-m{display:flex;flex-direction:column;align-items:center;gap:6px}
-.sp-ag-c{font:600 8.5px 'Sometype Mono',monospace;letter-spacing:.06em;color:var(--muted);white-space:nowrap}
+.sp-ag-c{font:600 9px 'Sometype Mono',monospace;letter-spacing:.06em;color:var(--muted);white-space:nowrap}
 .sp-ag-z{display:flex;align-items:center;gap:4px;perspective:300px}
 .sp-ag-z > i{width:4px;height:14px;background:radial-gradient(circle,var(--muted) 1.6px,transparent 2.1px) 0 0/4px 7px}
 .sp-ag-k{position:relative;display:inline-grid;place-items:center;min-width:46px;height:52px;padding:0 6px;border-radius:8px;
@@ -511,6 +513,8 @@
   background:linear-gradient(180deg,var(--acid),#6f9a2c);box-shadow:0 0 10px rgba(228,242,74,.25);transform-origin:50% 100%}
 .sp-sm-s.ab i{border-radius:0 0 3px 3px;background:linear-gradient(0deg,var(--red),rgba(240,86,106,.55));box-shadow:none;transform-origin:50% 0}
 .sp-sm-s b{font:600 10px/12px 'Sometype Mono',monospace;color:var(--acid);white-space:nowrap}
+/* Ein langer Wert wird an der Säule kleiner, nicht breiter [§C27]: mit 9 px
+   lag „+12.345" über dem Wert der Nachbarsäule. */
 .sp-sm-s b.z2{font-size:8px}.sp-sm-s b.z3{font-size:6.5px}
 .sp-sm-s.ab b{color:var(--red)}
 /* Auf dem schmalsten Telefon ist der Kopf gut 200 px breit. Stand und
@@ -557,7 +561,7 @@
 .sp-hz-p:not(.w) .av{opacity:.7}
 .sp-hz-m{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 8px 5px;border-radius:11px;
   background:rgba(10,12,11,.7);border:1px solid rgba(247,207,74,.4);box-shadow:0 0 16px rgba(247,207,74,.14)}
-.sp-hz-m small{font:600 8px 'Sometype Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);white-space:nowrap}
+.sp-hz-m small{font:600 9px 'Sometype Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);white-space:nowrap}
 .sp-hz-m .sp-st{font-size:26px}
 .sp-hz-m .sp-st em{color:var(--acid);text-shadow:0 0 16px rgba(228,242,74,.35)}
 .sp-hz-k{position:relative;display:block;height:40px;overflow:hidden}
@@ -646,7 +650,7 @@
 .sp-tk-f.g .av{box-shadow:0 0 0 2px var(--surface2),0 0 0 3.5px var(--acid),0 0 10px rgba(228,242,74,.45)}
 .sp-tk-f.r .av{box-shadow:0 0 0 2px var(--surface2),0 0 0 3px rgba(240,86,106,.7)}
 .sp-tk-f.eins .av{box-shadow:0 0 0 2px var(--surface2),0 0 0 3.5px var(--gold),0 0 12px rgba(247,207,74,.55)}
-.sp-tk-f small{font:600 8.5px 'Sometype Mono',monospace;color:var(--faint)}
+.sp-tk-f small{font:600 9px 'Sometype Mono',monospace;color:var(--faint)}
 .sp-tk-f.g small,.sp-tk-f.eins small{color:var(--ink2)}
 .sp-tk-g{position:absolute;top:1px;width:20px;height:20px;margin-left:-10px;border-radius:50%;border:1.5px dashed rgba(228,242,74,.5);box-sizing:border-box}
 /* Die Medaille (`_spMedailleBild`): die Farben der Klasse am Rahmen, damit
@@ -718,7 +722,7 @@
 .sp-rl-b{position:relative;width:24%;min-width:28px}
 .sp-rl-b i{display:block;height:7px;border-radius:0 4px 4px 0;background:var(--line2)}
 .sp-rl-b u{position:absolute;top:2px;bottom:2px;width:1.5px;background:var(--ink2);transform:translateX(-50%)}
-.sp-rl th{font:600 8px 'Sometype Mono',monospace;color:var(--faint);text-align:right;padding:0 3px 3px;white-space:nowrap}
+.sp-rl th{font:600 9px 'Sometype Mono',monospace;color:var(--faint);text-align:right;padding:0 3px 3px;white-space:nowrap}
 .sp-rl td.num{text-align:right;font:600 10px 'Sometype Mono',monospace;color:var(--ink2);white-space:nowrap}
 .sp-rl td.sp-rl-a{color:var(--faint)}
 .sp-rl tr.an td{color:var(--ink)}
@@ -768,7 +772,7 @@
 .sp-ta-n line{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
 .sp-ta-n circle{fill:var(--ink)}
 .sp-ta-u > b{margin-top:-2px;font-size:16px;color:var(--ink)}
-.sp-ta-u > span{font:600 8px 'Sometype Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.sp-ta-u > span{font:600 9px 'Sometype Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
 .sp-ta-r{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}
 .sp-ta-r .sp-st{font-size:26px}
 .sp-ta-r > em{font-style:normal;font-size:11px;color:var(--ink2)}
@@ -786,7 +790,7 @@
 .sp-sd-t > em{font-style:normal;font-size:12px;font-weight:600;color:var(--ink)}
 .sp-sd-t > span{font-size:10px;line-height:1.35;color:var(--muted)}
 .sp-sd-t b{color:var(--ink2);font-weight:600}
-.sp-sd-a{display:flex;justify-content:space-between;gap:6px;font:600 8px 'Sometype Mono',monospace;letter-spacing:.06em;color:var(--faint)}
+.sp-sd-a{display:flex;justify-content:space-between;gap:6px;font:600 9px 'Sometype Mono',monospace;letter-spacing:.06em;color:var(--faint)}
 
 /* Der Elo-Transfer: Punkte fließen von den Verlierern zu den Siegern. */
 .sp-et{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px}
@@ -799,7 +803,7 @@
   border-radius:9px;background:linear-gradient(90deg,rgba(240,86,106,.07),transparent 40%,transparent 60%,rgba(228,242,74,.09))}
 .sp-et-m > i{position:absolute;left:0;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:var(--acid);opacity:0}
 .sp-et-m > b{position:relative;font-family:'Archivo Black',sans-serif;font-weight:400;font-size:26px;line-height:1;color:var(--acid)}
-.sp-et-m > span{position:relative;font:600 8px 'Sometype Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.sp-et-m > span{position:relative;font:600 9px 'Sometype Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .sp-et-m .sp-st{position:relative;font-size:18px;margin-top:3px}
 
 /* Eingespielt: jede gemeinsame Partie ein Stück im Ring. */
@@ -811,7 +815,7 @@
 .sp-ch-r circle.jetzt{stroke-width:9}
 .sp-ch-r > span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .sp-ch-r > span b{font-family:'Archivo Black',sans-serif;font-weight:400;font-size:22px;line-height:1;color:var(--ink)}
-.sp-ch-r > span i{font:600 8px 'Sometype Mono',monospace;font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.sp-ch-r > span i{font:600 9px 'Sometype Mono',monospace;font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .sp-ch-u{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 10px;margin-top:6px;font-size:10.5px;color:var(--muted)}
 .sp-ch-u b{color:var(--ink2);font-weight:600}
 
@@ -819,14 +823,14 @@
 .sp-gg{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px}
 .sp-gg-p{opacity:.55}.sp-gg-p.w{opacity:1}
 .sp-gg-m{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;min-width:0}
-.sp-gg-m > em{font:600 8.5px 'Sometype Mono',monospace;font-style:normal;letter-spacing:.16em;text-transform:uppercase;color:var(--bronze)}
+.sp-gg-m > em{font:600 9px 'Sometype Mono',monospace;font-style:normal;letter-spacing:.16em;text-transform:uppercase;color:var(--bronze)}
 .sp-gg-b{font-family:'Archivo Black',sans-serif;font-size:20px;line-height:1;color:var(--faint)}
 .sp-gg-b b{font-weight:400;color:var(--ink)}
 .sp-gg-r{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;max-width:100%}
 .sp-gg-r i{width:7px;height:12px;border-radius:2px;background:rgba(240,86,106,.55)}
 .sp-gg-r i.w{background:rgba(228,242,74,.65)}
 .sp-gg-r i.jetzt{background:var(--acid);box-shadow:0 0 0 1.5px var(--surface2),0 0 0 2.5px var(--acid)}
-.sp-gg-h{display:flex;align-items:baseline;gap:5px;font:600 8.5px 'Sometype Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.sp-gg-h{display:flex;align-items:baseline;gap:5px;font:600 9px 'Sometype Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
 .sp-gg-h .sp-st{font-size:18px}
 
 /* Die Revanche: der Stand von damals, der Pfeil, der von heute. */
@@ -834,7 +838,7 @@
 .sp-rv-c.re{opacity:.55}
 .sp-rv-m{display:grid;grid-template-columns:auto minmax(30px,1fr) auto;align-items:center;gap:2px}
 .sp-rv-t{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 8px;border-radius:9px;background:var(--surface);box-shadow:0 0 0 1px var(--line2)}
-.sp-rv-t > i{font:600 8px 'Sometype Mono',monospace;font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.sp-rv-t > i{font:600 9px 'Sometype Mono',monospace;font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
 .sp-rv-t.alt > b{font-family:'Archivo Black',sans-serif;font-weight:400;font-size:15px;color:var(--red);opacity:.85}
 .sp-rv-t.neu{box-shadow:0 0 0 1px rgba(228,242,74,.5)}
 .sp-rv-t.neu .sp-st{font-size:20px}
@@ -842,7 +846,7 @@
 .sp-rv-p{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}
 .sp-rv-p svg{width:100%;max-width:60px;overflow:visible}
 .sp-rv-p path{fill:none;stroke:var(--acid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.sp-rv-p > i{font:600 8px 'Sometype Mono',monospace;font-style:normal;color:var(--muted);text-align:center;line-height:1.3}
+.sp-rv-p > i{font:600 9px 'Sometype Mono',monospace;font-style:normal;color:var(--muted);text-align:center;line-height:1.3}
 
 /* Gipfeltreffen: die vier in Tabellenreihenfolge, Sieger hell. */
 .sp-gp{display:flex;flex-direction:column;gap:3px}
@@ -853,7 +857,7 @@
 .sp-gp-z > em{font:700 10px 'Sometype Mono',monospace;font-style:normal;color:var(--faint)}
 .sp-gp-z > em.g{color:var(--acid)}.sp-gp-z > em.r{color:var(--red)}
 .sp-gp-f{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:5px}
-.sp-gp-f > span{font:600 8.5px 'Sometype Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.sp-gp-f > span{font:600 9px 'Sometype Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
 
 /* Zurück am Tisch: die Tage der Pause, am Ende diese Partie. */
 .sp-zu{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
@@ -876,7 +880,7 @@
 .sp-gf-s > b{font:700 9px 'Sometype Mono',monospace;color:var(--ink2)}
 .sp-gf-s > i{display:block;width:16px;border-radius:4px 4px 1px 1px;background:var(--silber);opacity:.7;transform-origin:bottom}
 .sp-gf-t.w .sp-gf-s > i{background:var(--acid);opacity:1}
-.sp-gf-t > small{font:600 8px 'Sometype Mono',monospace;color:var(--faint);text-align:center;border-top:1px solid var(--line2);padding-top:2px;width:100%}
+.sp-gf-t > small{font:600 9px 'Sometype Mono',monospace;color:var(--faint);text-align:center;border-top:1px solid var(--line2);padding-top:2px;width:100%}
 /* „176 Elo dazwischen" ist breiter als zwei Säulen bei 360 px und wurde am
    Rand der Bühne abgeschnitten („dazwischer"): es bricht um, auch gegen das
    `nowrap` jeder Zahl im Blatt. */
@@ -891,7 +895,7 @@
 .sp-tr-r circle.jetzt{stroke-width:9}
 .sp-tr-r > span{position:absolute;inset:0;display:grid;place-items:center}
 .sp-tr-t{display:flex;flex-direction:column;gap:3px;min-width:0}
-.sp-tr-t > em{font:600 8.5px 'Sometype Mono',monospace;font-style:normal;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+.sp-tr-t > em{font:600 9px 'Sometype Mono',monospace;font-style:normal;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
 .sp-tr-z{font-size:12px;color:var(--muted)}
 .sp-tr-z b{font-family:'Archivo Black',sans-serif;font-weight:400;font-size:26px;color:var(--acid);margin-right:3px}
 .sp-tr-j{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:10.5px;color:var(--muted)}
@@ -905,7 +909,10 @@
 .sp-zw-w > b{font-family:'Archivo Black',sans-serif;font-weight:400;font-size:22px;color:var(--ink2);line-height:1}
 .sp-zw-r{position:relative;display:block;width:24px;height:36px;overflow:hidden;border-radius:6px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line2)}
 .sp-zw-r > b,.sp-zw-r::before{display:block;line-height:36px;text-align:center;font-family:'Archivo Black',sans-serif;font-weight:400;font-size:22px;color:var(--ink)}
-.sp-zw-u{font:600 8.5px 'Sometype Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.sp-zw-w.lang{gap:2px}
+.sp-zw-w.lang .sp-zw-r{width:19px}
+.sp-zw-w.lang .sp-zw-r > b,.sp-zw-w.lang .sp-zw-r::before,.sp-zw-w.lang > b{font-size:18px}
+.sp-zw-u{font:600 9px 'Sometype Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .sp-zw-s{display:flex;flex-direction:column;align-items:center;padding:6px 8px;border-radius:9px;background:var(--surface);box-shadow:0 0 0 1px var(--line2)}
 
 /* Das Tauziehen: ein Seil, der Knoten trägt den Stand und steht so weit auf
@@ -935,10 +942,10 @@
 .sp-mz-i{fill:none;stroke:rgba(0,0,0,.28);stroke-width:1;stroke-dasharray:1.5 2.5}
 .sp-mz-z{font:700 11px 'Sometype Mono',monospace;color:var(--faint);white-space:nowrap}
 .sp-mz-z b{color:var(--acid)}
-.sp-mz-m > small{font:600 8px 'Sometype Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+.sp-mz-m > small{font:600 9px 'Sometype Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
 .sp-mz-h .sp-st{font-size:26px}
 .sp-mz-t,.sp-ws-t,.sp-uh-t,.sp-uo-t{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}
-.sp-mz-t > em,.sp-ws-t > em,.sp-uh-t > em,.sp-uo-t > em,.sp-ds-m > em{font:600 8.5px 'Sometype Mono',monospace;font-style:normal;
+.sp-mz-t > em,.sp-ws-t > em,.sp-uh-t > em,.sp-uo-t > em,.sp-ds-m > em{font:600 9px 'Sometype Mono',monospace;font-style:normal;
   letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 .sp-mz-h,.sp-uh-e{display:flex;align-items:center;gap:8px}
 .sp-mz-u,.sp-ws-u,.sp-uh-u,.sp-uo-u,.sp-ds-u{font:600 9px 'Sometype Mono',monospace;color:var(--muted)}
@@ -975,7 +982,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 .sp-uo-g text{font:700 8px 'Sometype Mono',monospace}
 .sp-uo-g text.w{fill:var(--ink)}.sp-uo-g text.l{fill:var(--muted)}
 .sp-uo-a{display:flex;justify-content:space-between;max-width:150px;padding:2px 14px 0;
-  font:600 8px 'Sometype Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+  font:600 9px 'Sometype Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
 .sp-uo-p{display:flex;align-items:center;gap:6px}
 .sp-uo-p i{font:600 9px 'Sometype Mono',monospace;font-style:normal;color:var(--muted)}
 /* Die Kante als Rand wie in der Namenszeile (`.sp-nz`): als Schatten zog
@@ -1001,7 +1008,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 .sp-ho-l{fill:none;stroke:rgba(194,201,208,.6);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
 .sp-ho-p{fill:var(--acid);stroke:var(--surface2);stroke-width:1.5}
 .sp-ho-t{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
-.sp-ho-t > em{font:600 8.5px 'Sometype Mono',monospace;font-style:normal;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.sp-ho-t > em{font:600 9px 'Sometype Mono',monospace;font-style:normal;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 .sp-ho-z{display:flex;align-items:center;gap:6px;font:600 10px 'Sometype Mono',monospace;color:var(--muted)}
 .sp-ho-z b{font-family:'Archivo Black',sans-serif;font-weight:400;font-size:20px;color:var(--acid)}
 .sp-ho-u{font:600 9px 'Sometype Mono',monospace;color:var(--muted);max-width:150px}
@@ -1055,19 +1062,19 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 .nd-tl{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
 .nd-tl-z{display:flex;flex-direction:column;align-items:center;padding:4px 5px;border-radius:7px;background:var(--surface2);min-width:40px}
 .nd-tl-z b{font-size:11px;color:var(--ink2)}
-.nd-tl-z small{font-size:8.5px;color:var(--muted)}
+.nd-tl-z small{font-size:9px;color:var(--muted)}
 .nd-tl-z.dies{box-shadow:inset 0 0 0 1.5px var(--story,var(--acid))}
 .nd-tl-z.dies b{color:var(--ink)}
 .nd-vt{display:flex;align-items:flex-end;gap:4px;height:84px}
 .nd-vt span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px;min-width:0}
 .nd-vt i{display:block;width:100%;border-radius:3px 3px 1px 1px;background:rgba(194,201,208,.3)}
 .nd-vt span.dies i{background:var(--story,var(--acid));box-shadow:0 0 12px -2px rgba(var(--story-rgb,228,242,74),.7)}
-.nd-vt b{font-size:8.5px;color:var(--muted)}
+.nd-vt b{font-size:9px;color:var(--muted)}
 .nd-vt em{font-style:normal;font-size:9px;font-weight:700;color:var(--ink)}
 .nd-vt span.dies b{color:var(--ink)}
 .nd-vt span.andere i{background:rgba(194,201,208,.14)}
 .nd-vt span.andere b{font-style:italic}
-.nd-vt-l{display:flex;justify-content:space-between;margin:3px 0 6px;font:600 8px 'Sometype Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.nd-vt-l{display:flex;justify-content:space-between;margin:3px 0 6px;font:600 9px 'Sometype Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 @media (prefers-reduced-motion:no-preference){
   .nd-buehne{animation:spBuehne .45s cubic-bezier(.2,.9,.3,1) both}
   .nd-dd-z,.nd-tl-z,.nd-vt span{animation:spDa .35s ease-out both;animation-delay:calc(.15s + var(--k,0) * 40ms)}
@@ -1107,7 +1114,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 .nd-zg-n{display:flex;align-items:center;gap:6px;font-size:12px;min-width:0}
 .nd-zg-n b{font-weight:600;color:var(--ink);overflow-wrap:anywhere}
 .nd-zg-r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 6px;align-items:center}
-.nd-zg-r span:first-child{font:600 8.5px 'Sometype Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.nd-zg-r span:first-child{font:600 9px 'Sometype Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .nd-zg-b{grid-column:1 / -1;grid-row:2;height:7px;border-radius:4px;background:var(--surface2);overflow:hidden}
 .nd-zg-b i{display:block;height:100%;border-radius:4px;background:rgba(194,201,208,.55)}
 .nd-zg-b i.g{background:var(--acid)}.nd-zg-b i.r{background:var(--red)}
@@ -1119,7 +1126,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
    zweites Mal. */
 .nd-sr .nf-ser > span{display:none}
 .nd-pz-t{display:flex;flex-direction:column;line-height:1.2}
-.nd-pz-t small{font-size:8.5px;color:var(--ink2)}
+.nd-pz-t small{font-size:9px;color:var(--ink2)}
 
 /* ── Das Blatt einer Rivalität ─────────────────────────────────────── */
 .nd-rv{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px}
@@ -1137,7 +1144,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 .nd-li polyline{fill:none;stroke:var(--story,var(--acid));stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .nd-li circle{fill:var(--story,var(--acid))}
 .nd-li-0{stroke:var(--line2);stroke-dasharray:3 3}
-.nd-li-o,.nd-li-u{position:absolute;left:8px;font:600 8.5px 'Sometype Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.nd-li-o,.nd-li-u{position:absolute;left:8px;font:600 9px 'Sometype Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .nd-li-o{top:4px}.nd-li-u{bottom:4px}
 .nd-lf.gross{gap:4px;margin-bottom:6px}
 .nd-lf.gross i{width:13px;height:20px;border-radius:3.5px}
@@ -1164,7 +1171,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 /* Vorher und jetzt brechen um: jeder Halter steht da, auch acht. */
 .nd-rk-alt,.nd-rk-neu{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px;position:relative;padding-bottom:13px}
 .nd-rk-alt > span{opacity:.45;filter:none}
-.nd-rk-alt small,.nd-rk-neu small{position:absolute;left:0;right:0;bottom:0;font:600 8.5px 'Sometype Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.nd-rk-alt small,.nd-rk-neu small{position:absolute;left:0;right:0;bottom:0;font:600 9px 'Sometype Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .nd-rk-pf{width:34px;height:14px;flex:0 0 auto;margin-bottom:13px}
 .nd-rk-pf path{fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .nd-rk.metall .nd-rk-pf path{stroke:var(--ink2)}
@@ -1178,7 +1185,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 .nd-rk-c{margin:0 0 6px}
 .nd-rk-ic{display:block;margin-bottom:2px}
 .nd-rk-m{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
-.nd-rk-m span{font:600 8.5px 'Sometype Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
+.nd-rk-m span{font:600 9px 'Sometype Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
   padding:3px 7px;border-radius:99px;box-shadow:inset 0 0 0 1px var(--line2)}
 /* Tafel und Profil einer Monatschronik: Gesicht, Name, Ebenen, Wert. */
 .nd-ce{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:9px;padding:8px 10px;margin-bottom:5px;
@@ -1371,7 +1378,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
    Richtung, die Lage groß. Neben den Zeichen blieben für „Volutenkranz I"
    94 px, und der Name lief aus der Karte. */
 .ni-t{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
-.ni-t em{font:600 8.5px 'Sometype Mono',monospace;letter-spacing:.12em;text-transform:uppercase;font-style:normal;
+.ni-t em{font:600 9px 'Sometype Mono',monospace;letter-spacing:.12em;text-transform:uppercase;font-style:normal;
   color:var(--purple);padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--purple) 14%,transparent);
   box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--purple) 34%,transparent)}
 .ni-ab .ni-t em{color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent);
@@ -1474,7 +1481,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 .nd-is-w{display:flex;align-items:center;justify-content:center;gap:8px}
 .nd-is-alt{display:flex;flex-direction:column;align-items:center;gap:2px;width:56px;opacity:.55}
 .nd-is-alt svg{width:56px;height:56px;display:block}
-.nd-is-alt small{font:600 8px 'Sometype Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.nd-is-alt small{font:600 9px 'Sometype Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .nd-is-neu{position:relative;width:150px;height:150px;cursor:pointer}
 .nd-is-z svg{width:150px;height:150px;display:block}
 .nd-is-av{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
@@ -1482,7 +1489,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 .nd-is-n{font-size:18px;font-weight:700;color:var(--ink)}
 .nd-is-p{font-size:12px;color:var(--muted)}
 .nd-is-p b{color:var(--ink);font-size:13px}
-.nd-is-wd{font:600 8.5px 'Sometype Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
+.nd-is-wd{font:600 9px 'Sometype Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
   padding:3px 8px;border-radius:99px;box-shadow:inset 0 0 0 1px var(--line2)}
 /* Mehrere Bewegungen eines Tages stehen nebeneinander, jede mit Zeichen,
    Gesicht und Lage; bei 360 px passen drei in eine Reihe, mehr brechen um. */
@@ -1493,7 +1500,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 .nd-is-viele .nd-is-av .av{--av:30px;width:30px;height:30px;font-size:11px}
 .nd-is-sp b{font-size:13px;font-weight:700;color:var(--ink);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nd-is-sp small{font-size:11px;color:var(--ink2);line-height:1.2}
-.nd-is-sp em{font:600 8px 'Sometype Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--purple);font-style:normal}
+.nd-is-sp em{font:600 9px 'Sometype Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--purple);font-style:normal}
 .nd-is-sp.ab em{color:var(--red)}
 .nd-is-q{margin-bottom:8px}
 .nd-is-qb{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--surface2);gap:2px}
@@ -1545,7 +1552,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 .nd-es-ring circle{fill:none;stroke-width:7}
 .nd-es-ring .g{stroke:var(--surface2)}.nd-es-ring .f{stroke:var(--story,var(--ink2));stroke-linecap:round}
 .nd-es-ring b{position:relative;font-family:'Archivo Black',sans-serif;font-weight:400;font-size:28px;line-height:1;color:var(--ink)}
-.nd-es-ring span{position:absolute;bottom:20px;font:600 8.5px 'Sometype Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.nd-es-ring span{position:absolute;bottom:20px;font:600 9px 'Sometype Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .nd-es-r2{display:flex;flex-direction:column;gap:6px;min-width:0}
 .nd-es-z{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:6px;align-items:center;cursor:pointer}
 .nd-es-r{font-size:11px;color:var(--muted)}
@@ -1561,7 +1568,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 .nd-wo-z .sp-chips .av{--av:26px;width:26px;height:26px;font-size:9.5px;box-shadow:0 0 0 2px var(--surface)}
 .nd-wo-t{display:flex;flex-direction:column;min-width:0}
 .nd-wo-t b{font-size:12.5px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
-.nd-wo-t small{font:600 8.5px 'Sometype Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:2px}
+.nd-wo-t small{font:600 9px 'Sometype Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:2px}
 .nd-wo-w{font-size:13px;color:var(--ink)}
 .nd-wo-z.gold{box-shadow:inset 0 0 0 1px rgba(247,207,74,.4)}
 .nd-wo-z.gold .nd-wo-w,.nd-wo-z.gold .nd-wo-t b{color:var(--gold)}
@@ -1952,9 +1959,34 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff-lb-c small{position:absolute;top:100%;margin-top:2px;font-size:9px;line-height:1}
   .ff-lb-c.hl small{color:var(--ink)}
   .ff.gross .ff-lb{height:84px}
+  /* Die Leiste der Liga-Marken: gleich weite Punkte, darüber die Marke,
+     darunter Monat und Jahr, auf der Linie die Dauer bis zur nächsten. */
+  .ff-ll{position:relative;display:grid;grid-template-columns:repeat(var(--n,1),minmax(0,1fr));padding:2px 0 15px}
+  /* Die Linie läuft durch die Mitte der Punkte (28 px: 2 Rand, 15 Marke,
+     5 Abstand, halber Punkt); die letzte Strecke zu einer offenen Marke ist
+     gestrichelt. */
+  .ff-ll::before{content:"";position:absolute;left:calc(50% / var(--n,1));right:calc(50% / var(--n,1));top:27px;height:2px;
+    border-radius:1px;background:rgba(var(--story-rgb),.3)}
+  .ff-ll.auf::before{background:linear-gradient(90deg,rgba(var(--story-rgb),.3) calc(100% - 100% / (var(--n,2) - 1)),transparent 0),
+    repeating-linear-gradient(90deg,rgba(var(--story-rgb),.4) 0 4px,transparent 4px 8px)}
+  .ff-ll.eins::before{display:none}
+  .ff-ll-n{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+  .ff-ll-n b{height:15px;font:600 11px/15px 'Sometype Mono',monospace;color:var(--ink2);white-space:nowrap}
+  .ff-ll-n i{position:relative;z-index:1;width:12px;height:12px;border-radius:50%;background:rgb(var(--story-rgb));opacity:.55}
+  .ff-ll-n small{font:9px/1.2 'Sometype Mono',monospace;color:var(--muted);white-space:nowrap}
+  .ff-ll-n.neu i{width:16px;height:16px;margin:-2px 0;opacity:1;box-shadow:0 0 10px rgba(var(--story-rgb),.55)}
+  .ff-ll-n.neu small,.ff-ll-n.offen b{color:var(--ink)}
+  .ff-ll-n.offen i{opacity:1;background:var(--bg);box-shadow:inset 0 0 0 2px rgb(var(--story-rgb))}
+  /* Die Dauer zwischen zwei Marken steht in einer eigenen Zeile unter den
+     Monaten, mittig zwischen ihnen. Auf der Linie lag sie mit eigenem
+     Grund, und der stand auf dem durchscheinenden Grund der Karte als
+     dunkler Fleck; ohne Grund lief die Linie durch die Schrift. */
+  .ff-ll > em{position:absolute;bottom:0;transform:translateX(-50%);font:9px/12px 'Sometype Mono',monospace;font-style:normal;
+    color:var(--muted);white-space:nowrap}
+  .ff.gross .ff-ll-n b{font-size:13px}
 
   @media (prefers-reduced-motion:no-preference){
-    .ff-ht-p,.ff-ht-b,.ff-rh-c,.ff-lb-c{animation:ffAuf .45s ease both;animation-delay:calc(var(--k,0) * 45ms)}
+    .ff-ht-p,.ff-ht-b,.ff-rh-c,.ff-lb-c,.ff-ll-n{animation:ffAuf .45s ease both;animation-delay:calc(var(--k,0) * 45ms)}
     .ff-rh-c{animation-delay:calc(var(--k,0) * 30ms)}
   }
   .ff-zw-m small b{color:var(--ink);font-weight:600}
@@ -2111,7 +2143,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff-dr-r svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
   .ff-dr-v{fill:none;stroke:rgb(var(--story-rgb));stroke-width:5;stroke-linecap:round;filter:none}
   .ff-dr-t{stroke:var(--ink2);stroke-width:1.6;opacity:.8}
-  .ff-dr-tn{font-family:'Sometype Mono',monospace;font-size:9px;fill:var(--muted);text-anchor:middle}
+  .ff-dr-z{margin-top:4px;font-size:10px;color:var(--muted)}
   .ff-dr-r .ff-duo-k .av{--av:22px}
   .ff.gross .ff-dr-r .ff-duo-k .av{--av:28px}
   .ff-dr-m{display:flex;flex-direction:column;gap:2px;min-width:0}

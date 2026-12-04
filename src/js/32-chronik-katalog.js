@@ -2438,13 +2438,15 @@ const DISZIPLINEN = [
       klasse:'selten', aus:1.4, streu:0.103, mitte:0.341, n0:14, echt:0,
       wie:'Fünf Teilquoten desselben Monats; gewertet wird die schwächste. Es zählt, dass es nirgends einen Einbruch gibt.',
       stichprobe:p => Math.min(p.drvG, p.revG, _stNachPleite(p).length, p.partien.filter(_stEng).length),
-      cond:`In allen fünf Lagen mindestens 50 %: vorne, hinten, gegen die Stärkeren, in knappen Sätzen und nach einer Niederlage, ab ${ST_TEIL} Sätzen je Lage`,
+      cond:`In allen fünf Lagen mindestens 50 %: auf Drive, auf Revés, gegen die Stärkeren, in knappen Sätzen und nach einer Niederlage, ab ${ST_TEIL} Sätzen je Lage`,
       ...(_stWertung(
         (p,c)=>_stLagen(p,c)!=null,
         (p,c)=>{const q=_stLagen(p,c);return q?Math.min(...Object.values(q)):null;},
         0.5,
+        // Die Seiten heißen Drive und Revés: „vorne 60 %, hinten 55 %" war das
+        // Wort des Tischkickers und stand so im Blatt der Tafel.
         (p,v,c)=>{const q=_stLagen(p,c);
-      return `vorne ${pct(q.vorne)} %, hinten ${pct(q.hinten)} %, gegen oben ${pct(q.oben)} %, `
+      return `Drive ${pct(q.vorne)} %, Revés ${pct(q.hinten)} %, gegen oben ${pct(q.oben)} %, `
       +`eng ${pct(q.eng)} %, nach Pleite ${pct(q.antwort)} %`;}))}},
 
   {id:'schwachewoche', name:'Ohne schwache Woche', short:'Durchweg', ic:'weekly', tone:'blue', art:'leistung',
@@ -2525,7 +2527,7 @@ const DISZIPLINEN = [
       const k=Math.min(a.length,d.length), dm=Math.max(Math.abs(qa-q),Math.abs(qd-q));
       // Wie beim Erwartungstreuen steht nur der gewertete Abstand vorn.
       return (k !== 15 ? 'auf 15 Sätze ' : '')
-        + `${komma(dm*Math.sqrt(k/15),1)} %-Punkte neben ${komma(q,1)} % · ${komma(qa,1)} % vorne, ${komma(qd,1)} % hinten`;}))}},
+        + `${komma(dm*Math.sqrt(k/15),1)} %-Punkte neben ${komma(q,1)} % · ${komma(qa,1)} % auf Drive, ${komma(qd,1)} % auf Revés`;}))}},
 
   // ── Zweite Runde: neun Chroniken mehr [§C39] ─────────────────────
   // Alle an den echten Partien kalibriert. Was hier nicht steht, hat eine

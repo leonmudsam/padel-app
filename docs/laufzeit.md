@@ -245,6 +245,16 @@ die Deckel und misst, dass ein Eintrag zu viel einen Eintrag kostet —
 Stichproben genügen dafür nicht, weil ein neuer Topf gerade
 der ist, an den niemand denkt.
 
+Ein Topf mit einem Eintrag je Monat (`_seasonTitles`, `_seasonTeam`,
+`_mseason`, `_mperiod`) hat keinen festen Deckel, sondern
+`_monatsDeckel()` = 60 plus die Zahl der vergangenen Monate. Mit festem
+Deckel 60 bzw. 40 lief jede Laufbahn ab dem 61. Monat der Reihe nach durch
+einen Topf, der den nächsten Eintrag gerade verdrängt hatte: kein Treffer
+mehr, und in einer Liga von sechs Jahren rechnete jeder Schnitt jeden Monat
+für jeden Spieler neu. `tests/padel` sieht nach, dass die Chronik nach 80
+Monaten beim zweiten Lesen nichts neu rechnet. Die Meisterliste
+(`_cache._meisterListe`, `_cache._meisterListeKey`) hängt an der Version.
+
 **Ein Zeitschnitt, der nichts abschneidet, ist kein Zeitschnitt**
 (`_schnitt`, `_schnittSaison`). Der Feed vergleicht „vor dem letzten
 Spieltag" mit „heute" und schrieb „heute" als den Zeitstempel der letzten
@@ -293,7 +303,11 @@ alte Filter. Wer in welchem Monat gespielt hat, steht je Liste einmal in
 `mts`, die Partien je Kalendertag stehen in `_tagMsIndex` (`WeakMap` an
 `matches`; die Konsolidierung des Feeds fragte für jede Story einmal durch
 die ganze Liga), und die Badge-Vergabe sucht ein Badge in einer Map statt
-in `BADGES`.
+in `BADGES`. Was eine Partie aus einer Zeile liest (`partie`, `_partieMemo`),
+vergleicht die Felder der Zeile, nicht ihr JSON; die Begegnung eines Satzes
+(`_begVonMemo`) und die Statistik eines Spielers über eine Teilmenge
+(`_statTeilMemo`, Schlüssel Teilmenge, Länge und `_cache.version`) stehen
+in einer `WeakMap` an ihrer Liste.
 
 **Der Verlauf eines Rekords** (`_rekVerlauf`, Schlüssel Rekord, Partienzahl
 und Version, Deckel 16) wird nach dem Öffnen des Blatts gerechnet, ein

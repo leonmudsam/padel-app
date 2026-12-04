@@ -78,17 +78,43 @@ function _ladderCrossing(before, after, min){
   return hit;
 }
 
-// Eine runde Zahl: die Leiter ab `min` (10, 25, 50, 100, 250 …) und jede
-// fünfzigste ab 50. Die 150. und 450. Partie zählte vorher nur das Zählwerk
-// eines Fußes, ohne eigene Meldung.
 // Der Abstand an der Spitze in Worten. Gerundet auf ganze Elo liegen zwei
 // oft gleich: am ersten Spieltag stand „Niggo steht mit 59 Elo oben, 0 vor
 // Domi" — ein Vorsprung, den es nicht gibt.
 function _vorText(abstand, name){
   return abstand > 0 ? `${abstand} vor ${name}` : `gleichauf mit ${name}`;
 }
+// Eine runde Zahl: die Leiter ab `min` (10, 25, 50, 100, 250 …) und dazwischen
+// die Schritte von `_markeSchritt`. Die 150. und 450. Partie zählte vorher
+// nur das Zählwerk eines Fußes, ohne eigene Meldung.
+// Zwischen den Stufen der Leiter zählt jede halbe Größenordnung, aber nie
+// enger als `min`: bis 999 jede fünfzigste, bis 9.999 jede fünfhundertste,
+// darüber jede fünftausendste. Mit „jede fünfzigste" ohne Ende stand in einer
+// Liga von sechs Jahren das 3.650. Spiel eines Spielers im Feed, alle sechs
+// Wochen eine Meldung, die niemand mehr feiert; die Leiter allein schwiege
+// dagegen zwischen 10.000 und 25.000 Games jahrelang.
+function _markeSchritt(n, min){
+  return Math.max(min, Math.pow(10, Math.floor(Math.log10(Math.max(1, n)))) / 2);
+}
 function _rundeMarke(n, min){
-  return n >= min && (n % 50 === 0 || _ladderCrossing(n - 1, n, min) === n);
+  return n >= min && (n % _markeSchritt(n, min) === 0 || _ladderCrossing(n - 1, n, min) === n);
+}
+// Der Schritt der runden Zahlen der Liga (Sätze ab `basis` 100, Games ab
+// 1.000): bis zur zehnfachen Basis die Basis, eine Größenordnung lang die
+// Hälfte der Größenordnung, darüber ein Zehntel. Sätze: 100, 200 … 1.000,
+// 1.500 … 10.000, 11.000 …; Games: 1.000 … 10.000, 15.000 … 100.000,
+// 110.000 … Mit festen 500 und 5.000 stand die Marke bei 100.000 Games so
+// oft im Feed wie bei 10.000, und das Zählwerk einer Partie meldete jede
+// hundertste Partie, auch die 11.300.
+function _ligaSchritt(v, basis){
+  const e = Math.pow(10, Math.floor(Math.log10(Math.max(1, v))));
+  return Math.max(basis, e >= 100 * basis ? e / 10 : e / 2);
+}
+// Die höchste runde Zahl in (vor, nach]: für Zähler, die je Satz um mehr als
+// eins wachsen (Games). Ein Satz bringt höchstens ein paar Games.
+function _rundeMarkeZwischen(vor, nach, min){
+  for(let v = Math.floor(nach); v > vor && v >= min; v--) if(_rundeMarke(v, min)) return v;
+  return null;
 }
 
 // Ambient-Tag (v9.6): Fun Facts erscheinen TÄGLICH (um 19:00). Früher (v9.5)

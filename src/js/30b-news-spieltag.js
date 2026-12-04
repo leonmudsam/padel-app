@@ -990,7 +990,10 @@ const SP_RUND = new Set([5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 100, 150, 200]);
 // Schwelle bei JEDER weiteren Partie zutraf, stand an einem langen Tag auf
 // Karte um Karte. Es zählt die Stufe, nicht jeder Schritt dazwischen.
 const SP_TAG_STUFEN = new Set([4, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50]);
-const _spMarke = n => n >= 50 && n % 50 === 0;
+// Dieselben runden Zahlen wie die Meldungen (`_rundeMarke`): mit „jede
+// fünfzigste" trug in einer Liga von Jahren jeder sechste Spieltag eines
+// Spielers sein Zählwerk, auch beim 3.650. Satz.
+const _spMarke = n => _rundeMarke(n, 50);
 const _spNl = ids => _namenListe(ids.map(_spName));
 
 // ── Die vier eines Kopfs nach dem Katalog ───────────────────────────
@@ -1238,15 +1241,20 @@ const SP_FORM = {
     wann:F => {
       for(const id of F.W) if(_spMarke(F.zahl[id].s)) return {wert:F.zahl[id].s, sieg:true, wer:id};
       for(const id of F.W.concat(F.L)) if(_spMarke(F.zahl[id].p)) return {wert:F.zahl[id].p, sieg:false, wer:id};
-      return (F.i + 1) % 100 === 0 ? {wert:F.i + 1, sieg:false, wer:null} : null;
+      // Die Sätze der Liga zählen im Schritt der Liga-Marke (`_ligaSchritt`):
+      // jede hundertste war bei 2.000 Sätzen im Jahr alle zwei Wochen eine
+      // Schlagzeile, beim 11.300. so wertlos wie beim 300. selten.
+      const n = F.i + 1;
+      return n % _ligaSchritt(n, FF_MIN.ligaSaetze) === 0 ? {wert:n, sieg:false, wer:null} : null;
     },
     daten:(F, x) => ({wer:x.wer, wert:x.wert, sieg:x.sieg, W:F.W, L:F.L, hoch:F.hoch, tief:F.tief}),
     text:(F, x) => {
-      if(!x.wer) return {t:`Die Liga spielt ihren ${x.wert}. Satz`, d:`Der erste war am ${datumFmt(mts(_spBasis().chrono[0]), 'tmj')}.`};
+      // Mit Punkt ab der vierten Stelle: „Die Liga spielt ihren 11000. Satz".
+      if(!x.wer) return {t:`Die Liga spielt ihren ${_spZahl(x.wert)}. Satz`, d:`Der erste war am ${datumFmt(mts(_spBasis().chrono[0]), 'tmj')}.`};
       const eig = _spEigene(x.wer, F.m);
-      if(x.sieg) return {t:`${_spName(x.wer)} feiert den ${x.wert}. Sieg`, d:`Dafür brauchte es ${eig.length} Sätze.`};
+      if(x.sieg) return {t:`${_spName(x.wer)} feiert den ${_spZahl(x.wert)}. Sieg`, d:`Dafür brauchte es ${_spZahl(eig.length)} Sätze.`};
       const s = F.zahl[x.wer].s;
-      return {t:`${_spName(x.wer)} bestreitet den ${x.wert}. Satz`, d:`${s} davon endeten mit einem Sieg.`};
+      return {t:`${_spName(x.wer)} bestreitet den ${_spZahl(x.wert)}. Satz`, d:`${_spZahl(s)} davon endeten mit einem Sieg.`};
     }},
   // ── Sechs Formen nur für neue Karten (`v2`) ─────────────────────────
   // Gemessen trugen 52 Partien in vierzehn Tagen elf verschiedene Köpfe,
@@ -1530,14 +1538,16 @@ function _spTagesringBild(d){
     + (d.nurAnlass ? '' : _spUnter(`${_spNb(d.id)} mit ${_spNb(d.mit)} gegen ${_spUnd(d.L)}.`));
 }
 function _spZaehlwerkBild(d){
-  const z = String(d.wert).padStart(3, '0').split('');
+  // Mit Tausenderpunkt und ab fünf Stellen schmaler: „11000" stand in fünf
+  // Rollen ohne Punkt und ragte auf 288 px aus der Karte.
+  const z = (d.wert < 100 ? String(d.wert).padStart(3, '0') : _spZahl(d.wert)).split('');
   const einheit = d.label || (d.wer ? (d.sieg ? 'Sieg' : 'Satz') : 'Satz der Liga');
   // Die Ziffer steht als Text da, das Rollband ist ein Pseudo-Element: ein Band aus
   // zehn Ziffern hinter overflow:hidden ist für jede Messung abgeschnittener Text,
   // und ohne Bewegung braucht es niemand.
-  const rolle = c => `<span class="sp-zw-r" style="--z:${c}"><b>${c}</b></span>`;
+  const rolle = c => /\d/.test(c) ? `<span class="sp-zw-r" style="--z:${c}"><b>${c}</b></span>` : `<b>${c}</b>`;
   return `<div class="sp-fk sp-zw">${d.wer ? _spWappen(d.wer, 48) : `<span class="sp-zw-l">${svgI('padelBall')}</span>`}
-    <div class="sp-zw-m"><span class="sp-zw-w num">${z.map(rolle).join('')}</span>
+    <div class="sp-zw-m"><span class="sp-zw-w num${z.length > 4 ? ' lang' : ''}">${z.map(rolle).join('')}</span>
       <span class="sp-zw-u">${(SP_MEHRZAHL[einheit] || einheit) + (!d.nurAnlass && d.wer && _spPasst([d.wer], 12, true) ? ` von ${esc(_spName(d.wer))}` : '')}</span></div>
     ${d.nurAnlass ? '' : `<div class="sp-zw-s">${_spSt(d)}</div>`}</div>`
     + (d.nurAnlass ? '' : _spNz(d.W, d.L));

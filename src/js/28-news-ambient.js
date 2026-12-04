@@ -445,8 +445,8 @@ const FF_MIN = {
   rolleMeist:.60,     // Anteil der Sätze auf der schwächeren Seite
   wechsel:.40,        // so weit verschiebt sich der Anteil einer Seite
   wechselVor:20,      // Sätze davor, gegen die ein Wechsel misst
-  ligaSaetze:100,     // die runde Zahl der Sätze der Liga (ab 1000 je 500)
-  ligaGames:1000,     // die runde Zahl der Games (ab 10.000 je 5000)
+  ligaSaetze:100,     // die runde Zahl der Sätze der Liga (ab 1.000 je 500, ab 10.000 je 1.000)
+  ligaGames:1000,     // die runde Zahl der Games (ab 10.000 je 5.000, ab 100.000 je 10.000)
   ligaRestSaetze:20,  // so viele Sätze vor der Marke der Liga
   ligaRestGames:200,  // so viele Games
   serie:4,            // Siege in Folge, mindestens zwei Spieltage
@@ -903,37 +903,60 @@ function _ambientTemplatePool(now, pm, nameOf){
   }});
 
   // ── 8. Die Gesamtwerte der Liga: eine runde Zahl und ihr Weg ───────
-  // Jeder hundertste Satz und jedes tausendste Game, ab 1000 Sätzen und
-  // 10.000 Games in größeren Schritten: sonst stünde jeden Monat eine Marke
-  // da. Gezählt wird jeder Satz der Liga, auch der eines Ruheständlers; nur
-  // genannt wird er nicht [§C40]. Die Säulen sind der Stand am Ende jedes
-  // Monats, damit man sieht, wie die Liga auf die Zahl zugelaufen ist.
+  // Jeder hundertste Satz und jedes tausendste Game, dann im Schritt der
+  // Liga (`_ligaSchritt`: Sätze ab 1.000 je 500, ab 10.000 je 1.000; Games ab
+  // 10.000 je 5.000, ab 100.000 je 10.000), sonst stünde jeden Monat eine
+  // Marke da. Gezählt wird jeder Satz der Liga, auch der eines Ruheständlers;
+  // nur genannt wird er nicht [§C40].
+  //
+  // Das Bild zeigt die Marke selbst: die letzten runden Marken als Leiste,
+  // jede mit Monat und Jahr, in dem sie fiel, und dazwischen, wie lange es
+  // bis zur nächsten dauerte — man sieht, ob die Liga schneller wird. Vorher
+  // standen Säulen „Sätze je Monat" darunter: sie sagten nichts über die
+  // Marke, der angebrochene Monat sah aus wie ein Einbruch, und über einen
+  // Jahreswechsel standen zweimal „J" und „M" auf der Achse. Die Sieger des
+  // Satzes standen als Gesichter auf der Karte, ohne dass die Karte sagte,
+  // wofür; welcher Satz die Marke riss, steht jetzt im Blatt als Satz.
   T.push({key:'liga_marke', make: () => {
     const B = basis(), L2 = B.liga;
     if(!L2.n) return null;
-    const schritt = (art, v) => art === 'saetze' ? (v >= 1000 ? 500 : FF_MIN.ligaSaetze) : (v >= 10000 ? 5000 : FF_MIN.ligaGames);
+    const basisVon = art => art === 'saetze' ? FF_MIN.ligaSaetze : FF_MIN.ligaGames;
     const wert = (art, x) => art === 'saetze' ? x.n : x.games;
+    // Der erste Satz, mit dem die Liga `v` erreichte (die Liste ist sortiert).
+    const bei = (art, v) => { let lo = 0, hi = L2.saetze.length - 1, r = null;
+      while(lo <= hi){ const mid = (lo + hi) >> 1; if(wert(art, L2.saetze[mid]) >= v){ r = L2.saetze[mid]; hi = mid - 1; } else lo = mid + 1; }
+      return r; };
     const ergebnis = art => {
-      const ist = art === 'saetze' ? L2.n : L2.games;
-      const st = schritt(art, ist), marke = Math.floor(ist / st) * st;
+      const ist = art === 'saetze' ? L2.n : L2.games, b0 = basisVon(art);
+      const st = _ligaSchritt(ist, b0), marke = Math.floor(ist / st) * st;
       if(marke > 0){
-        const s = L2.saetze.find(x => wert(art, x) >= marke);
+        const s = bei(art, marke);
         if(s && s.t > ab) return {art, marke, ist, erreicht:true, s};
       }
-      const nx = (Math.floor(ist / schritt(art, ist + 1)) + 1) * schritt(art, ist + 1);
+      const st1 = _ligaSchritt(ist + 1, b0), nx = (Math.floor(ist / st1) + 1) * st1;
       if(nx - ist <= (art === 'saetze' ? FF_MIN.ligaRestSaetze : FF_MIN.ligaRestGames)) return {art, marke:nx, ist, erreicht:false};
       return null;
     };
     const r = ergebnis('saetze') || ergebnis('games');
     if(!r) return null;
-    const mon = Object.keys(L2.monate).sort().slice(-12);
-    const hl = r.erreicht ? mon.indexOf(String(r.s.m.created_at).slice(0, 7)) : mon.length - 1;
+    // Die Leiste: bis zu drei Marken davor im Schritt der neuen, mit dem
+    // Zeitpunkt, an dem jede fiel. Der Schritt bleibt in einer Leiste gleich,
+    // auch wenn die Marken davor kleiner gerechnet wurden: sonst lägen 9.500
+    // und 10.000 als halber Abstand neben 10.000 und 11.000.
+    const st = _ligaSchritt(r.marke, basisVon(r.art));
+    const leiste = [];
+    for(let v = r.marke - (r.erreicht ? 0 : st), k = 0; v > 0 && k < (r.erreicht ? 4 : 3); v -= st, k++){
+      const s = bei(r.art, v);
+      if(s) leiste.unshift([v, s.t]);
+    }
+    if(!r.erreicht) leiste.push([r.marke, null]);
     const sieger = r.erreicht && r.art === 'saetze' ? _spSieger(r.s.m) : [];
     const mitNamen = sieger.length && sieger.every(aktiv);
     const M = tausender(String(r.marke)), wo = tagImSatz(new Date(L2.saetze[0].t));
     const schnitt = komma(L2.games / L2.n);
-    // Was fehlt oder wie weit die Liga ist, steht im Bild; der Satz im
-    // Blatt sagt, was gezählt wird [§C33].
+    const monate = Object.keys(L2.monate).length;
+    // Was fehlt und wie lange jede Marke dauerte, steht im Bild; der Satz im
+    // Blatt sagt, welcher Satz sie riss und was gezählt wird [§C33].
     const seit = `seit dem ersten Satz am ${wo}`;
     const text = r.art === 'saetze'
       ? (r.erreicht
@@ -942,14 +965,16 @@ function _ambientTemplatePool(now, pm, nameOf){
         ? [`Die Liga hat ihren ${M}. Satz gespielt`, (mitNamen
             ? `Gewonnen haben ihn ${_namenListe(sieger.map(nameOf))} mit ${standFuer(r.s.m)} am ${tagImSatz(r.s.m.created_at)}`
             : `Gespielt wurde er am ${tagImSatz(r.s.m.created_at)}`) + ` Gezählt wird jeder Satz der Liga ${seit}`]
-        : [`Die Liga steht vor dem ${M}. Satz`, `Gezählt wird jeder Satz der Liga ${seit} Im Schnitt sind es ${tausender(String(Math.round(r.ist / Object.keys(L2.monate).length)))} Sätze im Monat.`])
+        : [`Die Liga steht vor dem ${M}. Satz`, `Gezählt wird jeder Satz der Liga ${seit} Im Schnitt sind es ${tausender(String(Math.round(r.ist / monate)))} Sätze im Monat.`])
       : (r.erreicht
         ? [`Die Liga hat ${M} Games gespielt`, `Die Marke fiel am ${tagImSatz(r.s.m.created_at)} Ein Satz hat im Schnitt ${schnitt} Games.`]
         : [`Die Liga steht vor dem ${M}. Game`, `Gezählt wird jedes Game der Liga ${seit} Ein Satz hat im Schnitt ${schnitt} Games.`]);
+    // Keine Gesichter auf der Karte (`ambientPids` leer): sie zeigten die
+    // Sieger eines Satzes, den die Karte nicht nannte. Die Namen stehen im
+    // Satz des Blatts.
     return {cat:'history', ic:'padelBall', prio:6, title:text[0], desc:tausender(text[1]),
-      dataRef:{ambientPids:mitNamen ? sieger : [], anlass:r.erreicht ? r.s.t : L2.saetze[L2.saetze.length - 1].t, bild:{f:'ligaband', art:r.art, m:r.marke, n:r.ist, erreicht:r.erreicht,
-        mon:mon.map(k => [k, L2.monate[k][r.art === 'saetze' ? 'n' : 'games']]), hl, sieger:mitNamen ? sieger : [],
-        jeMonat:Math.round(r.ist / Object.keys(L2.monate).length)}}};
+      dataRef:{ambientPids:[], anlass:r.erreicht ? r.s.t : L2.saetze[L2.saetze.length - 1].t, bild:{f:'ligaleiste', art:r.art, m:r.marke, n:r.ist, erreicht:r.erreicht,
+        l:leiste, jeMonat:Math.round(r.ist / monate)}}};
   }});
 
   // ═══ Die zweite Reihe der Fragen [§C33] ═══════════════════════════
@@ -1152,7 +1177,12 @@ function _ambientTemplatePool(now, pm, nameOf){
       title:wv === wh ? `${A} und ${Bn} liegen in den Sätzen gegeneinander gleichauf`
         : `${A} führt in den Sätzen gegen ${Bn} knapp`,
       desc:`Gezählt wird jeder Satz gegeneinander, mit welchem Partner auch immer.`
-        + (l[0] === o ? ' Kein anderes Paar stand sich so oft gegenüber.'
+        // Gegen ALLE Paare der Liga geprüft, auch ruhende und gleich oft
+        // gespielte: `l` kennt nur die, die zuletzt spielten, und der Satz
+        // stand auch da, wenn ein anderes Paar gleich oft oder ein beendetes
+        // öfter gegeneinander gespielt hatte.
+        + (Object.values(basis().geg).every(y => y.k === [o.a, o.b].join('|') || y.n < o.n)
+          ? ' Kein anderes Paar stand sich so oft gegenüber.'
           : ` Zuletzt gewann ${nameOf(letzte.s)} am ${tagImSatz(letzte.m.created_at)} mit ${standFuer(letzte.m)}.`),
       dataRef:{ambientPids:[vorn, hinten], pairKind:'duell', anlass:letzte.t, bild:{f:'tau', a:vorn, b:hinten, wa:wv, wb:wh, v:verlauf(o, vorn)}}};
   }});
@@ -1539,11 +1569,16 @@ function _ambientTemplatePool(now, pm, nameOf){
         // Die Zahl der Sätze steht groß links auf der Karte; der Titel nennt
         // sie nicht ein zweites Mal [§C33].
         title:`Die Liga spielte ${jahr} an ${tage} Spieltagen`,
-        desc: `Dabei fielen ${tore} Games.`
+        desc: `Gespielt wurden ${tore} Games.`
           + (bester ? ` ${nameOf(bester)} holte ${zaehler[bester]} von ${meister.length} Meistertiteln.`
             : spitze ? ` Im Prestige liegt ${nameOf(spitze)} vorn.` : ''),
         vv:String(imJahr.length), vl:'Sätze',
-        dataRef:{ ambientPid: spitze || null, prestige: !!spitze } };
+        // Das Gesicht ist der, den der Text nennt. Vorher stand immer die
+        // Spitze des Prestiges darauf, mit ihrem Wappen im Blatt, auch wenn
+        // der Satz von einem anderen sprach, der die meisten Meistertitel
+        // holte: ein Gesicht ohne Bezug.
+        dataRef: bester ? { ambientPid: bester }
+          : { ambientPid: spitze || null, prestige: !!spitze } };
     }});
 
   return T;

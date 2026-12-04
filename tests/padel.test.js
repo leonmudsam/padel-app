@@ -772,6 +772,88 @@ ok(J(`_auszeichnungsRegel('champion').abnahme`) === 0.10, 'Meister der Saison: d
   ok(t.tag === 3 && t.schwarz === 1, 'Die Tagesmuster greifen ab drei Sätzen: drei verlorene Sätze an einem Tag sind ein Schwarzer Tag: ' + JSON.stringify(t));
 }
 
+// ── Eine lange Liga: Leitern ohne Ende, Zahlen mit Punkt ─────────────
+// Nachgespielt über sechs Jahre und 11.000 Sätze: die Meilensteine endeten
+// bei festen Stufen (die Rivalität bei 500 Begegnungen, die Games nach
+// 10.000) oder kamen jede Woche (jedes 50. Game, jede 100. Satz der Liga),
+// das Prestige stand fünfstellig ohne Punkt, und die Chronik jedes Spielers
+// rechnete ab dem 61. Monat jeden Monat neu.
+// Jede Rechnung in einem try: gegen eine Fassung ohne die Regel soll die
+// Zusicherung fallen und nicht die Suite abbrechen.
+const Jt = s => { try { return J(s); } catch(e){ return {fehler:String(e && e.message || e).slice(0, 120)}; } };
+{
+  const L = Jt(`(()=>{const m=[];for(let n=1;n<=300000;n++) if(_rundeMarke(n,50)) m.push(n);
+    const g=[];for(let n=1;n<=300000;n++) if(_rundeMarke(n,500)) g.push(n);
+    const luecke=a=>Math.min(...a.slice(1).map((x,i)=>x-a[i]));
+    return {m3500:_rundeMarke(3500,50), m3700:_rundeMarke(3700,50), m1050:_rundeMarke(1050,50), m950:_rundeMarke(950,50),
+      m15000:_rundeMarke(15000,50), m12000:_rundeMarke(12000,50), sLetzte:m[m.length-1], sLuecke:luecke(m),
+      gLetzte:g[g.length-1], gLuecke:luecke(g), g12500:_rundeMarke(12500,500), g15000:_rundeMarke(15000,500), g9500:_rundeMarke(9500,500),
+      zw:_rundeMarkeZwischen(2990,3020,500), zwNull:_rundeMarkeZwischen(3010,3400,500),
+      l:[_ligaSchritt(500,100),_ligaSchritt(5000,100),_ligaSchritt(11000,100),_ligaSchritt(120000,100),_ligaSchritt(15000,1000),_ligaSchritt(120000,1000)],
+      riv:[10,20,100,150,1000,1500,1750].map(n=>n%_markeSchritt(n,10)===0)};})()`);
+  ok(L.m3500 === true && L.m3700 === false && L.m1050 === false && L.m950 === true && L.m15000 === true && L.m12000 === false,
+    'Sätze und Siege: jede 50. Marke bis 999, ab 1.000 jede 500., ab 10.000 jede 5.000.: ' + JSON.stringify(L));
+  ok(L.sLetzte >= 295000 && L.sLuecke >= 50 && L.gLetzte >= 290000 && L.gLuecke >= 500 && L.g12500 === false && L.g15000 === true && L.g9500 === true,
+    'Die Leitern enden nie (Marken bis 300.000) und kommen nie öfter als alle 50 Sätze oder 500 Games; Games ab 10.000 je 5.000');
+  ok(L.zw === 3000 && L.zwNull === null, 'Ein Satz mit mehreren Games überspringt keine Marke: zwischen 2.990 und 3.020 Games liegt die 3.000');
+  ok(Array.isArray(L.l) && L.l.join() === '100,500,1000,10000,5000,10000',
+    'Die Marken der Liga: je 100 Sätze, ab 1.000 je 500, ab 10.000 je 1.000; Games ab 10.000 je 5.000, ab 100.000 je 10.000: ' + JSON.stringify(L.l));
+  ok(Array.isArray(L.riv) && L.riv.join() === 'true,true,true,true,true,true,false',
+    'Rivalität: jede 10. Begegnung bis 100, jede 50. bis 1.000, danach jede 500.: ' + JSON.stringify(L.riv));
+}
+{
+  // Die Leiste der Liga-Marken: Werte mit Punkt, jede Marke mit Monat und
+  // Jahr, kein Monat zweimal, die Dauer zwischen zwei Marken, und eine
+  // offene Marke heißt „in Sicht", nicht ein angebrochener Monat.
+  const r = Jt(`(()=>{const t=(y,m,d)=>new Date(y,m,d,20).getTime();
+    const a=_FF_FORM.ligaleiste({art:'saetze',m:11000,n:11012,erreicht:true,l:[[8000,t(2025,2,3)],[9000,t(2025,8,9)],[10000,t(2026,3,2)],[11000,t(2026,9,9)]]},{},v=>v===11000);
+    const b=_FF_FORM.ligaleiste({art:'games',m:100000,n:99950,erreicht:false,l:[[80000,t(2025,8,1)],[90000,t(2026,3,1)],[100000,null]]},{},()=>false);
+    const txt=h=>h.replace(/<[^>]+>/g,' ').replace(/\\u00a0/g,' ').replace(/\\s+/g,' ').trim();
+    const mon=h=>(h.match(/<small[^>]*>([^<]*)<\\/small>/g)||[]).map(x=>x.replace(/<[^>]+>/g,''));
+    return {a:txt(a), b:txt(b), ma:mon(a), mb:mon(b)};})()`);
+  const ma = r.ma || [];
+  ok(/8\.000 .* 9\.000 .* 10\.000/.test(r.a) && !/11\.000/.test(r.a) && ma.length === 4 && new Set(ma).size === 4 && ma.every(x => /^\S+\s20\d\d$/.test(x)) && /6 Mon\./.test(r.a),
+    'Die Leiste der Liga-Marken: Werte mit Punkt, je Marke Monat und Jahr, keiner zweimal, die Dauer dazwischen; die Marke des Titels steht nicht noch einmal: ' + JSON.stringify(r));
+  ok(/noch 50/.test(r.b || '') && (r.mb || []).slice(-1)[0] === 'in Sicht' && /80\.000/.test(r.b || ''),
+    'Eine offene Marke zeigt, was fehlt, und „in Sicht" statt eines angebrochenen Monats: ' + r.b);
+}
+{
+  // Am Ring des besten Duos stand „2" und „3": ein Rang für Duos, den es
+  // nicht gibt, und bei fast gleicher Quote lagen die Ziffern übereinander.
+  const r = Jt(`(()=>{const pm=pmap(), ids=Object.keys(pm).slice(0,4); if(ids.length<4) return {leer:true};
+    const h=_FF_FORM.duoring({r:[[ids[0],ids[1],77],[ids[2],ids[3],73],[ids[0],ids[2],72]]},{});
+    return {text:/<text/.test(h), dahinter:/dahinter 73/.test(h.replace(/\\u00a0/g,' '))};})()`);
+  ok(r.leer || (r.text === false && r.dahinter === true), 'Am Ring des besten Duos steht keine Ziffer für einen Rang, die Quote des Duos dahinter als Zahl: ' + JSON.stringify(r));
+}
+{
+  // Die Seiten heißen Drive und Revés, auch im Satz einer Chronik.
+  const r = Jt(`DISZIPLINEN.filter(d=>d.monat).filter(d=>/(vorne|hinten) \\$\\{|% (vorne|hinten)|: vorne, hinten/.test(String(d.monat.ev)+' '+(d.monat.cond||''))).map(d=>d.id)`);
+  ok(Array.isArray(r) && !r.length, 'Keine Chronik nennt die Seiten „vorne" und „hinten": ' + JSON.stringify(r));
+}
+{
+  // Prestige wird mit den Jahren fünfstellig und trägt dann den Punkt.
+  const r = Jt(`(()=>{const alt=prestigeOf, pid=Object.keys(pmap())[0];
+    prestigeOf=()=>({punkte:13319, stufe:INSIGNIEN.length-1, grad:0, naechste:null});
+    let h=''; try{ h=_newsLeiter(pid); } finally { prestigeOf=alt; }
+    return h.replace(/<[^>]+>/g,' ');})()`);
+  ok(typeof r === 'string' && /13\.319/.test(r) && !/13319/.test(r), 'Die Leiter auf der Karte schreibt 13.319 Prestige, nicht 13319');
+}
+{
+  // Ein Topf mit einem Eintrag je Monat hält alle Monate. Mit Deckel 60
+  // rechnete ab dem 61. Monat jede Laufbahn jeden Monat neu.
+  const r = Jt(`(()=>{const sm=matches, sp=players;
+    const ps=['q1','q2','q3','q4'].map(id=>({id,name:id}));
+    const liste=[]; for(let i=0;i<80;i++){ const d=new Date(2019,i,10,19);
+      liste.push({id:'mz'+i,a1:'q1',a2:'q2',b1:'q3',b2:'q4',a1_side:'drive',a2_side:'reves',b1_side:'drive',b2_side:'reves',...partieFelder([{a:6,b:4,art:'n'}]),created_at:d.toISOString()}); }
+    players=ps; matches=liste; invalidateCache();
+    const alt=_seasonTitleCtxRechnen; let n=0; _seasonTitleCtxRechnen=(...a)=>{n++;return alt(...a);};
+    let erst=0, zweit=0;
+    try { seasonTitleHistory('q1'); erst=n; seasonTitleHistory('q2'); zweit=n-erst; }
+    finally { _seasonTitleCtxRechnen=alt; players=sp; matches=sm; invalidateCache(); }
+    return {erst, zweit};})()`);
+  ok(r.erst >= 60 && r.zweit === 0, 'Die Chronik des zweiten Spielers rechnet keinen Monat neu, auch nach 80 Monaten: ' + JSON.stringify(r));
+}
+
 // Der Anschluss läuft asynchron (Speichern); das Ergebnis erst danach.
 Promise.all([ANSCHLUSS, GERAET]).catch(e => ok(false, 'Anschluss abgebrochen: ' + (e && e.message))).then(() => {
   console.log(fails ? `\n${fails} von ${checks} CHECKS FEHLGESCHLAGEN` : `\nALLE ${checks} CHECKS BESTANDEN`);

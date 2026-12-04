@@ -579,7 +579,7 @@ function _ndMitteRoh(s){
         };
         // Die eigenen Bilder der Fragen [§C33] tragen dieselben Zahlen wie
         // die Form davor.
-        Object.assign(zahlen, {bogen:zahlen.chemie, anzeige:zahlen.knapp, treppe:zahlen.serie, duonetz:zahlen.duoneu, tacho:zahlen.tempo, haelfte:zahlen.landkarte});
+        Object.assign(zahlen, {ligaleiste:zahlen.ligaband, bogen:zahlen.chemie, anzeige:zahlen.knapp, treppe:zahlen.serie, duonetz:zahlen.duoneu, tacho:zahlen.tempo, haelfte:zahlen.landkarte});
         const zahlenJe = zahlen[ff.f];
         // Die Spitzen und Tabellen der zweiten Reihe nennen ihre Zahlen je
         // Spieler (`_spRangliste` [§C27]), die Sätze gegeneinander als Liste

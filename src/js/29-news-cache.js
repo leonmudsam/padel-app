@@ -891,7 +891,7 @@ function _consolidateStoriesLegacy(list){
       sache: d => 'ins|' + d.stufe,
       titel: (nm, d) => `${nm} tragen jetzt den ${d.stufeName || 'Reif'}`,
       satz:  n => `${_alleN(n)} steigen zugleich auf.`,
-      zeile: (nm, d) => `${nm}: ${d.punkte} Prestige`
+      zeile: (nm, d) => `${nm}: ${tausender(d.punkte)} Prestige`
     },
     jubilee: {
       sache: d => 'jub|' + (d.total || ''),

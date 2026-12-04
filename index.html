@@ -2054,6 +2054,7 @@
   .nfc-history   {--story:var(--silber);--story-rgb:194,201,208}
 
   .nf-wrap{padding:6px 16px 4px}
+  @media (max-width:340px){ .nf-wrap{padding:6px 0 4px;margin:0 -10px} }
   .nf-kopf{border-bottom:2px solid var(--line2);padding-bottom:8px;margin-bottom:10px}
   .nf-kopf-tafel{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
   .nf-gelesen{flex-shrink:0;display:inline-flex;align-items:center;gap:6px;
@@ -2317,9 +2318,15 @@
   .nf-wl-i svg{width:14px;height:14px;display:block}
   .nf-wl-z.held .nf-wl-i{color:var(--gold)}
   .nf-wl-z span{color:var(--ink);font-weight:600;flex:0 0 auto}
-  .nf-wl-z i{font-style:normal;color:var(--muted);min-width:0;overflow:hidden;
-    text-overflow:ellipsis;white-space:nowrap}
+  .nf-wl-z i{font-style:normal;color:var(--muted);min-width:0;flex:1 1 auto;line-height:1.25}
   .nf-wl-z b{margin-left:auto;font-family:'Sometype Mono',monospace;color:var(--gold);flex:0 0 auto}
+  @media (max-width:340px){
+    .nf-wl-z{display:grid;grid-template-columns:15px minmax(0,1fr) auto;column-gap:9px;row-gap:1px}
+    .nf-wl-z .nf-wl-i{grid-row:1 / span 2}
+    .nf-wl-z span{grid-column:2}
+    .nf-wl-z i{grid-column:2;grid-row:2}
+    .nf-wl-z b{grid-column:3;grid-row:1 / span 2;align-self:center}
+  }
 
   .nf-sam{border-top:1px solid var(--line);display:flex;flex-direction:column}
   .nf-verlust{display:flex;flex-direction:column;gap:5px;padding:7px 13px 8px;min-width:0;
@@ -2573,7 +2580,7 @@
     color:var(--purple);font-size:8.5px;font-weight:700;letter-spacing:.06em;
     text-transform:uppercase;white-space:nowrap}
   .nw-mk{flex:0 0 auto;padding:1px 6px;border-radius:5px;background:var(--surface2);
-    border:1px solid var(--line);color:var(--muted);font-size:8.5px;font-weight:600;
+    border:1px solid var(--line);color:var(--muted);font-size:9px;font-weight:600;
     letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
   .nw-wert{margin-left:auto;font-family:'Sometype Mono',monospace;font-size:12px;
     color:var(--gold);white-space:nowrap}
@@ -2728,7 +2735,7 @@
   .nd-brk::before{background:linear-gradient(90deg,var(--red),transparent 70%)}
   .nd-ic svg{width:24px;height:24px;fill:none;stroke:currentColor;--strich:1.75;stroke-linecap:round;stroke-linejoin:round}
   .nd-title-wrap{flex:1;min-width:0}
-  .nd-cat{font-size:8.5px;font-weight:700;text-transform:uppercase;letter-spacing:.13em;
+  .nd-cat{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.13em;
     font-family:'Sometype Mono',monospace;color:var(--story,var(--muted));margin-bottom:3px}
   .nd-title{font-family:'Archivo Black',sans-serif;font-size:17px;line-height:1.2;letter-spacing:-.01em}
   .nd-when{color:var(--muted);font-size:9.5px;font-family:'Sometype Mono',monospace;
@@ -2867,7 +2874,7 @@
   .nd-vs-elo{font-family:'Sometype Mono',monospace;font-size:11px;color:var(--ink2)}
   .nd-vs-mid{flex-shrink:0;text-align:center;color:var(--muted);font-family:'Archivo Black',sans-serif;
     font-size:15px;letter-spacing:.08em;line-height:1}
-  .nd-vs-mid-sub{font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;
+  .nd-vs-mid-sub{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;
     font-family:'Sometype Mono',monospace;margin-top:4px;font-weight:700}
   .nd-match{display:flex;align-items:center;gap:8px;padding:12px 10px;
     background:var(--surface);border:1px solid var(--line);border-radius:12px;
@@ -3276,7 +3283,7 @@
     .rcp-buehne .pod-karte.bronze{animation-delay:.44s}
     .rcp-buehne .nf-ms-strahl{animation:msDreh 48s linear infinite,rcpDa .9s ease-out .45s both}
   }
-  .rcp-z-l{font-family:'Sometype Mono',monospace;font-size:8.5px;font-weight:700;
+  .rcp-z-l{font-family:'Sometype Mono',monospace;font-size:9px;font-weight:700;
     color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-top:5px;
     white-space:normal;overflow-wrap:anywhere;line-height:1.25}
 
@@ -3453,7 +3460,7 @@
     background:var(--bg2);box-shadow:inset 0 0 0 1px var(--line)}
   .nf-mb-f.team{background:radial-gradient(120% 90% at 0% 0%,rgba(86,180,232,.12),transparent 62%),var(--bg2);
     box-shadow:inset 0 0 0 1px rgba(86,180,232,.3)}
-  .nf-mb-l{font-family:'Sometype Mono',monospace;font-size:8.5px;font-weight:700;letter-spacing:.14em;
+  .nf-mb-l{font-family:'Sometype Mono',monospace;font-size:9px;font-weight:700;letter-spacing:.14em;
     text-transform:uppercase;color:var(--muted)}
   .nf-mb-f.team .nf-mb-l{color:var(--blue)}
   .nf-mb-v{display:flex;align-items:center;gap:8px;min-width:0}
@@ -4899,7 +4906,7 @@
 .sp-f-sc b{font-family:'Archivo Black',sans-serif;font-weight:400;font-size:24px;line-height:1.1;color:var(--muted);padding:3px 10px;border-radius:9px;
   background:var(--surface);box-shadow:0 0 0 1px var(--line2)}
 .sp-f-sc b em{font-style:normal}.sp-f-sc b em.w{color:var(--acid);text-shadow:0 0 14px rgba(228,242,74,.2)}.sp-f-sc b i{font-style:normal;margin:0 1px}
-.sp-f-sc span{font:600 8.5px 'Sometype Mono',monospace;letter-spacing:.06em;color:var(--muted);white-space:nowrap;
+.sp-f-sc span{font:600 9px 'Sometype Mono',monospace;letter-spacing:.06em;color:var(--muted);white-space:nowrap;
   background:var(--surface2);padding:0 4px;border-radius:4px}
 .sp-f-sp{position:absolute;display:flex;align-items:center;gap:6px;width:calc(50% - 46px);min-width:0}
 .sp-f-sp.ao{left:12px;top:12px}.sp-f-sp.au{left:12px;bottom:12px}
@@ -4908,7 +4915,7 @@
 .sp-f-txt{display:flex;flex-direction:column;gap:1px;min-width:0}
 .sp-f-sp.bo .sp-f-txt,.sp-f-sp.bu .sp-f-txt{align-items:flex-end}
 .sp-f-sp.ao .sp-f-txt,.sp-f-sp.au .sp-f-txt{align-items:flex-start}
-.sp-f-rolle{font:600 8px 'Sometype Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.sp-f-rolle{font:600 9px 'Sometype Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
 .sp-f-sp .rav{opacity:.5;flex:none}
 .sp-f-sp.w .rav{opacity:1}
 .sp-f-n{font-size:10.5px;font-weight:600;line-height:1.25;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
@@ -4920,7 +4927,7 @@
 .sp-aufst > div{display:flex;flex-direction:column;gap:2px;min-width:0;opacity:.7}
 .sp-aufst > div.w{opacity:1}
 .sp-aufst > div.re{text-align:right}
-.sp-aufst i{font:600 8px 'Sometype Mono',monospace;font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-right:6px}
+.sp-aufst i{font:600 9px 'Sometype Mono',monospace;font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-right:6px}
 .sp-aufst > div.w b{color:var(--ink)}
 
 .sp-at{padding:12px 13px 10px;border-bottom:1px solid var(--line)}
@@ -4958,7 +4965,7 @@
 .sp-vt-s.andere i{background:rgba(182,193,207,.14)}
 .sp-vt-s.andere em{font-style:italic}
 .sp-vt-s.jetzt i{background:var(--acid);box-shadow:0 0 12px rgba(228,242,74,.25)}
-.sp-vt-s em{font:600 8.5px 'Sometype Mono',monospace;font-style:normal;color:var(--faint);line-height:1}
+.sp-vt-s em{font:600 9px 'Sometype Mono',monospace;font-style:normal;color:var(--faint);line-height:1}
 .sp-vt-s.jetzt em{color:var(--acid)}
 .sp-vt-f{font-size:11px;color:var(--muted)}
 .sp-vt-f b{color:var(--ink);font-family:'Sometype Mono',monospace}
@@ -5191,7 +5198,7 @@
 .sp-rms{display:flex;flex-direction:column;gap:10px}
 .sp-rm{display:grid;grid-template-columns:20px repeat(var(--n),minmax(0,30px));gap:4px;align-items:center}
 .sp-rm .av{--av:20px;width:20px;height:20px;font-size:8px;box-shadow:0 0 0 2px var(--surface);flex:0 0 auto}
-.sp-rm-u{font-size:8.5px;color:var(--faint);text-align:center;line-height:1}
+.sp-rm-u{font-size:9px;color:var(--faint);text-align:center;line-height:1}
 .sp-rm-z{display:flex;align-items:center;justify-content:center;height:20px;border-radius:5px;
   font:700 9px 'Sometype Mono',monospace;color:var(--bg)}
 .sp-rm-z.w{background:var(--acid);opacity:.85}
@@ -5229,7 +5236,7 @@
 .sp-nz > span.re{text-align:right;align-items:flex-end}
 .sp-nz b{font-weight:600;color:var(--ink2)}
 .sp-nz .w b{color:var(--ink)}
-.sp-nz-gg{font:600 8.5px 'Sometype Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);align-self:center}
+.sp-nz-gg{font:600 9px 'Sometype Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);align-self:center}
 .sp-fk + .sp-lg{padding:0 13px}
 .sp-nz > span:not(.sp-nz-gg){padding-left:5px;border-left:2px solid var(--nz-c,transparent)}
 .sp-nz > span.re{padding-left:0;padding-right:5px;border-left:0;border-right:2px solid var(--nz-c,transparent)}
@@ -5248,7 +5255,7 @@
 .sp-kl{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;margin-top:8px;border-radius:9px;overflow:hidden}
 .sp-kl span{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px;background:rgba(255,255,255,.035)}
 .sp-kl b{font:400 14px/1.1 'Archivo Black',sans-serif;color:var(--ink);white-space:nowrap}
-.sp-kl small{font:600 8px 'Sometype Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.sp-kl small{font:600 9px/1.15 'Sometype Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:center}
 
 .sp-ag{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px}
 .sp-ag .av{--av:26px;width:26px;height:26px;font-size:9.5px}
@@ -5257,7 +5264,7 @@
 .sp-ag-s.w span.num{color:var(--acid)}
 .sp-ag-s:not(.w) .sp-kp{opacity:.78}
 .sp-ag-m{display:flex;flex-direction:column;align-items:center;gap:6px}
-.sp-ag-c{font:600 8.5px 'Sometype Mono',monospace;letter-spacing:.06em;color:var(--muted);white-space:nowrap}
+.sp-ag-c{font:600 9px 'Sometype Mono',monospace;letter-spacing:.06em;color:var(--muted);white-space:nowrap}
 .sp-ag-z{display:flex;align-items:center;gap:4px;perspective:300px}
 .sp-ag-z > i{width:4px;height:14px;background:radial-gradient(circle,var(--muted) 1.6px,transparent 2.1px) 0 0/4px 7px}
 .sp-ag-k{position:relative;display:inline-grid;place-items:center;min-width:46px;height:52px;padding:0 6px;border-radius:8px;
@@ -5314,7 +5321,7 @@
 .sp-hz-p:not(.w) .av{opacity:.7}
 .sp-hz-m{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 8px 5px;border-radius:11px;
   background:rgba(10,12,11,.7);border:1px solid rgba(247,207,74,.4);box-shadow:0 0 16px rgba(247,207,74,.14)}
-.sp-hz-m small{font:600 8px 'Sometype Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);white-space:nowrap}
+.sp-hz-m small{font:600 9px 'Sometype Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);white-space:nowrap}
 .sp-hz-m .sp-st{font-size:26px}
 .sp-hz-m .sp-st em{color:var(--acid);text-shadow:0 0 16px rgba(228,242,74,.35)}
 .sp-hz-k{position:relative;display:block;height:40px;overflow:hidden}
@@ -5383,7 +5390,7 @@
 .sp-tk-f.g .av{box-shadow:0 0 0 2px var(--surface2),0 0 0 3.5px var(--acid),0 0 10px rgba(228,242,74,.45)}
 .sp-tk-f.r .av{box-shadow:0 0 0 2px var(--surface2),0 0 0 3px rgba(240,86,106,.7)}
 .sp-tk-f.eins .av{box-shadow:0 0 0 2px var(--surface2),0 0 0 3.5px var(--gold),0 0 12px rgba(247,207,74,.55)}
-.sp-tk-f small{font:600 8.5px 'Sometype Mono',monospace;color:var(--faint)}
+.sp-tk-f small{font:600 9px 'Sometype Mono',monospace;color:var(--faint)}
 .sp-tk-f.g small,.sp-tk-f.eins small{color:var(--ink2)}
 .sp-tk-g{position:absolute;top:1px;width:20px;height:20px;margin-left:-10px;border-radius:50%;border:1.5px dashed rgba(228,242,74,.5);box-sizing:border-box}
 .sp-md.viol{--m1:#e9e1ff;--m2:#a78bfa;--m3:#5b45a8;--mr:167,139,250}
@@ -5446,7 +5453,7 @@
 .sp-rl-b{position:relative;width:24%;min-width:28px}
 .sp-rl-b i{display:block;height:7px;border-radius:0 4px 4px 0;background:var(--line2)}
 .sp-rl-b u{position:absolute;top:2px;bottom:2px;width:1.5px;background:var(--ink2);transform:translateX(-50%)}
-.sp-rl th{font:600 8px 'Sometype Mono',monospace;color:var(--faint);text-align:right;padding:0 3px 3px;white-space:nowrap}
+.sp-rl th{font:600 9px 'Sometype Mono',monospace;color:var(--faint);text-align:right;padding:0 3px 3px;white-space:nowrap}
 .sp-rl td.num{text-align:right;font:600 10px 'Sometype Mono',monospace;color:var(--ink2);white-space:nowrap}
 .sp-rl td.sp-rl-a{color:var(--faint)}
 .sp-rl tr.an td{color:var(--ink)}
@@ -5490,7 +5497,7 @@
 .sp-ta-n line{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
 .sp-ta-n circle{fill:var(--ink)}
 .sp-ta-u > b{margin-top:-2px;font-size:16px;color:var(--ink)}
-.sp-ta-u > span{font:600 8px 'Sometype Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.sp-ta-u > span{font:600 9px 'Sometype Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
 .sp-ta-r{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}
 .sp-ta-r .sp-st{font-size:26px}
 .sp-ta-r > em{font-style:normal;font-size:11px;color:var(--ink2)}
@@ -5507,7 +5514,7 @@
 .sp-sd-t > em{font-style:normal;font-size:12px;font-weight:600;color:var(--ink)}
 .sp-sd-t > span{font-size:10px;line-height:1.35;color:var(--muted)}
 .sp-sd-t b{color:var(--ink2);font-weight:600}
-.sp-sd-a{display:flex;justify-content:space-between;gap:6px;font:600 8px 'Sometype Mono',monospace;letter-spacing:.06em;color:var(--faint)}
+.sp-sd-a{display:flex;justify-content:space-between;gap:6px;font:600 9px 'Sometype Mono',monospace;letter-spacing:.06em;color:var(--faint)}
 
 .sp-et{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px}
 .sp-et-s{display:flex;flex-direction:column;gap:4px;opacity:.6}
@@ -5519,7 +5526,7 @@
   border-radius:9px;background:linear-gradient(90deg,rgba(240,86,106,.07),transparent 40%,transparent 60%,rgba(228,242,74,.09))}
 .sp-et-m > i{position:absolute;left:0;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:var(--acid);opacity:0}
 .sp-et-m > b{position:relative;font-family:'Archivo Black',sans-serif;font-weight:400;font-size:26px;line-height:1;color:var(--acid)}
-.sp-et-m > span{position:relative;font:600 8px 'Sometype Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.sp-et-m > span{position:relative;font:600 9px 'Sometype Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .sp-et-m .sp-st{position:relative;font-size:18px;margin-top:3px}
 
 .sp-ch-d{display:grid;grid-template-columns:auto 96px auto;justify-content:center;align-items:center;gap:6px}
@@ -5530,28 +5537,28 @@
 .sp-ch-r circle.jetzt{stroke-width:9}
 .sp-ch-r > span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .sp-ch-r > span b{font-family:'Archivo Black',sans-serif;font-weight:400;font-size:22px;line-height:1;color:var(--ink)}
-.sp-ch-r > span i{font:600 8px 'Sometype Mono',monospace;font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.sp-ch-r > span i{font:600 9px 'Sometype Mono',monospace;font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .sp-ch-u{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 10px;margin-top:6px;font-size:10.5px;color:var(--muted)}
 .sp-ch-u b{color:var(--ink2);font-weight:600}
 
 .sp-gg{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px}
 .sp-gg-p{opacity:.55}.sp-gg-p.w{opacity:1}
 .sp-gg-m{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;min-width:0}
-.sp-gg-m > em{font:600 8.5px 'Sometype Mono',monospace;font-style:normal;letter-spacing:.16em;text-transform:uppercase;color:var(--bronze)}
+.sp-gg-m > em{font:600 9px 'Sometype Mono',monospace;font-style:normal;letter-spacing:.16em;text-transform:uppercase;color:var(--bronze)}
 .sp-gg-b{font-family:'Archivo Black',sans-serif;font-size:20px;line-height:1;color:var(--faint)}
 .sp-gg-b b{font-weight:400;color:var(--ink)}
 .sp-gg-r{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;max-width:100%}
 .sp-gg-r i{width:7px;height:12px;border-radius:2px;background:rgba(240,86,106,.55)}
 .sp-gg-r i.w{background:rgba(228,242,74,.65)}
 .sp-gg-r i.jetzt{background:var(--acid);box-shadow:0 0 0 1.5px var(--surface2),0 0 0 2.5px var(--acid)}
-.sp-gg-h{display:flex;align-items:baseline;gap:5px;font:600 8.5px 'Sometype Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.sp-gg-h{display:flex;align-items:baseline;gap:5px;font:600 9px 'Sometype Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
 .sp-gg-h .sp-st{font-size:18px}
 
 .sp-rv{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px}
 .sp-rv-c.re{opacity:.55}
 .sp-rv-m{display:grid;grid-template-columns:auto minmax(30px,1fr) auto;align-items:center;gap:2px}
 .sp-rv-t{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 8px;border-radius:9px;background:var(--surface);box-shadow:0 0 0 1px var(--line2)}
-.sp-rv-t > i{font:600 8px 'Sometype Mono',monospace;font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.sp-rv-t > i{font:600 9px 'Sometype Mono',monospace;font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
 .sp-rv-t.alt > b{font-family:'Archivo Black',sans-serif;font-weight:400;font-size:15px;color:var(--red);opacity:.85}
 .sp-rv-t.neu{box-shadow:0 0 0 1px rgba(228,242,74,.5)}
 .sp-rv-t.neu .sp-st{font-size:20px}
@@ -5559,7 +5566,7 @@
 .sp-rv-p{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}
 .sp-rv-p svg{width:100%;max-width:60px;overflow:visible}
 .sp-rv-p path{fill:none;stroke:var(--acid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.sp-rv-p > i{font:600 8px 'Sometype Mono',monospace;font-style:normal;color:var(--muted);text-align:center;line-height:1.3}
+.sp-rv-p > i{font:600 9px 'Sometype Mono',monospace;font-style:normal;color:var(--muted);text-align:center;line-height:1.3}
 
 .sp-gp{display:flex;flex-direction:column;gap:3px}
 .sp-gp-z{display:grid;grid-template-columns:22px auto minmax(0,1fr) auto;gap:7px;align-items:center;padding:4px 8px;border-radius:8px;background:rgba(255,255,255,.02);opacity:.65}
@@ -5569,7 +5576,7 @@
 .sp-gp-z > em{font:700 10px 'Sometype Mono',monospace;font-style:normal;color:var(--faint)}
 .sp-gp-z > em.g{color:var(--acid)}.sp-gp-z > em.r{color:var(--red)}
 .sp-gp-f{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:5px}
-.sp-gp-f > span{font:600 8.5px 'Sometype Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.sp-gp-f > span{font:600 9px 'Sometype Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
 
 .sp-zu{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
 .sp-zu-m{display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -5590,7 +5597,7 @@
 .sp-gf-s > b{font:700 9px 'Sometype Mono',monospace;color:var(--ink2)}
 .sp-gf-s > i{display:block;width:16px;border-radius:4px 4px 1px 1px;background:var(--silber);opacity:.7;transform-origin:bottom}
 .sp-gf-t.w .sp-gf-s > i{background:var(--acid);opacity:1}
-.sp-gf-t > small{font:600 8px 'Sometype Mono',monospace;color:var(--faint);text-align:center;border-top:1px solid var(--line2);padding-top:2px;width:100%}
+.sp-gf-t > small{font:600 9px 'Sometype Mono',monospace;color:var(--faint);text-align:center;border-top:1px solid var(--line2);padding-top:2px;width:100%}
 .sp-gf-t > small.num{white-space:normal}
 
 .sp-tr{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px;align-items:center}
@@ -5601,7 +5608,7 @@
 .sp-tr-r circle.jetzt{stroke-width:9}
 .sp-tr-r > span{position:absolute;inset:0;display:grid;place-items:center}
 .sp-tr-t{display:flex;flex-direction:column;gap:3px;min-width:0}
-.sp-tr-t > em{font:600 8.5px 'Sometype Mono',monospace;font-style:normal;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+.sp-tr-t > em{font:600 9px 'Sometype Mono',monospace;font-style:normal;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
 .sp-tr-z{font-size:12px;color:var(--muted)}
 .sp-tr-z b{font-family:'Archivo Black',sans-serif;font-weight:400;font-size:26px;color:var(--acid);margin-right:3px}
 .sp-tr-j{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:10.5px;color:var(--muted)}
@@ -5614,7 +5621,10 @@
 .sp-zw-w > b{font-family:'Archivo Black',sans-serif;font-weight:400;font-size:22px;color:var(--ink2);line-height:1}
 .sp-zw-r{position:relative;display:block;width:24px;height:36px;overflow:hidden;border-radius:6px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line2)}
 .sp-zw-r > b,.sp-zw-r::before{display:block;line-height:36px;text-align:center;font-family:'Archivo Black',sans-serif;font-weight:400;font-size:22px;color:var(--ink)}
-.sp-zw-u{font:600 8.5px 'Sometype Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.sp-zw-w.lang{gap:2px}
+.sp-zw-w.lang .sp-zw-r{width:19px}
+.sp-zw-w.lang .sp-zw-r > b,.sp-zw-w.lang .sp-zw-r::before,.sp-zw-w.lang > b{font-size:18px}
+.sp-zw-u{font:600 9px 'Sometype Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .sp-zw-s{display:flex;flex-direction:column;align-items:center;padding:6px 8px;border-radius:9px;background:var(--surface);box-shadow:0 0 0 1px var(--line2)}
 
 .sp-tz{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px}
@@ -5641,10 +5651,10 @@
 .sp-mz-i{fill:none;stroke:rgba(0,0,0,.28);stroke-width:1;stroke-dasharray:1.5 2.5}
 .sp-mz-z{font:700 11px 'Sometype Mono',monospace;color:var(--faint);white-space:nowrap}
 .sp-mz-z b{color:var(--acid)}
-.sp-mz-m > small{font:600 8px 'Sometype Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+.sp-mz-m > small{font:600 9px 'Sometype Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
 .sp-mz-h .sp-st{font-size:26px}
 .sp-mz-t,.sp-ws-t,.sp-uh-t,.sp-uo-t{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}
-.sp-mz-t > em,.sp-ws-t > em,.sp-uh-t > em,.sp-uo-t > em,.sp-ds-m > em{font:600 8.5px 'Sometype Mono',monospace;font-style:normal;
+.sp-mz-t > em,.sp-ws-t > em,.sp-uh-t > em,.sp-uo-t > em,.sp-ds-m > em{font:600 9px 'Sometype Mono',monospace;font-style:normal;
   letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 .sp-mz-h,.sp-uh-e{display:flex;align-items:center;gap:8px}
 .sp-mz-u,.sp-ws-u,.sp-uh-u,.sp-uo-u,.sp-ds-u{font:600 9px 'Sometype Mono',monospace;color:var(--muted)}
@@ -5678,7 +5688,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 .sp-uo-g text{font:700 8px 'Sometype Mono',monospace}
 .sp-uo-g text.w{fill:var(--ink)}.sp-uo-g text.l{fill:var(--muted)}
 .sp-uo-a{display:flex;justify-content:space-between;max-width:150px;padding:2px 14px 0;
-  font:600 8px 'Sometype Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+  font:600 9px 'Sometype Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
 .sp-uo-p{display:flex;align-items:center;gap:6px}
 .sp-uo-p i{font:600 9px 'Sometype Mono',monospace;font-style:normal;color:var(--muted)}
 .sp-uo-p.w,.sp-uo-p.l{font-size:11.5px;font-weight:600;color:var(--ink);padding-left:5px;border-left:2px solid var(--acid)}
@@ -5700,7 +5710,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 .sp-ho-l{fill:none;stroke:rgba(194,201,208,.6);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
 .sp-ho-p{fill:var(--acid);stroke:var(--surface2);stroke-width:1.5}
 .sp-ho-t{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
-.sp-ho-t > em{font:600 8.5px 'Sometype Mono',monospace;font-style:normal;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.sp-ho-t > em{font:600 9px 'Sometype Mono',monospace;font-style:normal;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 .sp-ho-z{display:flex;align-items:center;gap:6px;font:600 10px 'Sometype Mono',monospace;color:var(--muted)}
 .sp-ho-z b{font-family:'Archivo Black',sans-serif;font-weight:400;font-size:20px;color:var(--acid)}
 .sp-ho-u{font:600 9px 'Sometype Mono',monospace;color:var(--muted);max-width:150px}
@@ -5748,19 +5758,19 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 .nd-tl{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
 .nd-tl-z{display:flex;flex-direction:column;align-items:center;padding:4px 5px;border-radius:7px;background:var(--surface2);min-width:40px}
 .nd-tl-z b{font-size:11px;color:var(--ink2)}
-.nd-tl-z small{font-size:8.5px;color:var(--muted)}
+.nd-tl-z small{font-size:9px;color:var(--muted)}
 .nd-tl-z.dies{box-shadow:inset 0 0 0 1.5px var(--story,var(--acid))}
 .nd-tl-z.dies b{color:var(--ink)}
 .nd-vt{display:flex;align-items:flex-end;gap:4px;height:84px}
 .nd-vt span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px;min-width:0}
 .nd-vt i{display:block;width:100%;border-radius:3px 3px 1px 1px;background:rgba(194,201,208,.3)}
 .nd-vt span.dies i{background:var(--story,var(--acid));box-shadow:0 0 12px -2px rgba(var(--story-rgb,228,242,74),.7)}
-.nd-vt b{font-size:8.5px;color:var(--muted)}
+.nd-vt b{font-size:9px;color:var(--muted)}
 .nd-vt em{font-style:normal;font-size:9px;font-weight:700;color:var(--ink)}
 .nd-vt span.dies b{color:var(--ink)}
 .nd-vt span.andere i{background:rgba(194,201,208,.14)}
 .nd-vt span.andere b{font-style:italic}
-.nd-vt-l{display:flex;justify-content:space-between;margin:3px 0 6px;font:600 8px 'Sometype Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.nd-vt-l{display:flex;justify-content:space-between;margin:3px 0 6px;font:600 9px 'Sometype Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 @media (prefers-reduced-motion:no-preference){
   .nd-buehne{animation:spBuehne .45s cubic-bezier(.2,.9,.3,1) both}
   .nd-dd-z,.nd-tl-z,.nd-vt span{animation:spDa .35s ease-out both;animation-delay:calc(.15s + var(--k,0) * 40ms)}
@@ -5799,7 +5809,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 .nd-zg-n{display:flex;align-items:center;gap:6px;font-size:12px;min-width:0}
 .nd-zg-n b{font-weight:600;color:var(--ink);overflow-wrap:anywhere}
 .nd-zg-r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 6px;align-items:center}
-.nd-zg-r span:first-child{font:600 8.5px 'Sometype Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.nd-zg-r span:first-child{font:600 9px 'Sometype Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .nd-zg-b{grid-column:1 / -1;grid-row:2;height:7px;border-radius:4px;background:var(--surface2);overflow:hidden}
 .nd-zg-b i{display:block;height:100%;border-radius:4px;background:rgba(194,201,208,.55)}
 .nd-zg-b i.g{background:var(--acid)}.nd-zg-b i.r{background:var(--red)}
@@ -5809,7 +5819,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 }
 .nd-sr .nf-ser > span{display:none}
 .nd-pz-t{display:flex;flex-direction:column;line-height:1.2}
-.nd-pz-t small{font-size:8.5px;color:var(--ink2)}
+.nd-pz-t small{font-size:9px;color:var(--ink2)}
 
 .nd-rv{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px}
 .nd-rv-p{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;cursor:pointer}
@@ -5826,7 +5836,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 .nd-li polyline{fill:none;stroke:var(--story,var(--acid));stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .nd-li circle{fill:var(--story,var(--acid))}
 .nd-li-0{stroke:var(--line2);stroke-dasharray:3 3}
-.nd-li-o,.nd-li-u{position:absolute;left:8px;font:600 8.5px 'Sometype Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.nd-li-o,.nd-li-u{position:absolute;left:8px;font:600 9px 'Sometype Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .nd-li-o{top:4px}.nd-li-u{bottom:4px}
 .nd-lf.gross{gap:4px;margin-bottom:6px}
 .nd-lf.gross i{width:13px;height:20px;border-radius:3.5px}
@@ -5850,7 +5860,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 .nd-rk-w{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
 .nd-rk-alt,.nd-rk-neu{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px;position:relative;padding-bottom:13px}
 .nd-rk-alt > span{opacity:.45;filter:none}
-.nd-rk-alt small,.nd-rk-neu small{position:absolute;left:0;right:0;bottom:0;font:600 8.5px 'Sometype Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.nd-rk-alt small,.nd-rk-neu small{position:absolute;left:0;right:0;bottom:0;font:600 9px 'Sometype Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .nd-rk-pf{width:34px;height:14px;flex:0 0 auto;margin-bottom:13px}
 .nd-rk-pf path{fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .nd-rk.metall .nd-rk-pf path{stroke:var(--ink2)}
@@ -5864,7 +5874,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 .nd-rk-c{margin:0 0 6px}
 .nd-rk-ic{display:block;margin-bottom:2px}
 .nd-rk-m{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
-.nd-rk-m span{font:600 8.5px 'Sometype Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
+.nd-rk-m span{font:600 9px 'Sometype Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
   padding:3px 7px;border-radius:99px;box-shadow:inset 0 0 0 1px var(--line2)}
 .nd-ce{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:9px;padding:8px 10px;margin-bottom:5px;
   border-radius:11px;background:var(--surface);cursor:pointer}
@@ -6015,7 +6025,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 .ni-b.ni-ab{background:radial-gradient(120% 90% at 22% 38%,color-mix(in srgb,var(--red) 12%,transparent),transparent 62%);
   border-color:color-mix(in srgb,var(--red) 26%,transparent)}
 .ni-t{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
-.ni-t em{font:600 8.5px 'Sometype Mono',monospace;letter-spacing:.12em;text-transform:uppercase;font-style:normal;
+.ni-t em{font:600 9px 'Sometype Mono',monospace;letter-spacing:.12em;text-transform:uppercase;font-style:normal;
   color:var(--purple);padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--purple) 14%,transparent);
   box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--purple) 34%,transparent)}
 .ni-ab .ni-t em{color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent);
@@ -6096,7 +6106,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 .nd-is-w{display:flex;align-items:center;justify-content:center;gap:8px}
 .nd-is-alt{display:flex;flex-direction:column;align-items:center;gap:2px;width:56px;opacity:.55}
 .nd-is-alt svg{width:56px;height:56px;display:block}
-.nd-is-alt small{font:600 8px 'Sometype Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.nd-is-alt small{font:600 9px 'Sometype Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .nd-is-neu{position:relative;width:150px;height:150px;cursor:pointer}
 .nd-is-z svg{width:150px;height:150px;display:block}
 .nd-is-av{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
@@ -6104,7 +6114,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 .nd-is-n{font-size:18px;font-weight:700;color:var(--ink)}
 .nd-is-p{font-size:12px;color:var(--muted)}
 .nd-is-p b{color:var(--ink);font-size:13px}
-.nd-is-wd{font:600 8.5px 'Sometype Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
+.nd-is-wd{font:600 9px 'Sometype Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
   padding:3px 8px;border-radius:99px;box-shadow:inset 0 0 0 1px var(--line2)}
 .nd-is-viele{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:12px 10px}
 .nd-is-sp{display:flex;flex-direction:column;align-items:center;gap:2px;width:96px;cursor:pointer}
@@ -6113,7 +6123,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 .nd-is-viele .nd-is-av .av{--av:30px;width:30px;height:30px;font-size:11px}
 .nd-is-sp b{font-size:13px;font-weight:700;color:var(--ink);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nd-is-sp small{font-size:11px;color:var(--ink2);line-height:1.2}
-.nd-is-sp em{font:600 8px 'Sometype Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--purple);font-style:normal}
+.nd-is-sp em{font:600 9px 'Sometype Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--purple);font-style:normal}
 .nd-is-sp.ab em{color:var(--red)}
 .nd-is-q{margin-bottom:8px}
 .nd-is-qb{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--surface2);gap:2px}
@@ -6163,7 +6173,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 .nd-es-ring circle{fill:none;stroke-width:7}
 .nd-es-ring .g{stroke:var(--surface2)}.nd-es-ring .f{stroke:var(--story,var(--ink2));stroke-linecap:round}
 .nd-es-ring b{position:relative;font-family:'Archivo Black',sans-serif;font-weight:400;font-size:28px;line-height:1;color:var(--ink)}
-.nd-es-ring span{position:absolute;bottom:20px;font:600 8.5px 'Sometype Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.nd-es-ring span{position:absolute;bottom:20px;font:600 9px 'Sometype Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .nd-es-r2{display:flex;flex-direction:column;gap:6px;min-width:0}
 .nd-es-z{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:6px;align-items:center;cursor:pointer}
 .nd-es-r{font-size:11px;color:var(--muted)}
@@ -6178,7 +6188,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 .nd-wo-z .sp-chips .av{--av:26px;width:26px;height:26px;font-size:9.5px;box-shadow:0 0 0 2px var(--surface)}
 .nd-wo-t{display:flex;flex-direction:column;min-width:0}
 .nd-wo-t b{font-size:12.5px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
-.nd-wo-t small{font:600 8.5px 'Sometype Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:2px}
+.nd-wo-t small{font:600 9px 'Sometype Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:2px}
 .nd-wo-w{font-size:13px;color:var(--ink)}
 .nd-wo-z.gold{box-shadow:inset 0 0 0 1px rgba(247,207,74,.4)}
 .nd-wo-z.gold .nd-wo-w,.nd-wo-z.gold .nd-wo-t b{color:var(--gold)}
@@ -6529,9 +6539,25 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff-lb-c small{position:absolute;top:100%;margin-top:2px;font-size:9px;line-height:1}
   .ff-lb-c.hl small{color:var(--ink)}
   .ff.gross .ff-lb{height:84px}
+  .ff-ll{position:relative;display:grid;grid-template-columns:repeat(var(--n,1),minmax(0,1fr));padding:2px 0 15px}
+  .ff-ll::before{content:"";position:absolute;left:calc(50% / var(--n,1));right:calc(50% / var(--n,1));top:27px;height:2px;
+    border-radius:1px;background:rgba(var(--story-rgb),.3)}
+  .ff-ll.auf::before{background:linear-gradient(90deg,rgba(var(--story-rgb),.3) calc(100% - 100% / (var(--n,2) - 1)),transparent 0),
+    repeating-linear-gradient(90deg,rgba(var(--story-rgb),.4) 0 4px,transparent 4px 8px)}
+  .ff-ll.eins::before{display:none}
+  .ff-ll-n{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+  .ff-ll-n b{height:15px;font:600 11px/15px 'Sometype Mono',monospace;color:var(--ink2);white-space:nowrap}
+  .ff-ll-n i{position:relative;z-index:1;width:12px;height:12px;border-radius:50%;background:rgb(var(--story-rgb));opacity:.55}
+  .ff-ll-n small{font:9px/1.2 'Sometype Mono',monospace;color:var(--muted);white-space:nowrap}
+  .ff-ll-n.neu i{width:16px;height:16px;margin:-2px 0;opacity:1;box-shadow:0 0 10px rgba(var(--story-rgb),.55)}
+  .ff-ll-n.neu small,.ff-ll-n.offen b{color:var(--ink)}
+  .ff-ll-n.offen i{opacity:1;background:var(--bg);box-shadow:inset 0 0 0 2px rgb(var(--story-rgb))}
+  .ff-ll > em{position:absolute;bottom:0;transform:translateX(-50%);font:9px/12px 'Sometype Mono',monospace;font-style:normal;
+    color:var(--muted);white-space:nowrap}
+  .ff.gross .ff-ll-n b{font-size:13px}
 
   @media (prefers-reduced-motion:no-preference){
-    .ff-ht-p,.ff-ht-b,.ff-rh-c,.ff-lb-c{animation:ffAuf .45s ease both;animation-delay:calc(var(--k,0) * 45ms)}
+    .ff-ht-p,.ff-ht-b,.ff-rh-c,.ff-lb-c,.ff-ll-n{animation:ffAuf .45s ease both;animation-delay:calc(var(--k,0) * 45ms)}
     .ff-rh-c{animation-delay:calc(var(--k,0) * 30ms)}
   }
   .ff-zw-m small b{color:var(--ink);font-weight:600}
@@ -6664,7 +6690,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff-dr-r svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
   .ff-dr-v{fill:none;stroke:rgb(var(--story-rgb));stroke-width:5;stroke-linecap:round;filter:none}
   .ff-dr-t{stroke:var(--ink2);stroke-width:1.6;opacity:.8}
-  .ff-dr-tn{font-family:'Sometype Mono',monospace;font-size:9px;fill:var(--muted);text-anchor:middle}
+  .ff-dr-z{margin-top:4px;font-size:10px;color:var(--muted)}
   .ff-dr-r .ff-duo-k .av{--av:22px}
   .ff.gross .ff-dr-r .ff-duo-k .av{--av:28px}
   .ff-dr-m{display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -7200,7 +7226,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.04.ab675614';
+const BUILD_VERSION='2026.12.04.61b17069';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -7755,7 +7781,7 @@ function matchesInSeason(seasonId){
   const key='mseason_'+seasonId+'_'+matches.length+'_'+_cache.version;
   if(!_cache._mseason) _cache._mseason={};
   if(_cache._mseason[key]) return _cache._mseason[key];
-  _topfDeckel(_cache._mseason, 40);
+  _topfDeckel(_cache._mseason, _monatsDeckel());
   const start=seasonStart(seasonId),end=seasonEnd(seasonId);
   const result=matches.filter(m=>{const d=new Date(m.created_at);return d>=start&&d<=end;});
   _cache._mseason[key]=result;
@@ -7901,12 +7927,12 @@ function saetzeAuswerten(saetze){
 
 const _partieMemo = new WeakMap();
 function partie(m){
-  const sig = JSON.stringify(m.sets || null) + '|' + JSON.stringify(m.set_kind || null) + '|' + m.games_a + ':' + m.games_b;
   const hit = _partieMemo.get(m);
-  if(hit && hit.sig === sig) return hit.p;
+  if(hit && hit.sets === m.sets && hit.kind === m.set_kind && hit.ga === m.games_a && hit.gb === m.games_b
+    && hit.w === m.winner) return hit.p;
   const p = saetzeAuswerten(partieSaetze(m));
   if(m.winner === 'A' || m.winner === 'B') p.winner = m.winner;
-  _partieMemo.set(m, {sig, p});
+  _partieMemo.set(m, {sets:m.sets, kind:m.set_kind, ga:m.games_a, gb:m.games_b, w:m.winner, p});
   return p;
 }
 
@@ -7989,7 +8015,8 @@ const BEGEGNUNG_PAUSE_MIN = 90;
 const _BEGEGNUNG_LEER = Object.freeze({winner:null, setsA:0, setsB:0, zuNull:false, wende:false,
   doppelBagel:false, umkaempft:false, saetze:[], n:0});
 let _begMemo = {liste:null, laenge:-1, gruppen:null};
-const _paarSchluessel = (p, q) => [p, q].sort().join('|');
+const _paarSchluessel = (p, q) => { const a = p == null ? '' : String(p), b = q == null ? '' : String(q);
+  return a < b ? a + '|' + b : b + '|' + a; };
 function _begegnungsGruppen(){
   if(_begMemo.liste === matches && _begMemo.laenge === matches.length) return _begMemo.gruppen;
   const gruppen = new Map();
@@ -8007,9 +8034,13 @@ function _begegnungsGruppen(){
   _begMemo = {liste:matches, laenge:matches.length, gruppen};
   return gruppen;
 }
+const _begVonMemo = new WeakMap();
 function begegnungVon(m){
   const g = _begegnungsGruppen().get(m.id);
   const zeilen = g ? g.zeilen : [m];
+  const teile = zeilen.map(partie);
+  const alt = _begVonMemo.get(m);
+  if(alt && alt.g === g && alt.teile.length === teile.length && alt.teile.every((x, i) => x === teile[i])) return alt.r;
   const aRef = _paarSchluessel(m.a1, m.a2);
   const saetze = [];
   zeilen.forEach(z => {
@@ -8017,8 +8048,10 @@ function begegnungVon(m){
     partieSaetze(z).forEach(s => saetze.push(gedreht ? {a:s.b, b:s.a, art:s.art} : s));
   });
   const p = saetzeAuswerten(saetze);
-  return Object.assign({}, p, {saetze, n:zeilen.length, zeilen, letzte:zeilen[zeilen.length - 1] === m || !g,
+  const r = Object.assign({}, p, {saetze, n:zeilen.length, zeilen, letzte:zeilen[zeilen.length - 1] === m || !g,
     nr:zeilen.indexOf(m) + 1 || 1});
+  _begVonMemo.set(m, {g, teile, r});
+  return r;
 }
 function begegnungAm(m){
   const b = begegnungVon(m);
@@ -8034,6 +8067,8 @@ function _topfDeckel(topf, max){
   const k = Object.keys(topf);
   for(let i = 0; k.length - i > max; i++) delete topf[k[i]];
 }
+
+function _monatsDeckel(){ return 60 + allPastSeasons().length; }
 
 function invalidateCache(keys=null){
   _cache.version++;
@@ -10989,11 +11024,18 @@ function playerStats(id, matchSubset){
     const allStats = allPlayerStats();
     if (allStats[id]) return { ...allStats[id] };
   }
-  const s = _statLeer();
-  let run = 0;
-  ms.forEach(m => { run = _statZaehlen(s, m, id, run); });
-  return _statAbschluss(s, run);
+  let slot = _statTeilMemo.get(ms);
+  if(!slot || slot.n !== ms.length || slot.v !== _cache.version){
+    slot = {n:ms.length, v:_cache.version, je:Object.create(null)}; _statTeilMemo.set(ms, slot); }
+  if(!slot.je[id]){
+    const s = _statLeer();
+    let run = 0;
+    ms.forEach(m => { run = _statZaehlen(s, m, id, run); });
+    slot.je[id] = _statAbschluss(s, run);
+  }
+  return { ...slot.je[id] };
 }
+const _statTeilMemo = new WeakMap();
 
 function allPlayerStats(){
   const key='allStats_'+matches.length+'_'+_cache.version;
@@ -11612,7 +11654,7 @@ function matchesInPeriod(period, seasonId){
   const key='mperiod_'+period+'_'+sid+'_'+(start?start.getTime():'')+'_'+matches.length+'_'+_cache.version;
   if(!_cache._mperiod) _cache._mperiod={};
   if(_cache._mperiod[key]) return _cache._mperiod[key];
-  _topfDeckel(_cache._mperiod, 40);
+  _topfDeckel(_cache._mperiod, _monatsDeckel());
   let result;
   if(period==='season') result=matchesInSeason(sid);
   else{
@@ -16289,12 +16331,15 @@ function countSeasonsAtElo(id, mark, matchSubset){
 function countChampion(id, bisMs){
   try {
     const cur = currentSeason().id;
+    const key = cur + '_' + matches.length + '_' + seasons.length + '_' + _cache.version;
+    if(_cache._meisterListeKey !== key){
+      _cache._meisterListe = (allPastSeasons() || []).filter(sid => sid !== cur)
+        .map(sid => ({ende:seasonEnd(sid).getTime(), pid:seasonChampion(sid)}));
+      _cache._meisterListeKey = key;
+    }
     const stand = Number.isFinite(bisMs) ? bisMs : Infinity;
     let n = 0;
-    (allPastSeasons() || []).forEach(sid => {
-      if(sid === cur || seasonEnd(sid).getTime() > stand) return;
-      if(seasonChampion(sid) === id) n++;
-    });
+    _cache._meisterListe.forEach(x => { if(x.ende <= stand && x.pid === id) n++; });
     return n;
   } catch(e){ return 0; }
 }
@@ -16304,7 +16349,7 @@ function seasonTeamOf(sid){
   if(!_cache._seasonTeam) _cache._seasonTeam = {};
   if(key in _cache._seasonTeam) return _cache._seasonTeam[key];
   const wert = _seasonTeamOfBerechnet(sid);
-  _topfDeckel(_cache._seasonTeam, 60);
+  _topfDeckel(_cache._seasonTeam, _monatsDeckel());
   _cache._seasonTeam[key] = wert;
   return wert;
 }
@@ -20941,8 +20986,19 @@ function _ladderCrossing(before, after, min){
 function _vorText(abstand, name){
   return abstand > 0 ? `${abstand} vor ${name}` : `gleichauf mit ${name}`;
 }
+function _markeSchritt(n, min){
+  return Math.max(min, Math.pow(10, Math.floor(Math.log10(Math.max(1, n)))) / 2);
+}
 function _rundeMarke(n, min){
-  return n >= min && (n % 50 === 0 || _ladderCrossing(n - 1, n, min) === n);
+  return n >= min && (n % _markeSchritt(n, min) === 0 || _ladderCrossing(n - 1, n, min) === n);
+}
+function _ligaSchritt(v, basis){
+  const e = Math.pow(10, Math.floor(Math.log10(Math.max(1, v))));
+  return Math.max(basis, e >= 100 * basis ? e / 10 : e / 2);
+}
+function _rundeMarkeZwischen(vor, nach, min){
+  for(let v = Math.floor(nach); v > vor && v >= min; v--) if(_rundeMarke(v, min)) return v;
+  return null;
 }
 
 function _isAmbientDay(d){
@@ -21609,8 +21665,9 @@ function _buildStories(){
         const ersterAufA = (a < b ? a : b) === a;
         const aGewinnt = ersterAufA ? m.winner === 'A' : m.winner === 'B';
         if(aGewinnt) pairCnt[k].aw++;
-        if(pairCnt[k].n % 10 === 0)
-          pairCnt[k].zehn = {n:pairCnt[k].n, aw:pairCnt[k].aw, t:mts(m), when:m.created_at, mid:m.id};
+        if(pairCnt[k].n % _markeSchritt(pairCnt[k].n, 10) === 0)
+          pairCnt[k].zehn = {n:pairCnt[k].n, aw:pairCnt[k].aw, t:mts(m), when:m.created_at, mid:m.id,
+            allein:Object.keys(pairCnt).every(j => j === k || pairCnt[j].n < pairCnt[k].n)};
         if(mts(m) >= pairCnt[k].t){
           pairCnt[k].last = m.created_at; pairCnt[k].t = mts(m); pairCnt[k].mid = m.id;
         }
@@ -21619,10 +21676,10 @@ function _buildStories(){
     const _seit = now.getTime() - NEWS_FENSTER_TAGE * _dayMs;
     const ranked = Object.entries(pairCnt)
       .filter(([k,v]) => v.n >= 50 && v.zehn && v.zehn.n >= 50 && v.zehn.t >= _seit
-        && ![50, 100, 200, 500].includes(v.zehn.n))
+        && _ladderCrossing(v.zehn.n - 1, v.zehn.n, 50) !== v.zehn.n)
       .map(([k,v]) => {
         const [a,b] = k.split('|');
-        return {a, b, n: v.zehn.n, aw: v.zehn.aw, when: new Date(v.zehn.when), matchId:v.zehn.mid, gesamt:v.n};
+        return {a, b, n: v.zehn.n, aw: v.zehn.aw, when: new Date(v.zehn.when), matchId:v.zehn.mid, gesamt:v.n, allein:v.zehn.allein};
       })
       .sort((a,b) => b.gesamt - a.gesamt)
       .slice(0, NEWS_LIMITS.rivalry);
@@ -21636,8 +21693,8 @@ function _buildStories(){
         desc: (() => { const va = r.aw, vb = r.n - r.aw;
           return va === vb
             ? `${nameOf(r.a)} und ${nameOf(r.b)} stehen nach ${r.n} Sätzen gegeneinander exakt bei ${va}:${vb}.`
-            : `${nameOf(va > vb ? r.a : r.b)} führt ${Math.max(va, vb)}:${Math.min(va, vb)}. `
-              + `Kein anderes Paar der Liga hat öfter gegeneinander gespielt.`;
+            : `${nameOf(va > vb ? r.a : r.b)} führt ${Math.max(va, vb)}:${Math.min(va, vb)}.`
+              + (r.allein ? ` Kein anderes Paar der Liga hat öfter gegeneinander gespielt.` : '');
         })(),
         when: r.when,
         prio: STORY_PRIO.rivalry + (r.n >= 200 ? 4 : r.n >= 100 ? 2 : 0),
@@ -22049,7 +22106,7 @@ function _buildStories(){
           id: 'milestone_wins_'+p.id+'_'+mark,
           cat: 'personal',
           ic: 'trophy',
-          title: `${nameOf(p.id)}: Sieg Nummer ${mark}`,
+          title: `${nameOf(p.id)} holt den ${mark}. Sieg`,
           desc: (function(){
             const t = mts(last);
             const ges = (matchesOfPlayer(p.id, matches) || []).filter(m => mts(m) <= t).length;
@@ -22169,7 +22226,7 @@ function _buildStories(){
       const m = bestUpset.m;
       _wochenTeile.push({
         art: 'upset', ic: 'thriller', label: 'Größte Überraschung',
-        pids: bestUpset.winners.slice(0, 2), wert: 'Platz ' + bestUpset.winnerBest, matchId: m.id,
+        pids: bestUpset.winners.slice(0, 2), wert: bestUpset.winnerBest + ' schlägt ' + bestUpset.loserBest, matchId: m.id,
         satz: `${bestUpset.winners.map(nameOf).join(' und ')} stehen auf Platz ${bestUpset.winnerBest} und schlagen Platz ${bestUpset.loserBest}. Der größte Sprung dieser Woche.`
       });
     }
@@ -22435,7 +22492,7 @@ function _buildStories(){
   } catch(e){}
 
   try {
-    const pairThresholds = [50, 100, 200, 500];
+    const istStufe = n => _ladderCrossing(n - 1, n, 50) === n;
     const pairCnt = {};
     const gekreuzt = [];
     chronoMatches.forEach(m => {
@@ -22448,7 +22505,7 @@ function _buildStories(){
         const sieger = (m.winner === 'A') ? (A.indexOf(a) >= 0 ? a : b)
                                           : (B.indexOf(a) >= 0 ? a : b);
         pairCnt[k].w[sieger] = (pairCnt[k].w[sieger] || 0) + 1;
-        if(pairThresholds.includes(pairCnt[k].n))
+        if(istStufe(pairCnt[k].n))
           gekreuzt.push({k, n: pairCnt[k].n, ts: mts(m), mid: m.id,
                          wa: pairCnt[k].w[a] || 0, wb: pairCnt[k].w[b] || 0});
       }));
@@ -22484,14 +22541,14 @@ function _buildStories(){
       }
       const last = arr[arr.length-1];
       const lastGoals = (p.id===last.a1||p.id===last.a2) ? (last.games_a||0) : (last.games_b||0);
-      const mark = _ladderCrossing(goals - lastGoals, goals, 500);
+      const mark = _rundeMarkeZwischen(goals - lastGoals, goals, 500);
       if(mark){
         stories.push({
           id: 'milestone_goals_'+p.id+'_'+mark,
           cat: 'personal',
           ic: 'target',
-          title: `${nameOf(p.id)}: ${mark}. gewonnenes Game`,
-          desc: `${goals} gewonnene Games stehen jetzt in der Karriere-Bilanz von ${nameOf(p.id)}.`,
+          title: `${nameOf(p.id)} gewinnt das ${mark}. Game`,
+          desc: `Gewonnen in ${arr.length} Sätzen, im Schnitt ${komma(goals / arr.length)} je Satz.`,
           when: new Date(last.created_at),
           prio: STORY_PRIO.milestone_goals + (mark >= 1000 ? 4 : 0),
           dataRef: {type:'milestone_goals', pid: p.id, milestone: mark+'. Game', matchId: last.id}
@@ -23746,41 +23803,49 @@ function _ambientTemplatePool(now, pm, nameOf){
   T.push({key:'liga_marke', make: () => {
     const B = basis(), L2 = B.liga;
     if(!L2.n) return null;
-    const schritt = (art, v) => art === 'saetze' ? (v >= 1000 ? 500 : FF_MIN.ligaSaetze) : (v >= 10000 ? 5000 : FF_MIN.ligaGames);
+    const basisVon = art => art === 'saetze' ? FF_MIN.ligaSaetze : FF_MIN.ligaGames;
     const wert = (art, x) => art === 'saetze' ? x.n : x.games;
+    const bei = (art, v) => { let lo = 0, hi = L2.saetze.length - 1, r = null;
+      while(lo <= hi){ const mid = (lo + hi) >> 1; if(wert(art, L2.saetze[mid]) >= v){ r = L2.saetze[mid]; hi = mid - 1; } else lo = mid + 1; }
+      return r; };
     const ergebnis = art => {
-      const ist = art === 'saetze' ? L2.n : L2.games;
-      const st = schritt(art, ist), marke = Math.floor(ist / st) * st;
+      const ist = art === 'saetze' ? L2.n : L2.games, b0 = basisVon(art);
+      const st = _ligaSchritt(ist, b0), marke = Math.floor(ist / st) * st;
       if(marke > 0){
-        const s = L2.saetze.find(x => wert(art, x) >= marke);
+        const s = bei(art, marke);
         if(s && s.t > ab) return {art, marke, ist, erreicht:true, s};
       }
-      const nx = (Math.floor(ist / schritt(art, ist + 1)) + 1) * schritt(art, ist + 1);
+      const st1 = _ligaSchritt(ist + 1, b0), nx = (Math.floor(ist / st1) + 1) * st1;
       if(nx - ist <= (art === 'saetze' ? FF_MIN.ligaRestSaetze : FF_MIN.ligaRestGames)) return {art, marke:nx, ist, erreicht:false};
       return null;
     };
     const r = ergebnis('saetze') || ergebnis('games');
     if(!r) return null;
-    const mon = Object.keys(L2.monate).sort().slice(-12);
-    const hl = r.erreicht ? mon.indexOf(String(r.s.m.created_at).slice(0, 7)) : mon.length - 1;
+    const st = _ligaSchritt(r.marke, basisVon(r.art));
+    const leiste = [];
+    for(let v = r.marke - (r.erreicht ? 0 : st), k = 0; v > 0 && k < (r.erreicht ? 4 : 3); v -= st, k++){
+      const s = bei(r.art, v);
+      if(s) leiste.unshift([v, s.t]);
+    }
+    if(!r.erreicht) leiste.push([r.marke, null]);
     const sieger = r.erreicht && r.art === 'saetze' ? _spSieger(r.s.m) : [];
     const mitNamen = sieger.length && sieger.every(aktiv);
     const M = tausender(String(r.marke)), wo = tagImSatz(new Date(L2.saetze[0].t));
     const schnitt = komma(L2.games / L2.n);
+    const monate = Object.keys(L2.monate).length;
     const seit = `seit dem ersten Satz am ${wo}`;
     const text = r.art === 'saetze'
       ? (r.erreicht
         ? [`Die Liga hat ihren ${M}. Satz gespielt`, (mitNamen
             ? `Gewonnen haben ihn ${_namenListe(sieger.map(nameOf))} mit ${standFuer(r.s.m)} am ${tagImSatz(r.s.m.created_at)}`
             : `Gespielt wurde er am ${tagImSatz(r.s.m.created_at)}`) + ` Gezählt wird jeder Satz der Liga ${seit}`]
-        : [`Die Liga steht vor dem ${M}. Satz`, `Gezählt wird jeder Satz der Liga ${seit} Im Schnitt sind es ${tausender(String(Math.round(r.ist / Object.keys(L2.monate).length)))} Sätze im Monat.`])
+        : [`Die Liga steht vor dem ${M}. Satz`, `Gezählt wird jeder Satz der Liga ${seit} Im Schnitt sind es ${tausender(String(Math.round(r.ist / monate)))} Sätze im Monat.`])
       : (r.erreicht
         ? [`Die Liga hat ${M} Games gespielt`, `Die Marke fiel am ${tagImSatz(r.s.m.created_at)} Ein Satz hat im Schnitt ${schnitt} Games.`]
         : [`Die Liga steht vor dem ${M}. Game`, `Gezählt wird jedes Game der Liga ${seit} Ein Satz hat im Schnitt ${schnitt} Games.`]);
     return {cat:'history', ic:'padelBall', prio:6, title:text[0], desc:tausender(text[1]),
-      dataRef:{ambientPids:mitNamen ? sieger : [], anlass:r.erreicht ? r.s.t : L2.saetze[L2.saetze.length - 1].t, bild:{f:'ligaband', art:r.art, m:r.marke, n:r.ist, erreicht:r.erreicht,
-        mon:mon.map(k => [k, L2.monate[k][r.art === 'saetze' ? 'n' : 'games']]), hl, sieger:mitNamen ? sieger : [],
-        jeMonat:Math.round(r.ist / Object.keys(L2.monate).length)}}};
+      dataRef:{ambientPids:[], anlass:r.erreicht ? r.s.t : L2.saetze[L2.saetze.length - 1].t, bild:{f:'ligaleiste', art:r.art, m:r.marke, n:r.ist, erreicht:r.erreicht,
+        l:leiste, jeMonat:Math.round(r.ist / monate)}}};
   }});
 
   const startElo = (typeof cfg === 'object' && cfg && cfg.start_elo) || 0;
@@ -23920,7 +23985,8 @@ function _ambientTemplatePool(now, pm, nameOf){
       title:wv === wh ? `${A} und ${Bn} liegen in den Sätzen gegeneinander gleichauf`
         : `${A} führt in den Sätzen gegen ${Bn} knapp`,
       desc:`Gezählt wird jeder Satz gegeneinander, mit welchem Partner auch immer.`
-        + (l[0] === o ? ' Kein anderes Paar stand sich so oft gegenüber.'
+        + (Object.values(basis().geg).every(y => y.k === [o.a, o.b].join('|') || y.n < o.n)
+          ? ' Kein anderes Paar stand sich so oft gegenüber.'
           : ` Zuletzt gewann ${nameOf(letzte.s)} am ${tagImSatz(letzte.m.created_at)} mit ${standFuer(letzte.m)}.`),
       dataRef:{ambientPids:[vorn, hinten], pairKind:'duell', anlass:letzte.t, bild:{f:'tau', a:vorn, b:hinten, wa:wv, wb:wh, v:verlauf(o, vorn)}}};
   }});
@@ -24203,11 +24269,12 @@ function _ambientTemplatePool(now, pm, nameOf){
       const bester = Object.keys(zaehler).sort((a, b) => zaehler[b] - zaehler[a])[0];
       return { cat:'history', ic:'calendar', prio:7,
         title:`Die Liga spielte ${jahr} an ${tage} Spieltagen`,
-        desc: `Dabei fielen ${tore} Games.`
+        desc: `Gespielt wurden ${tore} Games.`
           + (bester ? ` ${nameOf(bester)} holte ${zaehler[bester]} von ${meister.length} Meistertiteln.`
             : spitze ? ` Im Prestige liegt ${nameOf(spitze)} vorn.` : ''),
         vv:String(imJahr.length), vl:'Sätze',
-        dataRef:{ ambientPid: spitze || null, prestige: !!spitze } };
+        dataRef: bester ? { ambientPid: bester }
+          : { ambientPid: spitze || null, prestige: !!spitze } };
     }});
 
   return T;
@@ -24669,7 +24736,7 @@ function _consolidateStoriesLegacy(list){
       sache: d => 'ins|' + d.stufe,
       titel: (nm, d) => `${nm} tragen jetzt den ${d.stufeName || 'Reif'}`,
       satz:  n => `${_alleN(n)} steigen zugleich auf.`,
-      zeile: (nm, d) => `${nm}: ${d.punkte} Prestige`
+      zeile: (nm, d) => `${nm}: ${tausender(d.punkte)} Prestige`
     },
     jubilee: {
       sache: d => 'jub|' + (d.total || ''),
@@ -26712,7 +26779,7 @@ function _newsLeiter(pid){
                   i === stufe ? (P.grad || 0) : 0) || ''; } catch(e){ z = ''; }
       return `<span class="nf-lt-p${i <= stufe ? ' hat' : ''}${i === stufe ? ' jetzt' : ''}">${z}</span>`;
     }).join('');
-    const rest = P.naechste ? `${P.punkte} / ${P.naechste.min}` : `${P.punkte}`;
+    const rest = tausender(P.naechste ? `${P.punkte} / ${P.naechste.min}` : `${P.punkte}`);
     return `<div class="nf-leiter">${punkte}<span class="nf-lt-t">${esc(rest)}</span></div>`;
   } catch(e){ return ''; }
 }
@@ -27776,7 +27843,7 @@ function _spFakten(m){
 
 const SP_RUND = new Set([5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 100, 150, 200]);
 const SP_TAG_STUFEN = new Set([4, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50]);
-const _spMarke = n => n >= 50 && n % 50 === 0;
+const _spMarke = n => _rundeMarke(n, 50);
 const _spNl = ids => _namenListe(ids.map(_spName));
 
 function _spKopfDaten(F){
@@ -27965,15 +28032,16 @@ const SP_FORM = {
     wann:F => {
       for(const id of F.W) if(_spMarke(F.zahl[id].s)) return {wert:F.zahl[id].s, sieg:true, wer:id};
       for(const id of F.W.concat(F.L)) if(_spMarke(F.zahl[id].p)) return {wert:F.zahl[id].p, sieg:false, wer:id};
-      return (F.i + 1) % 100 === 0 ? {wert:F.i + 1, sieg:false, wer:null} : null;
+      const n = F.i + 1;
+      return n % _ligaSchritt(n, FF_MIN.ligaSaetze) === 0 ? {wert:n, sieg:false, wer:null} : null;
     },
     daten:(F, x) => ({wer:x.wer, wert:x.wert, sieg:x.sieg, W:F.W, L:F.L, hoch:F.hoch, tief:F.tief}),
     text:(F, x) => {
-      if(!x.wer) return {t:`Die Liga spielt ihren ${x.wert}. Satz`, d:`Der erste war am ${datumFmt(mts(_spBasis().chrono[0]), 'tmj')}.`};
+      if(!x.wer) return {t:`Die Liga spielt ihren ${_spZahl(x.wert)}. Satz`, d:`Der erste war am ${datumFmt(mts(_spBasis().chrono[0]), 'tmj')}.`};
       const eig = _spEigene(x.wer, F.m);
-      if(x.sieg) return {t:`${_spName(x.wer)} feiert den ${x.wert}. Sieg`, d:`Dafür brauchte es ${eig.length} Sätze.`};
+      if(x.sieg) return {t:`${_spName(x.wer)} feiert den ${_spZahl(x.wert)}. Sieg`, d:`Dafür brauchte es ${_spZahl(eig.length)} Sätze.`};
       const s = F.zahl[x.wer].s;
-      return {t:`${_spName(x.wer)} bestreitet den ${x.wert}. Satz`, d:`${s} davon endeten mit einem Sieg.`};
+      return {t:`${_spName(x.wer)} bestreitet den ${_spZahl(x.wert)}. Satz`, d:`${_spZahl(s)} davon endeten mit einem Sieg.`};
     }},
   tauziehen:{rang:13, ic:'scaleBalance', v2:true,
     wann:F => F.diff >= 2 && F.diff <= 5 && F.tief >= 1 ? {} : null,
@@ -28195,11 +28263,11 @@ function _spTagesringBild(d){
     + (d.nurAnlass ? '' : _spUnter(`${_spNb(d.id)} mit ${_spNb(d.mit)} gegen ${_spUnd(d.L)}.`));
 }
 function _spZaehlwerkBild(d){
-  const z = String(d.wert).padStart(3, '0').split('');
+  const z = (d.wert < 100 ? String(d.wert).padStart(3, '0') : _spZahl(d.wert)).split('');
   const einheit = d.label || (d.wer ? (d.sieg ? 'Sieg' : 'Satz') : 'Satz der Liga');
-  const rolle = c => `<span class="sp-zw-r" style="--z:${c}"><b>${c}</b></span>`;
+  const rolle = c => /\d/.test(c) ? `<span class="sp-zw-r" style="--z:${c}"><b>${c}</b></span>` : `<b>${c}</b>`;
   return `<div class="sp-fk sp-zw">${d.wer ? _spWappen(d.wer, 48) : `<span class="sp-zw-l">${svgI('padelBall')}</span>`}
-    <div class="sp-zw-m"><span class="sp-zw-w num">${z.map(rolle).join('')}</span>
+    <div class="sp-zw-m"><span class="sp-zw-w num${z.length > 4 ? ' lang' : ''}">${z.map(rolle).join('')}</span>
       <span class="sp-zw-u">${(SP_MEHRZAHL[einheit] || einheit) + (!d.nurAnlass && d.wer && _spPasst([d.wer], 12, true) ? ` von ${esc(_spName(d.wer))}` : '')}</span></div>
     ${d.nurAnlass ? '' : `<div class="sp-zw-s">${_spSt(d)}</div>`}</div>`
     + (d.nurAnlass ? '' : _spNz(d.W, d.L));
@@ -29461,15 +29529,34 @@ const _FF_FORM = {
     const MON = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
     const max = Math.max(b.m, ...mon.map(x => x[1] | 0)), hoehe = v => Math.max(4, v / max * 100).toFixed(1);
     const kurz = mon.length > 8;
-    const s = (b.sieger || []).filter(id => pmap()[id]);
     const linie = Math.min(1, b.m / max);
     return `<div class="ff-lb-k"><span class="ff-lb-t"><b>${b.art === 'saetze' ? 'Sätze der Liga' : 'Games der Liga'}</b>`
-      + `<small class="num">${b.erreicht ? `jetzt ${_ffZl(b.n)}` : `noch ${_ffZl(b.m - b.n)}`}</small></span>`
-      + (s.length ? `<span class="ff-lb-s">${s.map(id => `<span data-pid="${esc(id)}">${rcpAvHtml(id, 22, {})}</span>`).join('')}</span>` : '') + `</div>`
+      + `<small class="num">${b.erreicht ? `jetzt ${_ffZl(b.n)}` : `noch ${_ffZl(b.m - b.n)}`}</small></span></div>`
       + `<div class="ff-lb" style="--h:${linie.toFixed(3)}"><span class="ff-lb-m"></span>`
       + mon.map((x, i) => `<span class="ff-lb-c${i === b.hl ? ' hl' : ''}${(x[1] | 0) >= b.m ? ' drueber' : ''}" style="--k:${i}">`
         + `<i style="height:${hoehe(x[1] | 0)}%"></i><small>${esc(kurz ? MON[Number(x[0].slice(5, 7)) - 1].charAt(0) : MON[Number(x[0].slice(5, 7)) - 1])}</small></span>`).join('')
       + `</div>`;
+  },
+
+  ligaleiste(b, d, imTitel){
+    const l = (b.l || []).filter(x => Array.isArray(x) && x[0] > 0);
+    if(!l.length || !(b.m > 0)) return '';
+    const MON = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+    const mj = t => { const x = new Date(t); return MON[x.getMonth()] + '\u00a0' + x.getFullYear(); };
+    const dauer = (t0, t1) => { const tg = Math.max(1, Math.round((t1 - t0) / 864e5));
+      return tg < 14 ? (tg === 1 ? '1 Tag' : tg + ' Tage') : tg < 61 ? Math.round(tg / 7) + ' Wo.'
+        : tg < 730 ? Math.round(tg / 30.44) + ' Mon.' : komma(tg / 365.25) + ' J.'; };
+    const n = l.length;
+    const knoten = l.map(([v, t], i) => {
+      const neu = v === b.m, offen = neu && !b.erreicht;
+      const oben = offen ? `noch ${_spZahl(b.m - b.n)}` : neu && imTitel && imTitel(v) ? '' : _spZahl(v);
+      return `<span class="ff-ll-n${neu ? (offen ? ' offen' : ' neu') : ''}" style="--k:${i}">`
+        + `<b class="num">${oben}</b><i></i><small class="num">${t ? mj(t) : 'in Sicht'}</small></span>`;
+    }).join('');
+    const strecken = l.slice(1).map(([v, t], i) => t && l[i][1]
+      ? `<em class="num" style="left:${((i + 1) / n * 100).toFixed(2)}%">${dauer(l[i][1], t)}</em>` : '').join('');
+    return `<div class="ff-lb-k"><span class="ff-lb-t"><b>${b.art === 'saetze' ? 'Sätze der Liga' : 'Games der Liga'}</b></span></div>`
+      + `<div class="ff-ll${n > 1 ? '' : ' eins'}${l[n - 1][1] ? '' : ' auf'}" style="--n:${n}">${knoten}${strecken}</div>`;
   },
 
 
@@ -29689,15 +29776,16 @@ const _FF_FORM = {
     const pm = pmap(), r = (b.r || []).filter(x => pm[x[0]] && pm[x[1]]);
     if(r.length < 2) return '';
     const R = 30, U = 2 * Math.PI * R, q = Math.max(0, Math.min(100, r[0][2] | 0));
-    const strich = (x, k) => { const w = (Math.max(0, Math.min(100, x[2] | 0)) / 100) * 2 * Math.PI - Math.PI / 2;
+    const q2 = Math.max(0, Math.min(100, r[1][2] | 0));
+    const strich = x => { const w = (Math.max(0, Math.min(100, x[2] | 0)) / 100) * 2 * Math.PI - Math.PI / 2;
       const p = (rr) => `${(36 + rr * Math.cos(w)).toFixed(1)} ${(36 + rr * Math.sin(w)).toFixed(1)}`;
-      return `<path class="ff-dr-t" d="M${p(R - 5.5)}L${p(R + 5.5)}"/><text class="ff-dr-tn" x="${(36 + (R + 10) * Math.cos(w)).toFixed(1)}" y="${(36 + (R + 10) * Math.sin(w) + 3).toFixed(1)}">${k + 2}</text>`; };
+      return `<path class="ff-dr-t" d="M${p(R - 5.5)}L${p(R + 5.5)}"/>`; };
     return `<div class="ff-dr"><span class="ff-dr-r"><svg viewBox="-4 -4 80 80" aria-hidden="true">`
       + `<circle class="ff-mk-h" cx="36" cy="36" r="${R}"/><circle class="ff-dr-v" cx="36" cy="36" r="${R}" transform="rotate(-90 36 36)" stroke-dasharray="${(U * q / 100).toFixed(1)} ${U.toFixed(1)}"/>`
-      + r.slice(1, 3).map(strich).join('') + `</svg>`
+      + strich(r[1]) + `</svg>`
       + `<span class="ff-duo-k">${_ffChip(r[0][0])}${_ffChip(r[0][1])}</span></span>`
       + `<span class="ff-dr-m"><span class="ff-dr-n">${_ffNm(r[0][0])}<i>und</i>${_ffNm(r[0][1])}</span>`
-      + `<b class="num">${q} %</b><small>Siegquote</small></span></div>`;
+      + `<b class="num">${q} %</b><small>Siegquote</small><small class="ff-dr-z num">das Duo dahinter ${q2} %</small></span></div>`;
   },
 
   bogen(b){
@@ -29839,7 +29927,7 @@ const FF_FAMILIE = {
   hantel:'punkte',
   marke:'ring', duoring:'ring',
   reihe:'monate',
-  ligaband:'saeulen', ergebnisse:'saeulen', verteilung:'saeulen', saeulen:'saeulen', duoneu:'saeulen', tempo:'saeulen',
+  ligaband:'saeulen', ligaleiste:'leiste', ergebnisse:'saeulen', verteilung:'saeulen', saeulen:'saeulen', duoneu:'saeulen', tempo:'saeulen',
   serie:'felder', awmonat:'felder', sammlung:'felder', tafel:'felder', duo:'felder', lauf:'felder', vitrine:'felder',
   ewig:'podest', podest:'podest', seite:'podest', duos:'podest', prestige:'podest',
   monat:'tabelle', halbzeit:'seiten', vormonat:'plaetze', platz:'plaetze',
@@ -29995,7 +30083,7 @@ function _ndInsTagBlatt(s){
           : alt + `<svg class="nd-rk-pf" viewBox="0 0 40 16" aria-hidden="true"><path d="M2 8H34"/><path d="M28 3L35 8L28 13"/></svg>` + neu;
       })()}</div>`
     + `<b class="nd-is-n">${esc(_insLageName(z.nach))}</b>`
-    + `<span class="nd-is-p"><b class="num">${z.nach.punkte}</b> Prestige · ${esc(_spName(z.pid))}</span>`
+    + `<span class="nd-is-p"><b class="num">${tausender(z.nach.punkte)}</b> Prestige · ${esc(_spName(z.pid))}</span>`
     + `<span class="nd-is-wd">${esc(_insArtWort(z))}</span></div>`;
   const je = {};
   l.forEach(x => { if(pm[x.pid] && d.laufbahn && d.laufbahn[x.pid]) je[x.pid] = d.laufbahn[x.pid]; });
@@ -30584,6 +30672,7 @@ const _ND_FF_WEGE = {
   chemie:b => [['duo', b.a + '|' + b.b]],
   landkarte:() => [['reiter', 'positions', 'rollen']],
   ligaband:() => [['reiter', 'ranking']],
+  ligaleiste:() => [['reiter', 'ranking']],
   serie:b => [['profil', b.p]],
   wende:b => [['profil', b.p]],
   knapp:b => [['profil', b.p]],
@@ -30875,10 +30964,10 @@ function _newsInsigniumBlock(pid, stufeIdx){
       <div class="nd-ins-z">${zeichen}</div>
       <div class="nd-ins-t">
         <div class="nd-ins-n">${esc(ins.name)}</div>
-        <div class="nd-ins-p"><b>${P.punkte}</b> Prestige${P.platz ? ` · Platz ${P.platz} von ${P.von}` : ''}</div>
+        <div class="nd-ins-p"><b>${tausender(P.punkte)}</b> Prestige${P.platz ? ` · Platz ${P.platz} von ${P.von}` : ''}</div>
         ${n ? `<div class="nd-ins-b"><i style="width:${anteil}%"></i></div>
-          <div class="nd-ins-r">Noch <b>${P.fehlt}</b> bis zum ${esc(n.name)} · ${anteil} %</div>`
-            : `<div class="nd-ins-r">${gradZiel ? `Noch <b>${gradZiel - P.punkte}</b> bis ${esc(ins.name + ' ' + INSIGNIUM_GRAD_NAME[P.grad + 1])}`
+          <div class="nd-ins-r">Noch <b>${tausender(P.fehlt)}</b> bis zum ${esc(n.name)} · ${anteil} %</div>`
+            : `<div class="nd-ins-r">${gradZiel ? `Noch <b>${tausender(gradZiel - P.punkte)}</b> bis ${esc(ins.name + ' ' + INSIGNIUM_GRAD_NAME[P.grad + 1])}`
                 : 'Die höchste Stufe der Leiter'}</div>`}
       </div>
     </div>${_newsLeiter(pid)}`;
@@ -31009,12 +31098,12 @@ function _ndWirkungBlock(je, gruende, tagMs){
               : `<u style="width:${Math.max(0, war - fest).toFixed(1)}%"></u>`)
           + `</span>`;
         rest = ab
-          ? `${nach} Prestige · noch ${Math.max(0, INSIGNIEN[sv].min - nach)} zurück zum ${esc(INSIGNIEN[sv].name)}`
-          : `${nach} Prestige · noch ${Math.max(0, next.min - nach)} bis zum ${esc(next.name)}`;
+          ? `${tausender(nach)} Prestige · noch ${tausender(Math.max(0, INSIGNIEN[sv].min - nach))} zurück zum ${esc(INSIGNIEN[sv].name)}`
+          : `${tausender(nach)} Prestige · noch ${tausender(Math.max(0, next.min - nach))} bis zum ${esc(next.name)}`;
       } else if(ins){
-        rest = `${nach} Prestige · die letzte Stufe`;
+        rest = `${tausender(nach)} Prestige · die letzte Stufe`;
       } else {
-        rest = `${nach} Prestige`;
+        rest = `${tausender(nach)} Prestige`;
       }
       const marke = !ins ? ''
         : auf ? `<em>${esc('neu: ' + ins.name)}</em>`
@@ -31468,7 +31557,7 @@ function _ndInsigniumBlatt(s){
       + `<svg class="nd-rk-pf" viewBox="0 0 40 16" aria-hidden="true"><path d="M2 8H34"/><path d="M28 3L35 8L28 13"/></svg>` : ''}`
     + `<span class="nd-is-neu" data-pid="${esc(pid)}"><span class="nd-is-z">${zeichen(ins.key, grad)}</span>`
     + `<span class="nd-is-av">${avHtml(pm[pid], '', {px:58})}</span></span></div>`
-    + `<b class="nd-is-n">${esc(ins.name)}</b><span class="nd-is-p"><b class="num">${punkte}</b> Prestige · ${esc(_spName(pid))}</span>`
+    + `<b class="nd-is-n">${esc(ins.name)}</b><span class="nd-is-p"><b class="num">${tausender(punkte)}</b> Prestige · ${esc(_spName(pid))}</span>`
     + (d.wieder ? `<span class="nd-is-wd">wieder getragen${typeof d.wieder === 'string'
       ? ' · zuletzt ' + esc(datumFmt(d.wieder + 'T12:00:00', 'tmx')) : ''}</span>` : '') + `</div>`;
   let teile = d.teile || null;
@@ -32185,7 +32274,7 @@ function _ndMitteRoh(s){
           tempo:b => { const m = (b.mon || [])[b.hl | 0] || [];
             return ['Die Monate', [{v:komma((m[1] | 0) / 10), l:'Sätze je Spieltag'}, {v:String((b.mon || []).length), l:'Monate gezeigt'}]]; }
         };
-        Object.assign(zahlen, {bogen:zahlen.chemie, anzeige:zahlen.knapp, treppe:zahlen.serie, duonetz:zahlen.duoneu, tacho:zahlen.tempo, haelfte:zahlen.landkarte});
+        Object.assign(zahlen, {ligaleiste:zahlen.ligaband, bogen:zahlen.chemie, anzeige:zahlen.knapp, treppe:zahlen.serie, duonetz:zahlen.duoneu, tacho:zahlen.tempo, haelfte:zahlen.landkarte});
         const zahlenJe = zahlen[ff.f];
         const zone = h => h ? `<div class="nd-ff-z">${h}</div>` : '';
         const liste = (kopf, l, o) => l.length ? zone(`<div class="nd-section">${esc(kopf)}</div>` + _spRangliste(l, o)) : '';
@@ -34529,13 +34618,13 @@ const DISZIPLINEN = [
       klasse:'selten', aus:1.4, streu:0.103, mitte:0.341, n0:14, echt:0,
       wie:'Fünf Teilquoten desselben Monats; gewertet wird die schwächste. Es zählt, dass es nirgends einen Einbruch gibt.',
       stichprobe:p => Math.min(p.drvG, p.revG, _stNachPleite(p).length, p.partien.filter(_stEng).length),
-      cond:`In allen fünf Lagen mindestens 50 %: vorne, hinten, gegen die Stärkeren, in knappen Sätzen und nach einer Niederlage, ab ${ST_TEIL} Sätzen je Lage`,
+      cond:`In allen fünf Lagen mindestens 50 %: auf Drive, auf Revés, gegen die Stärkeren, in knappen Sätzen und nach einer Niederlage, ab ${ST_TEIL} Sätzen je Lage`,
       ...(_stWertung(
         (p,c)=>_stLagen(p,c)!=null,
         (p,c)=>{const q=_stLagen(p,c);return q?Math.min(...Object.values(q)):null;},
         0.5,
         (p,v,c)=>{const q=_stLagen(p,c);
-      return `vorne ${pct(q.vorne)} %, hinten ${pct(q.hinten)} %, gegen oben ${pct(q.oben)} %, `
+      return `Drive ${pct(q.vorne)} %, Revés ${pct(q.hinten)} %, gegen oben ${pct(q.oben)} %, `
       +`eng ${pct(q.eng)} %, nach Pleite ${pct(q.antwort)} %`;}))}},
 
   {id:'schwachewoche', name:'Ohne schwache Woche', short:'Durchweg', ic:'weekly', tone:'blue', art:'leistung',
@@ -34604,7 +34693,7 @@ const DISZIPLINEN = [
       const r=x=>Math.round(x*1000)/10, q=r(p.q), qa=r(_stQuoteRoh(a)), qd=r(_stQuoteRoh(d));
       const k=Math.min(a.length,d.length), dm=Math.max(Math.abs(qa-q),Math.abs(qd-q));
       return (k !== 15 ? 'auf 15 Sätze ' : '')
-        + `${komma(dm*Math.sqrt(k/15),1)} %-Punkte neben ${komma(q,1)} % · ${komma(qa,1)} % vorne, ${komma(qd,1)} % hinten`;}))}},
+        + `${komma(dm*Math.sqrt(k/15),1)} %-Punkte neben ${komma(q,1)} % · ${komma(qa,1)} % auf Drive, ${komma(qd,1)} % auf Revés`;}))}},
 
   {id:'wochwunder', name:'Die Woche gegen die Rechnung', short:'Wunder', ic:'wunderWoche', tone:'gold', art:'leistung',
     monat:{
@@ -35976,7 +36065,7 @@ function seasonTitles(sid, bisMs){
   if(!_cache._seasonTitles) _cache._seasonTitles = {};
   const hit = _cache._seasonTitles[key];
   if(hit) return hit;
-  _topfDeckel(_cache._seasonTitles, 60);
+  _topfDeckel(_cache._seasonTitles, _monatsDeckel());
 
   if(!bisMs && sid !== currentSeason().id){
     const frozen = _frozenTitlesOf((seasons || []).find(x => x && x.id === sid));
@@ -39372,7 +39461,7 @@ function showLaufbahn(pid){
       <div class="lb-k-band">${karten}</div>
     </div>
     <div class="lb-stand">
-      <span class="lb-st-p num">${P.punkte}</span>
+      <span class="lb-st-p num">${tausender(P.punkte)}</span>
       <span class="lb-st-l">Prestige</span>
       <span class="lb-st-n num">${P.naechste
         ? 'noch ' + P.fehlt + ' bis ' + esc(P.naechste.name)
@@ -39410,7 +39499,7 @@ function showLaufbahn(pid){
       <div class="m num">${P.quellen.length}</div></div>
     <div class="lb-buch">
       ${gruppen.map(block).join('')}
-      <div class="lb-summe"><span>Gesamt</span><span class="num">${P.punkte}</span></div>
+      <div class="lb-summe"><span>Gesamt</span><span class="num">${tausender(P.punkte)}</span></div>
     </div>
    </div>
   `);

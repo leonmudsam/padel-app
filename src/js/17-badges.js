@@ -426,15 +426,22 @@ function countSeasonsAtElo(id, mark, matchSubset){
 // Anzahl abgeschlossener Saisons, in denen der Spieler Meister wurde.
 // Quelle ist seasonChampion — dieselbe wie Krone, Titelband und Saison-Tafel,
 // damit die Auszeichnung dem Zeichen nie widerspricht.
+// Die Meister aller abgeschlossenen Monate werden einmal je Datenstand
+// gesammelt: gefragt wird je Spieler und für das Prestige zu jedem Zeitpunkt
+// des Fensters, und mit sechs Jahren (72 Monaten) war das bei 2.000 Sätzen
+// ein Zehntel des Story-Generators.
 function countChampion(id, bisMs){
   try {
     const cur = currentSeason().id;
+    const key = cur + '_' + matches.length + '_' + seasons.length + '_' + _cache.version;
+    if(_cache._meisterListeKey !== key){
+      _cache._meisterListe = (allPastSeasons() || []).filter(sid => sid !== cur)
+        .map(sid => ({ende:seasonEnd(sid).getTime(), pid:seasonChampion(sid)}));
+      _cache._meisterListeKey = key;
+    }
     const stand = Number.isFinite(bisMs) ? bisMs : Infinity;
     let n = 0;
-    (allPastSeasons() || []).forEach(sid => {
-      if(sid === cur || seasonEnd(sid).getTime() > stand) return;
-      if(seasonChampion(sid) === id) n++;
-    });
+    _cache._meisterListe.forEach(x => { if(x.ende <= stand && x.pid === id) n++; });
     return n;
   } catch(e){ return 0; }
 }
@@ -453,7 +460,7 @@ function seasonTeamOf(sid){
   if(!_cache._seasonTeam) _cache._seasonTeam = {};
   if(key in _cache._seasonTeam) return _cache._seasonTeam[key];
   const wert = _seasonTeamOfBerechnet(sid);
-  _topfDeckel(_cache._seasonTeam, 60);
+  _topfDeckel(_cache._seasonTeam, _monatsDeckel());
   _cache._seasonTeam[key] = wert;
   return wert;
 }

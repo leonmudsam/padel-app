@@ -21,6 +21,14 @@ function _topfDeckel(topf, max){
   for(let i = 0; k.length - i > max; i++) delete topf[k[i]];
 }
 
+// Ein Topf mit einem Eintrag je Monat braucht Platz für alle Monate der Liga.
+// Mit festem Deckel 60 lief jede Laufbahn (Chronik eines Spielers, Team der
+// Saison) ab dem 61. Monat der Reihe nach durch einen Topf, der den nächsten
+// Eintrag gerade verdrängt hatte: kein einziger Treffer mehr, und in einer
+// Liga von sechs Jahren rechnete jeder Schnitt jeden Monat für jeden Spieler
+// neu, gemessen 14 der 20 Minuten des Generators bei 11.000 Sätzen.
+function _monatsDeckel(){ return 60 + allPastSeasons().length; }
+
 function invalidateCache(keys=null){
   _cache.version++;
   // Nur spezifische Caches löschen, nicht alles

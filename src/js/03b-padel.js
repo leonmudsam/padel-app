@@ -147,19 +147,23 @@ function saetzeAuswerten(saetze){
   };
 }
 
-// Die Auswertung einer gespeicherten Partie, gemerkt je Objekt. Der
-// Schlüssel enthält die Sätze: eine bearbeitete Partie ist dasselbe Objekt
-// mit anderem Ergebnis.
+// Die Auswertung einer gespeicherten Partie, gemerkt je Objekt.
 const _partieMemo = new WeakMap();
+// Gemerkt nach den Feldern selbst, nicht nach einem Text aus ihnen: `partie`
+// läuft für jede Auszeichnung über jede Partie eines Spielers und für das
+// Prestige zu jedem Zeitpunkt des Fensters noch einmal, und in einer Liga mit
+// 5.000 Sätzen war das Verpacken der Sätze in Text (JSON.stringify je Aufruf)
+// ein Fünftel des Story-Generators. Eine bearbeitete Partie bekommt neue
+// Felder (`{...x, ...zeile}`), nie dieselben mit anderem Inhalt.
 function partie(m){
-  const sig = JSON.stringify(m.sets || null) + '|' + JSON.stringify(m.set_kind || null) + '|' + m.games_a + ':' + m.games_b;
   const hit = _partieMemo.get(m);
-  if(hit && hit.sig === sig) return hit.p;
+  if(hit && hit.sets === m.sets && hit.kind === m.set_kind && hit.ga === m.games_a && hit.gb === m.games_b
+    && hit.w === m.winner) return hit.p;
   const p = saetzeAuswerten(partieSaetze(m));
   // Gespeichert ist der Sieger in der Zeile; bei einer alten oder von Hand
   // geänderten Zeile gilt der, nicht die Rechnung.
   if(m.winner === 'A' || m.winner === 'B') p.winner = m.winner;
-  _partieMemo.set(m, {sig, p});
+  _partieMemo.set(m, {sets:m.sets, kind:m.set_kind, ga:m.games_a, gb:m.games_b, w:m.winner, p});
   return p;
 }
 
@@ -304,7 +308,10 @@ const BEGEGNUNG_PAUSE_MIN = 90;
 const _BEGEGNUNG_LEER = Object.freeze({winner:null, setsA:0, setsB:0, zuNull:false, wende:false,
   doppelBagel:false, umkaempft:false, saetze:[], n:0});
 let _begMemo = {liste:null, laenge:-1, gruppen:null};
-const _paarSchluessel = (p, q) => [p, q].sort().join('|');
+// Nur auf Gleichheit verglichen; ohne Feld und `sort` (ein Feld je Aufruf
+// war bei 2.000 Sätzen fast eine Sekunde des Generators).
+const _paarSchluessel = (p, q) => { const a = p == null ? '' : String(p), b = q == null ? '' : String(q);
+  return a < b ? a + '|' + b : b + '|' + a; };
 function _begegnungsGruppen(){
   if(_begMemo.liste === matches && _begMemo.laenge === matches.length) return _begMemo.gruppen;
   const gruppen = new Map();
@@ -326,9 +333,19 @@ function _begegnungsGruppen(){
 // die Sätze in ihrer Reihenfolge (gedreht, wo die Paare andersherum
 // eingetragen waren) und ihre Wertung. Ein Satz, der in keiner Liste steht
 // (die Vorschau beim Eintragen), ist für sich allein eine Begegnung.
+// Gemerkt je Satz, solange er in derselben Gruppe steht und jede ihrer
+// Zeilen dieselbe Auswertung hat (`partie` gibt dann dasselbe Objekt): jede
+// Auszeichnung fragt jede Begegnung eines Spielers, und das Prestige zu
+// jedem Zeitpunkt des Fensters fragt sie alle wieder. In einer Liga mit
+// 5.000 Sätzen war das ein Drittel des Story-Generators. Die Antwort ist
+// dasselbe Objekt für alle Fragenden und wird nur gelesen.
+const _begVonMemo = new WeakMap();
 function begegnungVon(m){
   const g = _begegnungsGruppen().get(m.id);
   const zeilen = g ? g.zeilen : [m];
+  const teile = zeilen.map(partie);
+  const alt = _begVonMemo.get(m);
+  if(alt && alt.g === g && alt.teile.length === teile.length && alt.teile.every((x, i) => x === teile[i])) return alt.r;
   const aRef = _paarSchluessel(m.a1, m.a2);
   const saetze = [];
   zeilen.forEach(z => {
@@ -336,8 +353,10 @@ function begegnungVon(m){
     partieSaetze(z).forEach(s => saetze.push(gedreht ? {a:s.b, b:s.a, art:s.art} : s));
   });
   const p = saetzeAuswerten(saetze);
-  return Object.assign({}, p, {saetze, n:zeilen.length, zeilen, letzte:zeilen[zeilen.length - 1] === m || !g,
+  const r = Object.assign({}, p, {saetze, n:zeilen.length, zeilen, letzte:zeilen[zeilen.length - 1] === m || !g,
     nr:zeilen.indexOf(m) + 1 || 1});
+  _begVonMemo.set(m, {g, teile, r});
+  return r;
 }
 // Die Wertung über mehrere Sätze, nur am letzten Satz der Begegnung.
 function begegnungAm(m){

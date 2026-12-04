@@ -492,25 +492,52 @@ const _FF_FORM = {
   },
 
   // ── 8. Die Liga: der Stand am Ende jedes Monats, die Marke als Linie ─
-  // Jede Säule ist alles bis zum Ende ihres Monats, so wächst die Reihe auf
-  // die Marke zu; die Säule, in der sie fällt oder fallen wird, ist hell.
+  // Die Form gespeicherter Karten; neue tragen die Leiste darunter. Ohne die
+  // Gesichter der Sieger: sie standen da, ohne dass die Karte sagte, wofür.
   ligaband(b){
     const mon = (b.mon || []).filter(x => x && x[0]);
     if(!mon.length || !(b.m > 0)) return '';
     const MON = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
     const max = Math.max(b.m, ...mon.map(x => x[1] | 0)), hoehe = v => Math.max(4, v / max * 100).toFixed(1);
     const kurz = mon.length > 8;
-    const s = (b.sieger || []).filter(id => pmap()[id]);
-    // Die Marke steht in der Schlagzeile; ihr Zählwerk darüber war dieselbe
-    // Zahl in großen Ziffern [§C33]. Die Linie über den Säulen zeigt sie.
     const linie = Math.min(1, b.m / max);
     return `<div class="ff-lb-k"><span class="ff-lb-t"><b>${b.art === 'saetze' ? 'Sätze der Liga' : 'Games der Liga'}</b>`
-      + `<small class="num">${b.erreicht ? `jetzt ${_ffZl(b.n)}` : `noch ${_ffZl(b.m - b.n)}`}</small></span>`
-      + (s.length ? `<span class="ff-lb-s">${s.map(id => `<span data-pid="${esc(id)}">${rcpAvHtml(id, 22, {})}</span>`).join('')}</span>` : '') + `</div>`
+      + `<small class="num">${b.erreicht ? `jetzt ${_ffZl(b.n)}` : `noch ${_ffZl(b.m - b.n)}`}</small></span></div>`
       + `<div class="ff-lb" style="--h:${linie.toFixed(3)}"><span class="ff-lb-m"></span>`
       + mon.map((x, i) => `<span class="ff-lb-c${i === b.hl ? ' hl' : ''}${(x[1] | 0) >= b.m ? ' drueber' : ''}" style="--k:${i}">`
         + `<i style="height:${hoehe(x[1] | 0)}%"></i><small>${esc(kurz ? MON[Number(x[0].slice(5, 7)) - 1].charAt(0) : MON[Number(x[0].slice(5, 7)) - 1])}</small></span>`).join('')
       + `</div>`;
+  },
+
+  // ── 8. Die Liga: die letzten runden Marken als Leiste ────────────────
+  // Jede Marke mit Monat und Jahr, in dem sie fiel, und dazwischen, wie
+  // lange es bis zur nächsten dauerte: ob die Liga schneller wird, steht
+  // zwischen den Punkten. Die neue Marke leuchtet in der Farbe der Karte;
+  // ihre Zahl steht in der Schlagzeile und hier nicht noch einmal [§C33].
+  // Eine Marke in Sicht ist ein offener Punkt mit dem, was fehlt. Die Punkte
+  // stehen gleich weit auseinander: nach der Zeit gesetzt, lagen Marken
+  // eines starken Sommers übereinander, und ihre Monate überdeckten sich.
+  // Das Jahr steht immer dabei: die Marken liegen Monate auseinander, und
+  // „Mai" ohne Jahr hieß über einen Jahreswechsel zweierlei.
+  ligaleiste(b, d, imTitel){
+    const l = (b.l || []).filter(x => Array.isArray(x) && x[0] > 0);
+    if(!l.length || !(b.m > 0)) return '';
+    const MON = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+    const mj = t => { const x = new Date(t); return MON[x.getMonth()] + '\u00a0' + x.getFullYear(); };
+    const dauer = (t0, t1) => { const tg = Math.max(1, Math.round((t1 - t0) / 864e5));
+      return tg < 14 ? (tg === 1 ? '1 Tag' : tg + ' Tage') : tg < 61 ? Math.round(tg / 7) + ' Wo.'
+        : tg < 730 ? Math.round(tg / 30.44) + ' Mon.' : komma(tg / 365.25) + ' J.'; };
+    const n = l.length;
+    const knoten = l.map(([v, t], i) => {
+      const neu = v === b.m, offen = neu && !b.erreicht;
+      const oben = offen ? `noch ${_spZahl(b.m - b.n)}` : neu && imTitel && imTitel(v) ? '' : _spZahl(v);
+      return `<span class="ff-ll-n${neu ? (offen ? ' offen' : ' neu') : ''}" style="--k:${i}">`
+        + `<b class="num">${oben}</b><i></i><small class="num">${t ? mj(t) : 'in Sicht'}</small></span>`;
+    }).join('');
+    const strecken = l.slice(1).map(([v, t], i) => t && l[i][1]
+      ? `<em class="num" style="left:${((i + 1) / n * 100).toFixed(2)}%">${dauer(l[i][1], t)}</em>` : '').join('');
+    return `<div class="ff-lb-k"><span class="ff-lb-t"><b>${b.art === 'saetze' ? 'Sätze der Liga' : 'Games der Liga'}</b></span></div>`
+      + `<div class="ff-ll${n > 1 ? '' : ' eins'}${l[n - 1][1] ? '' : ' auf'}" style="--n:${n}">${knoten}${strecken}</div>`;
   },
 
   // ═══ Die zweite Reihe der Fragen [§C33] ═════════════════════════════
@@ -811,15 +838,20 @@ const _FF_FORM = {
     const pm = pmap(), r = (b.r || []).filter(x => pm[x[0]] && pm[x[1]]);
     if(r.length < 2) return '';
     const R = 30, U = 2 * Math.PI * R, q = Math.max(0, Math.min(100, r[0][2] | 0));
-    const strich = (x, k) => { const w = (Math.max(0, Math.min(100, x[2] | 0)) / 100) * 2 * Math.PI - Math.PI / 2;
+    // Ein Strich für das nächste Duo, ohne Ziffer daran. Vorher standen „2"
+    // und „3" am Ring: ein Rang für Duos, den es nicht gibt, und bei fast
+    // gleicher Quote lagen die beiden Ziffern übereinander. Die Quote des
+    // Duos dahinter steht jetzt als Zahl unter der eigenen.
+    const q2 = Math.max(0, Math.min(100, r[1][2] | 0));
+    const strich = x => { const w = (Math.max(0, Math.min(100, x[2] | 0)) / 100) * 2 * Math.PI - Math.PI / 2;
       const p = (rr) => `${(36 + rr * Math.cos(w)).toFixed(1)} ${(36 + rr * Math.sin(w)).toFixed(1)}`;
-      return `<path class="ff-dr-t" d="M${p(R - 5.5)}L${p(R + 5.5)}"/><text class="ff-dr-tn" x="${(36 + (R + 10) * Math.cos(w)).toFixed(1)}" y="${(36 + (R + 10) * Math.sin(w) + 3).toFixed(1)}">${k + 2}</text>`; };
+      return `<path class="ff-dr-t" d="M${p(R - 5.5)}L${p(R + 5.5)}"/>`; };
     return `<div class="ff-dr"><span class="ff-dr-r"><svg viewBox="-4 -4 80 80" aria-hidden="true">`
       + `<circle class="ff-mk-h" cx="36" cy="36" r="${R}"/><circle class="ff-dr-v" cx="36" cy="36" r="${R}" transform="rotate(-90 36 36)" stroke-dasharray="${(U * q / 100).toFixed(1)} ${U.toFixed(1)}"/>`
-      + r.slice(1, 3).map(strich).join('') + `</svg>`
+      + strich(r[1]) + `</svg>`
       + `<span class="ff-duo-k">${_ffChip(r[0][0])}${_ffChip(r[0][1])}</span></span>`
       + `<span class="ff-dr-m"><span class="ff-dr-n">${_ffNm(r[0][0])}<i>und</i>${_ffNm(r[0][1])}</span>`
-      + `<b class="num">${q} %</b><small>Siegquote</small></span></div>`;
+      + `<b class="num">${q} %</b><small>Siegquote</small><small class="ff-dr-z num">das Duo dahinter ${q2} %</small></span></div>`;
   },
 
   // ── Duo-Chemie: der Bogen zwischen den beiden ──────────────────────
@@ -1004,7 +1036,7 @@ const FF_FAMILIE = {
   hantel:'punkte',
   marke:'ring', duoring:'ring',
   reihe:'monate',
-  ligaband:'saeulen', ergebnisse:'saeulen', verteilung:'saeulen', saeulen:'saeulen', duoneu:'saeulen', tempo:'saeulen',
+  ligaband:'saeulen', ligaleiste:'leiste', ergebnisse:'saeulen', verteilung:'saeulen', saeulen:'saeulen', duoneu:'saeulen', tempo:'saeulen',
   serie:'felder', awmonat:'felder', sammlung:'felder', tafel:'felder', duo:'felder', lauf:'felder', vitrine:'felder',
   ewig:'podest', podest:'podest', seite:'podest', duos:'podest', prestige:'podest',
   monat:'tabelle', halbzeit:'seiten', vormonat:'plaetze', platz:'plaetze',

@@ -574,3 +574,28 @@ Jahren hieß „nach 130 Wochen", Gold von vor dreizehn Monaten „vor 400 Tagen
 ```
 (Messskripte der Kicker-Liga, nicht übernommen)
 ```
+
+## Elfte Runde: sechs Jahre Padel
+
+Gemessen an einer erzeugten Liga über sechs Jahre: 11.311 Sätze, 28
+Spieler mit Ein- und Austritten, jeder Monat eingefroren wie in der
+Datenbank. Ein Lauf des Generators in Node auf dem Rechner:
+
+| Sätze | vorher | nachher |
+|--:|--:|--:|
+| 1.943 | 12 s | 3,9 s |
+| 5.718 | — | 19,3 s |
+| 11.311 | 1.195 s | 35,5 s |
+
+Fast alles davon waren Töpfe mit einem Eintrag je Monat und festem Deckel
+(60 bzw. 40): ab dem 61. Monat lief jede Laufbahn der Reihe nach hindurch
+und traf nie mehr. Der Deckel wächst jetzt mit der Liga (`_monatsDeckel`,
+`docs/laufzeit.md`); dazu kommen Gedächtnisse für `partie`, die Begegnung
+eines Satzes, die Statistik über eine Teilmenge und die Meisterliste.
+
+Offen bleibt das Prestige zu jedem Schnitt: im Browser braucht ein Lauf bei
+11.311 Sätzen 28,8 s, auf dem Telefon rund das Vierfache. Jeder der 24
+Schnitte eines Fensters rechnet die Auszeichnungen aller Spieler über alle
+Sätze bis dahin neu. Der Generator läuft im Worker, die Oberfläche wartet
+nicht auf ihn; spürbar wird es erst nach Jahren. Der Weg ist, das Prestige
+je Tag fortzuschreiben, statt es je Schnitt neu zu rechnen.
