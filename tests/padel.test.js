@@ -855,6 +855,63 @@ const Jt = s => { try { return J(s); } catch(e){ return {fehler:String(e && e.me
 }
 
 // Der Anschluss läuft asynchron (Speichern); das Ergebnis erst danach.
+{
+  // Der Tabellensprung wächst mit dem Feld: mit zwanzig Spielern waren drei
+  // Plätze Alltag, und derselbe Spieler sprang an einem Tag zweimal.
+  setNow(Date.UTC(2026, 8, 26, 20));
+  let S; try { S = JSON.parse(K(`JSON.stringify((() => {
+    const _p = players, _m = matches, _s = seasons;
+    try {
+      let z = 7; const rnd = () => (z = (z * 48271) % 2147483647) / 2147483647;
+      players = Array.from({length:20}, (_, i) => ({id:'p' + String(i).padStart(9, '0'), name:'Spieler ' + i, hidden:false, elo:0}));
+      const l = [];
+      for(let d = 1; d <= 25; d++) for(let k = 0; k < 10; k++){
+        const ids = players.map(p => p.id).sort(() => rnd() - .5).slice(0, 4), a = rnd() < .5, v = Math.floor(rnd() * 5);
+        const g = a ? [6, v] : [v, 6];
+        l.push({id:'s' + d + '_' + k, a1:ids[0], a2:ids[1], b1:ids[2], b2:ids[3], a1_side:'reves', a2_side:'drive', b1_side:'reves', b2_side:'drive',
+          sets:[g], set_kind:['n'], sets_a:a ? 1 : 0, sets_b:a ? 0 : 1, games_a:g[0], games_b:g[1], winner:a ? 'A' : 'B', exp_a:.5, deltas:{},
+          created_at:new Date(Date.UTC(2026, 8, d, 12, k * 6)).toISOString()});
+      }
+      matches = l; seasons = []; invalidateCache();
+      const d = {}; simulateEloWithSliders(matches).history.forEach(h => d[h.matchId] = h.deltas);
+      matches.forEach(m => m.deltas = d[m.id] || {}); invalidateCache();
+      const st = (_buildStories() || []).filter(s => s.dataRef && s.dataRef.type === 'tabellensprung');
+      const tage = {}; let klein = 0;
+      st.forEach(s => { const k = s.dataRef.pid + tagKey(s.when); tage[k] = (tage[k] || 0) + 1; if(s.dataRef.pre - s.dataRef.post < 4) klein++; });
+      return {n:st.length, doppelt:Object.values(tage).filter(v => v > 1).length, klein};
+    } finally { players = _p; matches = _m; seasons = _s; invalidateCache(); }
+  })())`)); } catch(e){ S = {fehler:String(e).slice(0, 80)}; }
+  ok(S.n > 0 && S.klein === 0 && S.doppelt === 0,
+    'Bei zwanzig Spielern braucht der Tabellensprung vier Plätze, je Spieler und Tag einmal: ' + JSON.stringify(S));
+}
+{
+  // Der Jahresrückblick zeigt das Gesicht dessen, den sein Satz nennt. Vorher
+  // stand immer die Prestige-Spitze auf der Karte, auch wenn der Satz den
+  // Spieler mit den meisten Meistertiteln nannte.
+  const {ladeLiga} = require('./fixture.js');
+  const L = ladeLiga();
+  setNow(new Date(2027, 0, 1, 15, 5).getTime());
+  let r; try { r = J(`(() => {
+    const _m=matches,_p=players,_s=seasons;
+    players=${JSON.stringify(L.players)};seasons=${JSON.stringify(L.seasons || [])};matches=${JSON.stringify(L.matches)};invalidateCache();
+    try {
+    const pm = pmap(), nameOf = pid => (pm[pid]||{}).name || '?';
+    // Die Spitze im Prestige ist hier ein anderer als der mit den meisten
+    // Titeln: nur dann sieht man, wessen Gesicht die Karte trägt.
+    const _pt = prestigeTabelle, echt = _pt();
+    prestigeTabelle = () => Object.assign({}, echt, {rang:echt.rang.slice(1).concat(echt.rang.slice(0, 1))});
+    let t; try { t = _ambientTemplatePool(new Date(2027, 0, 1, 15, 5), pm, nameOf).find(x => x.key === 'rueckblick_jahr'); }
+    finally {}
+    const _make = t && t.make;
+    if(t) t.make = rng => { try { return _make(rng); } finally { prestigeTabelle = _pt; } };
+    const x = t ? t.make(_ambientRng(1)) : null;
+    if(!x) return null;
+    const id = (x.dataRef || {}).ambientPid, n = id ? nameOf(id) : '';
+    return {gesicht:n, nennt:!!n && (x.title + ' ' + x.desc).indexOf(n) >= 0, punkt:!/\\d{5}/.test(x.desc), desc:x.desc};
+    } finally { matches=_m;players=_p;seasons=_s;invalidateCache(); }
+  })()`); } catch(e){ r = {fehler:String(e).slice(0, 80)}; }
+  ok(!!r && r.nennt && r.punkt, 'Der Jahresrückblick zeigt das Gesicht dessen, den sein Satz nennt, und große Zahlen mit Punkt: ' + JSON.stringify(r));
+}
 Promise.all([ANSCHLUSS, GERAET]).catch(e => ok(false, 'Anschluss abgebrochen: ' + (e && e.message))).then(() => {
   console.log(fails ? `\n${fails} von ${checks} CHECKS FEHLGESCHLAGEN` : `\nALLE ${checks} CHECKS BESTANDEN`);
   process.exit(fails ? 1 : 0);

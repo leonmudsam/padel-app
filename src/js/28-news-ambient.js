@@ -1569,7 +1569,7 @@ function _ambientTemplatePool(now, pm, nameOf){
         // Die Zahl der Sätze steht groß links auf der Karte; der Titel nennt
         // sie nicht ein zweites Mal [§C33].
         title:`Die Liga spielte ${jahr} an ${tage} Spieltagen`,
-        desc: `Gespielt wurden ${tore} Games.`
+        desc: `Gespielt wurden ${tausender(String(tore))} Games.`
           + (bester ? ` ${nameOf(bester)} holte ${zaehler[bester]} von ${meister.length} Meistertiteln.`
             : spitze ? ` Im Prestige liegt ${nameOf(spitze)} vorn.` : ''),
         vv:String(imJahr.length), vl:'Sätze',

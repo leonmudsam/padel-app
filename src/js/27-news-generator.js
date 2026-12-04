@@ -1077,6 +1077,7 @@ function _buildStories(){
     // `sichtbar` [§C40 Regel 1]; nach dem Abschied hält ihn das Tor des
     // Generators ohnehin heraus.
     const zeig = id => sichtbar(pm[id]);
+    const sprungTag = new Set();
     chronoMatches.forEach(m => {
       const t = mts(m), W = sieger(m), L = verlierer(m), neu = t >= seit;
       if(!W[0] || !L[0]) return;
@@ -1165,11 +1166,17 @@ function _buildStories(){
           r.max = e; r.seit = 0; r.wann = t;
         } else r.seit++;
       });
-      // (6) Der Tabellensprung: ein Sieger gewinnt drei Plätze oder mehr,
-      // sobald die Tabelle belastbar ist.
+      // (6) Der Tabellensprung: ein Sieger gewinnt ein Fünftel des Feldes,
+      // mindestens drei Plätze, sobald die Tabelle belastbar ist; je Spieler
+      // und Tag einmal. Mit festen drei Plätzen waren drei Plätze bei zwanzig
+      // Spielern in der Tabelle Alltag: in einer Liga im fünften Jahr standen
+      // an einem Spieltag siebzehn Sprünge im Feed, derselbe Spieler zweimal
+      // „von Platz 14 auf Platz 11".
       if(neu && frei(m)) W.filter(zeig).forEach(id => {
-        const r = _newsRankChange(id, m.id);
-        if(r && r.pre && r.post && r.pre - r.post >= 3)
+        const r = _newsRankChange(id, m.id), tk = id + '|' + tagKey(m.created_at);
+        if(!r || !r.pre || !r.post || sprungTag.has(tk)) return;
+        const sn = getRankSnapshots()[m.id], feld = sn && sn.postRank ? Object.keys(sn.postRank).length : 0;
+        if(r.pre - r.post >= Math.max(3, Math.round(feld / 5)) && sprungTag.add(tk))
           neuSt.push({id:'sprung_' + id + '_' + m.id, cat:'personal', ic:'stepsUp',
             title:`${nameOf(id)} springt von Platz ${r.pre} auf Platz ${r.post}`,
             desc:`${r.pre - r.post} Plätze mit einem Sieg.`,

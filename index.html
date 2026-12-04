@@ -7226,7 +7226,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.04.61b17069';
+const BUILD_VERSION='2026.12.04.ab06a630';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -21760,6 +21760,7 @@ function _buildStories(){
     };
     const neuSt = [];
     const zeig = id => sichtbar(pm[id]);
+    const sprungTag = new Set();
     chronoMatches.forEach(m => {
       const t = mts(m), W = sieger(m), L = verlierer(m), neu = t >= seit;
       if(!W[0] || !L[0]) return;
@@ -21829,8 +21830,10 @@ function _buildStories(){
         } else r.seit++;
       });
       if(neu && frei(m)) W.filter(zeig).forEach(id => {
-        const r = _newsRankChange(id, m.id);
-        if(r && r.pre && r.post && r.pre - r.post >= 3)
+        const r = _newsRankChange(id, m.id), tk = id + '|' + tagKey(m.created_at);
+        if(!r || !r.pre || !r.post || sprungTag.has(tk)) return;
+        const sn = getRankSnapshots()[m.id], feld = sn && sn.postRank ? Object.keys(sn.postRank).length : 0;
+        if(r.pre - r.post >= Math.max(3, Math.round(feld / 5)) && sprungTag.add(tk))
           neuSt.push({id:'sprung_' + id + '_' + m.id, cat:'personal', ic:'stepsUp',
             title:`${nameOf(id)} springt von Platz ${r.pre} auf Platz ${r.post}`,
             desc:`${r.pre - r.post} Plätze mit einem Sieg.`,
@@ -24269,7 +24272,7 @@ function _ambientTemplatePool(now, pm, nameOf){
       const bester = Object.keys(zaehler).sort((a, b) => zaehler[b] - zaehler[a])[0];
       return { cat:'history', ic:'calendar', prio:7,
         title:`Die Liga spielte ${jahr} an ${tage} Spieltagen`,
-        desc: `Gespielt wurden ${tore} Games.`
+        desc: `Gespielt wurden ${tausender(String(tore))} Games.`
           + (bester ? ` ${nameOf(bester)} holte ${zaehler[bester]} von ${meister.length} Meistertiteln.`
             : spitze ? ` Im Prestige liegt ${nameOf(spitze)} vorn.` : ''),
         vv:String(imJahr.length), vl:'Sätze',
