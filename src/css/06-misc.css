@@ -9,60 +9,65 @@
      Sekunde groß, weiß und links, bevor er in seine Form sprang. */
   .leerstand{text-align:center;color:var(--muted);padding:48px 20px;font-size:13px}
   .leerstand .ee{font-size:34px;margin-bottom:12px;opacity:.5}
+  /* Die Erklärkarte heißt `.erklaer`, ihre Teile `ek-*`. `vs` und `vs-*`
+     gehören allein der Vorstellung [§C43]: als die Karte `.vs-kopf` hieß,
+     galt ihr `display:flex` auch für den Kopf eines Rückblicks, dem die
+     Vorstellung dieselbe Klasse anhängt, und beim ersten Öffnen standen
+     „Saison beendet" und „November 2026" nebeneinander statt untereinander. */
   /* Die Vorschau einer leeren Ansicht (vorschauHtml): was hier erscheinen
      wird und wie. Eine ruhige Fläche wie jede Karte, kein Leuchten — sie ist
      eine Erklärung und kein Ereignis. */
-  .vorschau{position:relative;margin:14px 0;padding:16px;border:1px solid var(--line);border-radius:var(--r);
+  .erklaer{position:relative;margin:14px 0;padding:16px;border:1px solid var(--line);border-radius:var(--r);
     background:var(--surface);transition:opacity .2s ease,transform .2s ease}
-  .vorschau.weg{opacity:0;transform:scale(.97)}
+  .erklaer.weg{opacity:0;transform:scale(.97)}
   /* Das Kreuz: groß genug für den Daumen, in der Farbe der Liga, damit man
      es sofort findet — grau auf grau sah es aus wie ein Zierrat, und die
      Karte wirkte, als ließe sie sich nicht schließen. Der Titel läuft
      nicht darunter. */
-  .vs-zu{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;
+  .ek-zu{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;
     border:1.5px solid rgba(228,242,74,.55);background:rgba(228,242,74,.12);color:var(--acid);
     display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 0 0 3px rgba(228,242,74,.06)}
-  .vs-zu svg{width:16px;height:16px;stroke-width:2.6}
-  .vs-zu:hover{background:rgba(228,242,74,.2)}
-  .vs-zu:focus-visible{outline:2px solid var(--acid);outline-offset:2px}
-  .vs-zu:active{transform:scale(.92)}
-  .vorschau .vs-kopf{padding-right:44px}
-  .vs-kopf{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink)}
-  .vs-ic{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+  .ek-zu svg{width:16px;height:16px;stroke-width:2.6}
+  .ek-zu:hover{background:rgba(228,242,74,.2)}
+  .ek-zu:focus-visible{outline:2px solid var(--acid);outline-offset:2px}
+  .ek-zu:active{transform:scale(.92)}
+  .erklaer .ek-kopf{padding-right:44px}
+  .ek-kopf{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink)}
+  .ek-ic{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
     background:rgba(228,242,74,.1);color:var(--acid)}
-  .vs-ic svg{width:17px;height:17px}
+  .ek-ic svg{width:17px;height:17px}
   /* Der Satz einer Erklärkarte steht in 14 px, ihre Punkte ebenso: alle
      Karten sind Geschwister und tragen eine Größe [§C27]. In 12,5 px las
      sich die längere Karte auf dem Telefon größer als die kürzere, weil der
      Browser lange Absätze von selbst vergrößerte. Eine Schwelle steht fett. */
-  .vs-satz{margin:10px 0 0;color:var(--muted);font-size:14px;line-height:1.5}
-  .vs-satz b{color:var(--ink);font-weight:600}
-  .vs-punkte{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px}
-  .vs-punkte li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;
+  .ek-satz{margin:10px 0 0;color:var(--muted);font-size:14px;line-height:1.5}
+  .ek-satz b{color:var(--ink);font-weight:600}
+  .ek-punkte{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px}
+  .ek-punkte li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;
     font-size:14px;line-height:1.5;color:var(--muted)}
   /* Nur das erste fette Wort eines Punkts ist seine Überschrift. Als
      `li b` stand jede fette Schwelle im Text als eigene Zeile da. */
-  .vs-punkte li > span > b:first-child{display:block;color:var(--ink);font-weight:700;font-size:14px;margin-bottom:2px}
-  .vs-punkte li b{color:var(--ink);font-weight:600}
-  .vs-pi{width:24px;height:24px;display:grid;place-items:center;color:var(--muted)}
-  .vs-pi svg{width:16px;height:16px}
-  .vorschau > .btn{margin-top:16px}
+  .ek-punkte li > span > b:first-child{display:block;color:var(--ink);font-weight:700;font-size:14px;margin-bottom:2px}
+  .ek-punkte li b{color:var(--ink);font-weight:600}
+  .ek-pi{width:24px;height:24px;display:grid;place-items:center;color:var(--muted)}
+  .ek-pi svg{width:16px;height:16px}
+  .erklaer > .btn{margin-top:16px}
   /* Ein Knopf am Ende einer Ansicht ist so breit wie sein Wort [§C27]. Über
      die ganze Breite lag „+ Spieler anlegen" unter dem Plus unten rechts,
      sobald die Seite kurz genug war, dass er unten stand. */
   .btn.knopf-wort{width:auto;display:inline-flex;margin-top:14px;padding-inline:18px}
   /* Ein Katalog, der als Vorschau steht (Awards, Chronik): die Karten
      darunter sind echt, nur noch niemandes. */
-  .vs-kat{margin:18px 2px 8px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+  .ek-kat{margin:18px 2px 8px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
     color:var(--muted);font-weight:700}
-  .vs-kat[data-kl="legendaer"]{color:var(--gold)}
-  .vs-kat[data-kl="selten"]{color:var(--purple)}
-  .vs-kat[data-kl="schatten"]{color:var(--red)}
-  .vs-mehr{margin-top:8px}
-  .vs-mehr > summary{list-style:none;cursor:pointer;display:inline-flex;padding:7px 12px;
+  .ek-kat[data-kl="legendaer"]{color:var(--gold)}
+  .ek-kat[data-kl="selten"]{color:var(--purple)}
+  .ek-kat[data-kl="schatten"]{color:var(--red)}
+  .ek-mehr{margin-top:8px}
+  .ek-mehr > summary{list-style:none;cursor:pointer;display:inline-flex;padding:7px 12px;
     border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--ink2)}
-  .vs-mehr > summary::-webkit-details-marker{display:none}
-  .vs-mehr[open] > summary{margin-bottom:8px}
+  .ek-mehr > summary::-webkit-details-marker{display:none}
+  .ek-mehr[open] > summary{margin-bottom:8px}
 
   /* ── Der Glanz [§C25] ──────────────────────────────────────────────
      Breaking glimmt und die Karte des Tages trägt ein Lauflicht. Dasselbe

@@ -125,7 +125,7 @@ const ANSICHTEN = {
 };
 const html = {};
 for(const [n, c] of Object.entries(ANSICHTEN)) html[n] = K(c);
-const ohne = Object.keys(html).filter(n => !html[n].includes('class="vorschau"'));
+const ohne = Object.keys(html).filter(n => !html[n].includes('class="erklaer"'));
 ok(!ohne.length, 'Jede Ansicht der leeren Liga trägt eine Vorschau' + (ohne.length ? ': fehlt in ' + ohne.join(', ') : ''));
 ok(!/data-period="week"|data-awperiod="week"/.test(html['Liga Saison'] + html['Awards']),
   'Ohne Spieltag in der Woche kein Wochenreiter: die Liga bietet Saison, Tag und Gesamt, die Awards nur die Saison');

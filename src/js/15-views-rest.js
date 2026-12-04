@@ -309,7 +309,7 @@ function vMatch(){
     <div class="view-head"><h2>Sätze eintragen ${hilfeKnopf('eingabe')}</h2><p>Aufstellen, Sätze eintragen, speichern</p></div>
     <div class="builder court">
       ${haelfte('A')}
-      <div class="vs-mid court-netz"><span class="line"></span><span class="vs">NETZ</span><span class="line"></span></div>
+      <div class="netz-mitte court-netz"><span class="line"></span><span class="netz-wort">NETZ</span><span class="line"></span></div>
       ${haelfte('B')}
     </div>
     <div id="chanceSlot"></div>

@@ -118,13 +118,13 @@ function _hinweiseSpeichern(){
 function vorschauHtml(ic, titel, satz, punkte, fuss, ersatz){
   if(hinweiseWeg().has(titel)) return ersatz || '';
   const liste = punkte && punkte.length
-    ? `<ol class="vs-punkte">${punkte.map(([pi, n, t]) =>
-        `<li><span class="vs-pi">${svgI(pi)}</span><span><b>${esc(n)}</b>${t}</span></li>`).join('')}</ol>`
+    ? `<ol class="ek-punkte">${punkte.map(([pi, n, t]) =>
+        `<li><span class="ek-pi">${svgI(pi)}</span><span><b>${esc(n)}</b>${t}</span></li>`).join('')}</ol>`
     : '';
-  return `<div class="vorschau" data-hinweis="${esc(titel)}">
-    <button type="button" class="vs-zu" data-hinweis-zu aria-label="Hinweis schließen">${svgI('x')}</button>
-    <div class="vs-kopf"><span class="vs-ic">${svgI(ic)}</span><b>${esc(titel)}</b></div>
-    ${satz ? `<p class="vs-satz">${satz}</p>` : ''}${liste}${fuss || ''}${ersatz ? `<template>${ersatz}</template>` : ''}
+  return `<div class="erklaer" data-hinweis="${esc(titel)}">
+    <button type="button" class="ek-zu" data-hinweis-zu aria-label="Hinweis schließen">${svgI('x')}</button>
+    <div class="ek-kopf"><span class="ek-ic">${svgI(ic)}</span><b>${esc(titel)}</b></div>
+    ${satz ? `<p class="ek-satz">${satz}</p>` : ''}${liste}${fuss || ''}${ersatz ? `<template>${ersatz}</template>` : ''}
   </div>`;
 }
 // Ein Zuhörer für alle Karten, in jeder Ansicht und jedem Blatt: die Karten
@@ -136,12 +136,12 @@ document.addEventListener('click', e => {
   const zu = e.target.closest && e.target.closest('[data-hinweis-zu]');
   if(!zu) return;
   e.preventDefault(); e.stopPropagation();
-  const karte = zu.closest('.vorschau');
+  const karte = zu.closest('.erklaer');
   if(!karte) return;
   hinweiseWeg().add(karte.dataset.hinweis);
   _hinweiseSpeichern();
   // Dieselbe Karte steht unter Saison, Tag und Gesamt: alle gleichen gehen mit.
-  document.querySelectorAll('.vorschau[data-hinweis]').forEach(k => {
+  document.querySelectorAll('.erklaer[data-hinweis]').forEach(k => {
     if(k.dataset.hinweis !== karte.dataset.hinweis) return;
     const ers = k.querySelector(':scope > template');
     const ende = () => { if(!k.isConnected) return; if(ers) k.replaceWith(ers.content.cloneNode(true)); else k.remove(); };

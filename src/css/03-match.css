@@ -26,7 +26,7 @@
     background:var(--surface3);color:var(--ink2);display:grid;place-items:center;cursor:pointer;flex-shrink:0}
   .seiten-tausch svg{width:16px;height:16px}
   .seiten-tausch:active{transform:scale(.9)}
-  .vs-mid.court-netz .line{height:2px;background:repeating-linear-gradient(90deg,var(--line2) 0 4px,transparent 4px 7px)}
+  .netz-mitte.court-netz .line{height:2px;background:repeating-linear-gradient(90deg,var(--line2) 0 4px,transparent 4px 7px)}
   select,.fld{width:100%;font-family:inherit;font-size:13.5px;background:var(--bg2);
     border:1px solid var(--line);color:var(--ink);padding:12px 11px;border-radius:11px;outline:none;
     appearance:none;-webkit-appearance:none;cursor:pointer;transition:.18s}
@@ -61,9 +61,12 @@
   .sval{cursor:pointer;border-radius:8px;transition:.15s}
   .sval:active{background:var(--surface3)}
 
-  .vs-mid{display:flex;align-items:center;justify-content:center;gap:14px;padding:2px 0}
-  .vs-mid .line{flex:1;height:1px;background:var(--line)}
-  .vs-mid .vs{font-family:'Archivo Black',sans-serif;font-size:13px;color:var(--muted);letter-spacing:.1em}
+  /* Das Netz zwischen den Paaren hieß `.vs-mid` mit dem Wort in `.vs`: die
+     Vorstellung blendet jedes `.sheet.show .vs` ein [§C43], und im Blatt
+     „Satz bearbeiten" griff ihre Regel auf das Wort NETZ. */
+  .netz-mitte{display:flex;align-items:center;justify-content:center;gap:14px;padding:2px 0}
+  .netz-mitte .line{flex:1;height:1px;background:var(--line)}
+  .netz-mitte .netz-wort{font-family:'Archivo Black',sans-serif;font-size:13px;color:var(--muted);letter-spacing:.1em}
 
   .score-board{display:flex;align-items:stretch;gap:10px;background:var(--surface);
     border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}

@@ -104,6 +104,36 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
     const sids = JSON.parse(await K(`JSON.stringify((_cache._stories||[]).map(s=>s.id))`));
     await gruppe('Feed und jede Story', [['Feed', 'openNewsFeed()'], ...sids.map(s => [s.slice(0, 30), `openNewsDetail(${JSON.stringify(s)})`])]);
 
+    // ── Der Kopf eines Rückblicks steht untereinander ────────────────
+    // `vs` und `vs-*` gehören allein der Vorstellung [§C43]. Die Erklärkarte
+    // nannte ihren Kopf `.vs-kopf` mit `display:flex`, die Vorstellung hängt
+    // dieselbe Klasse an den Kopf eines Rückblicks, und beim ersten Öffnen
+    // standen „Saison beendet" und der Monat nebeneinander. Nach einem
+    // Monatswechsel kam der Kopf ohne die Klasse und stand richtig.
+    const kopfLage = await K(`(async()=>{
+      const warte=ms=>new Promise(r=>setTimeout(r,ms));
+      const mess=()=>{ const k=document.querySelector('#sheet .rcp-head'); if(!k) return {fehlt:true};
+        const r=k.getBoundingClientRect(), m=r.left+r.width/2;
+        const R=[...k.children].map(e=>e.getBoundingClientRect()).filter(x=>x.height>0);
+        return {n:R.length, unter:R.every((x,i)=>!i||x.top>=R[i-1].bottom-1),
+          mitte:Math.max(...R.map(x=>Math.abs(x.left+x.width/2-m))).toFixed(1)}; };
+      const out={}, s=allPastSeasons();
+      closeSheet(true); showSeasonRecap(seasons.find(x=>x.id===s[s.length-1])||{id:s[s.length-1]}); await warte(1100); out.saison=mess();
+      const b=document.querySelector('#sheet [data-rcpsaison]');
+      if(b){ b.click(); await warte(1100); out.wechsel=mess(); } else out.wechsel={fehlt:true};
+      closeSheet(true); showPotwRecap({woche:tagKey(wochenBeginn(new Date(mts(matches[matches.length-1]))))}); await warte(1100); out.woche=mess();
+      closeSheet(true); return JSON.stringify(out); })()`).then(JSON.parse);
+    ok(['saison', 'wechsel', 'woche'].every(k => kopfLage[k] && !kopfLage[k].fehlt && kopfLage[k].n >= 2 && kopfLage[k].unter && +kopfLage[k].mitte <= 2),
+      `Im Kopf eines Rückblicks stehen Marke, Titel und Wähler untereinander und auf der Mitte, beim ersten Öffnen, nach einem Monatswechsel und in der Woche ${JSON.stringify(kopfLage)}`);
+    const fremdVs = await K(`(()=>{ const vs=root=>[...root.querySelectorAll('*')].filter(e=>[...e.classList].some(c=>c==='vs'||c.startsWith('vs-'))).map(e=>[...e.classList].join('.'));
+      const funde=[];
+      for(const [t,x] of ${JSON.stringify(reiter)}){ closeSheet(true); try{ eval(x); }catch(e){} tab=t; render();
+        vs(document.getElementById('main')).forEach(k=>funde.push(t+': '+k)); }
+      closeSheet(true); showEditMatch(${JSON.stringify(L.m[0])}); vs(document.getElementById('sheet')).forEach(k=>funde.push('Satz bearbeiten: '+k));
+      closeSheet(true); tab='ranking'; rankMetric='elo'; period='season'; render();
+      return JSON.stringify([...new Set(funde)]); })()`).then(JSON.parse);
+    ok(Array.isArray(fremdVs) && !fremdVs.length, `Kein Reiter und nicht „Satz bearbeiten" trägt eine Klasse der Vorstellung (vs, vs-*) ${JSON.stringify(fremdVs.slice(0, 6))}`);
+
     // ── Der Elo-Pegel, gemessen ───────────────────────────────────────
     // Der Kopf, der den Elo-Strom ersetzt: je Spieler eine Säule an einer
     // Nulllinie. Gezeichnet so breit wie auf dem schmalsten Telefon (320 px,
@@ -166,18 +196,18 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
       ['Rekorde', `tab='awards';awView='rekorde';rekKammer=''`], ['Chronik', `tab='awards';awView='chronik'`],
       ['Teams', `tab='teams'`], ['Verlauf', `tab='history';histFilter='all'`]];
     const titel = async code => K(`(()=>{closeSheet(true);${code};render();
-      return [...document.querySelectorAll('#main .vorschau[data-hinweis]')].map(k=>k.dataset.hinweis).join('|');})()`);
+      return [...document.querySelectorAll('#main .erklaer[data-hinweis]')].map(k=>k.dataset.hinweis).join('|');})()`);
     const ohne = [];
     for(const [n, c] of ansichten) if(!(await titel(c))) ohne.push(n);
     await K(`closeSheet(true);_cache._stories=_buildStories();openNewsFeed();0`);
-    if(!(await K(`!!document.querySelector('#sheet .vorschau[data-hinweis="Die Liga-News"]')`))) ohne.push('News');
+    if(!(await K(`!!document.querySelector('#sheet .erklaer[data-hinweis="Die Liga-News"]')`))) ohne.push('News');
     ok(ohne.length === 0, `Mit Sätzen trägt jeder Reiter seine Erklärkarte${ohne.length ? ' — fehlt: ' + ohne.join(', ') : ''}`);
-    ok(await K(`(()=>{const z=document.querySelector('#sheet .vorschau .vs-zu');if(!z)return false;const s=getComputedStyle(z);
-      const r=z.getBoundingClientRect();return r.width>=32&&r.height>=32&&s.color!==getComputedStyle(z.closest('.vorschau')).color;})()`),
+    ok(await K(`(()=>{const z=document.querySelector('#sheet .erklaer .ek-zu');if(!z)return false;const s=getComputedStyle(z);
+      const r=z.getBoundingClientRect();return r.width>=32&&r.height>=32&&s.color!==getComputedStyle(z.closest('.erklaer')).color;})()`),
       'Das Kreuz ist groß genug für den Daumen und hebt sich in der Farbe ab');
     // Schließen: die Liga-Karte unter „Saison", dann alle Reiter neu zeichnen.
     await titel(`tab='ranking';period='season'`);
-    const zu = await K(`(()=>{const k=document.querySelector('#main .vorschau[data-hinweis]');if(!k)return '';
+    const zu = await K(`(()=>{const k=document.querySelector('#main .erklaer[data-hinweis]');if(!k)return '';
       const t=k.dataset.hinweis;k.querySelector('[data-hinweis-zu]').click();return t;})()`);
     await page.waitForTimeout(300);
     const wieder = [];
@@ -222,7 +252,7 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
       const out = [];
       for(const [n, c] of faelle){
         eval(c); render();
-        document.querySelectorAll('#main .vorschau .vs-satz').forEach(p => {
+        document.querySelectorAll('#main .erklaer .ek-satz').forEach(p => {
           const ohneFett = p.innerHTML.replace(/<b>[^<]*<[/]b>/g, '');
           out.push({n, px: getComputedStyle(p).fontSize,
             tippen: (p.textContent.match(/(^|[.;] )Ein Tippen (zeigt|öffnet)/g) || []).length,

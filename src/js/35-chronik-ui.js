@@ -804,9 +804,9 @@ function chronikVorschauHtml(){
     const liste = SEASON_TITLES.filter(t => t.klasse === kl);
     if(!liste.length) return '';
     const rest = liste.slice(CHRONIK_VORSCHAU_JE_KLASSE);
-    return `<div class="vs-kat" data-kl="${kl}">${esc(CHRONIK_KLASSE_NAME[kl])} · ${liste.length}</div>
+    return `<div class="ek-kat" data-kl="${kl}">${esc(CHRONIK_KLASSE_NAME[kl])} · ${liste.length}</div>
       <div class="rek-liste">${liste.slice(0, CHRONIK_VORSCHAU_JE_KLASSE).map(karte).join('')}</div>${rest.length
-        ? `<details class="vs-mehr"><summary>${rest.length} weitere</summary>
+        ? `<details class="ek-mehr"><summary>${rest.length} weitere</summary>
             <div class="rek-liste">${rest.map(karte).join('')}</div></details>` : ''}`;
   }).join('');
 }

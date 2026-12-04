@@ -473,7 +473,7 @@
     background:var(--surface3);color:var(--ink2);display:grid;place-items:center;cursor:pointer;flex-shrink:0}
   .seiten-tausch svg{width:16px;height:16px}
   .seiten-tausch:active{transform:scale(.9)}
-  .vs-mid.court-netz .line{height:2px;background:repeating-linear-gradient(90deg,var(--line2) 0 4px,transparent 4px 7px)}
+  .netz-mitte.court-netz .line{height:2px;background:repeating-linear-gradient(90deg,var(--line2) 0 4px,transparent 4px 7px)}
   select,.fld{width:100%;font-family:inherit;font-size:13.5px;background:var(--bg2);
     border:1px solid var(--line);color:var(--ink);padding:12px 11px;border-radius:11px;outline:none;
     appearance:none;-webkit-appearance:none;cursor:pointer;transition:.18s}
@@ -506,9 +506,9 @@
   .sval{cursor:pointer;border-radius:8px;transition:.15s}
   .sval:active{background:var(--surface3)}
 
-  .vs-mid{display:flex;align-items:center;justify-content:center;gap:14px;padding:2px 0}
-  .vs-mid .line{flex:1;height:1px;background:var(--line)}
-  .vs-mid .vs{font-family:'Archivo Black',sans-serif;font-size:13px;color:var(--muted);letter-spacing:.1em}
+  .netz-mitte{display:flex;align-items:center;justify-content:center;gap:14px;padding:2px 0}
+  .netz-mitte .line{flex:1;height:1px;background:var(--line)}
+  .netz-mitte .netz-wort{font-family:'Archivo Black',sans-serif;font-size:13px;color:var(--muted);letter-spacing:.1em}
 
   .score-board{display:flex;align-items:stretch;gap:10px;background:var(--surface);
     border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
@@ -1104,42 +1104,42 @@
   .blatt-text{font-size:13px;color:var(--ink2);line-height:1.55;padding:0 2px}
   .leerstand{text-align:center;color:var(--muted);padding:48px 20px;font-size:13px}
   .leerstand .ee{font-size:34px;margin-bottom:12px;opacity:.5}
-  .vorschau{position:relative;margin:14px 0;padding:16px;border:1px solid var(--line);border-radius:var(--r);
+  .erklaer{position:relative;margin:14px 0;padding:16px;border:1px solid var(--line);border-radius:var(--r);
     background:var(--surface);transition:opacity .2s ease,transform .2s ease}
-  .vorschau.weg{opacity:0;transform:scale(.97)}
-  .vs-zu{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;
+  .erklaer.weg{opacity:0;transform:scale(.97)}
+  .ek-zu{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;
     border:1.5px solid rgba(228,242,74,.55);background:rgba(228,242,74,.12);color:var(--acid);
     display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 0 0 3px rgba(228,242,74,.06)}
-  .vs-zu svg{width:16px;height:16px;stroke-width:2.6}
-  .vs-zu:hover{background:rgba(228,242,74,.2)}
-  .vs-zu:focus-visible{outline:2px solid var(--acid);outline-offset:2px}
-  .vs-zu:active{transform:scale(.92)}
-  .vorschau .vs-kopf{padding-right:44px}
-  .vs-kopf{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink)}
-  .vs-ic{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+  .ek-zu svg{width:16px;height:16px;stroke-width:2.6}
+  .ek-zu:hover{background:rgba(228,242,74,.2)}
+  .ek-zu:focus-visible{outline:2px solid var(--acid);outline-offset:2px}
+  .ek-zu:active{transform:scale(.92)}
+  .erklaer .ek-kopf{padding-right:44px}
+  .ek-kopf{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink)}
+  .ek-ic{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
     background:rgba(228,242,74,.1);color:var(--acid)}
-  .vs-ic svg{width:17px;height:17px}
-  .vs-satz{margin:10px 0 0;color:var(--muted);font-size:14px;line-height:1.5}
-  .vs-satz b{color:var(--ink);font-weight:600}
-  .vs-punkte{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px}
-  .vs-punkte li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;
+  .ek-ic svg{width:17px;height:17px}
+  .ek-satz{margin:10px 0 0;color:var(--muted);font-size:14px;line-height:1.5}
+  .ek-satz b{color:var(--ink);font-weight:600}
+  .ek-punkte{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px}
+  .ek-punkte li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;
     font-size:14px;line-height:1.5;color:var(--muted)}
-  .vs-punkte li > span > b:first-child{display:block;color:var(--ink);font-weight:700;font-size:14px;margin-bottom:2px}
-  .vs-punkte li b{color:var(--ink);font-weight:600}
-  .vs-pi{width:24px;height:24px;display:grid;place-items:center;color:var(--muted)}
-  .vs-pi svg{width:16px;height:16px}
-  .vorschau > .btn{margin-top:16px}
+  .ek-punkte li > span > b:first-child{display:block;color:var(--ink);font-weight:700;font-size:14px;margin-bottom:2px}
+  .ek-punkte li b{color:var(--ink);font-weight:600}
+  .ek-pi{width:24px;height:24px;display:grid;place-items:center;color:var(--muted)}
+  .ek-pi svg{width:16px;height:16px}
+  .erklaer > .btn{margin-top:16px}
   .btn.knopf-wort{width:auto;display:inline-flex;margin-top:14px;padding-inline:18px}
-  .vs-kat{margin:18px 2px 8px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+  .ek-kat{margin:18px 2px 8px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
     color:var(--muted);font-weight:700}
-  .vs-kat[data-kl="legendaer"]{color:var(--gold)}
-  .vs-kat[data-kl="selten"]{color:var(--purple)}
-  .vs-kat[data-kl="schatten"]{color:var(--red)}
-  .vs-mehr{margin-top:8px}
-  .vs-mehr > summary{list-style:none;cursor:pointer;display:inline-flex;padding:7px 12px;
+  .ek-kat[data-kl="legendaer"]{color:var(--gold)}
+  .ek-kat[data-kl="selten"]{color:var(--purple)}
+  .ek-kat[data-kl="schatten"]{color:var(--red)}
+  .ek-mehr{margin-top:8px}
+  .ek-mehr > summary{list-style:none;cursor:pointer;display:inline-flex;padding:7px 12px;
     border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--ink2)}
-  .vs-mehr > summary::-webkit-details-marker{display:none}
-  .vs-mehr[open] > summary{margin-bottom:8px}
+  .ek-mehr > summary::-webkit-details-marker{display:none}
+  .ek-mehr[open] > summary{margin-bottom:8px}
 
   @keyframes glanzZug{0%,78%{transform:translateX(-84%)}100%{transform:translateX(24%)}}
   .glanz-bahn{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
@@ -7200,7 +7200,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.01.e8feb1b1';
+const BUILD_VERSION='2026.12.04.ab675614';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -15019,7 +15019,7 @@ function vMatch(){
     <div class="view-head"><h2>Sätze eintragen ${hilfeKnopf('eingabe')}</h2><p>Aufstellen, Sätze eintragen, speichern</p></div>
     <div class="builder court">
       ${haelfte('A')}
-      <div class="vs-mid court-netz"><span class="line"></span><span class="vs">NETZ</span><span class="line"></span></div>
+      <div class="netz-mitte court-netz"><span class="line"></span><span class="netz-wort">NETZ</span><span class="line"></span></div>
       ${haelfte('B')}
     </div>
     <div id="chanceSlot"></div>
@@ -20066,7 +20066,7 @@ function showEditMatch(mid){
   openSheet(`${blattKopfHtml({ic:'edit', titel:'Satz bearbeiten', unter:'Änderungen lösen eine Neuberechnung aus'})}
     <div class="builder court" style="margin-top:16px">
       ${haelfte('A')}
-      <div class="vs-mid court-netz"><span class="line"></span><span class="vs">NETZ</span><span class="line"></span></div>
+      <div class="netz-mitte court-netz"><span class="line"></span><span class="netz-wort">NETZ</span><span class="line"></span></div>
       ${haelfte('B')}
     </div>
     <div id="eSatzSlot" class="score-board saetze" style="margin-top:12px">${satzEditorHtml(E)}</div>
@@ -20278,24 +20278,24 @@ function _hinweiseSpeichern(){
 function vorschauHtml(ic, titel, satz, punkte, fuss, ersatz){
   if(hinweiseWeg().has(titel)) return ersatz || '';
   const liste = punkte && punkte.length
-    ? `<ol class="vs-punkte">${punkte.map(([pi, n, t]) =>
-        `<li><span class="vs-pi">${svgI(pi)}</span><span><b>${esc(n)}</b>${t}</span></li>`).join('')}</ol>`
+    ? `<ol class="ek-punkte">${punkte.map(([pi, n, t]) =>
+        `<li><span class="ek-pi">${svgI(pi)}</span><span><b>${esc(n)}</b>${t}</span></li>`).join('')}</ol>`
     : '';
-  return `<div class="vorschau" data-hinweis="${esc(titel)}">
-    <button type="button" class="vs-zu" data-hinweis-zu aria-label="Hinweis schließen">${svgI('x')}</button>
-    <div class="vs-kopf"><span class="vs-ic">${svgI(ic)}</span><b>${esc(titel)}</b></div>
-    ${satz ? `<p class="vs-satz">${satz}</p>` : ''}${liste}${fuss || ''}${ersatz ? `<template>${ersatz}</template>` : ''}
+  return `<div class="erklaer" data-hinweis="${esc(titel)}">
+    <button type="button" class="ek-zu" data-hinweis-zu aria-label="Hinweis schließen">${svgI('x')}</button>
+    <div class="ek-kopf"><span class="ek-ic">${svgI(ic)}</span><b>${esc(titel)}</b></div>
+    ${satz ? `<p class="ek-satz">${satz}</p>` : ''}${liste}${fuss || ''}${ersatz ? `<template>${ersatz}</template>` : ''}
   </div>`;
 }
 document.addEventListener('click', e => {
   const zu = e.target.closest && e.target.closest('[data-hinweis-zu]');
   if(!zu) return;
   e.preventDefault(); e.stopPropagation();
-  const karte = zu.closest('.vorschau');
+  const karte = zu.closest('.erklaer');
   if(!karte) return;
   hinweiseWeg().add(karte.dataset.hinweis);
   _hinweiseSpeichern();
-  document.querySelectorAll('.vorschau[data-hinweis]').forEach(k => {
+  document.querySelectorAll('.erklaer[data-hinweis]').forEach(k => {
     if(k.dataset.hinweis !== karte.dataset.hinweis) return;
     const ers = k.querySelector(':scope > template');
     const ende = () => { if(!k.isConnected) return; if(ers) k.replaceWith(ers.content.cloneNode(true)); else k.remove(); };
@@ -37415,9 +37415,9 @@ function chronikVorschauHtml(){
     const liste = SEASON_TITLES.filter(t => t.klasse === kl);
     if(!liste.length) return '';
     const rest = liste.slice(CHRONIK_VORSCHAU_JE_KLASSE);
-    return `<div class="vs-kat" data-kl="${kl}">${esc(CHRONIK_KLASSE_NAME[kl])} · ${liste.length}</div>
+    return `<div class="ek-kat" data-kl="${kl}">${esc(CHRONIK_KLASSE_NAME[kl])} · ${liste.length}</div>
       <div class="rek-liste">${liste.slice(0, CHRONIK_VORSCHAU_JE_KLASSE).map(karte).join('')}</div>${rest.length
-        ? `<details class="vs-mehr"><summary>${rest.length} weitere</summary>
+        ? `<details class="ek-mehr"><summary>${rest.length} weitere</summary>
             <div class="rek-liste">${rest.map(karte).join('')}</div></details>` : ''}`;
   }).join('');
 }

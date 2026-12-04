@@ -28,7 +28,7 @@ function showEditMatch(mid){
   openSheet(`${blattKopfHtml({ic:'edit', titel:'Satz bearbeiten', unter:'Änderungen lösen eine Neuberechnung aus'})}
     <div class="builder court" style="margin-top:16px">
       ${haelfte('A')}
-      <div class="vs-mid court-netz"><span class="line"></span><span class="vs">NETZ</span><span class="line"></span></div>
+      <div class="netz-mitte court-netz"><span class="line"></span><span class="netz-wort">NETZ</span><span class="line"></span></div>
       ${haelfte('B')}
     </div>
     <div id="eSatzSlot" class="score-board saetze" style="margin-top:12px">${satzEditorHtml(E)}</div>
