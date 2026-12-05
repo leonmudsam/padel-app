@@ -1379,6 +1379,6 @@ function newsKarteHtml(voll, ersatz){
       ['sirene', 'Breaking', 'Was die Liga verschiebt: ein neuer Erster, ein Rekord, ein Aufstieg auf die obersten Stufen des Insigniums.'],
       ['tafelStein', 'Tafel', 'Rekorde und Bewegungen in der Ewigen Tafel.'],
       ['medal', 'Ehrung', 'Auszeichnungen eines Tages, einer Woche und eines Monats, mit dem Player of the Day.'],
-      ['chartBar', 'Liga', `Um <b>${AMBIENT_SLOTS[0]} Uhr</b> ein Fakt über die Liga, solange in den letzten <b>${AMBIENT_RUHE_TAGE} Tagen</b> gespielt wurde.`],
+      ['chartBar', 'Liga', `Um <b>${AMBIENT_SLOTS[0]} Uhr</b> ein Fakt über die Liga, an den <b>${AMBIENT_RUHE_TAGE} Tagen</b> nach einem Spieltag.`],
     ], '', ersatz);
 }

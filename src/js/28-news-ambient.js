@@ -3,7 +3,8 @@
 // Feed auch OHNE neue Matches lebendig wirkt.
 //
 // KERNPRINZIP (kein Spam, Cross-Device-konsistent):
-//   - RHYTHMUS: hoechstens ein Fun Fact pro Tag, fest um 15:00 Uhr.
+//   - RHYTHMUS: hoechstens ein Fun Fact pro Tag, fest um 15:00 Uhr, und nur
+//     an den AMBIENT_RUHE_TAGE Kalendertagen nach dem letzten Spieltag.
 //     Verpasste stille Tage im Feed-Fenster werden beim naechsten Oeffnen gefuellt.
 //   - Story-ID ist tages+stunden-deterministisch: `ambient_<datum>_<stunde>`.
 //     → ON CONFLICT DO NOTHING beim Upload: der erste Insert gewinnt den
@@ -54,14 +55,24 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
   const dueSlots = [];
   const slotHours = AMBIENT_SLOTS.slice().sort((a, b) => a - b);
   const tageMitMatch = new Set((matches || []).map(m => tagKey(m.created_at)));
-  // Eine ruhende Liga bekommt keine Fun Facts: liegt die letzte Partie vor
-  // einem Slot AMBIENT_RUHE_TAGE oder länger zurück (oder gibt es noch keine),
-  // fällt er aus. Sonst erzählte der Feed jeden Tag um 15 Uhr von einer Liga,
-  // die gerade niemand spielt.
-  const zeiten = (matches || []).map(mts).filter(Number.isFinite).sort((a, b) => a - b);
-  const lebt = t => { let lo = 0, hi = zeiten.length - 1, z = null;
-    while(lo <= hi){ const mid = (lo + hi) >> 1; if(zeiten[mid] <= t){ z = zeiten[mid]; lo = mid + 1; } else hi = mid - 1; }
-    return z != null && t - z < AMBIENT_RUHE_TAGE * _dayMs; };
+  // Ein Fun Fact gehört zu den drei Tagen nach einem Spieltag
+  // (`AMBIENT_RUHE_TAGE`), gezählt in Kalendertagen ab dem Tag des letzten
+  // Satzes vor dem Slot; danach bleibt er leer, bis wieder gespielt wird.
+  // Vorher waren es 72 Stunden ab dem letzten Satz: nach einem Spieltag,
+  // der vor 15 Uhr endete, fiel der dritte Tag aus, nach einem späteren
+  // nicht, und welcher Tag noch einen Fun Fact bekam, hing an der Uhrzeit
+  // des letzten Satzes. Gezählt wird ab dem letzten Satz VOR dem Slot,
+  // sodass jedes Gerät denselben Slot sieht.
+  const partienMs = (matches || []).map(mts).filter(Number.isFinite).sort((a, b) => a - b);
+  const tageSeitSpieltag = slot => {
+    let lo = 0, hi = partienMs.length;
+    while(lo < hi){ const mi = (lo + hi) >> 1; if(partienMs[mi] <= slot.getTime()) lo = mi + 1; else hi = mi; }
+    if(!lo) return Infinity;
+    const l = new Date(partienMs[lo - 1]);
+    // Gerundet, weil ein Tag mit Zeitumstellung 23 oder 25 Stunden hat.
+    return Math.round((new Date(slot.getFullYear(), slot.getMonth(), slot.getDate())
+      - new Date(l.getFullYear(), l.getMonth(), l.getDate())) / _dayMs);
+  };
   const generation = Array.isArray(tagesStories) ? tagesStories : [];
   // Fehlende stille Tage werden innerhalb des Feed-Fensters nachgetragen.
   // Vergangene Tage sind nur still, wenn an ihnen gar nicht gespielt wurde.
@@ -73,7 +84,7 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
     for(const slotHour of slotHours){
       const faellig = new Date(tag.getFullYear(), tag.getMonth(), tag.getDate(), slotHour, 0, 0, 0);
       if(faellig.getTime() > now.getTime()) continue;
-      if(!lebt(faellig.getTime())) continue;
+      if(tageSeitSpieltag(faellig) > AMBIENT_RUHE_TAGE) continue;
       if(!istHeute && tageMitMatch.has(dk)) continue;
       if(istHeute && (matches || []).some(m => tagKey(m.created_at) === dk && mts(m) <= faellig.getTime())) continue;
       const saisonEnde = generation.some(s => (s.dataRef || {}).type === 'season_recap'

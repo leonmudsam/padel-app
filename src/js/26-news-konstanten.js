@@ -488,8 +488,8 @@ function _storyFolge(a, b){
 // Ambiente Fun-Fact-Stories — Fun Facts / persönliche Nuggets, damit der Feed
 // an einem Tag ohne Satz lebt.
 //   RHYTHMUS:      höchstens einer am Tag, um 15:00, wenn bis dahin an diesem
-//                  Tag kein Satz und kein Saisonabschluss lag und der letzte
-//                  Satz weniger als AMBIENT_RUHE_TAGE zurückliegt.
+//                  Tag kein Satz und kein Saisonabschluss lag und der Tag
+//                  einer der AMBIENT_RUHE_TAGE nach dem letzten Spieltag ist.
 //   AMBIENT_SLOTS  = die eine Slot-Stunde; die Story erscheint erst ab ihr.
 //   Anti-Spam:     IDs sind tages+stunden-deterministisch (`ambient_<datum>_<stunde>`)
 //                  → ON CONFLICT DO NOTHING → keine Doppel über Geräte/Syncs.
@@ -497,15 +497,15 @@ function _storyFolge(a, b){
 //                  Sperren: jede Frage höchstens einmal in FF_MIN.vorlageTage,
 //                  nie dieselbe Bildfamilie hintereinander (`FF_FAMILIE`).
 const AMBIENT_SLOTS = [15];
-// Ein Fun Fact gehört zu einer Liga, die gerade spielt [§11.0]. Liegt der
-// letzte Satz vor dem Slot drei Tage (72 Stunden) oder länger zurück, bleibt
-// er leer, bis wieder gespielt wird. Genau 72 Stunden zählen schon als Pause:
-// die Grenze stand auf „mehr als", und ein Satz am Donnerstag um 15:00 gab
-// dem Sonntag noch einen Fun Fact, während die Kicker-Liga, aus der die
-// Regel stammt, ihn dort schon weglässt. Gezählt wird ab dem letzten Satz
-// VOR dem Slot, sodass jedes Gerät denselben Slot sieht; ein Satz nach 15 Uhr
-// öffnet erst den Slot des nächsten Tages. Jeder Satz zählt, auch der eines
-// späteren Ruheständlers [§C40]: gefragt ist, ob die Liga spielt.
+// Ein Fun Fact gehört zu einer Liga, die gerade spielt [§11.0]: an den
+// drei Kalendertagen nach dem letzten Spieltag steht je einer, danach keiner,
+// bis wieder gespielt wird. Vorher waren es 72 Stunden ab dem letzten Satz,
+// und ob der dritte Tag noch einen bekam, hing an der Uhrzeit des letzten
+// Satzes: endete der Spieltag vor 15 Uhr, fiel er aus. Gezählt wird ab dem
+// letzten Satz VOR dem Slot, sodass jedes Gerät denselben Slot sieht; ein
+// Satz nach 15 Uhr öffnet erst den Slot des nächsten Tages. Jeder Satz
+// zählt, auch der eines späteren Ruheständlers [§C40]: gefragt ist, ob die
+// Liga spielt.
 const AMBIENT_RUHE_TAGE = 3;
 // Die Halbzeit nennt je Seite die besten drei des Monats nach Siegquote. Ab
 // fünf Sätzen auf der Seite, so viele wie jede Teilmenge eines Monats in der

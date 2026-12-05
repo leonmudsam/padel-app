@@ -272,18 +272,20 @@ ok(!hz.fehlt && typeof hz.desc === 'string' && !/\d %/.test(hz.desc) && hz.desc.
   `Ihr Satz passt auf die Karte, und „%" bricht nicht allein um (${hz.desc && hz.desc.length} Zeichen)`);
 
 // ── Fun Facts nur, solange die Liga spielt ──────────────────────────
-// Genau 72 Stunden nach dem letzten Satz ist schon Pause: der Slot des
-// 26.08. um 15:00 bleibt leer, der des 25.08. steht.
-setNow(ms('2026-08-26', 16, 0));
+// An den drei Kalendertagen nach dem letzten Spieltag steht je einer,
+// am vierten keiner. Der letzte Satz liegt um 15:00: mit 72 Stunden fiel
+// der dritte Tag aus, weil sein Slot genau auf die Grenze traf.
+setNow(ms('2026-08-27', 16, 0));
 const ruhe = J(`(()=>{players=['p1','p2','p3','p4'].map(id=>({id,name:id,hidden:false,elo:0,drive:.5}));seasons=[];
   const t=${ms('2026-08-23', 15, 0)};
   matches=Array.from({length:12},(_,i)=>({id:'r'+i,a1:'p1',a2:'p2',b1:'p3',b2:'p4',a1_side:'reves',a2_side:'drive',b1_side:'reves',b2_side:'drive',
     ...partieFelder([{a:6,b:i%3,art:'n'}]),deltas:{p1:5,p2:5,p3:-5,p4:-5},exp_a:.5,created_at:new Date(t-(11-i)*3600000).toISOString()}));
   invalidateCache();_cache._stories=[];
   const ids=_buildStories().filter(s=>String(s.id).startsWith('ambient_')).map(s=>s.id);
-  return {a25:ids.some(x=>x.startsWith('ambient_2026-08-25')), a26:ids.some(x=>x.startsWith('ambient_2026-08-26'))};})()`);
-ok(ruhe.a25 === true && ruhe.a26 === false,
-  `Drei Tage (72 Stunden) nach dem letzten Satz bleibt der Fun Fact aus, einen Tag davor steht er (25.08. ${ruhe.a25}, 26.08. ${ruhe.a26})`);
+  const da=t=>ids.some(x=>x.startsWith('ambient_2026-08-'+t));
+  return {a24:da('24'), a25:da('25'), a26:da('26'), a27:da('27')};})()`);
+ok(ruhe.a24 && ruhe.a25 && ruhe.a26 && ruhe.a27 === false,
+  `An den drei Tagen nach dem letzten Spieltag steht je ein Fun Fact, am vierten keiner (${JSON.stringify(ruhe)})`);
 
 // ── Die Monatschronik bis zum letzten Satz ändert sich mit dem Schluss nicht
 // Die Spieltage zählten bis zum Stand, die Spieler des Tages und der Woche
