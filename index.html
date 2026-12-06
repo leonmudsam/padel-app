@@ -1307,8 +1307,9 @@
   .pp-k .l{margin-top:7px;font-size:9.5px;font-weight:700;letter-spacing:.16em;
     text-transform:uppercase;color:var(--muted)}
   @media (max-width:360px){
-    .pp-k{padding-left:6px;padding-right:6px}
-    .pp-k .l{letter-spacing:.08em}
+    .pp-k{padding-left:4px;padding-right:4px}
+    .pp-k .l{letter-spacing:.06em}
+    .pp-r-rich .info .l{letter-spacing:0;gap:3px}
   }
 
   .pp-streak{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -3229,6 +3230,10 @@
   .rcp-aw-info{flex:1;min-width:0}
   .rcp-aw-label{font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);
     font-family:'Sometype Mono',monospace;font-weight:700}
+  @media (max-width:360px){
+    .rcp-aw{padding:10px;gap:8px}
+    .rcp-aw-label{letter-spacing:.04em}
+  }
   .rcp-aw-name{font-family:'Archivo Black',sans-serif;font-size:13px;margin-top:3px;
     letter-spacing:-.01em;line-height:1.15;overflow-wrap:break-word}
   .rcp-aw-val{font-family:'Sometype Mono',monospace;font-size:10.5px;color:var(--ink2);margin-top:3px;font-weight:600}
@@ -7230,7 +7235,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.06.61a04c17';
+const BUILD_VERSION='2026.12.06.08e17c17';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());

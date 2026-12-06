@@ -399,6 +399,26 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
     const falsch = leerBlatt.filter(x => x.text !== x.kachel);
     ok(leerBlatt.length > 0 && falsch.length === 0,
       `Ein leeres Award-Blatt sagt dasselbe wie seine Kachel, nie „Keine Daten" (${leerBlatt.length} Blätter${falsch.length ? ' — ' + JSON.stringify(falsch.slice(0, 3)) : ''})`);
+
+    // ── Bei 320 px passt jede Aufschrift in ihren Kasten ──────────────
+    // Gemessen stand dort „MATCHQUOT" in der Kennzahl des Profils,
+    // „LIEBLINGSGEGNER" ragte aus der halben Karte der Beziehungen, und im
+    // Tagesrückblick endete „GRÖSSTE ÜBERRASCHUNG" als „ÜBERRASCHU".
+    await page.setViewportSize({width:320, height:740});
+    const schmal = [];
+    const messen = async (code, sel) => {
+      await K(`closeSheet(true);${code}`);
+      await page.waitForTimeout(600);
+      const r = await page.evaluate(sel => [...document.querySelectorAll(sel)]
+        .filter(e => e.getBoundingClientRect().width > 0 && e.scrollWidth > e.clientWidth + 1)
+        .map(e => e.textContent.trim().slice(0, 30)), sel);
+      schmal.push(...r);
+    };
+    await messen(`showPlayer(players[0].id)`, '.pp-k .l, .pp-r-rich .l');
+    await messen(`showPotdRecap({force:true})`, '.rcp-aw-label');
+    await K('closeSheet(true)');
+    await page.setViewportSize({width:390, height:844});
+    ok(!schmal.length, `Bei 320 px passt jede Aufschrift in Profil und Tagesrückblick in ihren Kasten${schmal.length ? ' — ' + schmal.join(' | ') : ''}`);
   } finally { await browser.close(); }
   console.log(fails ? `\n${fails} von ${checks} CHECKS FEHLGESCHLAGEN` : `\nALLE ${checks} CHECKS BESTANDEN`);
   process.exit(fails ? 1 : 0);
