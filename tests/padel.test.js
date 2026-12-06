@@ -611,8 +611,8 @@ ok(J('[REKORD_GRUNDWERT.koennen, REKORD_GRUNDWERT.fuegung, CHRONIK_GRUNDWERT]').
 // Am ersten Spieltag (Sätze bis 2, bis 14 je Spieler) stand „0 vor Domi",
 // jeder feierte sein „Jubiläum" zum 10. Satz und zwei holten eine
 // gewöhnliche Auszeichnung „zum 5. Mal".
-ok(J(`_vorText(0,'Domi')`) === 'gleichauf mit Domi' && J(`_vorText(7,'Domi')`) === '7 vor Domi',
-  'Ein Abstand von null Elo heißt „gleichauf", nicht „0 vor"');
+ok(J(`_vorText(0,'Domi')`) === 'gleichauf mit Domi' && J(`_vorText(7,'Domi')`) === '7 Elo vor Domi',
+  'Ein Abstand von null Elo heißt „gleichauf", nicht „0 vor", und ein Abstand nennt seine Einheit');
 ok(J('JUBILAEUM_AB') === 50 && J('[10,25].some(n=>_rundeMarke(n,JUBILAEUM_AB))') === false && J('_rundeMarke(50,JUBILAEUM_AB)') === true,
   'Ein Jubiläum gibt es ab dem 50. Satz, nicht schon zum 10. oder 25.');
 ok(J(`[1,5].every(n=>!_badgeTakt('common',n)) && [10,25].every(n=>_badgeTakt('common',n))`) === true,

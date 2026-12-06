@@ -1306,6 +1306,10 @@
   .pp-k.pos .v{color:var(--acid)} .pp-k.neg .v{color:var(--red)}
   .pp-k .l{margin-top:7px;font-size:9.5px;font-weight:700;letter-spacing:.16em;
     text-transform:uppercase;color:var(--muted)}
+  @media (max-width:360px){
+    .pp-k{padding-left:6px;padding-right:6px}
+    .pp-k .l{letter-spacing:.08em}
+  }
 
   .pp-streak{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .pp-s .l{font-size:9.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
@@ -7226,7 +7230,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.06.efbd5016';
+const BUILD_VERSION='2026.12.06.61a04c17';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -18065,7 +18069,8 @@ const rankProgHtml = rInfo ? `
             return `<div class="pp-r-rich ${cls}"${attr}${empty ? '' : ` style="--q:${(+wr).toFixed(2)}"`}>
               ${empty?`<div class="av empty">–</div>`:relAv(name.id)}
               <div class="info">
-                <div class="l">${svgI(icKey)}${label}</div>
+                <div class="l">${svgI(icKey)}${
+                  label.replace('gegner', '\u00adgegner').replace('Schwächster', 'Schwächs\u00adter')}</div>
                 <div class="name">${empty?'–':esc(name.label)}</div>
                 <div class="stat">${empty?'':`<span class="v">${Math.round(wr*100)}\u00A0%</span> <span class="g">(${Math.round(wr*g)}/${g})</span>`}</div>
               </div>
@@ -21104,7 +21109,7 @@ function _ladderCrossing(before, after, min){
 }
 
 function _vorText(abstand, name){
-  return abstand > 0 ? `${abstand} vor ${name}` : `gleichauf mit ${name}`;
+  return abstand > 0 ? `${abstand} Elo vor ${name}` : `gleichauf mit ${name}`;
 }
 function _markeSchritt(n, min){
   return Math.max(min, Math.pow(10, Math.floor(Math.log10(Math.max(1, n)))) / 2);
@@ -21399,7 +21404,8 @@ function _buildStories(){
         const title = zurueck
           ? `${nameOf(fuehrt.pid)} holt die Tabellenspitze zurück`
           : `${nameOf(fuehrt.pid)} übernimmt die Tabellenspitze`;
-        const malWort = ['', 'einmal', 'zweimal', 'dreimal', 'viermal', 'fünfmal'];
+        const malWort = ['', 'einmal', 'zweimal', 'dreimal', 'viermal', 'fünfmal', 'sechsmal',
+          'siebenmal', 'achtmal', 'neunmal', 'zehnmal', 'elfmal', 'zwölfmal'];
         const wieOft = malWort[wechsel.length] || (wechsel.length + '-mal');
         const desc = [
           `${nameOf(fuehrt.pid)} steht mit ${fuehrt.elo} Elo oben`
@@ -22036,7 +22042,7 @@ function _buildStories(){
           matchId:m.id, playerIds:[monatFakt.id]}});
       if(monatFakt && monatFakt.art === 'halb') neuSt.push({id:'monathalb_' + monatFakt.id + '_' + m.id, cat:'personal', ic:'scaleBalance',
         title:`${nameOf(monatFakt.id)} gewinnt im ${monatName} jetzt jeden zweiten Satz`,
-        desc:`${monatFakt.s} von ${monatFakt.n} Sätzen gewonnen, vor dieser waren es ${monatFakt.s - 1} von ${monatFakt.n - 1}.`,
+        desc:`${monatFakt.s} von ${monatFakt.n} Sätzen gewonnen, vor diesem Satz waren es ${monatFakt.s - 1} von ${monatFakt.n - 1}.`,
         when:zeit, prio:STORY_PRIO.monat_halb,
         dataRef:{type:'monat_halb', pid:monatFakt.id, s:monatFakt.s, n:monatFakt.n, matchId:m.id, playerIds:[monatFakt.id]}});
       [[W, true], [L, false]].forEach(([ids, sieg]) => ids.forEach((id, i) => {
@@ -22583,7 +22589,7 @@ function _buildStories(){
         id: 'streak_killer_'+m.id,
         cat: 'highlight',
         ic: 'crossedSwords',
-        title: `${breakerNames} brechen ${nameOf(kill.victimPid)}s ${kill.streak}er-Serie`,
+        title: `${breakerNames} brechen ${(n => /[sßxz]$/i.test(n) ? n + '’' : n + 's')(nameOf(kill.victimPid))} ${kill.streak}er-Serie`,
         desc: `${nameOf(kill.victimPid)} hatte ${kill.streak} Sätze in Folge gewonnen. Jetzt ist Schluss.`,
         when: new Date(kill.t),
         prio: STORY_PRIO.streak_killer + (kill.streak >= 10 ? 4 : 0),
@@ -23011,15 +23017,17 @@ function _buildStories(){
             altPids.filter(id => n.pids.indexOf(id) >= 0).map(nameOf))}.`;
         } else if(fall === 'allein'){
           title = `${namen} ${neuN.length > 1 ? 'halten' : 'hält'} „${def.name}“ jetzt allein`;
-          desc = `${belegSatz}. Vorher ${_namenListe(
-            altPids.filter(id => n.pids.indexOf(id) < 0).map(nameOf))} auch.`;
+          const _ab = altPids.filter(id => n.pids.indexOf(id) < 0);
+          desc = `${belegSatz}. Vorher ${_ab.length > 1 ? 'hielten' : 'hielt'} ihn auch `
+            + `${_namenListe(_ab.map(nameOf))}.`;
         } else if(fall === 'uebernommen'){
           const weg = altPids.filter(id => n.pids.indexOf(id) < 0);
           const altN = _namenListe(weg.map(nameOf)) || altNamen || 'der bisherige Halter';
           const hielten = weg.length > 1 ? 'hielten' : 'hielt';
           title = `${namen} ${verb} „${def.name}“`;
           desc = `${belegSatz}. ` + (wertAlt && wertAlt !== wertNeu && !def.fenster
-            ? `Vorher ${hielten} ${altN} den Rekord mit ${wertAlt}.`
+              && a && n.val > a.val
+            ? `Vorher ${hielten} ${altN} den Rekord mit ${wertAlt.replace(/Punkte$/, 'Punkten')}.`
             : `Vorher gehörte der Rekord ${altN}.`);
         } else {
           title = `${namen} ${baut} „${def.name}“ aus`;
@@ -23031,11 +23039,17 @@ function _buildStories(){
           .map(pid => ({pid, w:_tafelWirkung(pid)})).filter(x => x.w.delta < 0).slice(0, 2);
         if(_verlierer.length){
           if(!zeileText) zeileText = desc;
-          desc += _verlierer.map(x => {
-            const sv = insigniumStufeVon(x.w.vor), sn = insigniumStufeVon(x.w.nach);
-            return ` Für ${nameOf(x.pid)} heißt der Spieltag ${-x.w.delta} Prestige weniger`
-              + (sn < sv ? `, und das Zeichen fällt auf den ${INSIGNIEN[sn].name}.` : '.');
-          }).join('');
+          const _fall = x => { const sv = insigniumStufeVon(x.w.vor), sn = insigniumStufeVon(x.w.nach);
+            return sn < sv ? INSIGNIEN[sn].name : ''; };
+          const [v1, v2] = _verlierer;
+          if(!v2){
+            desc += ` Für ${nameOf(v1.pid)} heißt der Spieltag ${-v1.w.delta} Prestige weniger`
+              + (_fall(v1) ? `, und das Zeichen fällt auf den ${_fall(v1)}.` : '.');
+          } else {
+            desc += ` Für ${nameOf(v1.pid)} heißt der Spieltag ${-v1.w.delta} Prestige weniger,`
+              + ` für ${nameOf(v2.pid)} ${-v2.w.delta}.`
+              + [v1, v2].filter(_fall).map(x => ` Das Zeichen von ${nameOf(x.pid)} fällt auf den ${_fall(x)}.`).join('');
+          }
         }
         stories.push({
           id: `rek_${def.id}_${tagKey(_letzteMs)}`,
@@ -23118,7 +23132,8 @@ function _buildStories(){
           : art === 'dazu'
             ? ` Geteilt mit ${_namenKurz(alt.map(nameOf))}.`
           : art === 'allein'
-            ? ` Vorher ${_namenKurz(alt.filter(id => n.pids.indexOf(id) < 0).map(nameOf))} auch.`
+            ? ` Vorher ${alt.filter(id => n.pids.indexOf(id) < 0).length > 1 ? 'hielten' : 'hielt'} sie auch `
+              + `${_namenKurz(alt.filter(id => n.pids.indexOf(id) < 0).map(nameOf))}.`
             : '';
         const _zeigt = _chronikZeigtSich(n.pids, _sid, t.id, _letzteMs2);
         const _zeigtSatz = !_zeigt ? ''
@@ -23152,7 +23167,7 @@ function _buildStories(){
               + ` also kommt für die Laufbahn kein Prestige hinzu.`
             : ' Für die Laufbahn kommt durch diesen Wechsel kein Prestige hinzu.';
         } else {
-          prestigeSatz = ' Die Halterlage ändert sich, der Prestige-Stand nicht.';
+          prestigeSatz = '';
         }
         const zeileText = (n.ev ? _evSatz(n.ev, true) + '. ' : '') + `${artikel} Chronik`
           + (mitPlus.length
@@ -23923,8 +23938,8 @@ function _ambientTemplatePool(now, pm, nameOf){
     if(!schwach) return null;
     const L = schwach.L, N = nameOf(schwach.pid), meistDrive = L.anteil >= .5;
     return {cat:'personal', ic:'sideSwap', prio:4, title:`${N} spielt meist auf der schwächeren Seite`,
-      desc:`Besser heißt, auf dieser Seite gewinnt ${N} mehr Sätze und Games als erwartet, gemessen am eigenen Schnitt. `
-        + `Gezählt sind alle Sätze der Laufbahn auf beiden Seiten.`,
+      desc:`Meist steht ${N} auf ${meistDrive ? 'Drive' : 'Revés'}. Auf ${meistDrive ? 'Revés' : 'Drive'} `
+        + `gewinnt ${N} mehr Sätze und Games als erwartet, gemessen am eigenen Schnitt über die ganze Laufbahn.`,
       dataRef:{ambientPid:schwach.pid, anlass:(B.je[schwach.pid] || {}).letzt, bild:{f:'haelfte', p:schwach.pid, art:'schwach', a:+L.anteil.toFixed(3),
         rA:+L.rA.toFixed(4), rD:+L.rD.toFixed(4), aG:L.aG, dG:L.dG}}};
   }});
@@ -24266,7 +24281,7 @@ function _ambientTemplatePool(now, pm, nameOf){
     return {cat:'history', ic:'padelBall', prio:4,
       title:`Im ${MON} enden mehr Sätze ${E} als sonst`,
       desc:`Verglichen wird mit allen Monaten davor, ohne Match-Tiebreak und offene Sätze. `
-        + `Im ${MON} sind es ${jetztE[i]} von ${n} Sätzen, davor waren es ${pct(vor[i] / nVor)}\u00a0%.`,
+        + `Im ${MON} sind es ${jetztE[i]} von ${n} Sätzen oder ${pct(jetztE[i] / n)}\u00a0%, davor waren es ${pct(vor[i] / nVor)}\u00a0%.`,
       dataRef:{ambientPids:[], anlass:ligaLetzt(), bild:{f:'ergebnisse', mk, je:jetztE, vor:vor.map(x => Math.round(x / nVor * 1000)), hl:i}}};
   }});
 
@@ -28012,7 +28027,7 @@ function _spKontext(F){
     t:st.sw === st.sl ? `${W} gleichen im Match zum ${st.sw}:${st.sl} aus`
       : st.sw > st.sl ? `${W} holen den ${_spZahl(st.nr)}. Satz zum ${st.sw}:${st.sl}`
       : `${W} verkürzen im Match auf ${st.sw}:${st.sl}`,
-    d:n > st.nr ? `Gegen ${L} sind es damit ${_spZahl(s)} von ${_spZahl(n)} Sätzen.`
+    d:n > st.nr ? `Gegen ${L} ${s === 1 ? 'ist es damit der erste Sieg' : `sind es damit ${_spZahl(s)} Siege`} aus ${_spZahl(n)} Sätzen.`
       : `Im Match steht es ${_spZahl(st.gw)}:${_spZahl(st.gl)} in Games.`};
   const wahl = [];
   if(n >= 3) wahl.push({
@@ -28046,7 +28061,7 @@ const SP_FORM = {
       const g = als.filter(x => _spGew(x, w)).length;
       return {t:`${_spNl(F.W)} lösen die Favoritenrolle ein`,
         d:als.length >= 5 ? `${_spName(w)} gewinnt als Favorit ${Math.round(g / als.length * 100)} % aller Sätze.`
-          : `${_spName(w)} geht zum ${als.length + 1}. Mal als Favorit in einen Satz.`};
+          : `${_spName(w)} geht zum ${als.length ? als.length + 1 + '.' : 'ersten'} Mal als Favorit in einen Satz.`};
     }},
   streu:{rang:34, ic:'ausreisser',
     wann:F => F.i >= 50 && F.c != null && ((F.c >= 0.7 && F.diff <= 2) || (F.c < 0.5 && F.diff >= 5)) ? {knapp:F.c >= 0.7} : null,
@@ -30092,9 +30107,9 @@ function _insTagTexte(zuege, schluss){
         + (next ? ` Bis zum ${next.name} fehlen ${Math.max(0, next.min - z.nach.punkte)}.` : '')};
     return {
       title: `${n} fällt auf den ${S.name} zurück`,
-      desc: `Nach ${Math.max(0, z.vor.punkte - z.nach.punkte)} Prestige weniger `
-        + `${schluss === 'woche' ? 'mit dem Schluss der Woche' : 'an diesem Tag'} fehlen bis zum `
-        + `${vorS.name} wieder ${Math.max(0, vorS.min - z.nach.punkte)}.`};
+      desc: `${n} verliert ${Math.max(0, z.vor.punkte - z.nach.punkte)} Prestige `
+        + `${schluss === 'woche' ? 'mit dem Schluss der Woche' : 'an diesem Tag'}, bis zum `
+        + `${vorS.name} fehlen wieder ${Math.max(0, vorS.min - z.nach.punkte)}.`};
   };
   if(l.length === 1) return satz(l[0]);
   const etikett = z => z.art === 'ab' ? 'Rückfall'
@@ -30304,7 +30319,7 @@ function _ehrungKarte(roh, id, T, ref){
       top = {pid:x.pid, q};
   }));
   const klasse = {legendary:', eine legendäre Auszeichnung', rare:', eine seltene Auszeichnung'}[top.q.klasse] || '';
-  const desc = `${nm(top.pid)} holt dabei „${top.q.name}“ zum ${top.q.bis}. Mal${klasse}.`;
+  const desc = `${nm(top.pid)} holt dabei „${top.q.name}“ zum ${top.q.bis === 1 ? 'ersten' : top.q.bis + '.'} Mal${klasse}.`;
   return {
     id, cat:'badge', ic:'medal', when:new Date(T),
     prio:STORY_PRIO.ehrung, title, desc,
@@ -33448,7 +33463,7 @@ const DISZIPLINEN = [
         p=>{const d=p.partien.filter(_stAugenhoehe);return _stQuoteRoh(d)-p.q;},
         0.2,
         p=>{const d=p.partien.filter(_stAugenhoehe);
-      return `${_stSiege(d)} von ${d.length} offenen Sätzen · sonst ${pct(p.q)} %`;}))}},
+      return `${_stSiege(d)} von ${d.length} offenen Sätzen gewonnen · sonst ${pct(p.q)} %`;}))}},
 
   {id:'destroyer', name:'Der Zerstörer', short:'Zerstörer', ic:'abrissbirne', tone:'orange', art:'leistung',
     allzeit:{
@@ -33650,7 +33665,7 @@ const DISZIPLINEN = [
         p=>true,
         p=>p.q-p.expQ,
         0.15,
-        p=>`${pct(p.q)} % gespielt, ${pct(p.expQ)} % erwartet`))}},
+        p=>`${pct(p.q)} % gewonnen, ${pct(p.expQ)} % erwartet`))}},
 
   {id:'steigerung', name:'Die Steigerung', short:'Steigerung', ic:'steigerung', tone:'gold', art:'leistung',
     monat:{
@@ -33935,7 +33950,7 @@ const DISZIPLINEN = [
         p=>_stQuote(_stEinTor(p)),
         0.80,
         (p,v)=>{const a=_stEinTor(p);
-          return `${_stSiege(a)} von ${a.length} Sätzen im Tiebreak · ${pct(v)} %`;}))},
+          return `${_stSiege(a)} von ${a.length} Sätzen im Tiebreak gewonnen · ${pct(v)} %`;}))},
     allzeit:{
       kammer:'fuegung', basis:REKORD_GRUNDWERT.fuegung, offen:true,
       zeitraum:'Ganze Laufbahn, alle im Tiebreak entschiedenen Sätze',
@@ -34266,7 +34281,7 @@ const DISZIPLINEN = [
         (p, C) => { const x = _stDuellWende(p, C, 1); return x.kq - x.mq; },
         0.35,
         (p, v, C) => { const x = _stDuellWende(p, C, 1);
-          return `${_ppLage(v, 'unter', 'über')} der Laufbahn gegen ${pname(x.fid)} · ${x.mw} von ${x.mn} Sätzen, davor ${pct(x.kq)} % in ${x.kn}`; }))}},
+          return `${_ppLage(v, 'unter', 'über')} der Laufbahn gegen ${pname(x.fid)} · ${x.mw} von ${x.mn} Sätzen gewonnen, davor ${pct(x.kq)} % in ${x.kn}`; }))}},
 
   {id:'uebermacht', name:'Die Übermacht', short:'Übermacht', ic:'uebermacht', tone:'red', art:'schatten',
     monat:{
@@ -34281,7 +34296,7 @@ const DISZIPLINEN = [
         p => _stUnwahr(_stRivale(p).a, true),
         1.6989700043360187,
         (p, v) => { const r = _stRivale(p);
-          return `${_stSiege(r.a)} von ${r.a.length} Sätzen gegen ${pname(r.fid)} · so wenige gab die Rechnung zu ${komma(Math.pow(10, -v) * 100, 1)} %`; }))}},
+          return `${_stSiege(r.a)} von ${r.a.length} Sätzen gegen ${pname(r.fid)} gewonnen · so wenige gab die Rechnung zu ${komma(Math.pow(10, -v) * 100, 1)} %`; }))}},
 
   {id:'untersoll', name:'Das Untersoll', short:'Untersoll', ic:'sollMinus', tone:'red', art:'schatten',
     monat:{
@@ -34295,7 +34310,7 @@ const DISZIPLINEN = [
         p=>true,
         p=>p.expQ-p.q,
         0.2,
-        p=>`${pct(p.q)} % gespielt, ${pct(p.expQ)} % erwartet`))},
+        p=>`${pct(p.q)} % gewonnen, ${pct(p.expQ)} % erwartet`))},
     allzeit:{
       kammer:'shame', basis:REKORD_GRUNDWERT.schatten,
       zeitraum:'Ganze Laufbahn',
@@ -34572,7 +34587,7 @@ const DISZIPLINEN = [
       const q=Math.max(_stPBinom(a.map(s=>s.exp),_stSiege(a)),1e-6);
       if(!b||q<b.q)b={q,a};});p._au=b;return b?-Math.log10(b.q):null;},
         1.6989700043360187,
-        (p,v)=>`${_stSiege(p._au.a)} von ${p._au.a.length} an einem Tag · erwartet waren ${komma(p._au.q*100, 1)} %`))}},
+        (p,v)=>`${_stSiege(p._au.a)} von ${p._au.a.length} an einem Tag gewonnen · erwartet waren ${komma(p._au.q*100, 1)} %`))}},
 
   {id:'siegeszug', name:'Der Siegeszug', short:'Siegeszug', ic:'siegeszug', tone:'gold', art:'leistung',
     monat:{
@@ -34667,7 +34682,7 @@ const DISZIPLINEN = [
         (p, C) => _stUeberSoll(_stPartnerTief(p, C)),
         0.30,
         (p, v, C) => { const a = _stPartnerTief(p, C);
-          return `${_stSiege(a)} von ${a.length} Sätzen neben einem Partner nach zwei Pleiten · ${_ppLage(v, 'über', 'unter')} der Rechnung`; }))}},
+          return `${_stSiege(a)} von ${a.length} Sätzen neben einem Partner nach zwei Pleiten gewonnen · ${_ppLage(v, 'über', 'unter')} der Rechnung`; }))}},
 
   {id:'aufholjagd', name:'Die Antwort', short:'Antwort', ic:'antwort', tone:'gold', art:'leistung',
     monat:{
@@ -34681,7 +34696,7 @@ const DISZIPLINEN = [
         p=>_stNachPleite(p).length>=ST_TEIL,
         p=>{const d=_stNachPleite(p);return _stQuoteRoh(d);},
         0.85,
-        p=>{const d=_stNachPleite(p);return `${_stSiege(d)} von ${d.length} Antworten nach einer Pleite`;}))}},
+        p=>{const d=_stNachPleite(p);return `${_stSiege(d)} von ${d.length} Antworten nach einer Pleite gewonnen`;}))}},
 
   {id:'favschreck', name:'Der Favoritenschreck', short:'Schreck', ic:'giantSlayer', tone:'gold', art:'leistung',
     monat:{
@@ -34695,7 +34710,7 @@ const DISZIPLINEN = [
         p=>p.partien.filter(s=>s.exp<=CHANCE_UPSET).length>=ST_TEIL,
         p=>{const d=p.partien.filter(s=>s.exp<=CHANCE_UPSET);return _stQuoteRoh(d);},
         0.45,
-        p=>{const d=p.partien.filter(s=>s.exp<=CHANCE_UPSET);return `${_stSiege(d)} von ${d.length} gegen klare Favoriten`;}))}},
+        p=>{const d=p.partien.filter(s=>s.exp<=CHANCE_UPSET);return `${_stSiege(d)} von ${d.length} gegen klare Favoriten gewonnen`;}))}},
 
   {id:'favoritenrolle', name:'Die Favoritenrolle', short:'Favorit', ic:'favoritenrolle', tone:'gold', art:'leistung',
     monat:{
@@ -34786,8 +34801,9 @@ const DISZIPLINEN = [
         p=>-Math.log10(Math.max(Math.abs(p.q-p.expQ)*Math.sqrt(p.games/40),0.0005)),
         -Math.log10(0.02),
         p=>{ const q = Math.round(p.q * 1000) / 10, e = Math.round(p.expQ * 1000) / 10;
-          return (p.games !== 40 ? 'auf 40 Sätze ' : '')
-            + `${komma(Math.abs(q - e) * Math.sqrt(p.games / 40), 1)} %-Punkte daneben · ${komma(q, 1)} % gespielt, ${komma(e, 1)} % erwartet`; }))}},
+          return `${komma(Math.abs(q - e) * Math.sqrt(p.games / 40), 1)} %-Punkte daneben`
+            + (p.games !== 40 ? ', auf 40 Sätze' : '')
+            + ` · ${komma(q, 1)} % gewonnen, ${komma(e, 1)} % erwartet`; }))}},
 
   {id:'schwaechstertag', name:'Der schwächste Tag', short:'Jeder Tag', ic:'schwaechsterTag', tone:'blue', art:'leistung',
     monat:{
@@ -34822,8 +34838,9 @@ const DISZIPLINEN = [
         p=>{const a=p.partien.filter(s=>s.pos==='drive'),d=p.partien.filter(s=>s.pos==='reves');
       const r=x=>Math.round(x*1000)/10, q=r(p.q), qa=r(_stQuoteRoh(a)), qd=r(_stQuoteRoh(d));
       const k=Math.min(a.length,d.length), dm=Math.max(Math.abs(qa-q),Math.abs(qd-q));
-      return (k !== 15 ? 'auf 15 Sätze ' : '')
-        + `${komma(dm*Math.sqrt(k/15),1)} %-Punkte neben ${komma(q,1)} % · ${komma(qa,1)} % auf Drive, ${komma(qd,1)} % auf Revés`;}))}},
+      return `${komma(dm*Math.sqrt(k/15),1)} %-Punkte neben ${komma(q,1)} %`
+        + (k !== 15 ? ', auf 15 Sätze' : '')
+        + ` · ${komma(qa,1)} % auf Drive, ${komma(qd,1)} % auf Revés`;}))}},
 
   {id:'wochwunder', name:'Die Woche gegen die Rechnung', short:'Wunder', ic:'wunderWoche', tone:'gold', art:'leistung',
     monat:{
@@ -34882,7 +34899,7 @@ const DISZIPLINEN = [
         p => _stUnwahr([].concat(..._stLangeTage(p))),
         1.6989700043360187,
         (p, v) => { const t = _stLangeTage(p), a = [].concat(...t);
-          return `${_stSiege(a)} von ${a.length} an ${t.length} langen Spieltagen · die Rechnung gab dafür ${komma(Math.pow(10, -v) * 100, 1)} %`; }))}},
+          return `${_stSiege(a)} von ${a.length} an ${t.length} langen Spieltagen gewonnen · die Rechnung gab dafür ${komma(Math.pow(10, -v) * 100, 1)} %`; }))}},
 
   {id:'auferstehung', name:'Die Auferstehung', short:'Rückkehr', ic:'aufstehen', tone:'gold', art:'leistung',
     monat:{
@@ -34897,7 +34914,7 @@ const DISZIPLINEN = [
         p=>_stQuote(_stNachZwei(p)),
         0.80,
         (p)=>{const a=_stNachZwei(p);
-          return `${_stSiege(a)} von ${a.length} Sätzen nach zwei Pleiten am Stück`;}))}},
+          return `${_stSiege(a)} von ${a.length} Sätzen nach zwei Pleiten am Stück gewonnen`;}))}},
 
   {id:'nulldiaet', name:'Die Nulldiät', short:'Nulldiät', ic:'nulldiaet', tone:'gold', art:'leistung',
     monat:{
@@ -35191,7 +35208,7 @@ const DISZIPLINEN = [
         p => _stPlatzwechsel(p).d,
         0.25,
         (p, v) => { const x = _stPlatzwechsel(p);
-          return `${_stSiege(x.w)} von ${x.w.length} nach einem Wechsel, ${_stSiege(x.b)} von ${x.b.length} auf derselben Seite · ${_ppZeichen(v)} %-Punkte`; }))}},
+          return `${_stSiege(x.w)} von ${x.w.length} nach einem Wechsel gewonnen, ${_stSiege(x.b)} von ${x.b.length} auf derselben Seite gewonnen · ${_ppZeichen(v)} %-Punkte`; }))}},
 
   {id:'festhalten', name:'Das Festhalten', short:'Halten', ic:'festhalten', tone:'purple', art:'ereignis',
     monat:{
@@ -35206,7 +35223,7 @@ const DISZIPLINEN = [
         p => -_stPlatzwechsel(p).d,
         0.3,
         (p, v) => { const x = _stPlatzwechsel(p);
-          return `${_stSiege(x.b)} von ${x.b.length} auf derselben Seite, ${_stSiege(x.w)} von ${x.w.length} nach einem Wechsel · ${_ppZeichen(v)} %-Punkte`; }))}},
+          return `${_stSiege(x.b)} von ${x.b.length} auf derselben Seite gewonnen, ${_stSiege(x.w)} von ${x.w.length} nach einem Wechsel gewonnen · ${_ppZeichen(v)} %-Punkte`; }))}},
 
   {id:'neuland', name:'Neuland', short:'Neuland', ic:'neuland', tone:'gold', art:'leistung',
     monat:{
@@ -35221,7 +35238,7 @@ const DISZIPLINEN = [
         (p, C) => _stUeberSoll(_stNeuland(p, C)),
         0.20,
         (p, v, C) => { const a = _stNeuland(p, C);
-          return `${_stSiege(a)} von ${a.length} Sätzen neben neuen Partnern · ${_ppLage(v, 'über', 'unter')} der Rechnung`; }))}},
+          return `${_stSiege(a)} von ${a.length} Sätzen neben neuen Partnern gewonnen · ${_ppLage(v, 'über', 'unter')} der Rechnung`; }))}},
 
   {id:'revanche', name:'Die Revanche', short:'Revanche', ic:'revanche', tone:'gold', art:'leistung',
     monat:{
@@ -35250,7 +35267,7 @@ const DISZIPLINEN = [
         p => _stUeberSoll(_stSpaeteRevanchen(p)),
         0.2,
         (p, v) => { const a = _stSpaeteRevanchen(p);
-          return `${_stSiege(a)} von ${a.length} Wiedersehen nach einer Niederlage · ${_ppLage(v, 'über', 'unter')} der Rechnung`; }))}},
+          return `${_stSiege(a)} von ${a.length} Wiedersehen nach einer Niederlage gewonnen · ${_ppLage(v, 'über', 'unter')} der Rechnung`; }))}},
 
   {id:'spielverderber', name:'Der Spielverderber', short:'Störfeuer', ic:'kroneRiss', tone:'gold', art:'leistung',
     monat:{
@@ -35265,7 +35282,7 @@ const DISZIPLINEN = [
         (p, C) => _stUeberSoll(_stSpitzeGegen(p, C)),
         0.15,
         (p, v, C) => { const a = _stSpitzeGegen(p, C);
-          return `${_stSiege(a)} von ${a.length} Sätzen gegen die Spitze · ${_ppLage(v, 'über', 'unter')} der Rechnung`; }))}},
+          return `${_stSiege(a)} von ${a.length} Sätzen gegen die Spitze gewonnen · ${_ppLage(v, 'über', 'unter')} der Rechnung`; }))}},
 
   {id:'lernkurve', name:'Die Lernkurve', short:'Lernkurve', ic:'lernkurve', tone:'gold', art:'leistung',
     monat:{
@@ -35294,7 +35311,7 @@ const DISZIPLINEN = [
         (p, C) => { const x = _stDuellWende(p, C, -1); return x.mq - x.kq; },
         0.25,
         (p, v, C) => { const x = _stDuellWende(p, C, -1);
-          return `${_ppZeichen(v)} %-Punkte gegen ${pname(x.fid)} · ${x.mw} von ${x.mn} Sätzen, davor ${pct(x.kq)} % in ${x.kn}`; }))}},
+          return `${_ppZeichen(v)} %-Punkte gegen ${pname(x.fid)} · ${x.mw} von ${x.mn} Sätzen gewonnen, davor ${pct(x.kq)} % in ${x.kn}`; }))}},
 
   {id:'stammduell', name:'Der Stammgegner', short:'Stammgegner', ic:'stammduell', tone:'gold', art:'leistung',
     monat:{
@@ -35309,7 +35326,7 @@ const DISZIPLINEN = [
         p => _stUnwahr(_stRivale(p).a),
         1,
         (p, v) => { const r = _stRivale(p);
-          return `${_stSiege(r.a)} von ${r.a.length} Sätzen gegen ${pname(r.fid)} · die Rechnung gab dafür ${komma(Math.pow(10, -v) * 100, 1)} %`; }))}},
+          return `${_stSiege(r.a)} von ${r.a.length} Sätzen gegen ${pname(r.fid)} gewonnen · die Rechnung gab dafür ${komma(Math.pow(10, -v) * 100, 1)} %`; }))}},
 
   {id:'nachlegen', name:'Das Nachlegen', short:'Nachlegen', ic:'nachlegen', tone:'gold', art:'leistung',
     monat:{
@@ -35324,7 +35341,7 @@ const DISZIPLINEN = [
         p => _stUeberSoll(_stNachSieg(p)),
         0.15,
         (p, v) => { const a = _stNachSieg(p);
-          return `${_stSiege(a)} von ${a.length} Sätzen nach einem Sieg · ${_ppLage(v, 'über', 'unter')} der Rechnung`; }))}},
+          return `${_stSiege(a)} von ${a.length} Sätzen nach einem Sieg gewonnen · ${_ppLage(v, 'über', 'unter')} der Rechnung`; }))}},
 
   {id:'ausnahmemonat', name:'Der Ausnahmemonat', short:'Ausnahme', ic:'ausnahmemonat', tone:'gold', art:'leistung',
     monat:{
@@ -35468,7 +35485,7 @@ const DISZIPLINEN = [
         p => -_stUeberSoll(_stNachSieg(p)),
         0.25,
         (p, v) => { const a = _stNachSieg(p);
-          return `${_stSiege(a)} von ${a.length} Sätzen nach einem Sieg · ${_ppLage(v, 'unter', 'über')} der Rechnung`; }))}},
+          return `${_stSiege(a)} von ${a.length} Sätzen nach einem Sieg gewonnen · ${_ppLage(v, 'unter', 'über')} der Rechnung`; }))}},
 
   {id:'ehrfurcht', name:'Die Ehrfurcht', short:'Ehrfurcht', ic:'ehrfurcht', tone:'red', art:'schatten',
     monat:{
@@ -35483,7 +35500,7 @@ const DISZIPLINEN = [
         (p, C) => -_stUeberSoll(_stSpitzeGegen(p, C)),
         0.30,
         (p, v, C) => { const a = _stSpitzeGegen(p, C);
-          return `${_stSiege(a)} von ${a.length} Sätzen gegen die Spitze · ${_ppLage(v, 'unter', 'über')} der Rechnung`; }))}},
+          return `${_stSiege(a)} von ${a.length} Sätzen gegen die Spitze gewonnen · ${_ppLage(v, 'unter', 'über')} der Rechnung`; }))}},
 
   {id:'rueckfall', name:'Der Rückfall', short:'Rückfall', ic:'rueckfall', tone:'red', art:'schatten',
     monat:{
@@ -35512,7 +35529,7 @@ const DISZIPLINEN = [
         (p, C) => -_stUeberSoll(_stNeuland(p, C)),
         0.30,
         (p, v, C) => { const a = _stNeuland(p, C);
-          return `${_stSiege(a)} von ${a.length} Sätzen neben neuen Partnern · ${_ppLage(v, 'unter', 'über')} der Rechnung`; }))}},
+          return `${_stSiege(a)} von ${a.length} Sätzen neben neuen Partnern gewonnen · ${_ppLage(v, 'unter', 'über')} der Rechnung`; }))}},
 
   {id:'vergessen', name:'Der Tag zum Vergessen', short:'Vergessen', ic:'tagVergessen', tone:'red', art:'schatten',
     monat:{
@@ -35528,7 +35545,7 @@ const DISZIPLINEN = [
         1.6989700043360187,
         (p, v) => { const a = Object.values(p.tagGrp).filter(a => a.length >= ST_TAG)
             .find(a => Math.abs(_stUnwahr(a, true) - v) < 1e-12);
-          return `${_stSiege(a)} von ${a.length} an einem Tag · so wenige gab die Rechnung zu ${komma(Math.pow(10, -v) * 100, 1)} %`; }))}},
+          return `${_stSiege(a)} von ${a.length} an einem Tag gewonnen · so wenige gab die Rechnung zu ${komma(Math.pow(10, -v) * 100, 1)} %`; }))}},
 
   {id:'schwarzewoche', name:'Die schwarze Woche', short:'Woche', ic:'wochenloch', tone:'red', art:'schatten',
     monat:{
@@ -35543,7 +35560,7 @@ const DISZIPLINEN = [
         p => -Math.min(..._stWochen(p).map(a => _stUeberSoll(a))),
         0.35,
         (p, v) => { const a = _stWochen(p).slice().sort((x, y) => _stUeberSoll(x) - _stUeberSoll(y))[0];
-          return `${_stSiege(a)} von ${a.length} Sätzen in der schwächsten Woche · ${_ppLage(v, 'unter', 'über')} der Rechnung`; }))}},
+          return `${_stSiege(a)} von ${a.length} Sätzen in der schwächsten Woche gewonnen · ${_ppLage(v, 'unter', 'über')} der Rechnung`; }))}},
 
   {id:'aufdreher', name:'Der Aufdreher', short:'Aufdreher', ic:'aufdreher', tone:'purple', art:'ereignis',
     monat:{

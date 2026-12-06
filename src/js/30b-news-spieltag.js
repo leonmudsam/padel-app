@@ -1057,7 +1057,8 @@ function _spKontext(F){
     t:st.sw === st.sl ? `${W} gleichen im Match zum ${st.sw}:${st.sl} aus`
       : st.sw > st.sl ? `${W} holen den ${_spZahl(st.nr)}. Satz zum ${st.sw}:${st.sl}`
       : `${W} verkürzen im Match auf ${st.sw}:${st.sl}`,
-    d:n > st.nr ? `Gegen ${L} sind es damit ${_spZahl(s)} von ${_spZahl(n)} Sätzen.`
+    // „sind es damit 1 von 3 Sätzen" war keine Zahl, die man sagt.
+    d:n > st.nr ? `Gegen ${L} ${s === 1 ? 'ist es damit der erste Sieg' : `sind es damit ${_spZahl(s)} Siege`} aus ${_spZahl(n)} Sätzen.`
       : `Im Match steht es ${_spZahl(st.gw)}:${_spZahl(st.gl)} in Games.`};
   const wahl = [];
   if(n >= 3) wahl.push({
@@ -1099,7 +1100,7 @@ const SP_FORM = {
       const g = als.filter(x => _spGew(x, w)).length;
       return {t:`${_spNl(F.W)} lösen die Favoritenrolle ein`,
         d:als.length >= 5 ? `${_spName(w)} gewinnt als Favorit ${Math.round(g / als.length * 100)} % aller Sätze.`
-          : `${_spName(w)} geht zum ${als.length + 1}. Mal als Favorit in einen Satz.`};
+          : `${_spName(w)} geht zum ${als.length ? als.length + 1 + '.' : 'ersten'} Mal als Favorit in einen Satz.`};
     }},
   // Erwartung gegen Ergebnis: das Ergebnis weicht deutlich von der Rechnung
   // ab. Die Liga bis hier als Wolke, die Erwartung als Linie, diese Partie

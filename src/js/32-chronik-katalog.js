@@ -842,7 +842,7 @@ const DISZIPLINEN = [
         p=>{const d=p.partien.filter(_stAugenhoehe);return _stQuoteRoh(d)-p.q;},
         0.2,
         p=>{const d=p.partien.filter(_stAugenhoehe);
-      return `${_stSiege(d)} von ${d.length} offenen Sätzen · sonst ${pct(p.q)} %`;}))}},
+      return `${_stSiege(d)} von ${d.length} offenen Sätzen gewonnen · sonst ${pct(p.q)} %`;}))}},
 
   {id:'destroyer', name:'Der Zerstörer', short:'Zerstörer', ic:'abrissbirne', tone:'orange', art:'leistung',
     allzeit:{
@@ -1116,7 +1116,7 @@ const DISZIPLINEN = [
         p=>true,
         p=>p.q-p.expQ,
         0.15,
-        p=>`${pct(p.q)} % gespielt, ${pct(p.expQ)} % erwartet`))}},
+        p=>`${pct(p.q)} % gewonnen, ${pct(p.expQ)} % erwartet`))}},
 
   {id:'steigerung', name:'Die Steigerung', short:'Steigerung', ic:'steigerung', tone:'gold', art:'leistung',
     monat:{
@@ -1456,7 +1456,7 @@ const DISZIPLINEN = [
         p=>_stQuote(_stEinTor(p)),
         0.80,
         (p,v)=>{const a=_stEinTor(p);
-          return `${_stSiege(a)} von ${a.length} Sätzen im Tiebreak · ${pct(v)} %`;}))},
+          return `${_stSiege(a)} von ${a.length} Sätzen im Tiebreak gewonnen · ${pct(v)} %`;}))},
     // Dieselbe Frage über die Laufbahn [§13.1]: Tiebreak-Siege gegen Tiebreak-
     // Niederlagen. Eine Fügung, weil der letzte Ballwechsel öfter springt als
     // entscheidet; das Gegenstück sind „Die weichen Knie" mit derselben
@@ -1876,7 +1876,7 @@ const DISZIPLINEN = [
         (p, C) => { const x = _stDuellWende(p, C, 1); return x.kq - x.mq; },
         0.35,
         (p, v, C) => { const x = _stDuellWende(p, C, 1);
-          return `${_ppLage(v, 'unter', 'über')} der Laufbahn gegen ${pname(x.fid)} · ${x.mw} von ${x.mn} Sätzen, davor ${pct(x.kq)} % in ${x.kn}`; }))}},
+          return `${_ppLage(v, 'unter', 'über')} der Laufbahn gegen ${pname(x.fid)} · ${x.mw} von ${x.mn} Sätzen gewonnen, davor ${pct(x.kq)} % in ${x.kn}`; }))}},
 
   // Das Gegenstück zum Stammgegner: gegen den häufigsten Gegner des Monats so
   // selten gewonnen, wie es die Rechnung kaum erwartete. Der Angstgegner
@@ -1894,7 +1894,7 @@ const DISZIPLINEN = [
         p => _stUnwahr(_stRivale(p).a, true),
         1.6989700043360187,
         (p, v) => { const r = _stRivale(p);
-          return `${_stSiege(r.a)} von ${r.a.length} Sätzen gegen ${pname(r.fid)} · so wenige gab die Rechnung zu ${komma(Math.pow(10, -v) * 100, 1)} %`; }))}},
+          return `${_stSiege(r.a)} von ${r.a.length} Sätzen gegen ${pname(r.fid)} gewonnen · so wenige gab die Rechnung zu ${komma(Math.pow(10, -v) * 100, 1)} %`; }))}},
 
   {id:'untersoll', name:'Das Untersoll', short:'Untersoll', ic:'sollMinus', tone:'red', art:'schatten',
     monat:{
@@ -1908,7 +1908,7 @@ const DISZIPLINEN = [
         p=>true,
         p=>p.expQ-p.q,
         0.2,
-        p=>`${pct(p.q)} % gespielt, ${pct(p.expQ)} % erwartet`))},
+        p=>`${pct(p.q)} % gewonnen, ${pct(p.expQ)} % erwartet`))},
     allzeit:{
       kammer:'shame', basis:REKORD_GRUNDWERT.schatten,
       zeitraum:'Ganze Laufbahn',
@@ -2227,7 +2227,7 @@ const DISZIPLINEN = [
       const q=Math.max(_stPBinom(a.map(s=>s.exp),_stSiege(a)),1e-6);
       if(!b||q<b.q)b={q,a};});p._au=b;return b?-Math.log10(b.q):null;},
         1.6989700043360187,
-        (p,v)=>`${_stSiege(p._au.a)} von ${p._au.a.length} an einem Tag · erwartet waren ${komma(p._au.q*100, 1)} %`))}},
+        (p,v)=>`${_stSiege(p._au.a)} von ${p._au.a.length} an einem Tag gewonnen · erwartet waren ${komma(p._au.q*100, 1)} %`))}},
 
   // Die Siegesserie gegen die Rechnung: nicht die längste, sondern die, mit
   // der am wenigsten zu rechnen war (`_stSiegeszug`). Die längste Serie hing
@@ -2346,7 +2346,7 @@ const DISZIPLINEN = [
         (p, C) => _stUeberSoll(_stPartnerTief(p, C)),
         0.30,
         (p, v, C) => { const a = _stPartnerTief(p, C);
-          return `${_stSiege(a)} von ${a.length} Sätzen neben einem Partner nach zwei Pleiten · ${_ppLage(v, 'über', 'unter')} der Rechnung`; }))}},
+          return `${_stSiege(a)} von ${a.length} Sätzen neben einem Partner nach zwei Pleiten gewonnen · ${_ppLage(v, 'über', 'unter')} der Rechnung`; }))}},
 
   {id:'aufholjagd', name:'Die Antwort', short:'Antwort', ic:'antwort', tone:'gold', art:'leistung',
     monat:{
@@ -2360,7 +2360,7 @@ const DISZIPLINEN = [
         p=>_stNachPleite(p).length>=ST_TEIL,
         p=>{const d=_stNachPleite(p);return _stQuoteRoh(d);},
         0.85,
-        p=>{const d=_stNachPleite(p);return `${_stSiege(d)} von ${d.length} Antworten nach einer Pleite`;}))}},
+        p=>{const d=_stNachPleite(p);return `${_stSiege(d)} von ${d.length} Antworten nach einer Pleite gewonnen`;}))}},
 
   {id:'favschreck', name:'Der Favoritenschreck', short:'Schreck', ic:'giantSlayer', tone:'gold', art:'leistung',
     monat:{
@@ -2374,7 +2374,7 @@ const DISZIPLINEN = [
         p=>p.partien.filter(s=>s.exp<=CHANCE_UPSET).length>=ST_TEIL,
         p=>{const d=p.partien.filter(s=>s.exp<=CHANCE_UPSET);return _stQuoteRoh(d);},
         0.45,
-        p=>{const d=p.partien.filter(s=>s.exp<=CHANCE_UPSET);return `${_stSiege(d)} von ${d.length} gegen klare Favoriten`;}))}},
+        p=>{const d=p.partien.filter(s=>s.exp<=CHANCE_UPSET);return `${_stSiege(d)} von ${d.length} gegen klare Favoriten gewonnen`;}))}},
 
   // Das Gegenstück zum Wackelkandidaten: als Favorit nicht nur gewinnen,
   // sondern öfter, als die Rechnung es dem Favoriten zutraut. Gefragt wird
@@ -2487,8 +2487,12 @@ const DISZIPLINEN = [
           // Gewertet wird der Abstand auf 40 Partien, und nur er steht vorn:
           // der rohe Abstand folgt aus den beiden Quoten dahinter. Beide
           // nebeneinander machten den Beleg in der Sammelzeile zum Absatz.
-          return (p.games !== 40 ? 'auf 40 Sätze ' : '')
-            + `${komma(Math.abs(q - e) * Math.sqrt(p.games / 40), 1)} %-Punkte daneben · ${komma(q, 1)} % gespielt, ${komma(e, 1)} % erwartet`; }))}},
+          // Die Umrechnung steht hinter der Zahl, nicht davor: als Satzanfang
+          // las sich „Auf 40 Sätze 1,8 %-Punkte daneben" wie ein Fragment, und
+          // „gespielt" stand dort, wo die Siegquote gemeint ist.
+          return `${komma(Math.abs(q - e) * Math.sqrt(p.games / 40), 1)} %-Punkte daneben`
+            + (p.games !== 40 ? ', auf 40 Sätze' : '')
+            + ` · ${komma(q, 1)} % gewonnen, ${komma(e, 1)} % erwartet`; }))}},
 
   {id:'schwaechstertag', name:'Der schwächste Tag', short:'Jeder Tag', ic:'schwaechsterTag', tone:'blue', art:'leistung',
     monat:{
@@ -2526,8 +2530,9 @@ const DISZIPLINEN = [
       const r=x=>Math.round(x*1000)/10, q=r(p.q), qa=r(_stQuoteRoh(a)), qd=r(_stQuoteRoh(d));
       const k=Math.min(a.length,d.length), dm=Math.max(Math.abs(qa-q),Math.abs(qd-q));
       // Wie beim Erwartungstreuen steht nur der gewertete Abstand vorn.
-      return (k !== 15 ? 'auf 15 Sätze ' : '')
-        + `${komma(dm*Math.sqrt(k/15),1)} %-Punkte neben ${komma(q,1)} % · ${komma(qa,1)} % auf Drive, ${komma(qd,1)} % auf Revés`;}))}},
+      return `${komma(dm*Math.sqrt(k/15),1)} %-Punkte neben ${komma(q,1)} %`
+        + (k !== 15 ? ', auf 15 Sätze' : '')
+        + ` · ${komma(qa,1)} % auf Drive, ${komma(qd,1)} % auf Revés`;}))}},
 
   // ── Zweite Runde: neun Chroniken mehr [§C39] ─────────────────────
   // Alle an den echten Partien kalibriert. Was hier nicht steht, hat eine
@@ -2598,7 +2603,7 @@ const DISZIPLINEN = [
         p => _stUnwahr([].concat(..._stLangeTage(p))),
         1.6989700043360187,
         (p, v) => { const t = _stLangeTage(p), a = [].concat(...t);
-          return `${_stSiege(a)} von ${a.length} an ${t.length} langen Spieltagen · die Rechnung gab dafür ${komma(Math.pow(10, -v) * 100, 1)} %`; }))}},
+          return `${_stSiege(a)} von ${a.length} an ${t.length} langen Spieltagen gewonnen · die Rechnung gab dafür ${komma(Math.pow(10, -v) * 100, 1)} %`; }))}},
 
   {id:'auferstehung', name:'Die Auferstehung', short:'Rückkehr', ic:'aufstehen', tone:'gold', art:'leistung',
     monat:{
@@ -2613,7 +2618,7 @@ const DISZIPLINEN = [
         p=>_stQuote(_stNachZwei(p)),
         0.80,
         (p)=>{const a=_stNachZwei(p);
-          return `${_stSiege(a)} von ${a.length} Sätzen nach zwei Pleiten am Stück`;}))}},
+          return `${_stSiege(a)} von ${a.length} Sätzen nach zwei Pleiten am Stück gewonnen`;}))}},
 
   {id:'nulldiaet', name:'Die Nulldiät', short:'Nulldiät', ic:'nulldiaet', tone:'gold', art:'leistung',
     monat:{
@@ -2934,7 +2939,7 @@ const DISZIPLINEN = [
         p => _stPlatzwechsel(p).d,
         0.25,
         (p, v) => { const x = _stPlatzwechsel(p);
-          return `${_stSiege(x.w)} von ${x.w.length} nach einem Wechsel, ${_stSiege(x.b)} von ${x.b.length} auf derselben Seite · ${_ppZeichen(v)} %-Punkte`; }))}},
+          return `${_stSiege(x.w)} von ${x.w.length} nach einem Wechsel gewonnen, ${_stSiege(x.b)} von ${x.b.length} auf derselben Seite gewonnen · ${_ppZeichen(v)} %-Punkte`; }))}},
 
   {id:'festhalten', name:'Das Festhalten', short:'Halten', ic:'festhalten', tone:'purple', art:'ereignis',
     monat:{
@@ -2949,7 +2954,7 @@ const DISZIPLINEN = [
         p => -_stPlatzwechsel(p).d,
         0.3,
         (p, v) => { const x = _stPlatzwechsel(p);
-          return `${_stSiege(x.b)} von ${x.b.length} auf derselben Seite, ${_stSiege(x.w)} von ${x.w.length} nach einem Wechsel · ${_ppZeichen(v)} %-Punkte`; }))}},
+          return `${_stSiege(x.b)} von ${x.b.length} auf derselben Seite gewonnen, ${_stSiege(x.w)} von ${x.w.length} nach einem Wechsel gewonnen · ${_ppZeichen(v)} %-Punkte`; }))}},
 
   // ── Besonderheiten gegen das Eigene und gegen die Spitze [§C39] ─────
   // Sieben Chroniken, die nicht fragen, wer der Beste ist, sondern worin
@@ -2974,7 +2979,7 @@ const DISZIPLINEN = [
         (p, C) => _stUeberSoll(_stNeuland(p, C)),
         0.20,
         (p, v, C) => { const a = _stNeuland(p, C);
-          return `${_stSiege(a)} von ${a.length} Sätzen neben neuen Partnern · ${_ppLage(v, 'über', 'unter')} der Rechnung`; }))}},
+          return `${_stSiege(a)} von ${a.length} Sätzen neben neuen Partnern gewonnen · ${_ppLage(v, 'über', 'unter')} der Rechnung`; }))}},
 
   {id:'revanche', name:'Die Revanche', short:'Revanche', ic:'revanche', tone:'gold', art:'leistung',
     monat:{
@@ -3006,7 +3011,7 @@ const DISZIPLINEN = [
         p => _stUeberSoll(_stSpaeteRevanchen(p)),
         0.2,
         (p, v) => { const a = _stSpaeteRevanchen(p);
-          return `${_stSiege(a)} von ${a.length} Wiedersehen nach einer Niederlage · ${_ppLage(v, 'über', 'unter')} der Rechnung`; }))}},
+          return `${_stSiege(a)} von ${a.length} Wiedersehen nach einer Niederlage gewonnen · ${_ppLage(v, 'über', 'unter')} der Rechnung`; }))}},
 
   {id:'spielverderber', name:'Der Spielverderber', short:'Störfeuer', ic:'kroneRiss', tone:'gold', art:'leistung',
     monat:{
@@ -3021,7 +3026,7 @@ const DISZIPLINEN = [
         (p, C) => _stUeberSoll(_stSpitzeGegen(p, C)),
         0.15,
         (p, v, C) => { const a = _stSpitzeGegen(p, C);
-          return `${_stSiege(a)} von ${a.length} Sätzen gegen die Spitze · ${_ppLage(v, 'über', 'unter')} der Rechnung`; }))}},
+          return `${_stSiege(a)} von ${a.length} Sätzen gegen die Spitze gewonnen · ${_ppLage(v, 'über', 'unter')} der Rechnung`; }))}},
 
   {id:'lernkurve', name:'Die Lernkurve', short:'Lernkurve', ic:'lernkurve', tone:'gold', art:'leistung',
     monat:{
@@ -3056,7 +3061,7 @@ const DISZIPLINEN = [
         (p, C) => { const x = _stDuellWende(p, C, -1); return x.mq - x.kq; },
         0.25,
         (p, v, C) => { const x = _stDuellWende(p, C, -1);
-          return `${_ppZeichen(v)} %-Punkte gegen ${pname(x.fid)} · ${x.mw} von ${x.mn} Sätzen, davor ${pct(x.kq)} % in ${x.kn}`; }))}},
+          return `${_ppZeichen(v)} %-Punkte gegen ${pname(x.fid)} · ${x.mw} von ${x.mn} Sätzen gewonnen, davor ${pct(x.kq)} % in ${x.kn}`; }))}},
 
   // Der Gegner, den der Monat am häufigsten gegenüberstellte (`_stRivale`),
   // gegen die Rechnung. Der Bannbrecher davor fragt nach dem schwierigsten
@@ -3079,7 +3084,7 @@ const DISZIPLINEN = [
         p => _stUnwahr(_stRivale(p).a),
         1,
         (p, v) => { const r = _stRivale(p);
-          return `${_stSiege(r.a)} von ${r.a.length} Sätzen gegen ${pname(r.fid)} · die Rechnung gab dafür ${komma(Math.pow(10, -v) * 100, 1)} %`; }))}},
+          return `${_stSiege(r.a)} von ${r.a.length} Sätzen gegen ${pname(r.fid)} gewonnen · die Rechnung gab dafür ${komma(Math.pow(10, -v) * 100, 1)} %`; }))}},
 
   {id:'nachlegen', name:'Das Nachlegen', short:'Nachlegen', ic:'nachlegen', tone:'gold', art:'leistung',
     monat:{
@@ -3094,7 +3099,7 @@ const DISZIPLINEN = [
         p => _stUeberSoll(_stNachSieg(p)),
         0.15,
         (p, v) => { const a = _stNachSieg(p);
-          return `${_stSiege(a)} von ${a.length} Sätzen nach einem Sieg · ${_ppLage(v, 'über', 'unter')} der Rechnung`; }))}},
+          return `${_stSiege(a)} von ${a.length} Sätzen nach einem Sieg gewonnen · ${_ppLage(v, 'über', 'unter')} der Rechnung`; }))}},
 
   // Der Monat gegen die eigene Laufbahn davor [§C39]. „Der Sprung" stellt ihn
   // gegen den Vormonat, „Das Übersoll" gegen die Rechnung; hier steht das,
@@ -3259,7 +3264,7 @@ const DISZIPLINEN = [
         p => -_stUeberSoll(_stNachSieg(p)),
         0.25,
         (p, v) => { const a = _stNachSieg(p);
-          return `${_stSiege(a)} von ${a.length} Sätzen nach einem Sieg · ${_ppLage(v, 'unter', 'über')} der Rechnung`; }))}},
+          return `${_stSiege(a)} von ${a.length} Sätzen nach einem Sieg gewonnen · ${_ppLage(v, 'unter', 'über')} der Rechnung`; }))}},
 
   {id:'ehrfurcht', name:'Die Ehrfurcht', short:'Ehrfurcht', ic:'ehrfurcht', tone:'red', art:'schatten',
     monat:{
@@ -3274,7 +3279,7 @@ const DISZIPLINEN = [
         (p, C) => -_stUeberSoll(_stSpitzeGegen(p, C)),
         0.30,
         (p, v, C) => { const a = _stSpitzeGegen(p, C);
-          return `${_stSiege(a)} von ${a.length} Sätzen gegen die Spitze · ${_ppLage(v, 'unter', 'über')} der Rechnung`; }))}},
+          return `${_stSiege(a)} von ${a.length} Sätzen gegen die Spitze gewonnen · ${_ppLage(v, 'unter', 'über')} der Rechnung`; }))}},
 
   {id:'rueckfall', name:'Der Rückfall', short:'Rückfall', ic:'rueckfall', tone:'red', art:'schatten',
     monat:{
@@ -3305,7 +3310,7 @@ const DISZIPLINEN = [
         (p, C) => -_stUeberSoll(_stNeuland(p, C)),
         0.30,
         (p, v, C) => { const a = _stNeuland(p, C);
-          return `${_stSiege(a)} von ${a.length} Sätzen neben neuen Partnern · ${_ppLage(v, 'unter', 'über')} der Rechnung`; }))}},
+          return `${_stSiege(a)} von ${a.length} Sätzen neben neuen Partnern gewonnen · ${_ppLage(v, 'unter', 'über')} der Rechnung`; }))}},
 
   // Der Ausreißer andersherum: ein Spieltag, den die Rechnung so schlecht
   // kaum erwartete. Die schwarze Woche fragt nach dem Abstand über eine
@@ -3324,7 +3329,7 @@ const DISZIPLINEN = [
         1.6989700043360187,
         (p, v) => { const a = Object.values(p.tagGrp).filter(a => a.length >= ST_TAG)
             .find(a => Math.abs(_stUnwahr(a, true) - v) < 1e-12);
-          return `${_stSiege(a)} von ${a.length} an einem Tag · so wenige gab die Rechnung zu ${komma(Math.pow(10, -v) * 100, 1)} %`; }))}},
+          return `${_stSiege(a)} von ${a.length} an einem Tag gewonnen · so wenige gab die Rechnung zu ${komma(Math.pow(10, -v) * 100, 1)} %`; }))}},
 
   // Die schwaechste eigene Woche gegen die Rechnung. „Ohne schwache Woche"
   // fragt, ob es keine gab; hier zaehlt, wie tief die eine war.
@@ -3341,7 +3346,7 @@ const DISZIPLINEN = [
         p => -Math.min(..._stWochen(p).map(a => _stUeberSoll(a))),
         0.35,
         (p, v) => { const a = _stWochen(p).slice().sort((x, y) => _stUeberSoll(x) - _stUeberSoll(y))[0];
-          return `${_stSiege(a)} von ${a.length} Sätzen in der schwächsten Woche · ${_ppLage(v, 'unter', 'über')} der Rechnung`; }))}},
+          return `${_stSiege(a)} von ${a.length} Sätzen in der schwächsten Woche gewonnen · ${_ppLage(v, 'unter', 'über')} der Rechnung`; }))}},
 
   // ── Wie viel jemand dabei war, gegen die eigenen Monate davor [§C39] ──
   // Kein Pensum: wer am meisten spielt, haelt keine der beiden. Gefragt ist

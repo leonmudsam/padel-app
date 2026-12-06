@@ -318,5 +318,35 @@ ok(ruhe.a24 && ruhe.a25 && ruhe.a26 && ruhe.a27 === false,
     `Die Monatschronik bis zum letzten Satz eines Tages ändert sich mit dem Schluss um 23:59 nicht (${tage.length} Spieltage)` + (anders.length ? ' — ' + anders.slice(0, 3).join(' | ') : ''));
 }
 
+// ── Die Sätze des Feeds ─────────────────────────────────────────────
+// Gelesen über die ganze Ligageschichte standen dort Wendungen, die keinen
+// Satz ergeben oder etwas Falsches sagen: „Hanness 6er-Serie", „31 vor
+// Hannes" (31 wovon), „zum 1. Mal", „Vorher Ben auch.", „mit −2 %-Punkte",
+// „52 % gespielt, 50 % erwartet" für eine Siegquote, zweimal „Für … heißt der
+// Spieltag …" hintereinander und „Die Halterlage ändert sich". Geprüft an
+// allem, was der Generator an den letzten zwanzig Tagen der Testliga bildet.
+{
+  const muster = {
+    genitiv:/\b[A-ZÄÖÜ]\w*ss \d+er-Serie/, einsMal:/zum 1\. Mal/, ziffernMal:/\b\d+-mal\b/,
+    ohneEinheit:/\b\d+ vor [A-ZÄÖÜ]/, vorherAuch:/Vorher [^.]* auch\./, mechanik:/Halterlage/,
+    dativ:/mit [−+-]?[\d,]+ %-Punkte\./, fragment:/(^|\. )Auf \d+ Sätze/, gespielt:/% gespielt, /,
+    doppelt:/Für [^.]* heißt der Spieltag [^.]*\. Für [^.]* heißt der Spieltag/,
+  };
+  const ende = Math.max(...L.matches.map(m => new Date(m.created_at).getTime()));
+  const treffer = [];
+  let n = 0;
+  for(let d = 20; d >= 0; d--){
+    const t = ende - d * 86400000 + 3600000;
+    stand(t, t);
+    const r = J(`__roh.map(s => (s.title || '') + ' || ' + (s.desc || ''))`);
+    (Array.isArray(r) ? r : []).forEach(x => {
+      n++;
+      Object.keys(muster).forEach(k => { if(muster[k].test(x)) treffer.push(k + ': ' + x.slice(0, 140)); });
+    });
+  }
+  ok(n > 500 && !treffer.length, `Jeder Satz des Feeds ist ein Satz und sagt, was er meint (${n} Karten)`
+    + (treffer.length ? ' — ' + treffer.length + ' Treffer, ' + treffer.slice(0, 3).join(' | ') : ''));
+}
+
 console.log(fails ? `\n${fails} von ${checks} CHECKS FEHLGESCHLAGEN` : `\nALLE ${checks} CHECKS BESTANDEN`);
 process.exit(fails ? 1 : 0);

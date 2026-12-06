@@ -80,9 +80,10 @@ function _ladderCrossing(before, after, min){
 
 // Der Abstand an der Spitze in Worten. Gerundet auf ganze Elo liegen zwei
 // oft gleich: am ersten Spieltag stand „Niggo steht mit 59 Elo oben, 0 vor
-// Domi" — ein Vorsprung, den es nicht gibt.
+// Domi" — ein Vorsprung, den es nicht gibt. Und „31 vor Hannes" ließ
+// offen, 31 wovon.
 function _vorText(abstand, name){
-  return abstand > 0 ? `${abstand} vor ${name}` : `gleichauf mit ${name}`;
+  return abstand > 0 ? `${abstand} Elo vor ${name}` : `gleichauf mit ${name}`;
 }
 // Eine runde Zahl: die Leiter ab `min` (10, 25, 50, 100, 250 …) und dazwischen
 // die Schritte von `_markeSchritt`. Die 150. und 450. Partie zählte vorher

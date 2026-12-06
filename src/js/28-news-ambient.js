@@ -905,10 +905,11 @@ function _ambientTemplatePool(now, pm, nameOf){
     if(!schwach) return null;
     const L = schwach.L, N = nameOf(schwach.pid), meistDrive = L.anteil >= .5;
     return {cat:'personal', ic:'sideSwap', prio:4, title:`${N} spielt meist auf der schwächeren Seite`,
-      // Den Anteil zeigt das Bild als Höhe und Zahl; der Satz sagt, was
-      // „besser" heißt.
-      desc:`Besser heißt, auf dieser Seite gewinnt ${N} mehr Sätze und Games als erwartet, gemessen am eigenen Schnitt. `
-        + `Gezählt sind alle Sätze der Laufbahn auf beiden Seiten.`,
+      // Den Anteil zeigt das Bild als Höhe und Zahl; der Satz nennt beide
+      // Seiten. „Besser heißt, auf dieser Seite gewinnt …" stand unter einem
+      // Titel über die SCHWÄCHERE Seite, und „diese" ließ offen, welche.
+      desc:`Meist steht ${N} auf ${meistDrive ? 'Drive' : 'Revés'}. Auf ${meistDrive ? 'Revés' : 'Drive'} `
+        + `gewinnt ${N} mehr Sätze und Games als erwartet, gemessen am eigenen Schnitt über die ganze Laufbahn.`,
       dataRef:{ambientPid:schwach.pid, anlass:(B.je[schwach.pid] || {}).letzt, bild:{f:'haelfte', p:schwach.pid, art:'schwach', a:+L.anteil.toFixed(3),
         rA:+L.rA.toFixed(4), rD:+L.rD.toFixed(4), aG:L.aG, dG:L.dG}}};
   }});
@@ -1397,7 +1398,10 @@ function _ambientTemplatePool(now, pm, nameOf){
     return {cat:'history', ic:'padelBall', prio:4,
       title:`Im ${MON} enden mehr Sätze ${E} als sonst`,
       desc:`Verglichen wird mit allen Monaten davor, ohne Match-Tiebreak und offene Sätze. `
-        + `Im ${MON} sind es ${jetztE[i]} von ${n} Sätzen, davor waren es ${pct(vor[i] / nVor)}\u00a0%.`,
+        // Beide Seiten als Anteil: „7 von 24 Sätzen, davor waren es 18 %"
+        // stellte einen Bruch gegen eine Prozentzahl, und den Vergleich
+        // musste man selbst rechnen.
+        + `Im ${MON} sind es ${jetztE[i]} von ${n} Sätzen oder ${pct(jetztE[i] / n)}\u00a0%, davor waren es ${pct(vor[i] / nVor)}\u00a0%.`,
       dataRef:{ambientPids:[], anlass:ligaLetzt(), bild:{f:'ergebnisse', mk, je:jetztE, vor:vor.map(x => Math.round(x / nVor * 1000)), hl:i}}};
   }});
 
