@@ -551,8 +551,8 @@ const _feed = J(`(()=>{const _m=matches,_p=players,_s=seasons,_c=cfg;
   return r;})()`);
 setNow(new Date(2026, 7, 26, 18, 40).getTime());
 ok(_feed.match === 'P3 und P4 drehen das Match gegen P7 und P5 und gewinnen 2:1'
-  && _feed.matchDesc === '6:7, 7:5, 6:1, 19:13 Games. Der erste Satz ging an P7 und P5.' && _feed.matchWann === '20:16' && _feed.runden === 0,
-  `Drei Sätze derselben Teams sind ein Match mit eigener Karte, die Sätze aus Sicht der Sieger, 90 Minuten nach dem letzten; keine Runde (${_feed.match} / ${_feed.matchDesc} / ${_feed.matchWann})`);
+  && _feed.matchDesc === '6:7, 7:5 und 6:1, zusammen 19:13 Games. Der erste Satz ging an P7 und P5.' && _feed.matchWann === '20:16' && _feed.runden === 0,
+  `Drei Sätze derselben Teams sind ein Match mit eigener Karte, die Sätze aus Sicht der Sieger, die Games nicht als vierter Satz, 90 Minuten nach dem letzten; keine Runde (${_feed.match} / ${_feed.matchDesc} / ${_feed.matchWann})`);
 ok(_feed.satz2 === 'P3 und P4 gleichen im Match zum 1:1 aus' && _feed.satz3 === 'P3 und P4 holen den 3. Satz zum 2:1' && !_feed.revanche,
   `Ein Satz im Match erzählt den Stand im Match, und der Ausgleich ist keine Revanche (${_feed.satz2} / ${_feed.satz3})`);
 ok(_feed.woche === 0 && _feed.wochenEhrung === 0 && _feed.tagEhrung === 1 && _feed.allein === '',
@@ -565,6 +565,29 @@ ok(/^P\d ist Player of the Day\|1 \/ P\d ist Player of the Day\|1$/.test(_feed.p
   `Jeder Tag hat genau einen Player of the Day, im Feed unter demselben Namen wie im Profil (${_feed.potd})`);
 ok(_feed.alt === 'true,true,true,false',
   'Gespeicherte Runden fester Teams und Wochenkarten mit einem Spieltag treten zurück, eine Runde mit wechselnden Partnern bleibt');
+
+// ── Der Schlusssprint ────────────────────────────────────────────────
+// „Noch 6 Tage um den Monat" war kein Satz, „liegt 17 dahinter" ließ offen,
+// 17 wovon, und bei gleicher Elo stand „liegt 0 dahinter".
+// Eine kleine Liga aus sechs Spielern und 24 Sätzen im August, damit die
+// Rangliste belastbar ist; die Elo setzt die Attrappe von getGlobalSim.
+const _sprint = J(`(()=>{const _m=matches,_p=players,orig=getGlobalSim;
+  players=['P1','P2','P3','P4','P5','P6'].map(id=>({id,name:id,hidden:false,elo:0,drive:.5}));
+  const r=[['P1','P2','P3','P4'],['P5','P6','P1','P3'],['P2','P4','P5','P6'],['P1','P4','P2','P5'],['P3','P6','P1','P5'],['P2','P3','P4','P6']];
+  matches=Array.from({length:24},(_,i)=>{const t=r[i%6];return Object.assign({id:'s'+i,a1:t[0],a2:t[1],b1:t[2],b2:t[3],
+    a1_side:'reves',a2_side:'drive',b1_side:'reves',b2_side:'drive',created_at:'2026-08-'+String(3+(i>>2)).padStart(2,'0')+'T18:'+String(10+i).padStart(2,'0')+':00Z'},
+    partieFelder([{a:6,b:i%3}]));});
+  invalidateCache();
+  const ids=players.map(p=>p.id), sid=currentSeason().id;
+  const bau=d=>{const elo={}, g={};ids.forEach((id,i)=>{elo[id]=1000-(i===0?0:d+i*5);g[id]=20;});return {elo,seasonPlayed:{[sid]:g}};};
+  const hol=()=>{_cache._buildStoriesKey=null;_cache._buildStoriesResult=null;
+    return _buildStories().filter(s=>(s.dataRef||{}).type==='season_endgame')[0]||{};};
+  try { getGlobalSim=()=>bau(12); const eng=hol(); getGlobalSim=()=>bau(-5); const gleich=hol();
+    return {titel:eng.title||'', text:eng.desc||'', gleich:gleich.desc||'', frei:_storyRangFrei(sid).frei}; }
+  finally { getGlobalSim=orig; matches=_m; players=_p; invalidateCache(); _cache._stories=[]; }})()`);
+ok(/^Noch \d+ Tage? bis zum Monatsende$/.test(_sprint.titel) && / liegt 17 Elo dahinter\.$/.test(_sprint.text)
+  && / liegen mit \d+ Elo gleichauf\.$/.test(_sprint.gleich),
+  `Der Schlusssprint nennt die Frist als Satz und den Abstand in Elo, gleichauf ohne Führenden (${_sprint.titel} | ${_sprint.text} | ${_sprint.gleich})`);
 
 // ── Die Profilbilder ─────────────────────────────────────────────────
 // 99 Bilder und die Initialen füllen die Auswahl in zwanzig Reihen zu fünf.

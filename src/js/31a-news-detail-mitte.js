@@ -761,7 +761,7 @@ function _ndMitteRoh(s){
           </div>
           ${eloChg !== null ? `<div class="nd-stat-row">
             <div class="nd-stat-label">Elo-Veränderung</div>
-            <div class="nd-stat-val ${eloChg>=0?'pos':'neg'}">${eloChg>=0?'+':''}${eloChg}</div>
+            <div class="nd-stat-val ${eloChg>=0?'pos':'neg'}">${eloChg>=0?'+':'−'}${Math.abs(eloChg)}</div>
           </div>` : ''}
           ${rankInfo ? `<div class="nd-stat-row">
             <div class="nd-stat-label">Tabelle</div>
@@ -822,7 +822,7 @@ function _ndMitteRoh(s){
         return medaille + playersHtml + nemRow
           + (eloChg !== null ? `<div class="nd-stat-row">
             <div class="nd-stat-label">Elo aus diesem Satz</div>
-            <div class="nd-stat-val ${eloChg>=0?'pos':'neg'}">${eloChg>=0?'+':''}${eloChg}</div></div>` : '')
+            <div class="nd-stat-val ${eloChg>=0?'pos':'neg'}">${eloChg>=0?'+':'−'}${Math.abs(eloChg)}</div></div>` : '')
           + (matchHtml ? `<div class="nd-section">Der Satz</div>${matchHtml}` : '');
       }
       // Die gesammelten runden Marken eines Tages. Bei EINER Marke ist das
@@ -972,7 +972,7 @@ function _ndMitteRoh(s){
         let elo = null;
         try { elo = Math.round(((getGlobalSim() || {}).careerElo || {})[d.pid]); } catch(e){}
         return `<div class="nd-gwert ${d.delta >= 0 ? '' : 'rot'}">
-            <b>${d.delta >= 0 ? '+' : ''}${d.delta}</b><span>Elo an diesem Tag</span></div>
+            <b>${d.delta>=0?'+':'−'}${Math.abs(d.delta)}</b><span>Elo an diesem Tag</span></div>
           ${form.strip ? `<div class="nd-section">Die letzten Sätze</div>
             <div class="nd-form-strip">${form.strip}</div>` : ''}
           ${elo ? `<div class="nd-stat-row"><div class="nd-stat-label">Stand jetzt</div>

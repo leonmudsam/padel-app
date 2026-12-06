@@ -2634,7 +2634,9 @@ function _newsMatchStory(g, ende){
   const title = remis ? `${nl(A)} trennen sich von ${nl(B)} ${sw}:${sl}`
     : b.wende ? `${nl(W)} drehen das Match gegen ${nl(L)} und gewinnen ${sw}:${sl}`
     : `${nl(W)} gewinnen das Match gegen ${nl(L)} ${sw}:${sl}`;
-  const desc = `${saetze.map(x => x.s).join(', ')}, ${gw}:${gl} Games.`
+  // „7:6, 6:1, 13:7 Games." las sich wie drei Sätze: die Summe der Games
+  // stand als dritter Eintrag in derselben Aufzählung wie die Sätze.
+  const desc = `${_namenListe(saetze.map(x => x.s))}, zusammen ${gw}:${gl} Games.`
     + (b.wende ? ` Der erste Satz ging an ${nl(L)}.` : '');
   const ids = W.concat(L);
   const spieler = ids.map(id => {
