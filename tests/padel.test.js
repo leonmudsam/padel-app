@@ -1034,6 +1034,37 @@ const Jt = s => { try { return J(s); } catch(e){ return {fehler:String(e && e.me
   K(`matches=__alt.m;players=__alt.p;seasons=__alt.s;invalidateCache();0`);
   ok(T1.gleich && T1.frisch, 'Ein neuer Kalendertag ohne neuen Satz ändert keinen gemerkten Schnitt: ' + JSON.stringify(T1));
 }
+// ── Das Ergebnis im Stand des Geräts [§3.1b] ──────────────────────────
+// Der Schnellstart rechnete Prestige und die Tafel des laufenden Monats aus
+// den rohen Antworten neu, bei jedem Start dasselbe. Der Stand trägt sie
+// jetzt mit: eingesetzt sind sie, was die Rechnung ergäbe, sie ersetzen die
+// Rechnung, und ein Ergebnis eines anderen Tages gilt nicht.
+{
+  const L = require('./fixture.js').ladeLiga();
+  let E = null;
+  try {
+    E = JSON.parse(K(`(() => {
+      window.__alt={m:matches,p:players,s:seasons};players=${JSON.stringify(L.players)};seasons=${JSON.stringify(L.seasons)};
+      matches=${JSON.stringify(L.matches)};invalidateCache();
+      const p0 = JSON.stringify(prestigeTabelle()), t0 = JSON.stringify(seasonTitles());
+      const a = typeof _standAbgeleitet === 'function' ? _standAbgeleitet(_cache.version) : null;
+      const vorbei = typeof _standAbgeleitet === 'function' ? _standAbgeleitet(_cache.version - 1) : 'fehlt';
+      invalidateCache();
+      const ein = typeof _standAbgeleitetEinsetzen === 'function' ? _standAbgeleitetEinsetzen(a) : null;
+      let gerechnet = 0; const __gb = getCachedBadges;
+      getCachedBadges = function(){ gerechnet++; return __gb.apply(this, arguments); };
+      const p1 = JSON.stringify(prestigeTabelle()), t1 = JSON.stringify(seasonTitles());
+      getCachedBadges = __gb;
+      invalidateCache();
+      const gestern = typeof _standAbgeleitetEinsetzen === 'function'
+        ? _standAbgeleitetEinsetzen(Object.assign({}, a, {tag:'gestern'})) : null;
+      matches=__alt.m;players=__alt.p;seasons=__alt.s;invalidateCache();
+      return JSON.stringify({ein, gleich:p1 === p0 && t1 === t0, gerechnet, gestern, vorbei:vorbei === null});
+    })()`));
+  } catch(e){ E = {fehler:String(e).slice(0, 100)}; }
+  ok(E.ein === true && E.gleich && E.gerechnet === 0 && E.gestern === false && E.vorbei,
+    'Prestige und Monatstafel aus dem Stand ersetzen die Rechnung mit demselben Ergebnis, nur am selben Tag und nur zu den gespeicherten Antworten: ' + JSON.stringify(E));
+}
 Promise.all([ANSCHLUSS, GERAET]).catch(e => ok(false, 'Anschluss abgebrochen: ' + (e && e.message))).then(() => {
   console.log(fails ? `\n${fails} von ${checks} CHECKS FEHLGESCHLAGEN` : `\nALLE ${checks} CHECKS BESTANDEN`);
   process.exit(fails ? 1 : 0);

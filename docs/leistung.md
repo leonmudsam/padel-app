@@ -622,3 +622,24 @@ Profil warten nach jedem Satz fast nur darauf, bei 10.000 Sätzen rund
 0,7 s auf dem Rechner. Der Weg dorthin ist, Auszeichnungen und Rekorde je
 Satz fortzuschreiben statt über alle Sätze neu zu zählen; bei 28 Sätzen in
 der Datenbank ist das nicht nötig.
+
+## Dreizehnte Runde: der Start rechnet nicht, was er schon weiß
+
+Gemessen an der Testliga, die Rangliste kalt gezeichnet, CPU vierfach
+gedrosselt, in ms:
+
+| | vorher | nachher |
+|--|--:|--:|
+| Liga zeichnen ohne und mit Ergebnis im Stand | 347 | 111 |
+
+Der Schnellstart zeichnete aus den rohen Antworten und rechnete dafür bei
+jedem Start das Prestige, die Tafel des laufenden Monats und die Wappen
+neu — dasselbe Ergebnis wie beim Start davor. Der Stand trägt sie jetzt mit
+(`docs/laufzeit.md`), gültig zu genau seinen Antworten, am selben Tag und im
+selben Monat. Antwortet die Datenbank vor dem Gerät, nimmt der Live-Abruf
+dasselbe Ergebnis, wenn seine Antwort dieselbe ist. In der Kicker-Liga,
+gemessen am echten Start mit Netz, steht die Liga damit nach 1,0 statt
+1,5 s.
+
+Offen bleibt das Auswerten des Skripts selbst. Nach einem neuen Satz
+rechnet der erste Start weiter alles neu.
