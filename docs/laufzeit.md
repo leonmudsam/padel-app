@@ -453,7 +453,7 @@ den Fingerabdruck `_standHash` über ihren Text; geschrieben wird er am Ende
 jedes Live-Durchlaufs mit neuen Daten, gelesen nur im ersten. Liefert der
 Live-Abruf denselben Fingerabdruck, bleiben Daten, Töpfe und DOM aus dem
 Stand stehen — sonst rechnete der Start alles zweimal kalt. Dasselbe gilt
-für einen Abruf, dessen Inhalt schon im Speicher steht
+für einen Abruf am selben Tag, dessen Inhalt schon im Speicher steht
 (`_speicherWieAbruf`): nach dem Speichern eines Satzes leerte er alle
 Töpfe und zeichnete noch einmal, was eben schon stand — gemessen bei 14 000
 Sätzen und vierfach gedrosselter CPU 5,7 bis 6,7 statt 0,4 bis 0,8 Sekunden. Dazu trägt er

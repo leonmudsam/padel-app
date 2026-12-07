@@ -217,6 +217,10 @@ async function _loadAllDurchlauf(){
     // Nur ein Speicher, den schon ein Abruf gefüllt hat, kann ihm gleichen:
     // beim ersten ist er leer, und eine leere Liga sähe aus wie bestätigt.
     const geladen = _lastLoadFingerprint !== null;
+    // Und nur am selben Tag: um 23:59 geht der Tag zu, und dieselben Daten
+    // ergeben eine andere Ansicht (`_standTag`). Ohne diese Bedingung blieben
+    // die Töpfe dann stehen, und „Unschlagbar" kam erst mit dem nächsten Satz.
+    const tagGleich = _today === _lastLoadDay;
     _lastLoadFingerprint = _fp;
     _lastLoadDay = _today;
     const roh={p:p.data, m:m.data, c:c.data, se:se.data};
@@ -228,7 +232,7 @@ async function _loadAllDurchlauf(){
     _standGezeigt = null;
     // Ebenso, wenn der Speicher schon trägt, was der Abruf bringt: nach dem
     // Speichern steht die Ansicht dazu schon [§3.1c].
-    const gleich = !bestaetigt && geladen && _speicherWieAbruf(roh);
+    const gleich = !bestaetigt && geladen && tagGleich && _speicherWieAbruf(roh);
     if(gleich) _standRest = null;
     if(!bestaetigt && !gleich){
       _datenEinbauen(roh);

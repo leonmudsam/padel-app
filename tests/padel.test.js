@@ -1100,8 +1100,9 @@ const Jt = s => { try { return J(s); } catch(e){ return {fehler:String(e && e.me
 // liefert dabei die Spieler nach Elo und `deltas` in ihrer eigenen
 // Schlüsselfolge; beides ist derselbe Inhalt. Vorher baute er neue Objekte
 // ein und leerte alle Töpfe. Ein Abruf mit einem anderen Ergebnis geht
-// weiter den vollen Weg.
-const abrufLauf = aendern => K(`(async () => {
+// weiter den vollen Weg, ebenso derselbe Inhalt an einem anderen Tag: um
+// 23:59 geht der Tag zu, und dieselben Daten ergeben eine andere Ansicht.
+const abrufLauf = (aendern, tag = '_standTag()') => K(`(async () => {
   if(typeof _spielerFolge === 'function') players = _spielerFolge(players);
   getGlobalSim();
   const roh = JSON.parse(JSON.stringify({players, matches, seasons, config: cfg}));
@@ -1112,7 +1113,7 @@ const abrufLauf = aendern => K(`(async () => {
   const vorP = players, vorM = matches, vorV = _cache.version, fr = sb.from;
   sb.from = t => ({select: () => { const r = Promise.resolve({data: roh[t] || [], error: null});
     r.order = () => r; r.eq = () => ({single: () => r}); r.limit = () => r; return r; }});
-  _lastLoadFingerprint = 'vorher'; _lastLoadDay = null; _standGezeigt = null; _standOffen = false;
+  _lastLoadFingerprint = 'vorher'; _lastLoadDay = ${tag}; _standGezeigt = null; _standOffen = false;
   try {
     _loadAllDurchlauf();
     // Bis Einbau und Zeichnen entschieden sind; Archiv und Stories danach
@@ -1129,10 +1130,11 @@ const ABRUF = async () => {
   try {
     const gleich = await abrufLauf('');
     const anders = await abrufLauf('roh.matches[5].sets = [[7, 6]].concat((roh.matches[5].sets || []).slice(1));');
-    A = {gleich, anders};
+    const tag = await abrufLauf('', "'ein anderer Tag'");
+    A = {gleich, anders, tag};
   } catch(e){ A = {fehler:String(e).slice(0, 100)}; }
-  ok(A.gleich && A.gleich.spieler && A.gleich.saetze && A.gleich.toepfe && !A.anders.saetze && !A.anders.toepfe,
-    'Ein Abruf mit dem Inhalt des Speichers lässt Daten und Töpfe stehen, ein Abruf mit einem anderen Satz baut neu ein: ' + JSON.stringify(A));
+  ok(A.gleich && A.gleich.spieler && A.gleich.saetze && A.gleich.toepfe && !A.anders.saetze && !A.anders.toepfe && !A.tag.toepfe,
+    'Ein Abruf mit dem Inhalt des Speichers lässt Daten und Töpfe stehen, ein Abruf mit einem anderen Satz baut neu ein, auch derselbe Inhalt an einem anderen Tag: ' + JSON.stringify(A));
 };
 // Das Gedächtnis der Schnitte übersteht den Neustart: gesichert neben dem
 // Stand des Geräts, geladen von einem leeren Gedächtnis mit neuen Objekten,

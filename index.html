@@ -7238,7 +7238,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.07.5fc71016';
+const BUILD_VERSION='2026.12.07.f08ec151';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -9746,13 +9746,14 @@ async function _loadAllDurchlauf(){
       return;
     }
     const geladen = _lastLoadFingerprint !== null;
+    const tagGleich = _today === _lastLoadDay;
     _lastLoadFingerprint = _fp;
     _lastLoadDay = _today;
     const roh={p:p.data, m:m.data, c:c.data, se:se.data};
     const fp=_standHash(_fp);
     const bestaetigt = !!_standGezeigt && _standGezeigt === fp;
     _standGezeigt = null;
-    const gleich = !bestaetigt && geladen && _speicherWieAbruf(roh);
+    const gleich = !bestaetigt && geladen && tagGleich && _speicherWieAbruf(roh);
     if(gleich) _standRest = null;
     if(!bestaetigt && !gleich){
       _datenEinbauen(roh);
