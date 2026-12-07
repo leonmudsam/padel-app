@@ -1893,7 +1893,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff.gross .ff-mk-m>b{font-size:26px}
   .ff.gross .ff-mk-z svg{width:54px;height:54px}
 
-  .ff-rh{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px}
+  .ff-rh{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:9px 3px}
   .ff-rh-c{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;position:relative}
   .ff-rh-c>i{width:100%;max-width:32px;aspect-ratio:1;border-radius:5px;display:grid;place-items:center;
     background:transparent;box-shadow:inset 0 0 0 1px var(--surface3)}

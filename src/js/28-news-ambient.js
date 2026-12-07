@@ -830,7 +830,11 @@ function _ambientTemplatePool(now, pm, nameOf){
     }[c.art];
     return {cat:'history', ic:'scroll', prio:5, title:text[0], desc:text[1],
       dataRef:{ambientPid:c.pid, anlass:seasonEnd(sids[sids.length - 1]).getTime(), bild:{f:'reihe', p:c.pid, art:c.art, n:c.k,
-        z:c.z.slice(-12)}}};
+        // So viele Zeilen zu zwölf Monaten, dass der Anfang der Serie und
+        // der Monat davor im Bild sind, höchstens drei: mit zwölf Zellen
+        // stand „seit 22 Monaten ohne Pause" über einem Streifen, der nur
+        // ein Jahr zeigte, und die Klammer der Serie lief über alle Zellen.
+        z:c.z.slice(-Math.min(36, Math.max(12, Math.ceil(((c.art === 'serie' ? c.k : c.z.length) + 1) / 12) * 12)))}}};
   }});
 
   // ── 6. Duo-Chemie: welches Duo zusammen über der Erwartung spielt ──

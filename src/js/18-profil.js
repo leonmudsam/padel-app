@@ -102,6 +102,12 @@ function showPlayer(id){
   const {best,worst}=bestWorstMate(id, s, _bezWer);
   const {nemesis:nem,favorite:fav}=nemesis(id, s, _bezWer);
   const wr=Math.round(s.wr*100);
+  // Die Zahl einer Kachel wird kleiner, wenn sie lang ist: bei 24 px stand
+  // die Satzbilanz einer Langzeitliga („3900:3480", neun Zeichen) gut
+  // 40 px über den Rand der Kachel, und `overflow:hidden` schnitt die
+  // Hälfte ab. `--z` ist die Zahl der Zeichen, die CSS-Regel teilt die
+  // Breite der Kachel dadurch.
+  const kachelZahl = t => `<div class="v" style="--z:${String(t).replace(/&nbsp;/g, ' ').length}">${t}</div>`;
   const drvWr=s.drvWr!==null?Math.round(s.drvWr*100):null;
   const revWr=s.revWr!==null?Math.round(s.revWr*100):null;
   // Saison-Platzierung: nur Spieler mit Spielen IN DIESER SAISON werden gerankt.
@@ -608,12 +614,12 @@ const rankProgHtml = rInfo ? `
         <div class="m">${s.games} ${s.games === 1 ? 'Satz' : 'Sätze'}</div>
       </div>
       <div class="pp-kpi">
-        <div class="pp-k"><div class="v">${s.wins}:${s.losses}</div><div class="l">Sätze</div></div>
-        <div class="pp-k f" style="--q:${(wr / 100).toFixed(2)}"><div class="v">${wr}\u00A0%</div><div class="l">Siegquote</div></div>
-        <div class="pp-k ${s.gd>=0?'pos':'neg'}"><div class="v">${s.gd>=0?'+':'−'}${Math.abs(s.gd)}</div><div class="l">Game-Bilanz</div></div>
-        <div class="pp-k"><div class="v">${s.matchW}:${s.matchL}</div><div class="l">Matches</div></div>
-        <div class="pp-k"><div class="v">${s.matchW + s.matchL ? Math.round(100 * s.matchW / (s.matchW + s.matchL)) : 0}&nbsp;%</div><div class="l">Matchquote</div></div>
-        <div class="pp-k"><div class="v">${s.zuNullW}</div><div class="l">Zu Null</div></div>
+        <div class="pp-k">${kachelZahl(s.wins + ':' + s.losses)}<div class="l">Sätze</div></div>
+        <div class="pp-k f" style="--q:${(wr / 100).toFixed(2)}">${kachelZahl(`${wr}\u00A0%`)}<div class="l">Siegquote</div></div>
+        <div class="pp-k ${s.gd>=0?'pos':'neg'}">${kachelZahl((s.gd>=0?'+':'−') + Math.abs(s.gd))}<div class="l">Game-Bilanz</div></div>
+        <div class="pp-k">${kachelZahl(s.matchW + ':' + s.matchL)}<div class="l">Matches</div></div>
+        <div class="pp-k">${kachelZahl(`${s.matchW + s.matchL ? Math.round(100 * s.matchW / (s.matchW + s.matchL)) : 0}&nbsp;%`)}<div class="l">Matchquote</div></div>
+        <div class="pp-k">${kachelZahl(s.zuNullW)}<div class="l">Zu Null</div></div>
       </div>
     </div>
 

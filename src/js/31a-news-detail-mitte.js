@@ -562,7 +562,9 @@ function _ndMitteRoh(s){
           landkarte:b => b.art === 'wechsel'
             ? ['Die Sätze dahinter', [{v:pz(b.x14, 1), l:'Drive in 14 Tagen'}, {v:pz(b.xv, 1), l:'Drive davor'}, {v:String(b.n14 | 0), l:'Sätze in 14 Tagen'}]]
             : ['Die Sätze dahinter', [{v:String(b.dG | 0), l:'Sätze Revés'}, {v:String(b.aG | 0), l:'Sätze Drive'}]],
-          ligaband:b => b.jeMonat ? ['Die Monate', [{v:_ffZl(b.jeMonat), l:b.art === 'saetze' ? 'Sätze je Monat' : 'Games je Monat'},
+          // „Die Monate" stand über einer Summe allein, wenn der Satz den
+          // Schnitt je Monat schon nannte und die Kachel dafür wegfiel.
+          ligaband:b => b.jeMonat ? ['Die Liga', [{v:_ffZl(b.jeMonat), l:b.art === 'saetze' ? 'Sätze je Monat' : 'Games je Monat'},
             {v:_ffZl(b.n), l:b.art === 'saetze' ? 'Sätze insgesamt' : 'Games insgesamt'}]] : null,
           // Die zweite Reihe [§C33].
           serie:b => ['Die Laufbahn', [{v:String(b.best | 0), l:'längste Serie davor'}, {v:String(b.liga | 0), l:'längste Serie der Liga'},

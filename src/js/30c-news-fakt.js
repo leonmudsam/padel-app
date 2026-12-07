@@ -436,7 +436,9 @@ const _FF_FORM = {
     // Die Zahl der Monate steht in der Schlagzeile, der Streifen zeigt sie;
     // „3 · Monate ohne Pause" daneben sagte es ein drittes Mal [§C33].
     return `<div class="ff-kopf"><span class="ff-kopf-p" data-pid="${esc(b.p)}">${rcpAvHtml(b.p, 24, {})}${_ffNm(b.p)}</span></div>`
-      + `<div class="ff-rh" style="--n:${z.length}">${zellen}</div>`
+      // Mehr als zwölf Monate stehen in Zeilen zu zwölf, nicht in einer
+      // Zeile aus Zellen von acht Pixeln.
+      + `<div class="ff-rh" style="--n:${Math.min(12, z.length)}">${zellen}</div>`
       + `<div class="ff-rh-j"><span class="num">${esc(seasonLabel(z[0][0]))}</span><span class="num">${esc(seasonLabel(z[z.length - 1][0]))}</span></div>`;
   },
 
