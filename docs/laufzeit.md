@@ -323,7 +323,10 @@ Gedächtnis steht deshalb außerhalb von `_cache` und übersteht
 Fingerabdruck über jeden Satz bis zum Schnitt, wie sie aus der Datenbank
 kommt (`_schnittAbdruck`, je Fassung einmal, 50 ms bei 10.000 Sätzen), dazu
 Spieler mit Ruhestand, das Saisonarchiv, die Einstellungen und der laufende
-Monat. Der Kalendertag gehört nicht dazu: ob ein Tag zu ist, fragt ein Schnitt
+Monat. Die Spieler gehen ohne `elo` und `drive` ein: beide schreibt
+jeder neue Satz in jede Zeile (`_spielerSchreiben`), kein Schnitt liest sie,
+und mit ihnen im Schlüssel traf das Gedächtnis nach dem ersten Speichern
+nichts mehr. Der Kalendertag gehört nicht dazu: ob ein Tag zu ist, fragt ein Schnitt
 nach dem Schnitt (`_tagZu(tag, bis)`), und mit dem Tag im Schlüssel rechnete
 der erste Lauf jedes Spieltags alles neu. Ein geänderter alter Satz ändert
 jeden späteren Abdruck. Gemerkt werden höchstens 300 Ergebnisse, der zuletzt
@@ -342,6 +345,17 @@ Liga und sortierte damit nach Sätzen, die erst danach kamen; sie liest
 jetzt `getSimAt(bis)`. `tests/padel` vergleicht an fünf Schnitten den
 gemerkten Stand mit dem frisch gerechneten, nach einem Satz danach, nach
 einem geänderten alten Satz, nach einem Karriereende und am nächsten Tag.
+
+**Das Gedächtnis übersteht den Neustart** (`_schnittSichern`,
+`_schnittLaden`, `04-cache.js`). Der Story-Worker begann mit jeder Sitzung
+leer und rechnete im ersten Lauf jeden Schnitt der letzten Spieltage neu —
+gemessen bei 14.000 Sätze im Browser 31 s statt 6 s, nach einem neuen Satz 7 s. Er lädt es deshalb vor seinem
+ersten Lauf aus dem Stand des Geräts (Eintrag `schnitte`, höchstens
+3 s, `SCHNITT_LADEN_MS`) und sichert es nach jeder Antwort, wenn er etwas
+Neues gemerkt hat (`_schnittNeu`, die Zahl der gemerkten Schnitte seit dem
+letzten Sichern). Es gilt nur für dieselbe Fassung: der Schlüssel trägt den
+Inhalt der Liga, nicht den Code. Geschrieben wird nur im Worker; das Klonen
+einiger Megabyte hielte sonst die Ansicht an.
 
 **Ein Monat, eine Liste** (`_monatsFaecher`, `03-saison.js`): alle Sätze
 einmal nach Monat sortiert, je Fassung und Liste. `matchesInSeason` filterte
@@ -430,14 +444,19 @@ Reihenfolge, die nur die fertige Liste kennt. Die vier Kennzahlen der Schandtafe
 selben Durchlauf ab — gemessen 8,6 auf 10,3 ms kalt, warm weiterhin null. `tests/umbau/disziplinen` sieht nach, dass kein Spielerobjekt im
 Cache eine Liste trägt.
 
-**Der Stand des Geräts** (IndexedDB `kicker-stand`, ein Eintrag `liga`)
-ist der einzige Topf, der eine Sitzung überlebt. Sein Schlüssel ist
+**Der Stand des Geräts** (IndexedDB `padel-stand`, ein Eintrag `liga`)
+ist neben dem Gedächtnis der Schnitte (Eintrag `schnitte`) der einzige Topf,
+der eine Sitzung überlebt. Sein Schlüssel ist
 `BUILD_VERSION`: ein Stand einer anderen Fassung wird nicht gezeichnet. Er
 hält die vier Antworten der Datenbank, wie sie kamen, den Story-Bestand und
 den Fingerabdruck `_standHash` über ihren Text; geschrieben wird er am Ende
 jedes Live-Durchlaufs mit neuen Daten, gelesen nur im ersten. Liefert der
 Live-Abruf denselben Fingerabdruck, bleiben Daten, Töpfe und DOM aus dem
-Stand stehen — sonst rechnete der Start alles zweimal kalt. Dazu trägt er
+Stand stehen — sonst rechnete der Start alles zweimal kalt. Dasselbe gilt
+für einen Abruf, dessen Inhalt schon im Speicher steht
+(`_speicherWieAbruf`): nach dem Speichern eines Satzes leerte er alle
+Töpfe und zeichnete noch einmal, was eben schon stand — gemessen bei 14 000
+Sätzen und vierfach gedrosselter CPU 5,7 bis 6,7 statt 0,4 bis 0,8 Sekunden. Dazu trägt er
 ein Ergebnis (`abgeleitet`, `_standAbgeleitet`): das Prestige von jetzt und
 die Tafel des laufenden Monats, wie sie zu genau diesen Antworten gezeichnet
 wurden, mit dem Tag (`_standTag`, derselbe wie im Abruf) und dem Monat. Der
@@ -448,7 +467,7 @@ die nur am Code hängen; der Start legt sie als Blob an
 (`_izBilderEinsetzen`), statt sie neu zu zeichnen.
 
 **Die Töpfe des Service Workers** (`src/sw.js`) überleben ebenfalls:
-`kicker-seite-<Fassung>` hält Seite und Symbol, `kicker-fremd` Schriften und
+`padel-seite-<Fassung>` hält Seite und Symbol, `padel-fremd` Schriften und
 Supabase-Bibliothek. Die Fassung ist die BUILD_VERSION; eine neue räumt beim
 Aktivieren die Seitentöpfe der alten. Antworten der Datenbank und Anfragen
 mit `_cb` (Update-Check, Neu laden) liegen nie darin.
@@ -474,7 +493,7 @@ hat; läuft keiner, weil ein Blatt offen ist, setzt er aus.
 
 Der Update-Check (`checkForUpdate`, `01-update.js`) fragt mit
 `If-None-Match`; der ETag steht mit der Version, zu der er gehört, im Speicher
-des Geräts (`kicker_upd_v1`) und gilt nur, solange diese Version läuft. Ohne
+des Geräts (`padel_upd_v1`) und gilt nur, solange diese Version läuft. Ohne
 ihn lud jeder Start die ganze Seite erneut — neben den vier Datenabfragen.
 Der erste Check des Starts wartet, bis der erste Datenlauf gezeichnet hat und
 die Seite ruht. `tests/umbau/start` misst beides am echten Start.
@@ -526,7 +545,7 @@ gescheiterten bis zum nächsten Nachholen). Jeder Auftrag beginnt nach dem
 nächsten Bild (`nachDemBild`), auf einer versteckten Seite gleich. `loadAll`
 holt erst, wenn die Kette leer ist: ein Abruf dazwischen brächte halb
 geschriebene Deltas und archivierte aus ihnen. Ein Auftrag, der Deltas
-schreibt, setzt auf dem Gerät `kicker_nachrechnen`, bis er durch ist; steht
+schreibt, setzt auf dem Gerät `padel_nachrechnen`, bis er durch ist; steht
 die Marke nach einem Live-Abruf noch, rechnet `_nachholen` die Liga nach und
 schreibt, was abweicht — nur mit der Uhr der Liga [§C42]. Ein Fehler beim
 Nachschreiben sagt ein Hinweis; die Partie bleibt.
