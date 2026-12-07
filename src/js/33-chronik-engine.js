@@ -906,6 +906,18 @@ function allSeasonTitles(){
 // jede Chronik, die jemand holt, und kein Aufgehen einer Tafel mehr.
 function seasonTitleHalter(sid, bisMs){
   bisMs = _schnittSaison(sid, bisMs);
+  // Gemerkt wie `seasonTitles` (`_schnittGemerkt`): der Generator fragt die
+  // Tafel vor und nach jedem der letzten Spieltage, und jeder neue Satz
+  // leerte das Gedächtnis. Bei 14.000 Sätzen rechnete der erste Lauf nach
+  // einem neuen Satz so jeden dieser Tage neu, gemessen 2,0 s im Browser,
+  // obwohl ein Satz von heute keinen Tag davor ändert. Ein geschlossener
+  // Monat ohne Schnitt hängt nur an den Sätzen bis zu seinem Ende; der
+  // laufende ohne Schnitt hängt an der Uhr und wird nicht gemerkt.
+  // Das Ergebnis ist nur zu lesen.
+  const ende = seasonEnd(sid).getTime();
+  const gemerkt = bisMs ? _schnittGemerkt('halter|' + sid, bisMs)
+    : ende < Date.now() ? _schnittGemerkt('halter-zu|' + sid, ende) : null;
+  if(gemerkt && gemerkt.da) return gemerkt.r;
   const out = {};
   let C = null;
   try { C = _seasonTitleCtx(sid, bisMs); } catch(e){ return out; }
@@ -920,6 +932,7 @@ function seasonTitleHalter(sid, bisMs){
       out[t.id] = {pids: r.halter.slice().sort(), ev, wert: r.wert(r.halter[0])};
     }
   });
+  _schnittMerken(gemerkt, out);
   return out;
 }
 

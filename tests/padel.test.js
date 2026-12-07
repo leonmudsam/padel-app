@@ -988,7 +988,11 @@ const Jt = s => { try { return J(s); } catch(e){ return {fehler:String(e && e.me
       alle.forEach(m => { m.deltas = deltas.get(m.id) || {}; });
       const schnitte = [200, 120, 60, 25, 5].map(k => [mts(alle[n - k]), seasonOf(alle[n - k].created_at).id]);
       const bis = schnitte[2][0];
-      const drei = () => schnitte.flatMap(([b, sid]) => [prestigeTabelle(b), allChronicles(b), seasonTitles(sid, b)]);
+      // Die Halter der Monatstafel an jedem Schnitt und die eines geschlossenen
+      // Monats ohne Schnitt: der Generator fragt sie vor und nach jedem Spieltag.
+      const zu = seasonOf(alle[0].created_at).id;
+      const drei = () => schnitte.flatMap(([b, sid]) => [prestigeTabelle(b), allChronicles(b), seasonTitles(sid, b),
+        seasonTitleHalter(sid, b)]).concat([seasonTitleHalter(zu)]);
       const json = l => JSON.stringify(l);
       matches = alle.slice(0, n - 1); invalidateCache(); _schnittGedaechtnis.clear();
       const a = drei();
@@ -1025,7 +1029,7 @@ const Jt = s => { try { return J(s); } catch(e){ return {fehler:String(e && e.me
       return {bleibt, frisch, leck, edit, ruhe, faecher, monate:monate.length, pos};
     } finally { players = _p; matches = _m; seasons = _s; invalidateCache(); }
   })())`)); } catch(e){ G = {fehler:String(e).slice(0, 100)}; }
-  ok(G.bleibt && G.frisch && G.leck === false, 'Prestige, Rekorde und Monatstitel eines früheren Schnitts überleben einen neuen Satz und sind der frisch gerechnete Stand: ' + JSON.stringify(G));
+  ok(G.bleibt && G.frisch && G.leck === false, 'Prestige, Rekorde, Monatstitel und die Halter der Monatstafel eines früheren Schnitts und eines geschlossenen Monats überleben einen neuen Satz und sind der frisch gerechnete Stand: ' + JSON.stringify(G));
   ok(G.edit && G.ruhe, 'Ein geänderter alter Satz und ein Karriereende geben einen neuen Stand, gleich dem frisch gerechneten');
   ok(G.faecher && G.monate > 1 && G.pos, 'Die Monate in einem Durchlauf und die Seitenzähler aller Spieler in einem rechnen dasselbe wie je Monat und je Spieler');
 }
