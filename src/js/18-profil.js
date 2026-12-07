@@ -102,11 +102,11 @@ function showPlayer(id){
   const {best,worst}=bestWorstMate(id, s, _bezWer);
   const {nemesis:nem,favorite:fav}=nemesis(id, s, _bezWer);
   const wr=Math.round(s.wr*100);
-  // Die Zahl einer Kachel wird kleiner, wenn sie lang ist: bei 24 px stand
-  // die Satzbilanz einer Langzeitliga („3900:3480", neun Zeichen) gut
-  // 40 px über den Rand der Kachel, und `overflow:hidden` schnitt die
-  // Hälfte ab. `--z` ist die Zahl der Zeichen, die CSS-Regel teilt die
-  // Breite der Kachel dadurch.
+  // Die Zahl einer Kachel wird kleiner, wenn sie lang ist: bei 24 px war
+  // die Satzbilanz einer Langzeitliga („3900:3480", neun Zeichen) bei
+  // 320 px 109 px breit in einer Kachel von 86 px, und `overflow:hidden`
+  // schnitt sie an beiden Seiten ab. `--z` ist die Zahl der Zeichen, die
+  // CSS-Regel teilt die Breite der Kachel dadurch.
   const kachelZahl = t => `<div class="v" style="--z:${String(t).replace(/&nbsp;/g, ' ').length}">${t}</div>`;
   const drvWr=s.drvWr!==null?Math.round(s.drvWr*100):null;
   const revWr=s.revWr!==null?Math.round(s.revWr*100):null;
