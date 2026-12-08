@@ -147,7 +147,8 @@ K(`(()=>{const h=new Map(simulateEloWithSliders(matches).history.map(x=>[x.match
   matches.forEach(m=>{const x=h.get(m.id);m.deltas=x?x.deltas:{};m.exp_a=x?x.expA:.5;});invalidateCache();})();0`);
 const FF_FRAGEN = ['form_aufwind','form_erwartung','form_laufbahn','laufbahn_marke','chronik_reihe','duo_chemie','rolle_seite','liga_marke',
   'form_serie','form_wende','spieler_knapp','seite_spitze','duo_spitze','duo_neu','duell_gleichauf','duell_wende','gesamt_tafel',
-  'gesamt_wettlauf','gesamt_prestige','saison_stand','saison_vormonat','liga_ergebnisse','liga_tempo','auszeichnung_monat','rekord_reichweite'];
+  'gesamt_wettlauf','gesamt_prestige','saison_stand','saison_vormonat','liga_ergebnisse','liga_tempo','auszeichnung_monat','rekord_reichweite',
+  'titel_meister','form_gipfel','partner_netz','duo_lauf','duo_saison'];
 const ffs = J(`(()=>{const pm=pmap(), nameOf=pid=>(pm[pid]||{}).name||'?';
   const falsch=[], gesehen=new Set(), pool=new Set(), karte_satz=[], doppelt=[], blatt=[], formen={}; let karten=0;
   // Über die ganze Testliga, März bis August: „Über der Erwartung“ zieht

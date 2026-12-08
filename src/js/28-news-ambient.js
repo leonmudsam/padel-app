@@ -128,11 +128,11 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
   // Karten tragen ihre Rubrik selbst (`ambientRubrik`) und bleiben, wie sie
   // sind.
   const RUBRIK = {form_aufwind:'form', form_erwartung:'form', form_laufbahn:'form',
-    form_serie:'form', form_wende:'form',
-    laufbahn_marke:'laufbahn', gesamt_tafel:'laufbahn', gesamt_wettlauf:'laufbahn',
+    form_serie:'form', form_wende:'form', form_gipfel:'form',
+    laufbahn_marke:'laufbahn', gesamt_tafel:'laufbahn', gesamt_wettlauf:'laufbahn', titel_meister:'laufbahn',
     chronik_reihe:'chronik', rekord_reichweite:'chronik',
-    duo_chemie:'duo', duo_spitze:'duo', duo_neu:'duo',
-    rolle_seite:'persoenlich', spieler_knapp:'persoenlich', seite_spitze:'persoenlich',
+    duo_chemie:'duo', duo_spitze:'duo', duo_neu:'duo', duo_lauf:'duo', duo_saison:'duo',
+    rolle_seite:'persoenlich', partner_netz:'persoenlich', spieler_knapp:'persoenlich', seite_spitze:'persoenlich',
     duell_gleichauf:'duell', duell_wende:'duell',
     gesamt_prestige:'auszeichnung', auszeichnung_monat:'auszeichnung',
     saison_stand:'saison', saison_vormonat:'saison',
@@ -483,6 +483,16 @@ const FF_MIN = {
   tempoMonate:3,      // so viele Monate davor schlägt das Tempo
   awMonat:5,          // Auszeichnungen im Monat für eine Spitze
   rekordNah:.15,      // so nah am Rekord, gemessen an seinem Wert
+  titelMonate:3,      // abgeschlossene Monate, damit die Meister eine Reihe sind
+  gipfelSaetze:8,     // Sätze im Monat für den eigenen Höchststand
+  gipfelElo:100,      // ein Höchststand darunter ist keiner
+  gipfelNah:25,       // so nah am Höchststand
+  netzSaetze:40,      // Sätze, ab denen das Netz der Partner zählt
+  netzPartner:20,     // Sätze eines Partners, damit er im Netz steht
+  netzFehlt:3,        // höchstens so viele fehlen
+  duoLauf:5,          // gemeinsame Siege in Folge
+  duoSaison:5,        // gemeinsame Sätze im Monat für das Rennen
+  duoSaisonEng:20,    // so wenig Elo trennen zwei Duos im Rennen
   // Spannend bleibt der Feed nur, wenn sich etwas bewegt [§C33]:
   vorlageTage:30,     // jede Frage höchstens einmal in einem Monat
   knappSpitze:.05,    // so nah liegt der Zweite an der Spitze einer Wertung
@@ -494,9 +504,10 @@ const FF_MIN = {
 // ── Der Topf der Fun Facts [§C33] ─────────────────────────────────────
 // Jede Vorlage beantwortet genau eine Frage und legt die Daten ihres Bilds
 // in `bild` (`_faktBild`, 30c-news-fakt.js): Aufwind, über der Erwartung,
-// Form gegen Laufbahn, Marke in Sicht, Chronik einer Laufbahn, Duo-Chemie,
-// Rolle und die Gesamtwerte der Liga. Dazu die beiden Rückblicke mit
-// festem Termin.
+// Form gegen Laufbahn, der eigene Höchststand, Marke in Sicht, Chronik einer
+// Laufbahn, die Meistertitel, Duo-Chemie, ein Duo in Serie, das Rennen um
+// das Team der Saison, das Netz der Partner, Rolle und die Gesamtwerte der
+// Liga. Dazu die beiden Rückblicke mit festem Termin.
 // Vorher standen hier sechsunddreißig Vorlagen, und die meisten nannten
 // einen Einzeleintrag oder einen Stand: „Aus der Chronik: 29 von 118
 // vergeben", „holte zuletzt Gold", wer bei den Siegen führt, eine zufällige
@@ -584,6 +595,8 @@ function _ambientTemplatePool(now, pm, nameOf){
         x.verlauf.push({t, d:delta});
         const sz = x.sz[sid] || (x.sz[sid] = {n:0, w:0, d:0, nAb:0, dAb:0, nW:0, dW:0});
         sz.n++; if(won) sz.w++; sz.d += delta;
+        // Der höchste Stand des Monats, für den eigenen Gipfel (`form_gipfel`).
+        if(sz.hoch == null || sz.d > sz.hoch){ sz.hoch = sz.d; sz.hochT = t; }
         if(t <= ab){ sz.nAb++; sz.dAb += delta; }
         if(t <= woche){ sz.nW++; sz.dW += delta; }
         if(won){ if(!x.lauf) x.laufAb = t; x.lauf++; }
@@ -612,8 +625,14 @@ function _ambientTemplatePool(now, pm, nameOf){
       [[m.a1, m.a2, p.winner === 'A', e, p.gamesA, p.gamesB], [m.b1, m.b2, p.winner === 'B', 1 - e, p.gamesB, p.gamesA]]
         .forEach(([x, y, w, exp, gf, ga]) => {
           if(!x || !y) return;
-          const k = paarKey(x, y), z = duo[k] || (duo[k] = {g:0, w:0, e:0, s:0, n14:0, w14:0, nVor:0, t:[]});
+          const k = paarKey(x, y), z = duo[k] || (duo[k] = {g:0, w:0, e:0, s:0, n14:0, w14:0, nVor:0, t:[], lauf:0, best:0, laufAb:null, se:{}, sg:{}, l:[]});
           z.g++; if(w) z.w++; z.e += exp;
+          // Die Serie des Duos über alle Spieltage (`duo_lauf`) und je Monat
+          // die Elo, die beide zusammen holten, wie das Team der Saison sie
+          // zählt (`seasonTeamElo`, `duo_saison`).
+          if(w){ if(!z.lauf) z.laufAb = t; z.lauf++; if(z.lauf > z.best) z.best = z.lauf; } else z.lauf = 0;
+          const dd = (Number(d[x]) || 0) + (Number(d[y]) || 0);
+          z.se[sid] = (z.se[sid] || 0) + dd; z.sg[sid] = (z.sg[sid] || 0) + 1; z.l.push([t, dd, sid]);
           z.s += ((w ? 1 : 0) - exp + posGameLeistung(gf || 0, ga || 0, exp)) / 2;
           z.gf = (z.gf || 0) + (gf || 0); z.ga = (z.ga || 0) + (ga || 0);
           if(t > ab){ z.n14++; if(w) z.w14++; } else z.nVor++;
@@ -1498,6 +1517,183 @@ function _ambientTemplatePool(now, pm, nameOf){
       // des Rekords, den er erst holen will.
       dataRef:{ambientPid:c.pid, anlass:(basis().je[c.pid] || {}).letzt, bild:{f:'rekordziel', p:c.pid, id:r.id, ic:r.ic || 'trophy', name:r.name,
         mein:String(r.have), stand:String(r.target), nah:Math.min(1, r.have / r.target), halter, need:r.need, unit:r.unit}}};
+  }});
+
+  // ── 26. Die Meistertitel der Liga ──────────────────────────────────
+  // Meister ist, wer einen abgeschlossenen Monat an der Spitze der Elo
+  // beendet (`seasonChampion`). Die Kicker-Liga erzählt das seit Langem;
+  // hier kamen die Titel im Feed nur im Jahresrückblick vor. Ab
+  // `titelMonate` abgeschlossenen Monaten ist das eine Reihe; ging jeder
+  // Titel an einen anderen, sagt die Karte das, ohne Person. Die Verteilung
+  // ändert sich nur am Monatsende: sie steht in den vierzehn Tagen danach
+  // [§C33].
+  const zahlWort = n => ['null', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf'][n] || String(n);
+  T.push({key:'titel_meister', make: () => {
+    let zu = [];
+    try { zu = (allPastSeasons() || []).filter(sid => seasonEnd(sid).getTime() < jetzt).sort(); } catch(e){ zu = []; }
+    const meister = zu.map(sid => [sid, seasonChampion(sid)]).filter(x => x[1] && pm[x[1]]);
+    if(meister.length < FF_MIN.titelMonate) return null;
+    const schluss = seasonEnd(meister[meister.length - 1][0]).getTime();
+    if(jetzt - schluss > FF_MIN.tage * TAG) return null;
+    const n = {};
+    meister.forEach(([, pid]) => { n[pid] = (n[pid] || 0) + 1; });
+    const r = Object.keys(n).filter(aktiv).sort((a, b) => n[b] - n[a] || nameOf(a).localeCompare(nameOf(b), 'de'));
+    if(!r.length) return null;
+    const N = meister.length, alleVerschieden = Object.keys(n).length === N, eins = r[0], k = n[eins];
+    if(!alleVerschieden && k < 2) return null;
+    // Je Monat der Meister mit seiner Elo zum Monatsende und der Zweite:
+    // der Abstand sagt, wie knapp der Titel war. Gezählt aus allen, die im
+    // Monat spielten, auch wer inzwischen aufgehört hat — der Titel bleibt.
+    const tafel = sid => Object.values(basis().je).filter(x => x.sz[sid])
+      .map(x => ({pid:x.pid, elo:Math.round(startElo + x.sz[sid].d)})).sort((a, b) => b.elo - a.elo || (a.pid < b.pid ? -1 : 1));
+    const monate = meister.slice(-6).map(([sid, pid]) => { const t = tafel(sid), m = t.find(z => z.pid === pid), zw = t.find(z => z.pid !== pid);
+      return [sid, pid, m ? m.elo : null, zw ? zw.pid : null, zw ? zw.elo : null]; });
+    const title = alleVerschieden ? `Jeder der ${zahlWort(N)} Monate hatte einen anderen Meister`
+      : k === N ? `${nameOf(eins)} holte alle ${zahlWort(N)} Meistertitel der Liga`
+      : `${nameOf(eins)} holte ${zahlWort(k)} der ${zahlWort(N)} Meistertitel der Liga`;
+    return {cat:'history', ic:'trophy', prio:4, title,
+      desc:`Meister ist, wer einen abgeschlossenen Monat an der Spitze der Elo beendet. Der Vorsprung ist der Abstand zum Zweiten am letzten Tag des Monats.`,
+      dataRef:{ambientPids:alleVerschieden ? [] : [eins], anlass:schluss, bild:{f:'meister', hl:alleVerschieden ? null : eins, m:monate}}};
+  }});
+
+  // ── 27. So hoch wie nie: die Elo des Monats gegen den eigenen Gipfel ─
+  // Die Elo beginnt jeden Monat neu; der höchste Stand, den jemand je in
+  // einem Monat hatte, ist der eigene Gipfel. Erzählt wird, wer ihn in
+  // diesem Monat erreicht hat oder höchstens `gipfelNah` davor steht, ab
+  // `gipfelSaetze` im Monat und einem Gipfel von `gipfelElo`: einer bei 40
+  // Elo ist keiner.
+  T.push({key:'form_gipfel', make: () => {
+    const kand = [];
+    feld().forEach(x => {
+      const z = x.sz[sidJetzt];
+      if(!z || z.n < FF_MIN.gipfelSaetze) return;
+      let peak = null, peakSid = null, peakT = null, vorher = null;
+      Object.keys(x.sz).forEach(sid => { const h = x.sz[sid].hoch;
+        if(h == null) return;
+        if(peak == null || h > peak){ peak = h; peakSid = sid; peakT = x.sz[sid].hochT; }
+        if(sid !== sidJetzt && (vorher == null || h > vorher)) vorher = h; });
+      if(peak == null || startElo + peak < FF_MIN.gipfelElo) return;
+      const elo = Math.round(startElo + z.d), frisch = peakSid === sidJetzt && peakT > ab;
+      if(frisch || startElo + peak - elo <= FF_MIN.gipfelNah)
+        kand.push({x, elo, peak:Math.round(startElo + peak), sid:peakSid, frisch, vorher:vorher == null ? null : Math.round(startElo + vorher)});
+    });
+    kand.sort((a, b) => (b.frisch - a.frisch) || b.peak - a.peak || (a.x.pid < b.x.pid ? -1 : 1));
+    const c = kand[0];
+    if(!c) return null;
+    const N = nameOf(c.x.pid), neu = c.sid === sidJetzt;
+    // Ein Gipfel aus dem ersten Monat hat kein Davor: „so hoch wie nie"
+    // stünde über jedem, der erst seit diesem Monat spielt.
+    if(neu && c.vorher == null) return null;
+    const title = neu ? (c.elo >= c.peak ? `${N} steht mit ${c.elo} Elo so hoch wie nie` : `${N} erreichte im ${MON} den eigenen Höchststand`)
+      : `${N} fehlen ${c.peak - c.elo} Elo zum eigenen Höchststand`;
+    // Der höchste Stand jedes Monats als Berg, die sechs Kalendermonate bis
+    // jetzt: die letzten sechs gespielten reichten bei einer Pause über ein
+    // Jahr zurück.
+    const sids = []; { let sid = sidJetzt; for(let i = 0; i < 6; i++){ sids.unshift(sid); const [y, m] = sid.split('-').map(Number);
+      sid = m === 1 ? (y - 1) + '-12' : y + '-' + String(m - 1).padStart(2, '0'); } }
+    const mp = sids.filter(sid => c.x.sz[sid]).map(sid => [monatWort(sid).slice(0, 3), Math.round(startElo + c.x.sz[sid].hoch)]);
+    return {cat:'personal', ic:'peak', prio:5, title,
+      desc:`Die Elo beginnt jeden Monat neu, verglichen wird der Stand im ${MON} mit dem höchsten aus jedem Monat davor. Genannt wird ab ${FF_MIN.gipfelSaetze} Sätzen im Monat und einem Höchststand von ${FF_MIN.gipfelElo} Elo.`,
+      dataRef:{ambientPid:c.x.pid, anlass:c.x.letzt, bild:{f:'berge', p:c.x.pid, mp, peak:neu ? c.vorher : c.peak, neu:neu ? 1 : 0}}};
+  }});
+
+  // ── 28. Mit wem jemand noch nie zusammen stand ─────────────────────
+  // Das Netz eines Spielers: jeder Partner der aktiven Liga, die Linie so
+  // stark wie die gemeinsamen Sätze. Erzählt wird, wem nach `netzSaetze`
+  // höchstens `netzFehlt` Partner fehlen — nur solche, die selbst
+  // `netzPartner` Sätze haben und in den vierzehn Tagen spielten, sonst ist
+  // das Duo kein Ziel —, oder wer in vierzehn Tagen den letzten fand.
+  T.push({key:'partner_netz', make: () => {
+    const B = basis();
+    const stamm = feld().filter(x => x.n >= FF_MIN.netzPartner).map(x => x.pid);
+    if(stamm.length < 6) return null;
+    const mit = pid => { const o = new Map();
+      Object.keys(B.duo).forEach(k => { const [a, b] = k.split('|'); if(a !== pid && b !== pid) return;
+        o.set(a === pid ? b : a, {n:B.duo[k].g, ab:B.duo[k].t[0]}); });
+      return o; };
+    const kand = [];
+    stamm.forEach(pid => {
+      const x = B.je[pid];
+      if(x.n < FF_MIN.netzSaetze) return;
+      const m = mit(pid), andere = stamm.filter(o => o !== pid);
+      const fehlt = andere.filter(o => !m.has(o) && B.je[o].n14 > 0);
+      if(andere.some(o => !m.has(o) && !fehlt.includes(o))) return;
+      if(fehlt.length && fehlt.length <= FF_MIN.netzFehlt) kand.push({pid, fehlt, m, n:andere.length});
+      // Mit allen heißt mit der ganzen aktiven Liga, nicht nur mit den
+      // Stammspielern.
+      else if(!fehlt.length && activePids.every(o => o === pid || m.has(o))){
+        const letzter = andere.map(o => [o, m.get(o).ab]).sort((a, b) => b[1] - a[1])[0];
+        if(letzter && letzter[1] > ab) kand.push({pid, fehlt:[], letzter:letzter[0], m, n:andere.length});
+      }
+    });
+    kand.sort((a, b) => a.fehlt.length - b.fehlt.length || (a.pid < b.pid ? -1 : 1));
+    const c = kand[0];
+    if(!c) return null;
+    const N = nameOf(c.pid);
+    const title = c.letzter ? `${N} spielte jetzt mit jedem der Liga im Duo`
+      : `${N} spielte noch nie mit ${_namenListe(c.fehlt.map(nameOf))} im Duo`;
+    const desc = c.letzter
+      ? `Gezählt sind alle Sätze als Duo seit dem ersten Satz der Liga. Zuletzt kam ${nameOf(c.letzter)} dazu.`
+      : `Gezählt sind alle Sätze als Duo, mit jedem, der selbst ${FF_MIN.netzPartner} Sätze gespielt hat. Wer fehlt, spielte in den letzten 14 Tagen selbst, das Duo ist also möglich.`;
+    return {cat:'personal', ic:'users', prio:4, title, desc,
+      dataRef:{ambientPid:c.pid, anlass:c.letzter ? c.m.get(c.letzter).ab : B.je[c.pid].letzt, bild:{f:'partnernetz', p:c.pid, fehlt:c.fehlt, neu:c.letzter || null,
+        z:stamm.filter(o => o !== c.pid).map(o => [o, (c.m.get(o) || {}).n || 0])}}};
+  }});
+
+  // ── 29. Ein Duo in Serie ───────────────────────────────────────────
+  // Zwei, die zusammen `duoLauf` Sätze in Folge gewonnen haben, mit der
+  // eigenen besten Serie als Maßstab und der längsten eines anderen Duos.
+  // Nur, wenn der letzte gemeinsame Satz in den vierzehn Tagen liegt: eine
+  // Serie von vor zwei Monaten, die nie gerissen ist, läuft nicht.
+  T.push({key:'duo_lauf', make: () => {
+    const D = basis().duo;
+    const ks = Object.keys(D).filter(k => D[k].lauf >= FF_MIN.duoLauf && D[k].t[D[k].t.length - 1] > ab && k.split('|').every(aktiv))
+      .sort((a, b) => D[b].lauf - D[a].lauf || D[b].g - D[a].g || (a < b ? -1 : 1));
+    if(!ks.length) return null;
+    const k = ks[0], d = D[k], [a, b] = k.split('|'), nn = `${nameOf(a)} und ${nameOf(b)}`;
+    const liga = Math.max(...Object.keys(D).filter(q => q !== k && q.split('|').every(aktiv)).map(q => D[q].best), 0);
+    const title = d.lauf > liga ? `${nn} halten mit ${d.lauf} Siegen die längste Serie der Duos`
+      : `${nn} gewinnen zusammen ${d.lauf} Sätze in Folge`;
+    return {cat:'team', ic:'duo', prio:5, title,
+      desc:`Gezählt sind die gemeinsamen Siege in Folge, über alle Spieltage hinweg. Verglichen wird mit der besten Serie der beiden und der längsten eines anderen Duos.`,
+      dataRef:{ambientPids:[a, b], pairKind:'team', anlass:d.t[d.t.length - 1], bild:{f:'kette', a, b, n:d.lauf, best:d.best, liga, seit:d.laufAb}}};
+  }});
+
+  // ── 30. Das Rennen um das Team der Saison ──────────────────────────
+  // Team der Saison wird das Duo mit der höchsten gemeinsamen Elo des
+  // Monats (`_seasonTeamOfBerechnet`). Ab dem `standTag` steht hier, wer
+  // vorn liegt, ab `duoSaison` gemeinsamen Sätzen im Monat. Wer vorn liegt,
+  // ist ein Stand; erzählt wird das Rennen, wenn die Spitze in sieben Tagen
+  // gewechselt hat oder zwei Duos höchstens `duoSaisonEng` Elo trennen
+  // [§C33].
+  T.push({key:'duo_saison', make: () => {
+    if(monatsTag < FF_MIN.standTag) return null;
+    const D = basis().duo, sichtbarId = id => sichtbar(pm[id]);
+    const se = (k, bis) => D[k].l.filter(e => e[2] === sidJetzt && e[0] <= bis).reduce((n, e) => n + e[1], 0);
+    const ks = Object.keys(D).filter(k => (D[k].sg[sidJetzt] || 0) >= FF_MIN.duoSaison && D[k].se[sidJetzt] > 0 && k.split('|').every(sichtbarId))
+      .sort((a, b) => D[b].se[sidJetzt] - D[a].se[sidJetzt] || (a < b ? -1 : 1));
+    if(ks.length < 3) return null;
+    const ab7 = jetzt - 7 * TAG;
+    const vor7 = ks.slice().sort((a, b) => se(b, ab7) - se(a, ab7) || (a < b ? -1 : 1))[0];
+    const E = k => Math.round(D[k].se[sidJetzt]);
+    const q = ks.slice(0, 3).filter((k, i) => k.split('|').every(aktiv)
+      && ((i === 0 && vor7 !== k) || Math.abs(E(k) - E(ks[i === 0 ? 1 : i - 1])) <= FF_MIN.duoSaisonEng));
+    if(!q.length) return null;
+    const k = q[0], i = ks.indexOf(k), [a, b] = k.split('|'), nn = `${nameOf(a)} und ${nameOf(b)}`;
+    const neben = i === 0 ? ks[1] : ks[0], [c1, c2] = neben.split('|');
+    const title = i === 0 ? `${nn} führen im Rennen um das Team der Saison`
+      : E(neben) === E(k) ? `${nn} liegen gleichauf mit ${nameOf(c1)} und ${nameOf(c2)}`
+      : `${nn} liegen ${E(neben) - E(k)} Elo hinter ${nameOf(c1)} und ${nameOf(c2)}`;
+    // Je Duo der Verlauf des Monats: die Summe nach jedem Spieltag, an dem
+    // es spielte, als Tag des Monats und Elo.
+    const verlaufVon = y => { let sum = 0; const o = new Map();
+      D[y].l.filter(e => e[2] === sidJetzt && e[0] <= jetzt).forEach(e => { sum += e[1]; o.set(new Date(e[0]).getDate(), Math.round(sum)); });
+      return [...o.entries()]; };
+    const drei = ks.slice(0, 3).concat(i > 2 ? [k] : []).slice(-3);
+    return {cat:'team', ic:'duo', prio:5, title,
+      desc:`Team der Saison wird das Duo, das im ${MON} zusammen die meisten Elo holt. Im Rennen ist ein Duo ab ${FF_MIN.duoSaison} gemeinsamen Sätzen im Monat.`,
+      dataRef:{ambientPids:[a, b], pairKind:'team', anlass:D[k].t[D[k].t.length - 1], bild:{f:'teamrennen', hl:k, tag:monatsTag,
+        z:drei.map(y => [...y.split('|'), E(y), D[y].sg[sidJetzt], verlaufVon(y)])}}};
   }});
 
   // Wer wie viele Einträge der laufenden Tafel hält, die drei vorn. Für das

@@ -99,8 +99,8 @@ function showPlayer(id){
   // noch spielt [§C40]; das Profil eines Ruheständlers zeigt seine Laufbahn,
   // wie sie war.
   const _bezWer = imRuhestand(id) ? sichtbar : ligaAktiv;
-  const {best,worst}=bestWorstMate(id, s, _bezWer);
-  const {nemesis:nem,favorite:fav}=nemesis(id, s, _bezWer);
+  const {best,worst,n:nMate}=bestWorstMate(id, s, _bezWer);
+  const {nemesis:nem,favorite:fav,n:nOpp}=nemesis(id, s, _bezWer);
   const wr=Math.round(s.wr*100);
   // Die Zahl einer Kachel wird kleiner, wenn sie lang ist: bei 24 px war
   // die Satzbilanz einer Langzeitliga („3900:3480", neun Zeichen) bei
@@ -558,7 +558,9 @@ const rankProgHtml = rInfo ? `
       ${(()=>{
         // Die beiden Seiten als Donuts, links Revés (blau), rechts Drive
         // (orange) — wie auf dem Platz. Der Ring zeigt die Siegquote, darunter
-        // der Anteil der Games, den das Team auf dieser Seite holt.
+        // der Anteil der Games, den das Team auf dieser Seite holt. Ohne Verb
+        // las sich „51 % der Games" als Anteil der Games, die auf dieser
+        // Seite gespielt wurden.
         const tot = s.drvG + s.revG;
         if(tot === 0){
           return `<div class="pp-pos-combined">
@@ -601,8 +603,8 @@ const rankProgHtml = rInfo ? `
         return `<div class="pp-pos-combined">
           <div class="head"><div class="t">Revés und Drive</div></div>
           <div class="pp-roles-donuts">
-            ${donut('reves',SEITE_LANG.reves,'posReves',revWr,s.revW,s.revG,'der Games',anteil(s.revAnteil),'var(--blue)')}
-            ${donut('drive',SEITE_LANG.drive,'posDrive',drvWr,s.drvW,s.drvG,'der Games',anteil(s.drvAnteil),'var(--orange)')}
+            ${donut('reves',SEITE_LANG.reves,'posReves',revWr,s.revW,s.revG,'der Games geholt',anteil(s.revAnteil),'var(--blue)')}
+            ${donut('drive',SEITE_LANG.drive,'posDrive',drvWr,s.drvW,s.drvG,'der Games geholt',anteil(s.drvAnteil),'var(--orange)')}
           </div>
         </div>`;
       })()}
@@ -722,7 +724,7 @@ const rankProgHtml = rInfo ? `
             return `<div class="av" style="background:${avColor(pid)}">${esc(initials(pp.name))}</div>`;
           };
           // Eine Karte mit Avatar links + Info rechts
-          const card=(cls, attr, icKey, label, name, wr, w, g)=>{
+          const card=(cls, attr, icKey, label, name, wr, w, g, leer)=>{
             const empty = !name;
             // Die Quote steht auch als Balken unter der Karte (--q).
             return `<div class="pp-r-rich ${cls}"${attr}${empty ? '' : ` style="--q:${(+wr).toFixed(2)}"`}>
@@ -733,31 +735,38 @@ const rankProgHtml = rInfo ? `
                   // „LIEBLINGSGEGNER“ braucht 97 px, die Karte lässt bei
                   // 360 px Breite 87. Getrennt wird nur, wo es nicht passt.
                   label.replace('gegner', '\u00adgegner').replace('Schwächster', 'Schwächs\u00adter')}</div>
-                <div class="name">${empty?'–':esc(name.label)}</div>
-                <div class="stat">${empty?'':`<span class="v">${Math.round(wr*100)}\u00A0%</span> <span class="g">(${Math.round(wr*g)}/${g})</span>`}</div>
+                <div class="name">${empty?esc(leer.wer):esc(name.label)}</div>
+                <div class="stat">${empty?esc(leer.ab):`<span class="v">${Math.round(wr*100)}\u00A0%</span> <span class="g">(${Math.round(wr*g)}/${g})</span>`}</div>
               </div>
             </div>`;
           };
+          // Eine leere Karte zeigte nur „–" und las sich wie ein Fehler. Sie
+          // sagt, woran es liegt, und ab wann gezählt wird: ab so vielen
+          // gemeinsamen Sätzen wie ein Duo in der Liste (`_bezPaar`).
+          // „ab zwei Partnern mit je 5 Sätzen" brach bei 360 px auf drei
+          // Zeilen um und machte die Karte fast doppelt so hoch.
+          const leerBez = n => ({wer: n === 0 ? 'noch keiner' : n === 1 ? 'nur einer' : 'alle gleich',
+                                 ab: `ab ${DUO_MIN} Sätzen`});
           // Bester Mate
           const bestAttr  = best?` data-team="${esc(paarKey(id, best.mid))}"`:'';
           const bestCard  = best
             ? card('good', bestAttr, 'handshake', 'Bester Partner', {id:best.mid,label:pname(best.mid)}, best.wr, Math.round(best.wr*best.g), best.g)
-            : card('good', '', 'handshake', 'Bester Partner', null);
+            : card('good', '', 'handshake', 'Bester Partner', null, 0, 0, 0, leerBez(nMate));
           // Schlechtester Mate (nur wenn ≠ Bester)
           const worstAttr = worst&&best&&worst.mid!==best.mid?` data-team="${esc(paarKey(id, worst.mid))}"`:'';
           const worstCard = worst&&best&&worst.mid!==best.mid
             ? card('bad', worstAttr, 'trendDown', 'Schwächster Partner', {id:worst.mid,label:pname(worst.mid)}, worst.wr, Math.round(worst.wr*worst.g), worst.g)
-            : card('bad', '', 'trendDown', 'Schwächster Partner', null);
+            : card('bad', '', 'trendDown', 'Schwächster Partner', null, 0, 0, 0, leerBez(nMate));
           // Lieblingsgegner → klickbar zum Gegnerprofil
           const favAttr  = fav?` data-detail="${esc(fav.oid)}"`:'';
           const favCard  = fav
             ? card('fav', favAttr, 'target', 'Lieblingsgegner', {id:fav.oid,label:pname(fav.oid)}, fav.wr, Math.round(fav.wr*fav.g), fav.g)
-            : card('fav', '', 'target', 'Lieblingsgegner', null);
+            : card('fav', '', 'target', 'Lieblingsgegner', null, 0, 0, 0, leerBez(nOpp));
           // Angstgegner (nur wenn ≠ Liebling)
           const nemAttr  = nem&&fav&&nem.oid!==fav.oid?` data-detail="${esc(nem.oid)}"`:'';
           const nemCard  = nem&&fav&&nem.oid!==fav.oid
             ? card('nem', nemAttr, 'crown', 'Angstgegner', {id:nem.oid,label:pname(nem.oid)}, nem.wr, Math.round(nem.wr*nem.g), nem.g)
-            : card('nem', '', 'crown', 'Angstgegner', null);
+            : card('nem', '', 'crown', 'Angstgegner', null, 0, 0, 0, leerBez(nOpp));
           return bestCard + worstCard + favCard + nemCard;
         })()}
       </div>

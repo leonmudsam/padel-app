@@ -95,7 +95,7 @@ function ruhestandTafelHtml(){
         <div class="rmeta"><span>Karriereende ${esc(datumFmt(ruhestandMs(p), 'tmj'))}</span></div>
         <div class="rmeta rmeta-tore">${esc(zweite)}</div>
       </div>
-      <div class="rval"><div class="big num">${elo(p.id)}</div><div class="small">${r ? `<span class="ic svg-ic" style="font-size:11px;color:${r.color};margin-right:3px;vertical-align:-1px">${svgI(r.icon)}</span>${esc(r.label)}` : 'Elo'}</div></div>
+      <div class="rval"><div class="big num">${mitMinus(elo(p.id))}</div><div class="small">${r ? `<span class="ic svg-ic" style="font-size:11px;color:${r.color};margin-right:3px;vertical-align:-1px">${svgI(r.icon)}</span>${esc(r.label)}` : 'Elo'}</div></div>
     </div>`;
   });
   return zeilen.length ? `<div class="rlist ruhe-liste">${zeilen.join('')}</div>` : '';
@@ -244,7 +244,7 @@ function _vRankingCore(){
                                       small:x.curStreak>0?'Siege':x.curStreak<0?'Niederlagen':'neutral'};
       if(metrik==='games')    return {big:x.games, small:'Sätze'};
       return period==='season'
-        ? {big:x.elo, small:'Elo'}
+        ? {big:mitMinus(x.elo), small:'Elo'}
         : {big:(x.eloNet>=0?'+':'−')+Math.abs(x.eloNet), small:'Elo'};
     };
     // Der Erste bekommt eine Aufschrift — aber nur, wenn nach der Leitgröße
@@ -272,7 +272,7 @@ function _vRankingCore(){
             <span class="wbar"><i style="width:${wr}%"></i></span><span>${wr}\u00A0%</span></div>
           ${dots||x.games?`<div class="rzuletzt">
             ${dots?`<div class="form-dots">${dots}</div>`:''}
-            ${x.games?`<div class="elo-gain-bar"><span class="gain">+${x.eloGain}</span><span class="loss">${x.eloLoss}</span></div>`:''}
+            ${x.games?`<div class="elo-gain-bar"><span class="gain">+${x.eloGain}</span><span class="loss">${mitMinus(x.eloLoss)}</span></div>`:''}
           </div>`:''}
         </div>
         <div class="rval"><div class="big num">${w.big}</div><div class="small">${w.small}</div></div>
@@ -718,7 +718,7 @@ function rrow(p, s, i, metric, globalElo, letzte){
     // die Elo klein darunter — in einer Rangliste nach Elo ist aber die Elo
     // die Aussage, und „Stark" stand bei acht von zwölf Spielern gleich da.
     const r=getPlayerRank(p.id);
-    big=elo;
+    big=mitMinus(elo);
     small=r?`<span class="ic svg-ic" style="font-size:11px;color:${r.color};margin-right:3px;vertical-align:-1px">${svgI(r.icon)}</span>${r.label}`:'–';
   }
 

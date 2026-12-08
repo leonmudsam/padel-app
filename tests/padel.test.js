@@ -665,9 +665,12 @@ const _remis = J(`(()=>{const _m=matches,_p=players,_s=seasons;
   const story=_newsMatchStories(Date.now())[0]||{};
   const zuFrueh=_newsMatchStories(t0+60*60000).length;
   const verlauf=vHistory();
+  const abz=matches.reduce((n,m)=>n+badgesEarnedInMatch(m.id).length,0),
+    gewoehnlich=matches.reduce((n,m)=>n+badgesEarnedInMatch(m.id).filter(e=>rarityOf(e.badge.id)==='common').length,0),
+    chips=verlauf.split('class="mrow-bd"').slice(1).reduce((n,x)=>n+x.split('mrow-fuss')[0].split('<span title=').length-1,0);
   const r={ok:stand.ok, html:stand.html.replace(/<[^>]+>/g,''), zeilen:matches.length, sieger:matches.map(m=>m.winner).join(''),
     elo:Object.keys(c.res).length, bg:bg.winner, sa:bg.setsA, sb:bg.setsB, title:story.title||'', desc:story.desc||'',
-    ohne:(story.dataRef||{}).sieger===null, zuFrueh, verlauf};
+    ohne:(story.dataRef||{}).sieger===null, zuFrueh, verlauf, abz, gewoehnlich, chips};
   matches=_m;players=_p;seasons=_s;invalidateCache();_cache._stories=[];
   return r;})()`);
 setNow(new Date(2026, 7, 26, 18, 40).getTime());
@@ -680,6 +683,15 @@ ok(_remis.bg === null && _remis.sa === 2 && _remis.sb === 2 && _remis.chip === '
 ok(_remis.title === 'R1 und R2 trennen sich von R3 und R4 2:2' && _remis.desc === '6:2, 2:6, 7:5 und 4:6, zusammen 19:19 Games.'
   && _remis.ohne && _remis.zuFrueh === 0,
   `Nach 90 Minuten erzählt eine Karte das Unentschieden, ohne Sieger (${_remis.title} / ${_remis.desc})`);
+// Im Verlauf stand unter einem Satz nur, was selten war: fast jede
+// Auszeichnung eines Satzes ist gewöhnlich, und unter vier Sätzen mit
+// vierzehn Auszeichnungen stand keine. Jetzt jede, wie in der Kicker-Liga.
+ok(_remis.gewoehnlich > 0 && _remis.chips === _remis.abz,
+  `Der Verlauf zeigt jede Auszeichnung eines Satzes, auch die gewöhnlichen (${_remis.chips} von ${_remis.abz}, ${_remis.gewoehnlich} gewöhnlich)`);
+// Die Erklärkarten holt man in den Einstellungen zurück, auch wenn keine
+// geschlossen ist: der Abschnitt hieß „Hinweise" und fehlte dann ganz.
+ok(J(`(()=>{const h=vSettings();return /Erklärkarten/.test(h)&&/id="hinweiseZurueckBtn"/.test(h)&&!/>Hinweise</.test(h);})()`),
+  'Die Einstellungen nennen die Erklärkarten immer, unter diesem Namen');
 ok(_feed.alt === 'true,true,true,false',
   'Gespeicherte Runden fester Teams und Wochenkarten mit einem Spieltag treten zurück, eine Runde mit wechselnden Partnern bleibt');
 
@@ -1309,6 +1321,52 @@ const SICHERN = async () => {
   ok(G.gesichert === true && G.nochmal === false && G.eintraege > 0 && G.geladen === G.eintraege && G.gerechnet === 0 && G.gleich && G.fremd === 0,
     'Das Gedächtnis der Schnitte übersteht den Neustart: gesichert, geladen, ohne neue Rechnung und gleich dem frischen Stand; eine andere Fassung gilt nicht, ohne Neues kein zweites Schreiben: ' + JSON.stringify(G));
 };
+// ── Zahlen und Beziehungen im Profil ──────────────────────────────────
+// Eine negative Zahl trug in der Rangliste, der Ewigen Tafel und beim
+// Formtief („Hoch 62, jetzt -74") den Bindestrich, jede andere Zahl daneben
+// das Minuszeichen.
+{
+  const z = K(`typeof mitMinus === 'function' ? [mitMinus(-74), mitMinus(0), mitMinus(5)] : null`);
+  ok(Array.isArray(z) && z[0] === '−74' && z[1] === '0' && z[2] === '5',
+    'Eine negative Zahl trägt das Minuszeichen, null und positive bleiben, wie sie sind: ' + JSON.stringify(z));
+  // Bester und schwächster Partner ab zwei gemeinsamen Partien ergaben
+  // „100 % (2/2)", und mit nur einem Partner war derselbe Mensch der beste
+  // und der schwächste.
+  const b = K(`JSON.stringify([
+    bestWorstMate('x', {mates:{a:{w:2,g:2}, b:{w:7,g:10}, c:{w:2,g:6}}}),
+    bestWorstMate('x', {mates:{a:{w:1,g:3}, b:{w:7,g:10}}}),
+    nemesis('x', {opps:{a:{w:1,g:6}, b:{w:5,g:6}, c:{w:3,g:3}}}),
+    bestWorstMate('x', {mates:{a:{w:3,g:6}, b:{w:5,g:10}}})])`);
+  const [b1, b2, n1, b3] = JSON.parse(b);
+  ok(b1.best && b1.best.mid === 'b' && b1.worst && b1.worst.mid === 'c',
+    'Bester und schwächster Partner erst ab fünf gemeinsamen: ' + JSON.stringify(b1));
+  ok(!b2.best && !b2.worst && b2.n === 1, 'Mit nur einem Kandidaten gibt es weder besten noch schwächsten Partner: ' + JSON.stringify(b2));
+  ok(n1.nemesis && n1.nemesis.oid === 'a' && n1.favorite && n1.favorite.oid === 'b',
+    'Angstgegner und Lieblingsgegner nach derselben Schwelle: ' + JSON.stringify(n1));
+  ok(!b3.best && !b3.worst && b3.n === 2, 'Mit gleicher Quote bei allen ist keiner der beste und keiner der schwächste: ' + JSON.stringify(b3));
+  // Eine leere Karte zeigte nur „–“.
+  const leer = require('fs').readFileSync(require('./ziel.js'), 'utf8');
+  ok(leer.includes('noch keiner') && leer.includes('nur einer') && leer.includes('const leerBez'),
+    'Eine leere Beziehungskarte sagt, woran es liegt und ab wann sie sich füllt');
+  // Der Rekord „makellose Spieltage" hielten mit 0 % acht Spieler gemeinsam.
+  const m = K(`(() => { const d = DISZIPLINEN.find(x => x.allzeit && String(x.allzeit.val).includes('perfDays'));
+    return d ? JSON.stringify([d.allzeit.val({bigDays:13, perfDays:0}), d.allzeit.val({bigDays:10, perfDays:2})]) : 'null'; })()`);
+  ok(m === '[null,0.2]', 'Ohne einen makellosen Spieltag gibt es keinen Rekordwert: ' + m);
+}
+{
+  const html = require('fs').readFileSync(require('./ziel.js'), 'utf8');
+  // „51 % der Games" las sich als Anteil der Games, die auf dieser Seite
+  // gespielt wurden; gemeint sind die, die das eigene Team dort holte.
+  ok(html.includes('der Games geholt') && !/['"]der Games['"]/.test(html),
+    'Das Seitenprofil sagt, dass die Games geholt wurden');
+  // „offen" ist in Padel die Art eines Satzes (`set_kind`): „Auf Augenhöhe"
+  // zählte „offene Sätze" und meinte ausgeglichene.
+  ok(!html.includes('offenen Sätzen') && html.includes('ausgeglichenen Sätzen'),
+    'Auf Augenhöhe zählt ausgeglichene Sätze, nicht offene');
+  ok(html.includes("'Satz' : 'Sätzen'") && !/aus \$\{d\.games\} \$\{d\.games === 1 \? 'Satz' : 'Sätze'\}/.test(html)
+    && html.includes('miteinander und gegeneinander') && !html.includes('gemeinsame Begegnungen'),
+    'Duo und Direktvergleich: „aus 12 Sätzen", Sätze miteinander und gegeneinander');
+}
 Promise.all([ANSCHLUSS, GERAET]).then(ABRUF).then(SICHERN).catch(e => ok(false, 'Anschluss abgebrochen: ' + (e && e.message))).then(() => {
   console.log(fails ? `\n${fails} von ${checks} CHECKS FEHLGESCHLAGEN` : `\nALLE ${checks} CHECKS BESTANDEN`);
   process.exit(fails ? 1 : 0);

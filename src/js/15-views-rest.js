@@ -231,14 +231,12 @@ function vHistory(){
       +`<span class="mteam-n">${esc(pname(ids[0]))} & ${esc(pname(ids[1]))}</span></div>`;
     const dl=ids=>ids.map(id=>{const d=(m.deltas||{})[id]||0;
       return `<span><b>${esc(pname(id))}</b> <span class="delta-v ${d>=0?'pos':'neg'}">${Math.round(d)>=0?'+':'−'}${Math.abs(Math.round(d))}</span></span>`;}).join('');
-    // Eine Marke je Auszeichnung, mit allen, die sie bekamen — nicht eine je
-    // Spieler: vier gleiche Zeichen mit vier Namen füllten zwei Zeilen. Die
-    // gewöhnlichen fallen weg; sie stehen im Blatt der Partie. Höchstens
-    // drei, der Rest als Zahl.
-    const earned=badgesEarnedInMatch(m.id).filter(e=>rarityOf(e.badge.id)!=='common');
-    const jeAbz=new Map();
-    earned.forEach(e=>{const k=e.badge.id;if(!jeAbz.has(k))jeAbz.set(k,{badge:e.badge,wer:[]});jeAbz.get(k).wer.push(pname(e.playerId).split(' ')[0]);});
-    const abz=[...jeAbz.values()];
+    // Jede Auszeichnung des Satzes mit dem, der sie bekam, wie in der
+    // Kicker-Liga. Vorher standen hier nur die seltenen, gebündelt und
+    // höchstens drei: fast jede Auszeichnung eines Satzes ist gewöhnlich
+    // (Zielarbeit, Überholt, Klarer Sieg), und unter Sätzen mit vier
+    // Auszeichnungen stand nichts.
+    const earned=badgesEarnedInMatch(m.id);
     // Am letzten Satz eines Matches über mehrere Sätze [§1.3] steht dessen
     // Stand; die Sätze davor stehen wie jeder andere.
     const bg=begegnungAm(m);
@@ -247,9 +245,9 @@ function vHistory(){
     // das Match sah aus wie vier einzelne Sätze.
     const matchChip=bg.n>1&&bg.winner?`<span class="mrow-match">${svgI(bg.wende?'wende':'padelBall')}Match ${Math.max(bg.setsA,bg.setsB)}:${Math.min(bg.setsA,bg.setsB)}${bg.wende?' · Wende':bg.doppelBagel?' · Doppel-Bagel':''}</span>`
       :bg.n>1&&bg.setsA===bg.setsB&&bg.setsA>0?`<span class="mrow-match">${svgI('padelBall')}Match ${bg.setsA}:${bg.setsB} · unentschieden</span>`:'';
-    const badgeChips=(abz.length||matchChip)?`<div class="mrow-bd">${matchChip}${abz.slice(0,3).map(x=>
-      `<span title="${esc(x.badge.name)}">${badgeIc(x.badge,'12px')}<span>${esc(x.wer.join(', '))}</span></span>`
-    ).join('')}${abz.length>3?`<span>+${abz.length-3}</span>`:''}</div>`:'';
+    const badgeChips=(earned.length||matchChip)?`<div class="mrow-bd">${matchChip}${earned.map(e=>
+      `<span title="${esc(e.badge.name)}">${badgeIc(e.badge,'12px')}<span>${esc(pname(e.playerId).split(' ')[0])}</span></span>`
+    ).join('')}</div>`:'';
     const k=tagKey(mts(m));
     const kopf=k!==tagVorher?`<div class="mtag"><b>${esc(datumFmt(mts(m),'wt'))}</b><span>${esc(datumFmt(mts(m),'tm'))}</span>`
       +`<em class="num">${proTag[k]} ${proTag[k]===1?'Satz':'Sätze'}</em></div>`:'';
@@ -426,14 +424,20 @@ function vSettings(){
         Fehlt etwas Neues, hält das Telefon noch den alten Stand. Der Knopf lädt ihn neu; sonst meldet sich ein neuer Stand von selbst.
       </p>
     </div>
-    ${hinweiseWeg().size?`
+    ${/* Die Erklärkarten: wer eine geschlossen hat, holt sie hier zurück.
+          Nur dieses Gerät, nichts in der Liga. Der Abschnitt hieß hier
+          „Hinweise" und stand nur, solange eine geschlossen war: wer die
+          Karten wieder suchte, fand ihn nicht, und dieselbe Sache hatte in
+          den beiden Ligen zwei Namen. */ ''}
     <div class="card" style="margin-top:14px">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-        <div><div class="mini-label">Hinweise</div>
-          <div style="font-size:12px;color:var(--muted);margin-top:6px">${hinweiseWeg().size} auf diesem Gerät geschlossen</div></div>
-        <button class="btn ghost sm" id="hinweiseZurueckBtn" style="width:auto;padding:7px 12px;font-size:11px;flex-shrink:0">Wieder zeigen</button>
+        <div><div class="mini-label">Erklärkarten</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:6px" id="hinweiseZahl">${hinweiseWeg().size
+            ? (hinweiseWeg().size === 1 ? 'Eine' : hinweiseWeg().size) + ' auf diesem Gerät geschlossen'
+            : 'Alle werden gezeigt'}</div></div>
+        <button class="btn ghost sm" id="hinweiseZurueckBtn" style="width:auto;padding:7px 12px;font-size:11px;flex-shrink:0" ${hinweiseWeg().size?'':'disabled'}>Alle wieder zeigen</button>
       </div>
-    </div>`:''}
+    </div>
     ${players.filter(p=>p.hidden).length?`
     <div class="card" style="margin-top:14px">
       <div class="mini-label">Ausgeblendete Spieler</div>

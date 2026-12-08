@@ -732,7 +732,9 @@ const DISZIPLINEN = [
       mind:'8 volle Spieltage',
       wie:`Ein voller Spieltag hat ${ST_TAG} oder mehr eigene Sätze. Gezählt wird, an wie vielen davon kein Satz verloren ging, geteilt durch alle vollen Spieltage.`,
       cond:'Höchster Anteil voller Spieltage ohne Niederlage, ab 8 vollen Spieltagen',
-      val:p => p.bigDays >= 8 ? p.perfDays/p.bigDays : null,
+      // Ohne einen makellosen Tag ist es kein Rekord: mit 0 % hielten ihn
+      // acht Spieler gemeinsam, „0 % aller 13 vollen Spieltage … · 0 Tage".
+      val:p => p.bigDays >= 8 && p.perfDays > 0 ? p.perfDays/p.bigDays : null,
       ev:(p,v) => `${Math.round(v*100)} % aller ${p.bigDays} vollen Spieltage ohne eine einzige Niederlage · ${p.perfDays} ${p.perfDays === 1 ? 'Tag' : 'Tage'}`
     }},
 
@@ -823,26 +825,26 @@ const DISZIPLINEN = [
     // Niveau und nicht gegeneinander [§C38].
     allzeit:{
       kammer:'koennen', basis:REKORD_GRUNDWERT.koennen, offen:true,
-      zeitraum:'Ganze Laufbahn, alle offenen Sätze',
+      zeitraum:'Ganze Laufbahn, alle ausgeglichenen Sätze',
       mind:`${RF.teil} ausgeglichen erwartete Sätze`,
       wie:'Ausgeglichen heißt: die Elo-Rechnung gab beiden Teams zwischen 45 und 55 Prozent Siegchance. Verglichen wird die Siegquote in diesen Sätzen mit der Siegquote in allen übrigen eigenen Sätzen, in Prozentpunkten.',
       cond:`Größter Leistungssprung in ausgeglichen erwarteten Sätzen, ab ${RF.teil} solchen Sätzen`,
       val:p => (p.ahDelta != null && p.ahDelta > 0) ? p.ahDelta : null,
-      ev:(p,v) => `${_ppZeichen(v)} %-Punkte in offenen Sätzen · ${pct(p.ahQ)} statt ${_ppGegen(p.ahQ, v)} % sonst`
+      ev:(p,v) => `${_ppZeichen(v)} %-Punkte in ausgeglichenen Sätzen · ${pct(p.ahQ)} statt ${_ppGegen(p.ahQ, v)} % sonst`
     },
     monat:{
       beiname:'Der Entscheider',
       art:'koennen',
       klasse:'besonders', aus:2.02, streu:0.096, mitte:0.0111, n0:15, echt:0,
-      wie:'Offen heißt: die Rechnung gab beiden Teams zwischen 45 und 55 Prozent. Verglichen wird die Siegquote darin mit der eigenen Gesamtquote.',
+      wie:'Ausgeglichen heißt: die Rechnung gab beiden Teams zwischen 45 und 55 Prozent. Verglichen wird die Siegquote darin mit der eigenen Gesamtquote.',
       stichprobe:p => p.partien.filter(_stAugenhoehe).length,
-      cond:`In offenen Sätzen mindestens 20 Prozentpunkte stärker als sonst, ab ${ST_TEIL} offenen Sätzen`,
+      cond:`In ausgeglichenen Sätzen mindestens 20 Prozentpunkte stärker als sonst, ab ${ST_TEIL} ausgeglichenen Sätzen`,
       ...(_stWertung(
         p=>p.partien.filter(_stAugenhoehe).length>=ST_TEIL,
         p=>{const d=p.partien.filter(_stAugenhoehe);return _stQuoteRoh(d)-p.q;},
         0.2,
         p=>{const d=p.partien.filter(_stAugenhoehe);
-      return `${_stSiege(d)} von ${d.length} offenen Sätzen gewonnen · sonst ${pct(p.q)} %`;}))}},
+      return `${_stSiege(d)} von ${d.length} ausgeglichenen Sätzen gewonnen · sonst ${pct(p.q)} %`;}))}},
 
   {id:'destroyer', name:'Der Zerstörer', short:'Zerstörer', ic:'abrissbirne', tone:'orange', art:'leistung',
     allzeit:{

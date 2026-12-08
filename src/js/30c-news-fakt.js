@@ -321,6 +321,105 @@ const _FF_FORM = {
   stufe:_ffStufe, ziel:_ffZiel, rolle:_ffRolle, verteilung:_ffVerteilung, saeulen:_ffSaeulen,
   platz:_ffPlatz, tafel:_ffTafel, zaehler:_ffZaehler, lauf:_ffLauf, halbzeit:_ffHalbzeit,
 
+  // ── Die Meister: je Monat der Stern, das Gesicht, der Abstand ──────
+  // Gold, denn es ist ein Titel [§C25]; wer sie gesammelt hat, steht hell.
+  meister(b){
+    const pm = pmap(), m = (b.m || []).filter(x => pm[x[1]]);
+    if(m.length < 2) return '';
+    const stern = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.7l-5.6 3.1 1.3-6.2L3 9.3l6.3-.7z"/></svg>';
+    return `<div class="ff-ms" style="--n:${m.length}">` + m.map((x, i) => `<span class="ff-ms-c${!b.hl || x[1] === b.hl ? ' hl' : ''}" style="--k:${i}">`
+      + `<small>${esc(String(seasonLabel(x[0])).split(' ')[0].slice(0, 3))}</small>${stern}${rcpAvHtml(x[1], 28, {})}${_ffNm(x[1])}`
+      + (x[2] != null ? `<b class="num">${mitMinus(x[2])}</b>` : '')
+      + (x[2] != null && x[4] != null ? `<i class="num">+${x[2] - x[4]}</i>` : '') + `</span>`).join('') + `</div>`
+      + `<div class="ff-se-l num"><span>Elo zum Monatsende und Vorsprung</span></div>`;
+  },
+
+  // ── So hoch wie nie: je Monat ein Berg ─────────────────────────────
+  // Der höchste Stand jedes Monats als Gipfel, der laufende in der Farbe
+  // der Karte und mit dem Gesicht auf seiner Spitze; die gestrichelte
+  // Linie ist der höchste Stand davor. Ob der Berg darüber hinausragt, ist
+  // die Aussage; die Zahl steht im Titel.
+  berge(b){
+    const pm = pmap(), mp = (b.mp || []).map(x => [String(x[0] || ''), Number(x[1]) || 0]);
+    if(!pm[b.p] || mp.length < 2) return '';
+    const W = 260, H = 80, n = mp.length, f = v => v.toFixed(1);
+    const lo = Math.min(0, ...mp.map(x => x[1])), hi = Math.max(...mp.map(x => x[1]), b.peak || 0);
+    const Y = e => H - 2 - (e - lo) / Math.max(1, hi - lo) * (H - 14);
+    const cx = i => (i + .5) / n * W, hw = W / n * .78;
+    // Der Fuß eines Bergs am Rand endet am Rand: darüber hinaus lief die
+    // Zeichnung aus der Karte.
+    const rand = v => f(Math.max(0, Math.min(W, v)));
+    const berge = mp.map((x, i) => `<path class="ff-gp-m${i === n - 1 ? ' jetzt' : ''}" d="M${rand(cx(i) - hw)} ${H}L${f(cx(i))} ${f(Y(x[1]))}L${rand(cx(i) + hw)} ${H}Z"/>`).join('');
+    const vorher = b.peak != null ? Y(b.peak) : null;
+    return `<div class="ff-kopf">${_ffNm(b.p)}${vorher != null ? `<small class="ff-gp-leg">${b.neu ? 'bester Monat davor' : 'eigener Höchststand'}</small>` : ''}</div>`
+      + `<div class="ff-gp"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${berge}`
+      + (vorher != null ? `<path class="ff-gp-r" d="M0 ${f(vorher)}H${W}"/>` : '') + `</svg>`
+      + `<span class="ff-gp-p" data-pid="${esc(b.p)}" style="left:${(cx(n - 1) / W * 100).toFixed(2)}%;top:${(Y(mp[n - 1][1]) / H * 100).toFixed(2)}%">${rcpAvHtml(b.p, 24, {})}</span></div>`
+      + `<div class="ff-gp-x" style="--n:${n}">${mp.map((x, i) => `<small${i === n - 1 ? ' class="jetzt"' : ''}>${esc(x[0])}</small>`).join('')}</div>`;
+  },
+
+  // ── Das Netz eines Spielers: jeder Partner auf einem Kreis ─────────
+  // Die Linie so stark wie die gemeinsamen Sätze, wie im Netz der Duos
+  // [§C27]; wer fehlt, steht ohne Linie und umrandet, wer neu dazukam, in
+  // der Farbe der Karte. Jeder Name klein unter seinem Gesicht.
+  partnernetz(b){
+    const pm = pmap(), z = (b.z || []).filter(x => pm[x[0]]);
+    if(!pm[b.p] || z.length < 4) return '';
+    const fehlt = new Set(b.fehlt || []), max = Math.max(1, ...z.map(x => x[1] | 0));
+    const W = 260, H = 170, n = z.length, f = v => v.toFixed(1);
+    const pos = i => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [W / 2 + 104 * Math.cos(a), H / 2 + 62 * Math.sin(a)]; };
+    const pc = (x, y) => `left:${(x / W * 100).toFixed(2)}%;top:${(y / H * 100).toFixed(2)}%`;
+    const linien = z.map((x, i) => { if(!x[1]) return ''; const [px, py] = pos(i);
+      return `<path class="ff-pn-l${x[0] === b.neu ? ' neu' : ''}" d="M${W / 2} ${H / 2}L${f(px)} ${f(py)}" style="stroke-width:${(.8 + (x[1] | 0) / max * 3.4).toFixed(2)}"/>`; }).join('');
+    return `<div class="ff-pn"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${linien}</svg>`
+      + z.map((x, i) => { const [px, py] = pos(i);
+        return `<span class="ff-pn-p${fehlt.has(x[0]) ? ' fehlt' : ''}${x[0] === b.neu ? ' neu' : ''}" data-pid="${esc(x[0])}" style="${pc(px, py)}">${_ffChip(x[0])}<b>${esc(_spName(x[0]))}</b></span>`; }).join('')
+      + `<span class="ff-pn-m" data-pid="${esc(b.p)}" style="${pc(W / 2, H / 2)}">${rcpAvHtml(b.p, 34, {})}${_ffNm(b.p)}</span></div>`;
+  },
+
+  // ── Ein Duo in Serie: die Kette zwischen zwei Gesichtern ───────────
+  // Jeder gemeinsame Sieg ein Glied; gestrichelt bis zur besten Serie der
+  // beiden, der Strich die längste eines anderen Duos — wie die Serie eines
+  // Spielers, aber als Kette, die die beiden verbindet.
+  kette(b){
+    const pm = pmap();
+    if(!pm[b.a] || !pm[b.b]) return '';
+    const n = b.n | 0, best = b.best | 0, liga = b.liga | 0, len = Math.min(24, Math.max(n, best, liga, 2));
+    const glieder = Array.from({length:len}, (_, i) => { const k = i < n ? 'w' : i < best ? 'ziel' : 'leer', x = 6 + i * 9;
+      return i % 2 ? `<rect class="ff-kt-g ${k}" x="${x - 4.5}" y="5.5" width="9" height="5" rx="2.5"/>`
+        : `<rect class="ff-kt-g ${k}" x="${x - 6}" y="3" width="12" height="10" rx="5"/>`; }).join('')
+      + (liga > n && liga <= len ? `<path class="ff-kt-l" d="M${6 + (liga - 1) * 9 + 6} 0V16"/>` : '');
+    const rechts = [best > n ? `beste der beiden ${best}` : '', liga > n ? `längste eines Duos ${liga}` : ''].filter(Boolean).join(' · ');
+    return `<div class="ff-kt"><span class="ff-kt-p" data-pid="${esc(b.a)}">${rcpAvHtml(b.a, 28, {})}${_ffNm(b.a)}</span>`
+      + `<svg viewBox="0 0 ${len * 9 + 3} 16" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${glieder}</svg>`
+      + `<span class="ff-kt-p" data-pid="${esc(b.b)}">${rcpAvHtml(b.b, 28, {})}${_ffNm(b.b)}</span></div>`
+      + `<div class="ff-se-l num"><span>seit ${esc(datumFmt(b.seit, 'tm'))}</span>${rechts ? `<span>${esc(rechts)}</span>` : ''}</div>`;
+  },
+
+  // ── Das Rennen um das Team der Saison: der Verlauf des Monats ──────
+  // Je Duo seine Elo zusammen nach jedem Spieltag, an dem es spielte, als
+  // Treppe über die Tage des Monats; das gemeinte in der Farbe der Karte,
+  // die übrigen in Metall, das dritte gestrichelt. Darunter die Duos mit
+  // dem Stand von heute.
+  teamrennen(b){
+    const pm = pmap(), z = (b.z || []).filter(x => pm[x[0]] && pm[x[1]]);
+    if(!z.length) return '';
+    const W = 260, H = 78, tage = Math.max(2, b.tag | 0), f = v => v.toFixed(1);
+    const alle = z.flatMap(x => (x[4] || []).map(e => e[1])).concat([0]);
+    const lo = Math.min(...alle), hi = Math.max(1, ...alle);
+    const X = d => 4 + (d - 1) / (tage - 1) * (W - 8), Y = e => H - 6 - (e - lo) / Math.max(1, hi - lo) * (H - 14);
+    const andere = z.filter(x => paarKey(x[0], x[1]) !== b.hl);
+    const art = x => paarKey(x[0], x[1]) === b.hl ? 'hl' : andere.indexOf(x) ? 'm2' : 'm1';
+    const linie = x => { let d = `M${f(X(1))} ${f(Y(0))}`, y0 = Y(0);
+      (x[4] || []).forEach(e => { const xx = f(X(e[0])); d += `L${xx} ${f(y0)}L${xx} ${f(Y(e[1]))}`; y0 = Y(e[1]); });
+      return `<path class="ff-trn-l ${art(x)}" d="${d}L${f(X(tage))} ${f(y0)}"/>`; };
+    return `<div class="ff-trn"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="ff-trn-0" d="M0 ${f(Y(0))}H${W}"/>`
+      + andere.concat(z.filter(x => andere.indexOf(x) < 0)).map(linie).join('') + `</svg></div>`
+      + z.map((x, i) => `<div class="ff-trn-z ${art(x)}" style="--k:${i}"><i></i><span class="sp-chips">${_ffChip(x[0])}${_ffChip(x[1])}</span>`
+        + `<span class="ff-trn-n">${_ffNm(x[0])}<em>und</em>${_ffNm(x[1])}</span><b class="num">${x[2] > 0 ? '+' : ''}${mitMinus(x[2])}</b></div>`).join('')
+      + `<div class="ff-se-l num"><span>Elo zusammen im Monat</span></div>`;
+  },
+
   // ── 1. Aufwind: die Elo der Sätze als Linie, die vierzehn Tage hell ──
   // Die Summe Satz für Satz, nicht der Stand der Elo: die beginnt jeden
   // Monat neu. Links die Wochen davor in Metall, rechts das Fenster in der
@@ -1044,5 +1143,6 @@ const FF_FAMILIE = {
   monat:'tabelle', halbzeit:'seiten', vormonat:'plaetze', platz:'plaetze',
   wende:'saetze', tau:'tau', duell:'tau', perlen:'perlen', treppe:'treppe', tacho:'tacho', anzeige:'anzeige',
   bogen:'bogen', duonetz:'netz', landkarte:'landkarte', haelfte:'haelfte', court:'court', insleiter:'leiter',
-  zaehler:'zahl', zahl:'zahl', sterne:'zeichen', medaille:'zeichen'
+  zaehler:'zahl', zahl:'zahl', sterne:'zeichen', medaille:'zeichen',
+  meister:'meister', berge:'berge', partnernetz:'netz', kette:'kette', teamrennen:'kurve'
 };

@@ -2222,6 +2222,72 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff-tr-p .rcp-av{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px rgb(var(--story-rgb));border-radius:50%}
   .ff-tr+.ff-se-l .ff-nm{font-size:10px;color:var(--ink2);font-weight:500}
   .ff.gross .ff-tr{height:92px}
+  /* Die Meister: je Monat eine Spalte mit Stern, Gesicht und Elo. */
+  .ff-ms{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px}
+  .ff-ms-c{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;text-align:center;padding:6px 2px;border-radius:9px;opacity:.6}
+  .ff-ms-c.hl{opacity:1;background:linear-gradient(180deg,rgba(247,207,74,.16),rgba(247,207,74,.03));box-shadow:inset 0 0 0 1px rgba(247,207,74,.3)}
+  .ff-ms-c>small{font-size:9px;letter-spacing:.08em;text-transform:uppercase}
+  .ff-ms-c>svg{width:14px;height:14px;fill:var(--gold);stroke:none}
+  .ff-ms-c .ff-nm{font-size:10.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;overflow-wrap:normal}
+  .ff-ms-c>b{font-family:'Sometype Mono',monospace;font-size:11px;color:var(--ink)}
+  .ff-ms-c>i{font-style:normal;font-family:'Sometype Mono',monospace;font-size:9px;color:var(--muted)}
+  /* So hoch wie nie: je Monat ein Berg, der laufende in der Farbe der Karte. */
+  .ff-gp{position:relative;height:80px;margin-top:20px}
+  .ff-gp svg{position:absolute;inset:0;width:100%;height:100%}
+  .ff-gp-m{fill:var(--surface3);stroke:var(--line2);stroke-width:1;vector-effect:non-scaling-stroke;opacity:.9}
+  .ff-gp-m.jetzt{fill:rgba(var(--story-rgb),.42);stroke:rgb(var(--story-rgb))}
+  .ff-gp-r{stroke:var(--ink2);stroke-width:1.5;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+  .ff-gp-p{position:absolute;transform:translate(-50%,calc(-100% - 2px));display:flex}
+  .ff-gp-p .rcp-av{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px rgb(var(--story-rgb));border-radius:50%}
+  .ff-gp-x{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));margin-top:4px;text-align:center}
+  .ff-gp-x small{font-size:9px;letter-spacing:.06em;text-transform:uppercase}
+  .ff-gp-x small.jetzt{color:var(--ink)}
+  .ff-gp-leg{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+  .ff-gp-leg::before{content:'';width:14px;border-top:1.5px dashed var(--ink2)}
+  .ff.gross .ff-gp{height:100px}
+  /* Das Netz eines Spielers: jeder Partner auf einem Kreis. */
+  .ff-pn{position:relative;margin:4px 0 6px}
+  .ff-pn svg{display:block;width:100%;height:auto}
+  .ff-pn-l{stroke:var(--muted);stroke-opacity:.5;stroke-linecap:round}
+  .ff-pn-l.neu{stroke:rgb(var(--story-rgb));stroke-opacity:1}
+  .ff-pn-p{position:absolute;transform:translate(-50%,-11px);display:flex;flex-direction:column;align-items:center;gap:1px}
+  .ff-pn-p .av{--av:20px;box-shadow:0 0 0 2px var(--surface)}
+  .ff-pn-p>b{font-size:9px;font-weight:500;color:var(--muted);white-space:nowrap}
+  .ff-pn-p.fehlt .av{opacity:.55;box-shadow:0 0 0 2px var(--surface),0 0 0 3px var(--muted)}
+  .ff-pn-p.fehlt>b,.ff-pn-p.neu>b{color:var(--ink);font-weight:700}
+  .ff-pn-p.neu .av{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px rgb(var(--story-rgb))}
+  .ff-pn-m{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px}
+  .ff-pn-m .rcp-av{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px rgb(var(--story-rgb));border-radius:50%}
+  .ff-pn-m .ff-nm{font-size:11px;padding:0 4px;border-radius:4px;background:var(--surface);white-space:nowrap}
+  /* Ein Duo in Serie: die Kette zwischen zwei Gesichtern. */
+  .ff-kt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:start}
+  .ff-kt svg{display:block;width:100%;height:20px;margin-top:5px;overflow:visible}
+  .ff-kt-p{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+  .ff-kt-p .ff-nm{font-size:11px;white-space:nowrap}
+  .ff-kt-g{fill:none;stroke-width:2.2}
+  .ff-kt-g.w{stroke:rgb(var(--story-rgb))}
+  .ff-kt-g.ziel{stroke:rgba(var(--story-rgb),.55);stroke-dasharray:2 2}
+  .ff-kt-g.leer{stroke:var(--line2)}
+  .ff-kt-l{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+  /* Das Rennen um das Team der Saison: der Verlauf des Monats. */
+  .ff-trn{position:relative;height:78px;margin:2px 0 6px}
+  .ff-trn svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .ff-trn svg *{vector-effect:non-scaling-stroke}
+  .ff-trn-0{stroke:var(--line);stroke-width:1;stroke-dasharray:2 3}
+  .ff-trn-l{fill:none;stroke-width:1.6;stroke-linejoin:round}
+  .ff-trn-l.m1{stroke:var(--muted)}
+  .ff-trn-l.m2{stroke:var(--muted);stroke-dasharray:4 3;opacity:.75}
+  .ff-trn-l.hl{stroke:rgb(var(--story-rgb));stroke-width:2.6}
+  .ff-trn-z{display:grid;grid-template-columns:14px auto minmax(0,1fr) auto;gap:7px;align-items:center;padding:2px 0}
+  .ff-trn-z>i{display:block;height:0;border-top:2px solid var(--muted)}
+  .ff-trn-z.m2>i{border-top-style:dashed}
+  .ff-trn-z.hl>i{border-top-color:rgb(var(--story-rgb))}
+  .ff-trn-n{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 4px;min-width:0}
+  .ff-trn-n em{font-style:normal;font-size:11px;color:var(--muted)}
+  .ff-trn-z:not(.hl) .ff-nm{color:var(--muted);font-weight:500}
+  .ff-trn-z>b{font-family:'Sometype Mono',monospace;font-size:12px;color:var(--ink2)}
+  .ff-trn-z.hl>b{color:var(--ink);font-weight:700}
+  .ff.gross .ff-trn{height:100px}
   /* Der Tacho des Tempos. */
   .ff-tc{position:relative;max-width:260px;margin:0 auto}
   .ff-tc svg{display:block;width:100%;height:auto;overflow:visible}

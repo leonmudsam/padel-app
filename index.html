@@ -6776,6 +6776,67 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff-tr-p .rcp-av{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px rgb(var(--story-rgb));border-radius:50%}
   .ff-tr+.ff-se-l .ff-nm{font-size:10px;color:var(--ink2);font-weight:500}
   .ff.gross .ff-tr{height:92px}
+  .ff-ms{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px}
+  .ff-ms-c{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;text-align:center;padding:6px 2px;border-radius:9px;opacity:.6}
+  .ff-ms-c.hl{opacity:1;background:linear-gradient(180deg,rgba(247,207,74,.16),rgba(247,207,74,.03));box-shadow:inset 0 0 0 1px rgba(247,207,74,.3)}
+  .ff-ms-c>small{font-size:9px;letter-spacing:.08em;text-transform:uppercase}
+  .ff-ms-c>svg{width:14px;height:14px;fill:var(--gold);stroke:none}
+  .ff-ms-c .ff-nm{font-size:10.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;overflow-wrap:normal}
+  .ff-ms-c>b{font-family:'Sometype Mono',monospace;font-size:11px;color:var(--ink)}
+  .ff-ms-c>i{font-style:normal;font-family:'Sometype Mono',monospace;font-size:9px;color:var(--muted)}
+  .ff-gp{position:relative;height:80px;margin-top:20px}
+  .ff-gp svg{position:absolute;inset:0;width:100%;height:100%}
+  .ff-gp-m{fill:var(--surface3);stroke:var(--line2);stroke-width:1;vector-effect:non-scaling-stroke;opacity:.9}
+  .ff-gp-m.jetzt{fill:rgba(var(--story-rgb),.42);stroke:rgb(var(--story-rgb))}
+  .ff-gp-r{stroke:var(--ink2);stroke-width:1.5;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+  .ff-gp-p{position:absolute;transform:translate(-50%,calc(-100% - 2px));display:flex}
+  .ff-gp-p .rcp-av{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px rgb(var(--story-rgb));border-radius:50%}
+  .ff-gp-x{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));margin-top:4px;text-align:center}
+  .ff-gp-x small{font-size:9px;letter-spacing:.06em;text-transform:uppercase}
+  .ff-gp-x small.jetzt{color:var(--ink)}
+  .ff-gp-leg{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+  .ff-gp-leg::before{content:'';width:14px;border-top:1.5px dashed var(--ink2)}
+  .ff.gross .ff-gp{height:100px}
+  .ff-pn{position:relative;margin:4px 0 6px}
+  .ff-pn svg{display:block;width:100%;height:auto}
+  .ff-pn-l{stroke:var(--muted);stroke-opacity:.5;stroke-linecap:round}
+  .ff-pn-l.neu{stroke:rgb(var(--story-rgb));stroke-opacity:1}
+  .ff-pn-p{position:absolute;transform:translate(-50%,-11px);display:flex;flex-direction:column;align-items:center;gap:1px}
+  .ff-pn-p .av{--av:20px;box-shadow:0 0 0 2px var(--surface)}
+  .ff-pn-p>b{font-size:9px;font-weight:500;color:var(--muted);white-space:nowrap}
+  .ff-pn-p.fehlt .av{opacity:.55;box-shadow:0 0 0 2px var(--surface),0 0 0 3px var(--muted)}
+  .ff-pn-p.fehlt>b,.ff-pn-p.neu>b{color:var(--ink);font-weight:700}
+  .ff-pn-p.neu .av{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px rgb(var(--story-rgb))}
+  .ff-pn-m{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px}
+  .ff-pn-m .rcp-av{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px rgb(var(--story-rgb));border-radius:50%}
+  .ff-pn-m .ff-nm{font-size:11px;padding:0 4px;border-radius:4px;background:var(--surface);white-space:nowrap}
+  .ff-kt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:start}
+  .ff-kt svg{display:block;width:100%;height:20px;margin-top:5px;overflow:visible}
+  .ff-kt-p{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+  .ff-kt-p .ff-nm{font-size:11px;white-space:nowrap}
+  .ff-kt-g{fill:none;stroke-width:2.2}
+  .ff-kt-g.w{stroke:rgb(var(--story-rgb))}
+  .ff-kt-g.ziel{stroke:rgba(var(--story-rgb),.55);stroke-dasharray:2 2}
+  .ff-kt-g.leer{stroke:var(--line2)}
+  .ff-kt-l{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+  .ff-trn{position:relative;height:78px;margin:2px 0 6px}
+  .ff-trn svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .ff-trn svg *{vector-effect:non-scaling-stroke}
+  .ff-trn-0{stroke:var(--line);stroke-width:1;stroke-dasharray:2 3}
+  .ff-trn-l{fill:none;stroke-width:1.6;stroke-linejoin:round}
+  .ff-trn-l.m1{stroke:var(--muted)}
+  .ff-trn-l.m2{stroke:var(--muted);stroke-dasharray:4 3;opacity:.75}
+  .ff-trn-l.hl{stroke:rgb(var(--story-rgb));stroke-width:2.6}
+  .ff-trn-z{display:grid;grid-template-columns:14px auto minmax(0,1fr) auto;gap:7px;align-items:center;padding:2px 0}
+  .ff-trn-z>i{display:block;height:0;border-top:2px solid var(--muted)}
+  .ff-trn-z.m2>i{border-top-style:dashed}
+  .ff-trn-z.hl>i{border-top-color:rgb(var(--story-rgb))}
+  .ff-trn-n{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 4px;min-width:0}
+  .ff-trn-n em{font-style:normal;font-size:11px;color:var(--muted)}
+  .ff-trn-z:not(.hl) .ff-nm{color:var(--muted);font-weight:500}
+  .ff-trn-z>b{font-family:'Sometype Mono',monospace;font-size:12px;color:var(--ink2)}
+  .ff-trn-z.hl>b{color:var(--ink);font-weight:700}
+  .ff.gross .ff-trn{height:100px}
   .ff-tc{position:relative;max-width:260px;margin:0 auto}
   .ff-tc svg{display:block;width:100%;height:auto;overflow:visible}
   .ff-tc-h{fill:none;stroke:var(--surface3);stroke-width:9;stroke-linecap:round}
@@ -7238,7 +7299,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.08.1773d5e8';
+const BUILD_VERSION='2026.12.08.00708add';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -11259,19 +11320,22 @@ function allPlayerStats(){
   return stats;
 }
 
+function _bezPaar(liste, wer){
+  let hoch=null,tief=null,n=0;
+  Object.entries(liste).forEach(([pid,v])=>{ if(v.g<DUO_MIN)return; if(wer&&!wer(pid))return; const wr=v.w/v.g; n++;
+    if(!hoch||wr>hoch.wr||(wr===hoch.wr&&v.g>hoch.g))hoch={pid,wr,g:v.g};
+    if(!tief||wr<tief.wr||(wr===tief.wr&&v.g>tief.g))tief={pid,wr,g:v.g}; });
+  return n<2 || hoch.wr===tief.wr ? {hoch:null,tief:null,n} : {hoch,tief,n};
+}
 function bestWorstMate(id, s_param, wer){
   const s= s_param || playerStats(id);
-  let best=null,worst=null;
-  Object.entries(s.mates).forEach(([mid,v])=>{ if(v.g<2)return; if(wer&&!wer(mid))return; const wr=v.w/v.g;
-    if(!best||wr>best.wr)best={mid,wr,g:v.g}; if(!worst||wr<worst.wr)worst={mid,wr,g:v.g}; });
-  return {best,worst};
+  const {hoch,tief,n}=_bezPaar(s.mates, wer), m=x=>x&&{mid:x.pid,wr:x.wr,g:x.g};
+  return {best:m(hoch),worst:m(tief),n};
 }
 function nemesis(id, s_param, wer){
   const s= s_param || playerStats(id);
-  let n=null,f=null;
-  Object.entries(s.opps).forEach(([oid,v])=>{ if(v.g<2)return; if(wer&&!wer(oid))return; const wr=v.w/v.g;
-    if(!n||wr<n.wr)n={oid,wr,g:v.g}; if(!f||wr>f.wr)f={oid,wr,g:v.g}; });
-  return {nemesis:n,favorite:f};
+  const {hoch,tief,n}=_bezPaar(s.opps, wer), o=x=>x&&{oid:x.pid,wr:x.wr,g:x.g};
+  return {nemesis:o(tief),favorite:o(hoch),n};
 }
 
 
@@ -13131,7 +13195,7 @@ function ruhestandTafelHtml(){
         <div class="rmeta"><span>Karriereende ${esc(datumFmt(ruhestandMs(p), 'tmj'))}</span></div>
         <div class="rmeta rmeta-tore">${esc(zweite)}</div>
       </div>
-      <div class="rval"><div class="big num">${elo(p.id)}</div><div class="small">${r ? `<span class="ic svg-ic" style="font-size:11px;color:${r.color};margin-right:3px;vertical-align:-1px">${svgI(r.icon)}</span>${esc(r.label)}` : 'Elo'}</div></div>
+      <div class="rval"><div class="big num">${mitMinus(elo(p.id))}</div><div class="small">${r ? `<span class="ic svg-ic" style="font-size:11px;color:${r.color};margin-right:3px;vertical-align:-1px">${svgI(r.icon)}</span>${esc(r.label)}` : 'Elo'}</div></div>
     </div>`;
   });
   return zeilen.length ? `<div class="rlist ruhe-liste">${zeilen.join('')}</div>` : '';
@@ -13211,7 +13275,7 @@ function _vRankingCore(){
                                       small:x.curStreak>0?'Siege':x.curStreak<0?'Niederlagen':'neutral'};
       if(metrik==='games')    return {big:x.games, small:'Sätze'};
       return period==='season'
-        ? {big:x.elo, small:'Elo'}
+        ? {big:mitMinus(x.elo), small:'Elo'}
         : {big:(x.eloNet>=0?'+':'−')+Math.abs(x.eloNet), small:'Elo'};
     };
     const leitgroesse = (PERIOD_METRICS[period]||PERIOD_METRICS.all)[0];
@@ -13234,7 +13298,7 @@ function _vRankingCore(){
             <span class="wbar"><i style="width:${wr}%"></i></span><span>${wr}\u00A0%</span></div>
           ${dots||x.games?`<div class="rzuletzt">
             ${dots?`<div class="form-dots">${dots}</div>`:''}
-            ${x.games?`<div class="elo-gain-bar"><span class="gain">+${x.eloGain}</span><span class="loss">${x.eloLoss}</span></div>`:''}
+            ${x.games?`<div class="elo-gain-bar"><span class="gain">+${x.eloGain}</span><span class="loss">${mitMinus(x.eloLoss)}</span></div>`:''}
           </div>`:''}
         </div>
         <div class="rval"><div class="big num">${w.big}</div><div class="small">${w.small}</div></div>
@@ -13520,7 +13584,7 @@ function rrow(p, s, i, metric, globalElo, letzte){
   let big, small;
     if(metric==='elo'){
     const r=getPlayerRank(p.id);
-    big=elo;
+    big=mitMinus(elo);
     small=r?`<span class="ic svg-ic" style="font-size:11px;color:${r.color};margin-right:3px;vertical-align:-1px">${svgI(r.icon)}</span>${r.label}`:'–';
   }
 
@@ -13596,7 +13660,7 @@ function positionsBlockHtml(arr, pos, ohneRang){
           <span class="wbar"><i style="width:${Math.round(x.wr*100)}%"></i></span>
           <span>${Math.round(x.wr*100)} %</span>
         </div>
-        <div class="rmeta rmeta-tore">${Math.round(x.anteil*100)} % der Games · ${x.g} ${x.g===1?'Satz':'Sätze'}</div>
+        <div class="rmeta rmeta-tore">${Math.round(x.anteil*100)} % der Games geholt · ${x.g} ${x.g===1?'Satz':'Sätze'}</div>
       </div>
       <div class="rval"><div class="big num">${wert}</div><div class="small">Wert</div></div>
     </div>`;}).join('')}</div>`;
@@ -14533,7 +14597,7 @@ const AW_WERT = {
   worstWr:     {l:R=>R.worstWr, s:x=>-Math.round(x.wr*100), z:x=>_awPz(x.wr), e:()=>'Siegquote', b:x=>x.w+' von '+x.g+' Sätzen gewonnen', f:x=>x.wr},
   coldStreak:  {l:R=>R.coldStreak, s:x=>x.v, z:x=>x.v, e:()=>'Sätze in Folge verloren', b:()=>'läuft noch', lauf:true, gilt:x=>x.v>=2},
   lossStreaks: {l:R=>R.lossStreaks, s:x=>x.v, z:x=>x.v, e:x=>_awN(x.v,'Satz in Folge verloren','Sätze in Folge verloren'), lauf:true},
-  formtief:    {l:R=>R.formtief, s:x=>Math.round(x.drop), z:x=>'−'+Math.round(x.drop), e:()=>'Elo unter dem Hoch', b:x=>'Hoch '+x.peak+', jetzt '+x.cur},
+  formtief:    {l:R=>R.formtief, s:x=>Math.round(x.drop), z:x=>'−'+Math.round(x.drop), e:()=>'Elo unter dem Hoch', b:x=>'Hoch '+mitMinus(x.peak)+', jetzt '+mitMinus(x.cur)},
   worstAtk:    {l:R=>R.worstAtk, s:x=>-Math.round(x.avg*1000), z:x=>_awPz(x.avg), e:()=>'Tiebreaks gewonnen', b:x=>x.v+' von '+x.g+' Tiebreaks', f:x=>x.avg},
   worstDef:    {l:R=>R.worstDef, s:x=>x.v, z:x=>x.v, e:x=>_awN(x.v,'Satz 0:6 verloren','Sätze 0:6 verloren'), b:x=>'in '+x.g+' Sätzen', gilt:x=>x.v>=1},
   zirkus:      {l:R=>R.zirkusList, s:x=>Math.round(x.pct*1000), z:x=>_awPz(x.pct), e:()=>'der verlorenen Sätze deutlich', b:x=>x.v+' von '+x.g+' verlorenen Sätzen', f:x=>x.pct},
@@ -15207,16 +15271,13 @@ function vHistory(){
       +`<span class="mteam-n">${esc(pname(ids[0]))} & ${esc(pname(ids[1]))}</span></div>`;
     const dl=ids=>ids.map(id=>{const d=(m.deltas||{})[id]||0;
       return `<span><b>${esc(pname(id))}</b> <span class="delta-v ${d>=0?'pos':'neg'}">${Math.round(d)>=0?'+':'−'}${Math.abs(Math.round(d))}</span></span>`;}).join('');
-    const earned=badgesEarnedInMatch(m.id).filter(e=>rarityOf(e.badge.id)!=='common');
-    const jeAbz=new Map();
-    earned.forEach(e=>{const k=e.badge.id;if(!jeAbz.has(k))jeAbz.set(k,{badge:e.badge,wer:[]});jeAbz.get(k).wer.push(pname(e.playerId).split(' ')[0]);});
-    const abz=[...jeAbz.values()];
+    const earned=badgesEarnedInMatch(m.id);
     const bg=begegnungAm(m);
     const matchChip=bg.n>1&&bg.winner?`<span class="mrow-match">${svgI(bg.wende?'wende':'padelBall')}Match ${Math.max(bg.setsA,bg.setsB)}:${Math.min(bg.setsA,bg.setsB)}${bg.wende?' · Wende':bg.doppelBagel?' · Doppel-Bagel':''}</span>`
       :bg.n>1&&bg.setsA===bg.setsB&&bg.setsA>0?`<span class="mrow-match">${svgI('padelBall')}Match ${bg.setsA}:${bg.setsB} · unentschieden</span>`:'';
-    const badgeChips=(abz.length||matchChip)?`<div class="mrow-bd">${matchChip}${abz.slice(0,3).map(x=>
-      `<span title="${esc(x.badge.name)}">${badgeIc(x.badge,'12px')}<span>${esc(x.wer.join(', '))}</span></span>`
-    ).join('')}${abz.length>3?`<span>+${abz.length-3}</span>`:''}</div>`:'';
+    const badgeChips=(earned.length||matchChip)?`<div class="mrow-bd">${matchChip}${earned.map(e=>
+      `<span title="${esc(e.badge.name)}">${badgeIc(e.badge,'12px')}<span>${esc(pname(e.playerId).split(' ')[0])}</span></span>`
+    ).join('')}</div>`:'';
     const k=tagKey(mts(m));
     const kopf=k!==tagVorher?`<div class="mtag"><b>${esc(datumFmt(mts(m),'wt'))}</b><span>${esc(datumFmt(mts(m),'tm'))}</span>`
       +`<em class="num">${proTag[k]} ${proTag[k]===1?'Satz':'Sätze'}</em></div>`:'';
@@ -15376,14 +15437,17 @@ function vSettings(){
         Fehlt etwas Neues, hält das Telefon noch den alten Stand. Der Knopf lädt ihn neu; sonst meldet sich ein neuer Stand von selbst.
       </p>
     </div>
-    ${hinweiseWeg().size?`
+    ${
+ ''}
     <div class="card" style="margin-top:14px">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-        <div><div class="mini-label">Hinweise</div>
-          <div style="font-size:12px;color:var(--muted);margin-top:6px">${hinweiseWeg().size} auf diesem Gerät geschlossen</div></div>
-        <button class="btn ghost sm" id="hinweiseZurueckBtn" style="width:auto;padding:7px 12px;font-size:11px;flex-shrink:0">Wieder zeigen</button>
+        <div><div class="mini-label">Erklärkarten</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:6px" id="hinweiseZahl">${hinweiseWeg().size
+            ? (hinweiseWeg().size === 1 ? 'Eine' : hinweiseWeg().size) + ' auf diesem Gerät geschlossen'
+            : 'Alle werden gezeigt'}</div></div>
+        <button class="btn ghost sm" id="hinweiseZurueckBtn" style="width:auto;padding:7px 12px;font-size:11px;flex-shrink:0" ${hinweiseWeg().size?'':'disabled'}>Alle wieder zeigen</button>
       </div>
-    </div>`:''}
+    </div>
     ${players.filter(p=>p.hidden).length?`
     <div class="card" style="margin-top:14px">
       <div class="mini-label">Ausgeblendete Spieler</div>
@@ -17661,8 +17725,8 @@ function showPlayer(id){
   const allStats = allPlayerStats();
   const s = allStats[id] || playerStats(id);
   const _bezWer = imRuhestand(id) ? sichtbar : ligaAktiv;
-  const {best,worst}=bestWorstMate(id, s, _bezWer);
-  const {nemesis:nem,favorite:fav}=nemesis(id, s, _bezWer);
+  const {best,worst,n:nMate}=bestWorstMate(id, s, _bezWer);
+  const {nemesis:nem,favorite:fav,n:nOpp}=nemesis(id, s, _bezWer);
   const wr=Math.round(s.wr*100);
   const kachelZahl = t => `<div class="v" style="--z:${String(t).replace(/&nbsp;/g, ' ').length}">${t}</div>`;
   const drvWr=s.drvWr!==null?Math.round(s.drvWr*100):null;
@@ -18051,8 +18115,8 @@ const rankProgHtml = rInfo ? `
         return `<div class="pp-pos-combined">
           <div class="head"><div class="t">Revés und Drive</div></div>
           <div class="pp-roles-donuts">
-            ${donut('reves',SEITE_LANG.reves,'posReves',revWr,s.revW,s.revG,'der Games',anteil(s.revAnteil),'var(--blue)')}
-            ${donut('drive',SEITE_LANG.drive,'posDrive',drvWr,s.drvW,s.drvG,'der Games',anteil(s.drvAnteil),'var(--orange)')}
+            ${donut('reves',SEITE_LANG.reves,'posReves',revWr,s.revW,s.revG,'der Games geholt',anteil(s.revAnteil),'var(--blue)')}
+            ${donut('drive',SEITE_LANG.drive,'posDrive',drvWr,s.drvW,s.drvG,'der Games geholt',anteil(s.drvAnteil),'var(--orange)')}
           </div>
         </div>`;
       })()}
@@ -18159,34 +18223,36 @@ const rankProgHtml = rInfo ? `
             if(em) return `<div class="av" style="background:var(--surface3);color:inherit">${em}</div>`;
             return `<div class="av" style="background:${avColor(pid)}">${esc(initials(pp.name))}</div>`;
           };
-          const card=(cls, attr, icKey, label, name, wr, w, g)=>{
+          const card=(cls, attr, icKey, label, name, wr, w, g, leer)=>{
             const empty = !name;
             return `<div class="pp-r-rich ${cls}"${attr}${empty ? '' : ` style="--q:${(+wr).toFixed(2)}"`}>
               ${empty?`<div class="av empty">–</div>`:relAv(name.id)}
               <div class="info">
                 <div class="l">${svgI(icKey)}${
                   label.replace('gegner', '\u00adgegner').replace('Schwächster', 'Schwächs\u00adter')}</div>
-                <div class="name">${empty?'–':esc(name.label)}</div>
-                <div class="stat">${empty?'':`<span class="v">${Math.round(wr*100)}\u00A0%</span> <span class="g">(${Math.round(wr*g)}/${g})</span>`}</div>
+                <div class="name">${empty?esc(leer.wer):esc(name.label)}</div>
+                <div class="stat">${empty?esc(leer.ab):`<span class="v">${Math.round(wr*100)}\u00A0%</span> <span class="g">(${Math.round(wr*g)}/${g})</span>`}</div>
               </div>
             </div>`;
           };
+          const leerBez = n => ({wer: n === 0 ? 'noch keiner' : n === 1 ? 'nur einer' : 'alle gleich',
+                                 ab: `ab ${DUO_MIN} Sätzen`});
           const bestAttr  = best?` data-team="${esc(paarKey(id, best.mid))}"`:'';
           const bestCard  = best
             ? card('good', bestAttr, 'handshake', 'Bester Partner', {id:best.mid,label:pname(best.mid)}, best.wr, Math.round(best.wr*best.g), best.g)
-            : card('good', '', 'handshake', 'Bester Partner', null);
+            : card('good', '', 'handshake', 'Bester Partner', null, 0, 0, 0, leerBez(nMate));
           const worstAttr = worst&&best&&worst.mid!==best.mid?` data-team="${esc(paarKey(id, worst.mid))}"`:'';
           const worstCard = worst&&best&&worst.mid!==best.mid
             ? card('bad', worstAttr, 'trendDown', 'Schwächster Partner', {id:worst.mid,label:pname(worst.mid)}, worst.wr, Math.round(worst.wr*worst.g), worst.g)
-            : card('bad', '', 'trendDown', 'Schwächster Partner', null);
+            : card('bad', '', 'trendDown', 'Schwächster Partner', null, 0, 0, 0, leerBez(nMate));
           const favAttr  = fav?` data-detail="${esc(fav.oid)}"`:'';
           const favCard  = fav
             ? card('fav', favAttr, 'target', 'Lieblingsgegner', {id:fav.oid,label:pname(fav.oid)}, fav.wr, Math.round(fav.wr*fav.g), fav.g)
-            : card('fav', '', 'target', 'Lieblingsgegner', null);
+            : card('fav', '', 'target', 'Lieblingsgegner', null, 0, 0, 0, leerBez(nOpp));
           const nemAttr  = nem&&fav&&nem.oid!==fav.oid?` data-detail="${esc(nem.oid)}"`:'';
           const nemCard  = nem&&fav&&nem.oid!==fav.oid
             ? card('nem', nemAttr, 'crown', 'Angstgegner', {id:nem.oid,label:pname(nem.oid)}, nem.wr, Math.round(nem.wr*nem.g), nem.g)
-            : card('nem', '', 'crown', 'Angstgegner', null);
+            : card('nem', '', 'crown', 'Angstgegner', null, 0, 0, 0, leerBez(nOpp));
           return bestCard + worstCard + favCard + nemCard;
         })()}
       </div>
@@ -19328,7 +19394,7 @@ function showAddPlayer(){
 function bind(){
   const main=document.getElementById('main');if(!main) return;
   const hz=main.querySelector('#hinweiseZurueckBtn');
-  if(hz) hz.onclick=()=>{ hinweiseWeg().clear(); _hinweiseSpeichern(); toast('Hinweise werden wieder gezeigt','ok'); render(); };
+  if(hz) hz.onclick=()=>{ hinweiseWeg().clear(); _hinweiseSpeichern(); toast('Die Erklärkarten werden wieder gezeigt','ok'); render(); };
   main.querySelectorAll('[data-hilfe]').forEach(b => b.onclick = () => zeigeHilfe(b.dataset.hilfe));
   einblickBinden(document.getElementById('main'));
   main.querySelectorAll('.einblick.auf .einblick-i').forEach(bindDetailLinks);
@@ -19754,7 +19820,7 @@ function showH2H(idA, idB){
         <div data-detail="${esc(pB.id)}" style="cursor:pointer">${avBig(pB)}</div>
       </div>
       <div style="font-family:'Archivo Black',sans-serif;font-size:18px;letter-spacing:-.02em;line-height:1.1;margin-top:12px">${esc(pA.name)} <span style="color:var(--muted);font-size:14px">vs</span> ${esc(pB.name)}</div>
-      <div style="font-size:11px;color:var(--muted);margin-top:5px;font-family:'Sometype Mono',monospace">${d.total} ${d.total===1?'gemeinsamer Satz':'gemeinsame Sätze'}</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:5px;font-family:'Sometype Mono',monospace">${d.total} ${d.total===1?'Satz':'Sätze'} miteinander und gegeneinander</div>
     </div>
 
     ${teamBlock}
@@ -19910,7 +19976,7 @@ function showTeam(p1Id,p2Id){
         <div class="duo-kz-s num">Ø ${jePartie>=0?'+':'−'}${komma(Math.abs(jePartie), 1)} je Satz</div></div>
       <div class="duo-kz-k"><div class="duo-kz-w"><b class="${d.eloDelta >= 0 ? 'auf' : 'ab'}">${eloStr}</b><span>Elo zusammen</span></div>
         <svg class="duo-kz-linie ${d.eloDelta >= 0 ? 'auf' : 'ab'}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pfad}"/></svg>
-        <div class="duo-kz-s num">aus ${d.games} ${d.games === 1 ? 'Satz' : 'Sätze'}, alle Saisons</div></div>
+        <div class="duo-kz-s num">aus ${d.games} ${d.games === 1 ? 'Satz' : 'Sätzen'}, alle Saisons</div></div>
       <div class="duo-kz-k"><div class="duo-kz-w"><b class="${cs > 0 ? 'auf' : cs < 0 ? 'ab' : ''}">${serieZ}</b><span>${serieE}</span></div>
         ${lauf ? `<div class="aw-lauf duo-kz-lauf ${cs > 0 ? 'auf' : 'ab'}">${'<i></i>'.repeat(lauf)}</div>` : ''}
         <div class="duo-kz-s num">am längsten ${d.longestWinStreak || 0} ${d.longestWinStreak === 1 ? 'Sieg' : 'Siege'} · ${d.longestLossStreak || 0} ${d.longestLossStreak === 1 ? 'Niederlage' : 'Niederlagen'}</div></div>
@@ -19982,7 +20048,7 @@ function showTeam(p1Id,p2Id){
     };
     const lineupFooter = d.games >= 2 ? `
       <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-family:'Sometype Mono',monospace;font-size:10.5px">
-        <span style="color:var(--ink2)">In <span style="color:var(--ink);font-weight:700">${d.dominantCount} / ${d.games}</span> Sätze</span>
+        <span style="color:var(--ink2)">In <span style="color:var(--ink);font-weight:700">${d.dominantCount} / ${d.games}</span> ${d.games === 1 ? 'Satz' : 'Sätzen'}</span>
         <span style="color:var(--ink2)"><span style="color:var(--muted)">⇄</span> ${d.swapped}× getauscht</span>
       </div>` : '';
     lineupHtml = `
@@ -20503,6 +20569,9 @@ function datumFmt(when, art){
 function tagImSatz(when){
   const t = datumFmt(when, 'tmx');
   return t.endsWith('.') ? t : t + '.';
+}
+function mitMinus(n){
+  return n < 0 ? '\u2212' + Math.abs(n) : String(n);
 }
 function wannImSatz(when, bezug){
   if(bezug != null && tagKey(when) === tagKey(bezug)) return `am selben Tag um ${datumFmt(when, 'uhr')} Uhr.`;
@@ -23504,11 +23573,11 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
 
   const pidsOf = dr => !dr ? [] : (Array.isArray(dr.ambientPids) ? dr.ambientPids : (dr.ambientPid ? [dr.ambientPid] : []));
   const RUBRIK = {form_aufwind:'form', form_erwartung:'form', form_laufbahn:'form',
-    form_serie:'form', form_wende:'form',
-    laufbahn_marke:'laufbahn', gesamt_tafel:'laufbahn', gesamt_wettlauf:'laufbahn',
+    form_serie:'form', form_wende:'form', form_gipfel:'form',
+    laufbahn_marke:'laufbahn', gesamt_tafel:'laufbahn', gesamt_wettlauf:'laufbahn', titel_meister:'laufbahn',
     chronik_reihe:'chronik', rekord_reichweite:'chronik',
-    duo_chemie:'duo', duo_spitze:'duo', duo_neu:'duo',
-    rolle_seite:'persoenlich', spieler_knapp:'persoenlich', seite_spitze:'persoenlich',
+    duo_chemie:'duo', duo_spitze:'duo', duo_neu:'duo', duo_lauf:'duo', duo_saison:'duo',
+    rolle_seite:'persoenlich', partner_netz:'persoenlich', spieler_knapp:'persoenlich', seite_spitze:'persoenlich',
     duell_gleichauf:'duell', duell_wende:'duell',
     gesamt_prestige:'auszeichnung', auszeichnung_monat:'auszeichnung',
     saison_stand:'saison', saison_vormonat:'saison',
@@ -23750,6 +23819,16 @@ const FF_MIN = {
   tempoMonate:3,
   awMonat:5,
   rekordNah:.15,
+  titelMonate:3,
+  gipfelSaetze:8,
+  gipfelElo:100,
+  gipfelNah:25,
+  netzSaetze:40,
+  netzPartner:20,
+  netzFehlt:3,
+  duoLauf:5,
+  duoSaison:5,
+  duoSaisonEng:20,
   vorlageTage:30,
   knappSpitze:.05,
   knappElo:10,
@@ -23812,6 +23891,7 @@ function _ambientTemplatePool(now, pm, nameOf){
         x.verlauf.push({t, d:delta});
         const sz = x.sz[sid] || (x.sz[sid] = {n:0, w:0, d:0, nAb:0, dAb:0, nW:0, dW:0});
         sz.n++; if(won) sz.w++; sz.d += delta;
+        if(sz.hoch == null || sz.d > sz.hoch){ sz.hoch = sz.d; sz.hochT = t; }
         if(t <= ab){ sz.nAb++; sz.dAb += delta; }
         if(t <= woche){ sz.nW++; sz.dW += delta; }
         if(won){ if(!x.lauf) x.laufAb = t; x.lauf++; }
@@ -23836,8 +23916,11 @@ function _ambientTemplatePool(now, pm, nameOf){
       [[m.a1, m.a2, p.winner === 'A', e, p.gamesA, p.gamesB], [m.b1, m.b2, p.winner === 'B', 1 - e, p.gamesB, p.gamesA]]
         .forEach(([x, y, w, exp, gf, ga]) => {
           if(!x || !y) return;
-          const k = paarKey(x, y), z = duo[k] || (duo[k] = {g:0, w:0, e:0, s:0, n14:0, w14:0, nVor:0, t:[]});
+          const k = paarKey(x, y), z = duo[k] || (duo[k] = {g:0, w:0, e:0, s:0, n14:0, w14:0, nVor:0, t:[], lauf:0, best:0, laufAb:null, se:{}, sg:{}, l:[]});
           z.g++; if(w) z.w++; z.e += exp;
+          if(w){ if(!z.lauf) z.laufAb = t; z.lauf++; if(z.lauf > z.best) z.best = z.lauf; } else z.lauf = 0;
+          const dd = (Number(d[x]) || 0) + (Number(d[y]) || 0);
+          z.se[sid] = (z.se[sid] || 0) + dd; z.sg[sid] = (z.sg[sid] || 0) + 1; z.l.push([t, dd, sid]);
           z.s += ((w ? 1 : 0) - exp + posGameLeistung(gf || 0, ga || 0, exp)) / 2;
           z.gf = (z.gf || 0) + (gf || 0); z.ga = (z.ga || 0) + (ga || 0);
           if(t > ab){ z.n14++; if(w) z.w14++; } else z.nVor++;
@@ -24451,6 +24534,139 @@ function _ambientTemplatePool(now, pm, nameOf){
         + (halter.length ? `Kurz vor heißt, der Rest ist höchstens ${pct(FF_MIN.rekordNah)}\u00a0% des Rekords.` : `Der Rekord zählt ab ${r.target}.`),
       dataRef:{ambientPid:c.pid, anlass:(basis().je[c.pid] || {}).letzt, bild:{f:'rekordziel', p:c.pid, id:r.id, ic:r.ic || 'trophy', name:r.name,
         mein:String(r.have), stand:String(r.target), nah:Math.min(1, r.have / r.target), halter, need:r.need, unit:r.unit}}};
+  }});
+
+  const zahlWort = n => ['null', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf'][n] || String(n);
+  T.push({key:'titel_meister', make: () => {
+    let zu = [];
+    try { zu = (allPastSeasons() || []).filter(sid => seasonEnd(sid).getTime() < jetzt).sort(); } catch(e){ zu = []; }
+    const meister = zu.map(sid => [sid, seasonChampion(sid)]).filter(x => x[1] && pm[x[1]]);
+    if(meister.length < FF_MIN.titelMonate) return null;
+    const schluss = seasonEnd(meister[meister.length - 1][0]).getTime();
+    if(jetzt - schluss > FF_MIN.tage * TAG) return null;
+    const n = {};
+    meister.forEach(([, pid]) => { n[pid] = (n[pid] || 0) + 1; });
+    const r = Object.keys(n).filter(aktiv).sort((a, b) => n[b] - n[a] || nameOf(a).localeCompare(nameOf(b), 'de'));
+    if(!r.length) return null;
+    const N = meister.length, alleVerschieden = Object.keys(n).length === N, eins = r[0], k = n[eins];
+    if(!alleVerschieden && k < 2) return null;
+    const tafel = sid => Object.values(basis().je).filter(x => x.sz[sid])
+      .map(x => ({pid:x.pid, elo:Math.round(startElo + x.sz[sid].d)})).sort((a, b) => b.elo - a.elo || (a.pid < b.pid ? -1 : 1));
+    const monate = meister.slice(-6).map(([sid, pid]) => { const t = tafel(sid), m = t.find(z => z.pid === pid), zw = t.find(z => z.pid !== pid);
+      return [sid, pid, m ? m.elo : null, zw ? zw.pid : null, zw ? zw.elo : null]; });
+    const title = alleVerschieden ? `Jeder der ${zahlWort(N)} Monate hatte einen anderen Meister`
+      : k === N ? `${nameOf(eins)} holte alle ${zahlWort(N)} Meistertitel der Liga`
+      : `${nameOf(eins)} holte ${zahlWort(k)} der ${zahlWort(N)} Meistertitel der Liga`;
+    return {cat:'history', ic:'trophy', prio:4, title,
+      desc:`Meister ist, wer einen abgeschlossenen Monat an der Spitze der Elo beendet. Der Vorsprung ist der Abstand zum Zweiten am letzten Tag des Monats.`,
+      dataRef:{ambientPids:alleVerschieden ? [] : [eins], anlass:schluss, bild:{f:'meister', hl:alleVerschieden ? null : eins, m:monate}}};
+  }});
+
+  T.push({key:'form_gipfel', make: () => {
+    const kand = [];
+    feld().forEach(x => {
+      const z = x.sz[sidJetzt];
+      if(!z || z.n < FF_MIN.gipfelSaetze) return;
+      let peak = null, peakSid = null, peakT = null, vorher = null;
+      Object.keys(x.sz).forEach(sid => { const h = x.sz[sid].hoch;
+        if(h == null) return;
+        if(peak == null || h > peak){ peak = h; peakSid = sid; peakT = x.sz[sid].hochT; }
+        if(sid !== sidJetzt && (vorher == null || h > vorher)) vorher = h; });
+      if(peak == null || startElo + peak < FF_MIN.gipfelElo) return;
+      const elo = Math.round(startElo + z.d), frisch = peakSid === sidJetzt && peakT > ab;
+      if(frisch || startElo + peak - elo <= FF_MIN.gipfelNah)
+        kand.push({x, elo, peak:Math.round(startElo + peak), sid:peakSid, frisch, vorher:vorher == null ? null : Math.round(startElo + vorher)});
+    });
+    kand.sort((a, b) => (b.frisch - a.frisch) || b.peak - a.peak || (a.x.pid < b.x.pid ? -1 : 1));
+    const c = kand[0];
+    if(!c) return null;
+    const N = nameOf(c.x.pid), neu = c.sid === sidJetzt;
+    if(neu && c.vorher == null) return null;
+    const title = neu ? (c.elo >= c.peak ? `${N} steht mit ${c.elo} Elo so hoch wie nie` : `${N} erreichte im ${MON} den eigenen Höchststand`)
+      : `${N} fehlen ${c.peak - c.elo} Elo zum eigenen Höchststand`;
+    const sids = []; { let sid = sidJetzt; for(let i = 0; i < 6; i++){ sids.unshift(sid); const [y, m] = sid.split('-').map(Number);
+      sid = m === 1 ? (y - 1) + '-12' : y + '-' + String(m - 1).padStart(2, '0'); } }
+    const mp = sids.filter(sid => c.x.sz[sid]).map(sid => [monatWort(sid).slice(0, 3), Math.round(startElo + c.x.sz[sid].hoch)]);
+    return {cat:'personal', ic:'peak', prio:5, title,
+      desc:`Die Elo beginnt jeden Monat neu, verglichen wird der Stand im ${MON} mit dem höchsten aus jedem Monat davor. Genannt wird ab ${FF_MIN.gipfelSaetze} Sätzen im Monat und einem Höchststand von ${FF_MIN.gipfelElo} Elo.`,
+      dataRef:{ambientPid:c.x.pid, anlass:c.x.letzt, bild:{f:'berge', p:c.x.pid, mp, peak:neu ? c.vorher : c.peak, neu:neu ? 1 : 0}}};
+  }});
+
+  T.push({key:'partner_netz', make: () => {
+    const B = basis();
+    const stamm = feld().filter(x => x.n >= FF_MIN.netzPartner).map(x => x.pid);
+    if(stamm.length < 6) return null;
+    const mit = pid => { const o = new Map();
+      Object.keys(B.duo).forEach(k => { const [a, b] = k.split('|'); if(a !== pid && b !== pid) return;
+        o.set(a === pid ? b : a, {n:B.duo[k].g, ab:B.duo[k].t[0]}); });
+      return o; };
+    const kand = [];
+    stamm.forEach(pid => {
+      const x = B.je[pid];
+      if(x.n < FF_MIN.netzSaetze) return;
+      const m = mit(pid), andere = stamm.filter(o => o !== pid);
+      const fehlt = andere.filter(o => !m.has(o) && B.je[o].n14 > 0);
+      if(andere.some(o => !m.has(o) && !fehlt.includes(o))) return;
+      if(fehlt.length && fehlt.length <= FF_MIN.netzFehlt) kand.push({pid, fehlt, m, n:andere.length});
+      else if(!fehlt.length && activePids.every(o => o === pid || m.has(o))){
+        const letzter = andere.map(o => [o, m.get(o).ab]).sort((a, b) => b[1] - a[1])[0];
+        if(letzter && letzter[1] > ab) kand.push({pid, fehlt:[], letzter:letzter[0], m, n:andere.length});
+      }
+    });
+    kand.sort((a, b) => a.fehlt.length - b.fehlt.length || (a.pid < b.pid ? -1 : 1));
+    const c = kand[0];
+    if(!c) return null;
+    const N = nameOf(c.pid);
+    const title = c.letzter ? `${N} spielte jetzt mit jedem der Liga im Duo`
+      : `${N} spielte noch nie mit ${_namenListe(c.fehlt.map(nameOf))} im Duo`;
+    const desc = c.letzter
+      ? `Gezählt sind alle Sätze als Duo seit dem ersten Satz der Liga. Zuletzt kam ${nameOf(c.letzter)} dazu.`
+      : `Gezählt sind alle Sätze als Duo, mit jedem, der selbst ${FF_MIN.netzPartner} Sätze gespielt hat. Wer fehlt, spielte in den letzten 14 Tagen selbst, das Duo ist also möglich.`;
+    return {cat:'personal', ic:'users', prio:4, title, desc,
+      dataRef:{ambientPid:c.pid, anlass:c.letzter ? c.m.get(c.letzter).ab : B.je[c.pid].letzt, bild:{f:'partnernetz', p:c.pid, fehlt:c.fehlt, neu:c.letzter || null,
+        z:stamm.filter(o => o !== c.pid).map(o => [o, (c.m.get(o) || {}).n || 0])}}};
+  }});
+
+  T.push({key:'duo_lauf', make: () => {
+    const D = basis().duo;
+    const ks = Object.keys(D).filter(k => D[k].lauf >= FF_MIN.duoLauf && D[k].t[D[k].t.length - 1] > ab && k.split('|').every(aktiv))
+      .sort((a, b) => D[b].lauf - D[a].lauf || D[b].g - D[a].g || (a < b ? -1 : 1));
+    if(!ks.length) return null;
+    const k = ks[0], d = D[k], [a, b] = k.split('|'), nn = `${nameOf(a)} und ${nameOf(b)}`;
+    const liga = Math.max(...Object.keys(D).filter(q => q !== k && q.split('|').every(aktiv)).map(q => D[q].best), 0);
+    const title = d.lauf > liga ? `${nn} halten mit ${d.lauf} Siegen die längste Serie der Duos`
+      : `${nn} gewinnen zusammen ${d.lauf} Sätze in Folge`;
+    return {cat:'team', ic:'duo', prio:5, title,
+      desc:`Gezählt sind die gemeinsamen Siege in Folge, über alle Spieltage hinweg. Verglichen wird mit der besten Serie der beiden und der längsten eines anderen Duos.`,
+      dataRef:{ambientPids:[a, b], pairKind:'team', anlass:d.t[d.t.length - 1], bild:{f:'kette', a, b, n:d.lauf, best:d.best, liga, seit:d.laufAb}}};
+  }});
+
+  T.push({key:'duo_saison', make: () => {
+    if(monatsTag < FF_MIN.standTag) return null;
+    const D = basis().duo, sichtbarId = id => sichtbar(pm[id]);
+    const se = (k, bis) => D[k].l.filter(e => e[2] === sidJetzt && e[0] <= bis).reduce((n, e) => n + e[1], 0);
+    const ks = Object.keys(D).filter(k => (D[k].sg[sidJetzt] || 0) >= FF_MIN.duoSaison && D[k].se[sidJetzt] > 0 && k.split('|').every(sichtbarId))
+      .sort((a, b) => D[b].se[sidJetzt] - D[a].se[sidJetzt] || (a < b ? -1 : 1));
+    if(ks.length < 3) return null;
+    const ab7 = jetzt - 7 * TAG;
+    const vor7 = ks.slice().sort((a, b) => se(b, ab7) - se(a, ab7) || (a < b ? -1 : 1))[0];
+    const E = k => Math.round(D[k].se[sidJetzt]);
+    const q = ks.slice(0, 3).filter((k, i) => k.split('|').every(aktiv)
+      && ((i === 0 && vor7 !== k) || Math.abs(E(k) - E(ks[i === 0 ? 1 : i - 1])) <= FF_MIN.duoSaisonEng));
+    if(!q.length) return null;
+    const k = q[0], i = ks.indexOf(k), [a, b] = k.split('|'), nn = `${nameOf(a)} und ${nameOf(b)}`;
+    const neben = i === 0 ? ks[1] : ks[0], [c1, c2] = neben.split('|');
+    const title = i === 0 ? `${nn} führen im Rennen um das Team der Saison`
+      : E(neben) === E(k) ? `${nn} liegen gleichauf mit ${nameOf(c1)} und ${nameOf(c2)}`
+      : `${nn} liegen ${E(neben) - E(k)} Elo hinter ${nameOf(c1)} und ${nameOf(c2)}`;
+    const verlaufVon = y => { let sum = 0; const o = new Map();
+      D[y].l.filter(e => e[2] === sidJetzt && e[0] <= jetzt).forEach(e => { sum += e[1]; o.set(new Date(e[0]).getDate(), Math.round(sum)); });
+      return [...o.entries()]; };
+    const drei = ks.slice(0, 3).concat(i > 2 ? [k] : []).slice(-3);
+    return {cat:'team', ic:'duo', prio:5, title,
+      desc:`Team der Saison wird das Duo, das im ${MON} zusammen die meisten Elo holt. Im Rennen ist ein Duo ab ${FF_MIN.duoSaison} gemeinsamen Sätzen im Monat.`,
+      dataRef:{ambientPids:[a, b], pairKind:'team', anlass:D[k].t[D[k].t.length - 1], bild:{f:'teamrennen', hl:k, tag:monatsTag,
+        z:drei.map(y => [...y.split('|'), E(y), D[y].sg[sidJetzt], verlaufVon(y)])}}};
   }});
 
   const _tafelTraeger = (aw) => {
@@ -29673,6 +29889,83 @@ const _FF_FORM = {
   stufe:_ffStufe, ziel:_ffZiel, rolle:_ffRolle, verteilung:_ffVerteilung, saeulen:_ffSaeulen,
   platz:_ffPlatz, tafel:_ffTafel, zaehler:_ffZaehler, lauf:_ffLauf, halbzeit:_ffHalbzeit,
 
+  meister(b){
+    const pm = pmap(), m = (b.m || []).filter(x => pm[x[1]]);
+    if(m.length < 2) return '';
+    const stern = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.7l-5.6 3.1 1.3-6.2L3 9.3l6.3-.7z"/></svg>';
+    return `<div class="ff-ms" style="--n:${m.length}">` + m.map((x, i) => `<span class="ff-ms-c${!b.hl || x[1] === b.hl ? ' hl' : ''}" style="--k:${i}">`
+      + `<small>${esc(String(seasonLabel(x[0])).split(' ')[0].slice(0, 3))}</small>${stern}${rcpAvHtml(x[1], 28, {})}${_ffNm(x[1])}`
+      + (x[2] != null ? `<b class="num">${mitMinus(x[2])}</b>` : '')
+      + (x[2] != null && x[4] != null ? `<i class="num">+${x[2] - x[4]}</i>` : '') + `</span>`).join('') + `</div>`
+      + `<div class="ff-se-l num"><span>Elo zum Monatsende und Vorsprung</span></div>`;
+  },
+
+  berge(b){
+    const pm = pmap(), mp = (b.mp || []).map(x => [String(x[0] || ''), Number(x[1]) || 0]);
+    if(!pm[b.p] || mp.length < 2) return '';
+    const W = 260, H = 80, n = mp.length, f = v => v.toFixed(1);
+    const lo = Math.min(0, ...mp.map(x => x[1])), hi = Math.max(...mp.map(x => x[1]), b.peak || 0);
+    const Y = e => H - 2 - (e - lo) / Math.max(1, hi - lo) * (H - 14);
+    const cx = i => (i + .5) / n * W, hw = W / n * .78;
+    const rand = v => f(Math.max(0, Math.min(W, v)));
+    const berge = mp.map((x, i) => `<path class="ff-gp-m${i === n - 1 ? ' jetzt' : ''}" d="M${rand(cx(i) - hw)} ${H}L${f(cx(i))} ${f(Y(x[1]))}L${rand(cx(i) + hw)} ${H}Z"/>`).join('');
+    const vorher = b.peak != null ? Y(b.peak) : null;
+    return `<div class="ff-kopf">${_ffNm(b.p)}${vorher != null ? `<small class="ff-gp-leg">${b.neu ? 'bester Monat davor' : 'eigener Höchststand'}</small>` : ''}</div>`
+      + `<div class="ff-gp"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${berge}`
+      + (vorher != null ? `<path class="ff-gp-r" d="M0 ${f(vorher)}H${W}"/>` : '') + `</svg>`
+      + `<span class="ff-gp-p" data-pid="${esc(b.p)}" style="left:${(cx(n - 1) / W * 100).toFixed(2)}%;top:${(Y(mp[n - 1][1]) / H * 100).toFixed(2)}%">${rcpAvHtml(b.p, 24, {})}</span></div>`
+      + `<div class="ff-gp-x" style="--n:${n}">${mp.map((x, i) => `<small${i === n - 1 ? ' class="jetzt"' : ''}>${esc(x[0])}</small>`).join('')}</div>`;
+  },
+
+  partnernetz(b){
+    const pm = pmap(), z = (b.z || []).filter(x => pm[x[0]]);
+    if(!pm[b.p] || z.length < 4) return '';
+    const fehlt = new Set(b.fehlt || []), max = Math.max(1, ...z.map(x => x[1] | 0));
+    const W = 260, H = 170, n = z.length, f = v => v.toFixed(1);
+    const pos = i => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [W / 2 + 104 * Math.cos(a), H / 2 + 62 * Math.sin(a)]; };
+    const pc = (x, y) => `left:${(x / W * 100).toFixed(2)}%;top:${(y / H * 100).toFixed(2)}%`;
+    const linien = z.map((x, i) => { if(!x[1]) return ''; const [px, py] = pos(i);
+      return `<path class="ff-pn-l${x[0] === b.neu ? ' neu' : ''}" d="M${W / 2} ${H / 2}L${f(px)} ${f(py)}" style="stroke-width:${(.8 + (x[1] | 0) / max * 3.4).toFixed(2)}"/>`; }).join('');
+    return `<div class="ff-pn"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${linien}</svg>`
+      + z.map((x, i) => { const [px, py] = pos(i);
+        return `<span class="ff-pn-p${fehlt.has(x[0]) ? ' fehlt' : ''}${x[0] === b.neu ? ' neu' : ''}" data-pid="${esc(x[0])}" style="${pc(px, py)}">${_ffChip(x[0])}<b>${esc(_spName(x[0]))}</b></span>`; }).join('')
+      + `<span class="ff-pn-m" data-pid="${esc(b.p)}" style="${pc(W / 2, H / 2)}">${rcpAvHtml(b.p, 34, {})}${_ffNm(b.p)}</span></div>`;
+  },
+
+  kette(b){
+    const pm = pmap();
+    if(!pm[b.a] || !pm[b.b]) return '';
+    const n = b.n | 0, best = b.best | 0, liga = b.liga | 0, len = Math.min(24, Math.max(n, best, liga, 2));
+    const glieder = Array.from({length:len}, (_, i) => { const k = i < n ? 'w' : i < best ? 'ziel' : 'leer', x = 6 + i * 9;
+      return i % 2 ? `<rect class="ff-kt-g ${k}" x="${x - 4.5}" y="5.5" width="9" height="5" rx="2.5"/>`
+        : `<rect class="ff-kt-g ${k}" x="${x - 6}" y="3" width="12" height="10" rx="5"/>`; }).join('')
+      + (liga > n && liga <= len ? `<path class="ff-kt-l" d="M${6 + (liga - 1) * 9 + 6} 0V16"/>` : '');
+    const rechts = [best > n ? `beste der beiden ${best}` : '', liga > n ? `längste eines Duos ${liga}` : ''].filter(Boolean).join(' · ');
+    return `<div class="ff-kt"><span class="ff-kt-p" data-pid="${esc(b.a)}">${rcpAvHtml(b.a, 28, {})}${_ffNm(b.a)}</span>`
+      + `<svg viewBox="0 0 ${len * 9 + 3} 16" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${glieder}</svg>`
+      + `<span class="ff-kt-p" data-pid="${esc(b.b)}">${rcpAvHtml(b.b, 28, {})}${_ffNm(b.b)}</span></div>`
+      + `<div class="ff-se-l num"><span>seit ${esc(datumFmt(b.seit, 'tm'))}</span>${rechts ? `<span>${esc(rechts)}</span>` : ''}</div>`;
+  },
+
+  teamrennen(b){
+    const pm = pmap(), z = (b.z || []).filter(x => pm[x[0]] && pm[x[1]]);
+    if(!z.length) return '';
+    const W = 260, H = 78, tage = Math.max(2, b.tag | 0), f = v => v.toFixed(1);
+    const alle = z.flatMap(x => (x[4] || []).map(e => e[1])).concat([0]);
+    const lo = Math.min(...alle), hi = Math.max(1, ...alle);
+    const X = d => 4 + (d - 1) / (tage - 1) * (W - 8), Y = e => H - 6 - (e - lo) / Math.max(1, hi - lo) * (H - 14);
+    const andere = z.filter(x => paarKey(x[0], x[1]) !== b.hl);
+    const art = x => paarKey(x[0], x[1]) === b.hl ? 'hl' : andere.indexOf(x) ? 'm2' : 'm1';
+    const linie = x => { let d = `M${f(X(1))} ${f(Y(0))}`, y0 = Y(0);
+      (x[4] || []).forEach(e => { const xx = f(X(e[0])); d += `L${xx} ${f(y0)}L${xx} ${f(Y(e[1]))}`; y0 = Y(e[1]); });
+      return `<path class="ff-trn-l ${art(x)}" d="${d}L${f(X(tage))} ${f(y0)}"/>`; };
+    return `<div class="ff-trn"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="ff-trn-0" d="M0 ${f(Y(0))}H${W}"/>`
+      + andere.concat(z.filter(x => andere.indexOf(x) < 0)).map(linie).join('') + `</svg></div>`
+      + z.map((x, i) => `<div class="ff-trn-z ${art(x)}" style="--k:${i}"><i></i><span class="sp-chips">${_ffChip(x[0])}${_ffChip(x[1])}</span>`
+        + `<span class="ff-trn-n">${_ffNm(x[0])}<em>und</em>${_ffNm(x[1])}</span><b class="num">${x[2] > 0 ? '+' : ''}${mitMinus(x[2])}</b></div>`).join('')
+      + `<div class="ff-se-l num"><span>Elo zusammen im Monat</span></div>`;
+  },
+
   aufwind(b){
     const pm = pmap(), v = (b.v || []).map(Number).filter(isFinite);
     if(!pm[b.p] || v.length < 3) return '';
@@ -30199,7 +30492,8 @@ const FF_FAMILIE = {
   monat:'tabelle', halbzeit:'seiten', vormonat:'plaetze', platz:'plaetze',
   wende:'saetze', tau:'tau', duell:'tau', perlen:'perlen', treppe:'treppe', tacho:'tacho', anzeige:'anzeige',
   bogen:'bogen', duonetz:'netz', landkarte:'landkarte', haelfte:'haelfte', court:'court', insleiter:'leiter',
-  zaehler:'zahl', zahl:'zahl', sterne:'zeichen', medaille:'zeichen'
+  zaehler:'zahl', zahl:'zahl', sterne:'zeichen', medaille:'zeichen',
+  meister:'meister', berge:'berge', partnernetz:'netz', kette:'kette', teamrennen:'kurve'
 };
 
 const INS_ORDNUNG = ['erste', 'zweite', 'dritte', 'vierte', 'fünfte', 'sechste', 'siebte'];
@@ -33486,7 +33780,7 @@ const DISZIPLINEN = [
       mind:'8 volle Spieltage',
       wie:`Ein voller Spieltag hat ${ST_TAG} oder mehr eigene Sätze. Gezählt wird, an wie vielen davon kein Satz verloren ging, geteilt durch alle vollen Spieltage.`,
       cond:'Höchster Anteil voller Spieltage ohne Niederlage, ab 8 vollen Spieltagen',
-      val:p => p.bigDays >= 8 ? p.perfDays/p.bigDays : null,
+      val:p => p.bigDays >= 8 && p.perfDays > 0 ? p.perfDays/p.bigDays : null,
       ev:(p,v) => `${Math.round(v*100)} % aller ${p.bigDays} vollen Spieltage ohne eine einzige Niederlage · ${p.perfDays} ${p.perfDays === 1 ? 'Tag' : 'Tage'}`
     }},
 
@@ -33565,26 +33859,26 @@ const DISZIPLINEN = [
   {id:'gleichauf', name:'Auf Augenhöhe', short:'Auf Höhe', ic:'augenhoehe', tone:'gold', art:'leistung',
     allzeit:{
       kammer:'koennen', basis:REKORD_GRUNDWERT.koennen, offen:true,
-      zeitraum:'Ganze Laufbahn, alle offenen Sätze',
+      zeitraum:'Ganze Laufbahn, alle ausgeglichenen Sätze',
       mind:`${RF.teil} ausgeglichen erwartete Sätze`,
       wie:'Ausgeglichen heißt: die Elo-Rechnung gab beiden Teams zwischen 45 und 55 Prozent Siegchance. Verglichen wird die Siegquote in diesen Sätzen mit der Siegquote in allen übrigen eigenen Sätzen, in Prozentpunkten.',
       cond:`Größter Leistungssprung in ausgeglichen erwarteten Sätzen, ab ${RF.teil} solchen Sätzen`,
       val:p => (p.ahDelta != null && p.ahDelta > 0) ? p.ahDelta : null,
-      ev:(p,v) => `${_ppZeichen(v)} %-Punkte in offenen Sätzen · ${pct(p.ahQ)} statt ${_ppGegen(p.ahQ, v)} % sonst`
+      ev:(p,v) => `${_ppZeichen(v)} %-Punkte in ausgeglichenen Sätzen · ${pct(p.ahQ)} statt ${_ppGegen(p.ahQ, v)} % sonst`
     },
     monat:{
       beiname:'Der Entscheider',
       art:'koennen',
       klasse:'besonders', aus:2.02, streu:0.096, mitte:0.0111, n0:15, echt:0,
-      wie:'Offen heißt: die Rechnung gab beiden Teams zwischen 45 und 55 Prozent. Verglichen wird die Siegquote darin mit der eigenen Gesamtquote.',
+      wie:'Ausgeglichen heißt: die Rechnung gab beiden Teams zwischen 45 und 55 Prozent. Verglichen wird die Siegquote darin mit der eigenen Gesamtquote.',
       stichprobe:p => p.partien.filter(_stAugenhoehe).length,
-      cond:`In offenen Sätzen mindestens 20 Prozentpunkte stärker als sonst, ab ${ST_TEIL} offenen Sätzen`,
+      cond:`In ausgeglichenen Sätzen mindestens 20 Prozentpunkte stärker als sonst, ab ${ST_TEIL} ausgeglichenen Sätzen`,
       ...(_stWertung(
         p=>p.partien.filter(_stAugenhoehe).length>=ST_TEIL,
         p=>{const d=p.partien.filter(_stAugenhoehe);return _stQuoteRoh(d)-p.q;},
         0.2,
         p=>{const d=p.partien.filter(_stAugenhoehe);
-      return `${_stSiege(d)} von ${d.length} offenen Sätzen gewonnen · sonst ${pct(p.q)} %`;}))}},
+      return `${_stSiege(d)} von ${d.length} ausgeglichenen Sätzen gewonnen · sonst ${pct(p.q)} %`;}))}},
 
   {id:'destroyer', name:'Der Zerstörer', short:'Zerstörer', ic:'abrissbirne', tone:'orange', art:'leistung',
     allzeit:{

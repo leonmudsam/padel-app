@@ -59,7 +59,7 @@ function positionsBlockHtml(arr, pos, ohneRang){
           <span class="wbar"><i style="width:${Math.round(x.wr*100)}%"></i></span>
           <span>${Math.round(x.wr*100)} %</span>
         </div>
-        <div class="rmeta rmeta-tore">${Math.round(x.anteil*100)} % der Games · ${x.g} ${x.g===1?'Satz':'Sätze'}</div>
+        <div class="rmeta rmeta-tore">${Math.round(x.anteil*100)} % der Games geholt · ${x.g} ${x.g===1?'Satz':'Sätze'}</div>
       </div>
       <div class="rval"><div class="big num">${wert}</div><div class="small">Wert</div></div>
     </div>`;}).join('')}</div>`;
