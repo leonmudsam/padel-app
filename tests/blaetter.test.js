@@ -533,6 +533,39 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
         ok(!kpi.length, `Bei 320 px bleibt auch eine neunstellige Bilanz in ihrer Kachel${kpi.length ? ' — ' + kpi.join(' | ') : ''}`);
       } finally { await lh.browser.close(); }
     }
+    {
+      // „Wer die Tafel hält" zeigt nur Halter, jede Säule unten Leistung
+      // (Gold) und darüber Fügung (Silber), vorn, wer mehr durch Leistung
+      // hält. Als eine Säule stand ein Halter von fünf Fügungen neben den
+      // Besten, und wer nichts hielt, stand als gestrichelte Null darin —
+      // bei fünfzig Spielern zur Hälfte der Leiste.
+      await K(`closeSheet(true);tab='awards';awView='rekorde';rekKammer='';render()`);
+      const r = await page.evaluate(() => {
+        const soll = window.__perfEval(`(function(){ const n = {}, f = {};
+          Object.keys(allChronicles().byId).forEach(c => { const e = allChronicles().byId[c];
+            if(e.neg) return; e.pids.forEach(p => { n[p] = (n[p]||0)+1;
+              if(CHRONICLE_BY_ID[c].kind === 'fuegung') f[p] = (f[p]||0)+1; }); });
+          return {n, f}; })()`);
+        const ist = [...document.querySelectorAll('#app .rek-sl')].map(e => ({
+          pid: e.dataset.tplayer, n: +e.querySelector('.z').textContent,
+          fh: parseFloat((e.querySelector('.b i.f') || {style:{}}).style.height) || 0,
+          lh: parseFloat((e.querySelector('.b i.l') || {style:{}}).style.height) || 0 }));
+        const kopf = document.querySelector('#app .rek-bk'), titel = kopf && kopf.querySelector('.l');
+        return {soll, ist, rechts: kopf ? kopf.querySelector('.r').textContent.trim() : '',
+          zeilen: titel ? Math.round(titel.getBoundingClientRect().height / parseFloat(getComputedStyle(titel).lineHeight || 14)) : 0,
+          titelH: titel ? titel.getBoundingClientRect().height : 0, rechtsH: kopf ? kopf.querySelector('.r').getBoundingClientRect().height : 0};
+      });
+      const halter = Object.keys(r.soll.n).length;
+      ok(r.ist.length === Math.min(12, halter) && r.ist.every(z => z.n > 0),
+         `Die Besitzleiste zeigt nur, wer einen Rekord hält (${r.ist.length} Säulen, ${halter} Halter)`);
+      const falsch = r.ist.filter(z => { const f = r.soll.f[z.pid] || 0, l = (r.soll.n[z.pid] || 0) - f;
+        return (f > 0) !== (z.fh > 0) || (l > 0) !== (z.lh > 0) || (f && l && Math.abs(z.fh / z.lh - f / l) > 0.05); });
+      const leistung = r.ist.map(z => z.n - (r.soll.f[z.pid] || 0));
+      ok(!falsch.length && r.ist.some(z => z.fh > 0) && leistung.every((l, i) => !i || leistung[i - 1] >= l),
+         `Jede Säule trennt Leistung und Fügung, vorn steht die meiste Leistung (${leistung.join(' ')})`);
+      ok(/^\d+ von \d+ vergeben$/.test(r.rechts) && r.titelH <= r.rechtsH * 1.6,
+         `Der Kopf der Leiste sagt „${r.rechts}“ und bleibt bei 390 px in einer Zeile`);
+    }
   } finally { await browser.close(); }
   console.log(fails ? `\n${fails} von ${checks} CHECKS FEHLGESCHLAGEN` : `\nALLE ${checks} CHECKS BESTANDEN`);
   process.exit(fails ? 1 : 0);

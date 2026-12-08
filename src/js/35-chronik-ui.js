@@ -674,12 +674,17 @@ function ligaRekordeHtml(weit){
   };
 
   // ── Wer die Tafel hält ────────────────────────────────────────────
-  // Die Frage, für die dieser Reiter da ist — und die er bisher nicht
-  // beantwortet hat. Eine Säule je gewertetem Spieler; wer nichts hält,
-  // steht gestrichelt da statt zu fehlen.
-  const zaehl = rekordZaehlung();
+  // Die Frage, für die dieser Reiter da ist. Eine Säule je Halter, unten
+  // Gold, was er durch Leistung hält, darüber Silber, was ihm die Fügung
+  // gab: in einer Säule zusammen stand ein Spieler mit fünf Fügungen neben
+  // den Besten, als hielte er die Tafel durch sein Spiel. Bei mehr als
+  // zwölf Säulen wird jede auf dem Telefon schmaler als ein Gesicht;
+  // die übrigen Halter stehen dann als Zeile darunter.
+  const zaehlAlle = rekordZaehlung();
+  const zaehl = zaehlAlle.slice(0, 12);
+  const zRest = zaehlAlle.slice(12);
   const maxN = Math.max(1, ...zaehl.map(z => z.n));
-  const haltungen = zaehl.reduce((a, z) => a + z.n, 0);
+  const restLo = Math.min(...zRest.map(z => z.n)), restHi = Math.max(...zRest.map(z => z.n));
   // ── Bis die Liga so weit ist ──────────────────────────────────────
   // Vergeben werden die Rekorde erst ab CHRON_MIN_GAMES Sätzen der Liga.
   // Das stand nirgends: nach dem ersten Spieltag trug jede Karte „noch
@@ -693,19 +698,25 @@ function ligaRekordeHtml(weit){
         Array.from({length:CHRON_MIN_GAMES}, (_, i) => `<i${i < tor.n ? ' class="an"' : ''}></i>`).join('')}</div>
       <div class="rek-tor-z num"><span><b>${tor.n}</b> gespielt</span><span>noch ${CHRON_MIN_GAMES - tor.n}</span></div>
     </div>`;
-  // „55 Rekorde" stand hier direkt über dem Feld „Alle 58": dasselbe Wort
-  // für zwei Zahlen. Rechts steht deshalb, wie viele von allen vergeben sind.
+  // Rechts steht, wie viele Rekorde vergeben sind. „60 Haltungen" verstand
+  // niemand ohne Erklärung, und die Padel-Liga trug beide Zahlen, womit der
+  // Titel bei 360 px in zwei Zeilen brach.
   const leiste = zaehl.length || !tor.offen ? `<div class="rek-besitz">
     <div class="rek-bk"><span class="l">Wer die Tafel hält</span>
-      <span class="r num">${zaehl.length ? `${haltungen} Haltungen · ${recs.length} von ${CHRONICLES.length} vergeben` : ''}</span></div>
+      <span class="r num">${zaehl.length ? `${recs.length} von ${CHRONICLES.length} vergeben` : ''}</span></div>
     ${zaehl.length ? `<div class="rek-saeulen">${zaehl.map(z => {
       const p = pmap()[z.pid];
-      return `<span class="rek-sl${z.n ? '' : ' null'}" data-tplayer="${esc(z.pid)}">
+      const h = n => (n / maxN * 38).toFixed(1);
+      return `<span class="rek-sl" data-tplayer="${esc(z.pid)}">
         <span class="z num">${z.n}</span>
-        <span class="b" style="height:${z.n ? (4 + z.n / maxN * 34).toFixed(1) : 3}px"></span>
+        <span class="b">${z.fueg ? `<i class="f" style="height:${h(z.fueg)}px"></i>` : ''}${
+          z.n > z.fueg ? `<i class="l" style="height:${h(z.n - z.fueg)}px"></i>` : ''}</span>
         ${p ? avHtml(p, '') : ''}
       </span>`;
-    }).join('')}</div>` : ''}
+    }).join('')}</div>
+    <div class="rek-leg"><span><i class="l"></i>Leistung</span><span><i class="f"></i>Fügung</span>${
+      zRest.length ? `<span class="rest num">${zRest.length} weitere mit ${
+        restLo === restHi ? restLo : restLo + '–' + restHi} ${restHi === 1 ? 'Rekord' : 'Rekorden'}</span>` : ''}</div>` : ''}
     ${torHtml}
   </div>` : '';
 
