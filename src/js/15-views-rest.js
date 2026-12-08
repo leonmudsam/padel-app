@@ -381,7 +381,7 @@ function vSettings(){
       + sl('cfgExpProt','Schutz für Erfahrene',c.expProt,0,30,' %','','Weniger Verlust nach vielen Sätzen in der Saison.'))}
     ${gruppe('Außenseiter',
       sl('cfgUdElo','Sieg gegen Stärkere',c.udElo,0,100,' %','','Zuschlag nach dem Elo-Abstand. Kostet nie etwas.')
-      + sl('cfgUdGames','Weniger gespielt',c.udGames,0,30,' %','','Zuschlag für wen, der in der Saison weniger Sätze hat.')
+      + sl('cfgUdGames','Weniger gespielt',c.udGames,0,100,' %','','Zuschlag für wen, der in der Saison weniger Sätze hat.')
       + sl('cfgLowEloLossDamp','Schutz für Schwächere',c.lowDamp,0,100,' %','','Weniger Verlust unter dem Schnitt der vier.'))}
     <div class="card" style="margin-top:14px;border:1px solid rgba(228,242,74,.18);background:linear-gradient(155deg,rgba(228,242,74,.06),var(--surface) 80%)">
       <div class="mini-label" style="color:var(--acid);display:flex;align-items:center;gap:6px">${svgI('info')}Wirkung der Regler</div>

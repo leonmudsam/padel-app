@@ -208,6 +208,13 @@ const _stunde = J(`(()=>{const _m=matches,_p=players,_s=seasons,_c=cfg;
 const _quote = _stunde.lang / _stunde.kurz;
 ok(_quote >= 0.8 && _quote <= 1.25,
   `Eine Minute auf dem Platz bringt dem Sieger in langen Sätzen so viel wie in kurzen (${_stunde.lang.toFixed(2)} gegen ${_stunde.kurz.toFixed(2)} Elo je Minute, ${Math.round(_quote * 100)} %)`);
+// Der Zuschlag für weniger Gespielte lässt sich bis 100 % stellen: der
+// Regler endete bei 30 %, und mehr ließ sich in der Liga nicht einstellen,
+// obwohl die Rechnung keine Grenze kennt.
+const _udRegler = String(K(`(()=>{const _m=matches,_p=players,_s=seasons;players=[];matches=[];seasons=[];invalidateCache();
+  const h=vSettings();matches=_m;players=_p;seasons=_s;invalidateCache();return h;})()`)).match(/id="cfgUdGames"[^>]*/);
+ok(!!_udRegler && /\smin="0"/.test(_udRegler[0]) && /\smax="100"/.test(_udRegler[0]),
+  `Der Regler „Weniger gespielt“ reicht von 0 bis 100 % (${_udRegler ? _udRegler[0] : 'fehlt'})`);
 const satzDelta = (a, b) => J(`(()=>{players=['p1','p2','p3','p4'].map(id=>({id,name:id,hidden:false,elo:0,drive:.5}));seasons=[];
   const m={id:'t',a1:'p1',a2:'p2',b1:'p3',b2:'p4',a1_side:'reves',a2_side:'drive',b1_side:'reves',b2_side:'drive',
     ...partieFelder([{a:${a},b:${b},art:satzArt([${a},${b}])}]),created_at:'2026-08-10T18:00:00Z'};
