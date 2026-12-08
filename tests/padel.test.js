@@ -34,7 +34,13 @@ ok(p.w === 'A' && p.sa === 1 && !p.f, 'Ein offener Satz zählt nicht als Satz, d
 p = aus([S(5,6,'open'), S(4,2,'open')]);
 ok(p.w === 'A' && p.sa === 0 && p.sb === 0 && !p.f, 'Nur offene Sätze (die Zeit war um): es entscheiden die Games, 9:8 für A');
 p = aus([S(3,3,'open')]);
-ok(p.w === null && !!p.f, 'Völliger Gleichstand braucht eine Entscheidung und lässt sich nicht speichern');
+ok(p.w === null && !!p.f, 'Ein einzelner offener Satz im Gleichstand hat keinen beendeten Satz und lässt sich nicht speichern');
+// 2:2 in Sätzen und 19:19 in Games: vier Sätze derselben Teams, nur zum
+// Spaß. Die Eingabe wies das als Fehler ab, und der vierte Satz musste
+// einzeln nachgetragen werden.
+p = aus([S(6,2), S(2,6), S(7,5), S(4,6)]);
+ok(p.w === null && p.sa === 2 && p.sb === 2 && p.ga === 19 && p.gb === 19 && !p.f,
+  `Ein Gleichstand in Sätzen und Games lässt sich speichern, ohne Sieger (${p.f || 'kein Fehler'})`);
 
 // ── Die Satz-Eingabe liest die Art selbst ────────────────────────────
 const liste = st => J(`satzListe(${JSON.stringify(st)}).map(s=>s.art).join(',')`);
@@ -570,6 +576,39 @@ ok(/^Ohne gemeinsamen Sieg seit \d\d:\d\d Uhr\.$/.test(_feed.pleite) && _feed.ki
 // „P3 und P4: Spieler des Tages". Jetzt gibt es einen, und am 11.11. auch.
 ok(/^P\d ist Player of the Day\|1 \/ P\d ist Player of the Day\|1$/.test(_feed.potd),
   `Jeder Tag hat genau einen Player of the Day, im Feed unter demselben Namen wie im Profil (${_feed.potd})`);
+// ── Ein Match ohne Sieger ────────────────────────────────────────────
+// Vier Sätze auf einmal, 6:2 2:6 7:5 4:6: die Eingabe nennt das
+// Unentschieden, gespeichert werden vier Zeilen mit je einem Sieger, das
+// Match hat keinen, der Verlauf trägt „Match 2:2 · unentschieden", und
+// 90 Minuten nach dem letzten Satz erzählt eine Karte den Gleichstand.
+setNow(new Date('2026-12-08T20:00:00Z').getTime());
+const _remis = J(`(()=>{const _m=matches,_p=players,_s=seasons;
+  players=['R1','R2','R3','R4'].map(id=>({id,name:id,hidden:false,elo:0,drive:.5}));seasons=[];matches=[];invalidateCache();
+  const st={saetze:[{a:'6',b:'2'},{a:'2',b:'6'},{a:'7',b:'5'},{a:'4',b:'6'}]};
+  const stand=_satzStandHtml(st);
+  const tA=[{id:'R1',pos:'reves'},{id:'R2',pos:'drive'}], tB=[{id:'R3',pos:'reves'},{id:'R4',pos:'drive'}];
+  const t0=new Date('2026-12-08T16:31:00Z').getTime();
+  const c=computeMatch(tA,tB,partieFelder(satzListe(st)),t0);
+  matches=c.je.map((x,i)=>Object.assign({},x.zeile,{id:'r'+i,deltas:x.res,exp_a:x.expA}));invalidateCache();
+  const letzte=matches[3], bg=begegnungVon(letzte);
+  const story=_newsMatchStories(Date.now())[0]||{};
+  const zuFrueh=_newsMatchStories(t0+60*60000).length;
+  const verlauf=vHistory();
+  const r={ok:stand.ok, html:stand.html.replace(/<[^>]+>/g,''), zeilen:matches.length, sieger:matches.map(m=>m.winner).join(''),
+    elo:Object.keys(c.res).length, bg:bg.winner, sa:bg.setsA, sb:bg.setsB, title:story.title||'', desc:story.desc||'',
+    ohne:(story.dataRef||{}).sieger===null, zuFrueh, verlauf};
+  matches=_m;players=_p;seasons=_s;invalidateCache();_cache._stories=[];
+  return r;})()`);
+setNow(new Date(2026, 7, 26, 18, 40).getTime());
+// Der Chip des Matches im Verlauf: sein Text hinter dem Zeichen.
+_remis.chip = ((_remis.verlauf.match(/<span class="mrow-match">.*?<\/svg><\/span>([^<]*)<\/span>/) || [])[1]) || '';
+ok(_remis.ok && _remis.html === 'Unentschieden 2:2 in Sätzen · 19:19 Games' && _remis.zeilen === 4 && _remis.sieger === 'ABAB' && _remis.elo === 4,
+  `Die Eingabe nimmt ein 2:2 an und speichert vier Sätze mit je einem Sieger und Elo (${_remis.html} / ${_remis.zeilen} Zeilen ${_remis.sieger})`);
+ok(_remis.bg === null && _remis.sa === 2 && _remis.sb === 2 && _remis.chip === 'Match 2:2 · unentschieden',
+  `Das Match hat keinen Sieger, der Verlauf nennt es unentschieden (${_remis.bg} / ${_remis.chip})`);
+ok(_remis.title === 'R1 und R2 trennen sich von R3 und R4 2:2' && _remis.desc === '6:2, 2:6, 7:5 und 4:6, zusammen 19:19 Games.'
+  && _remis.ohne && _remis.zuFrueh === 0,
+  `Nach 90 Minuten erzählt eine Karte das Unentschieden, ohne Sieger (${_remis.title} / ${_remis.desc})`);
 ok(_feed.alt === 'true,true,true,false',
   'Gespeicherte Runden fester Teams und Wochenkarten mit einem Spieltag treten zurück, eine Runde mit wechselnden Partnern bleibt');
 

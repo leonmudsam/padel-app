@@ -7238,7 +7238,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.08.632e9ee1';
+const BUILD_VERSION='2026.12.08.df18c0bc';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -7913,7 +7913,7 @@ function saetzeAuswerten(saetze){
   });
   let winner = setsA > setsB ? 'A' : setsB > setsA ? 'B' : gamesA > gamesB ? 'A' : gamesB > gamesA ? 'B' : null;
   if(!saetze.length) fehler = fehler || 'Mindestens einen Satz eintragen.';
-  else if(!winner) fehler = fehler || 'Gleichstand in Sätzen und Games — einen Satz beenden oder einen Match-Tiebreak eintragen.';
+  else if(!winner && setsA + setsB === 0) fehler = fehler || 'Gleichstand in Games — einen Satz beenden oder einen Match-Tiebreak eintragen.';
   const beendet = saetze.filter(s => s.art !== 'open');
   const ersterSieger = sieger.find(x => x);
   const letzterIdx = (() => { for(let i = sieger.length - 1; i >= 0; i--) if(sieger[i]) return i; return -1; })();
@@ -15212,7 +15212,8 @@ function vHistory(){
     earned.forEach(e=>{const k=e.badge.id;if(!jeAbz.has(k))jeAbz.set(k,{badge:e.badge,wer:[]});jeAbz.get(k).wer.push(pname(e.playerId).split(' ')[0]);});
     const abz=[...jeAbz.values()];
     const bg=begegnungAm(m);
-    const matchChip=bg.n>1&&bg.winner?`<span class="mrow-match">${svgI(bg.wende?'wende':'padelBall')}Match ${Math.max(bg.setsA,bg.setsB)}:${Math.min(bg.setsA,bg.setsB)}${bg.wende?' · Wende':bg.doppelBagel?' · Doppel-Bagel':''}</span>`:'';
+    const matchChip=bg.n>1&&bg.winner?`<span class="mrow-match">${svgI(bg.wende?'wende':'padelBall')}Match ${Math.max(bg.setsA,bg.setsB)}:${Math.min(bg.setsA,bg.setsB)}${bg.wende?' · Wende':bg.doppelBagel?' · Doppel-Bagel':''}</span>`
+      :bg.n>1&&bg.setsA===bg.setsB&&bg.setsA>0?`<span class="mrow-match">${svgI('padelBall')}Match ${bg.setsA}:${bg.setsB} · unentschieden</span>`:'';
     const badgeChips=(abz.length||matchChip)?`<div class="mrow-bd">${matchChip}${abz.slice(0,3).map(x=>
       `<span title="${esc(x.badge.name)}">${badgeIc(x.badge,'12px')}<span>${esc(x.wer.join(', '))}</span></span>`
     ).join('')}${abz.length>3?`<span>+${abz.length-3}</span>`:''}</div>`:'';
@@ -15413,7 +15414,7 @@ function teamsFromM(){return{teamA:[{id:M.A1,pos:SLOT_SEITE[1]},{id:M.A2,pos:SLO
   teamB:[{id:M.B1,pos:SLOT_SEITE[1]},{id:M.B2,pos:SLOT_SEITE[2]}]};}
 function _matchInputResult(){
   const felder=partieFelder(satzListe(M));
-  if(!felder.winner) Object.assign(felder, partieFelder([{a:6,b:4,art:'n'}]));
+  if(!felder.winner && !(felder.sets_a + felder.sets_b)) Object.assign(felder, partieFelder([{a:6,b:4,art:'n'}]));
   const key=JSON.stringify([_cache.version,currentSeason().id,M.A1,M.A2,M.B1,M.B2,felder]);
   const memo=_cache._matchInputMemo;
   if(memo && memo.key===key && memo.matches===matches && memo.players===players && memo.cfg===cfg) return memo.result;
@@ -15554,6 +15555,7 @@ async function doSaveMatch(){
       const sieger = r => (r.winner === 'A' ? [r.a1, r.a2] : [r.b1, r.b2]).map(pname).join(' & ');
       const sub = bg.n > 1 && bg.winner
         ? `${(bg.winner === 'A' ? [letzte.a1, letzte.a2] : [letzte.b1, letzte.b2]).map(pname).join(' & ')} ${Math.max(bg.setsA, bg.setsB)}:${Math.min(bg.setsA, bg.setsB)} in Sätzen`
+        : bg.n > 1 && bg.setsA === bg.setsB ? `Unentschieden, ${bg.setsA}:${bg.setsB} in Sätzen`
         : `${sieger(letzte)} gewinnen ${standFuer(letzte)}`;
       toast(savedRows.length === 1 ? 'Satz gespeichert' : `${savedRows.length} Sätze gespeichert`, 'ok', {
         sub, aktion: {label:'Rückgängig', fn: () => partieLoeschen(ids)}});
@@ -15776,6 +15778,8 @@ function _satzStandHtml(st){
     const gw = p.winner === 'A' ? p.gamesA + ':' + p.gamesB : p.gamesB + ':' + p.gamesA;
     return {ok:true, html:`<b>Team ${p.winner}</b> gewinnt ${sw} in Sätzen <span>· ${gw} Games</span>`};
   }
+  if(!p.fehler && p.setsA + p.setsB > 0)
+    return {ok:true, html:`<b>Unentschieden</b> ${p.setsA}:${p.setsB} in Sätzen <span>· ${p.gamesA}:${p.gamesB} Games</span>`};
   const leer = !satzListe(st).length;
   return {ok:false, html:`<span>${leer ? 'Games je Satz eintragen, z. B. 6 und 4.' : esc(p.fehler || '')}</span>`};
 }

@@ -242,7 +242,11 @@ function vHistory(){
     // Am letzten Satz eines Matches über mehrere Sätze [§1.3] steht dessen
     // Stand; die Sätze davor stehen wie jeder andere.
     const bg=begegnungAm(m);
-    const matchChip=bg.n>1&&bg.winner?`<span class="mrow-match">${svgI(bg.wende?'wende':'padelBall')}Match ${Math.max(bg.setsA,bg.setsB)}:${Math.min(bg.setsA,bg.setsB)}${bg.wende?' · Wende':bg.doppelBagel?' · Doppel-Bagel':''}</span>`:'';
+    // Ein Match ohne Sieger (2:2 in Sätzen und Games) trägt seinen Stand
+    // auch, als Unentschieden: ohne ihn stand am vierten Satz nichts, und
+    // das Match sah aus wie vier einzelne Sätze.
+    const matchChip=bg.n>1&&bg.winner?`<span class="mrow-match">${svgI(bg.wende?'wende':'padelBall')}Match ${Math.max(bg.setsA,bg.setsB)}:${Math.min(bg.setsA,bg.setsB)}${bg.wende?' · Wende':bg.doppelBagel?' · Doppel-Bagel':''}</span>`
+      :bg.n>1&&bg.setsA===bg.setsB&&bg.setsA>0?`<span class="mrow-match">${svgI('padelBall')}Match ${bg.setsA}:${bg.setsB} · unentschieden</span>`:'';
     const badgeChips=(abz.length||matchChip)?`<div class="mrow-bd">${matchChip}${abz.slice(0,3).map(x=>
       `<span title="${esc(x.badge.name)}">${badgeIc(x.badge,'12px')}<span>${esc(x.wer.join(', '))}</span></span>`
     ).join('')}${abz.length>3?`<span>+${abz.length-3}</span>`:''}</div>`:'';
@@ -472,7 +476,9 @@ function teamsFromM(){return{teamA:[{id:M.A1,pos:SLOT_SEITE[1]},{id:M.A2,pos:SLO
 // die Siegchance: die hängt nur an der Aufstellung.
 function _matchInputResult(){
   const felder=partieFelder(satzListe(M));
-  if(!felder.winner) Object.assign(felder, partieFelder([{a:6,b:4,art:'n'}]));
+  // Ein Gleichstand (2:2) hat beendete Sätze und rechnet mit ihnen; nur ohne
+  // jeden beendeten Satz steht das angenommene 6:4 da.
+  if(!felder.winner && !(felder.sets_a + felder.sets_b)) Object.assign(felder, partieFelder([{a:6,b:4,art:'n'}]));
   const key=JSON.stringify([_cache.version,currentSeason().id,M.A1,M.A2,M.B1,M.B2,felder]);
   const memo=_cache._matchInputMemo;
   if(memo && memo.key===key && memo.matches===matches && memo.players===players && memo.cfg===cfg) return memo.result;
@@ -648,8 +654,11 @@ async function doSaveMatch(){
       const letzte = savedRows[savedRows.length - 1];
       const bg = begegnungVon(letzte);
       const sieger = r => (r.winner === 'A' ? [r.a1, r.a2] : [r.b1, r.b2]).map(pname).join(' & ');
+      // Ein Match ohne Sieger nennt den Gleichstand, nicht den Sieger des
+      // letzten Satzes: der hätte nach dem 2:2 wie der des Matches gewirkt.
       const sub = bg.n > 1 && bg.winner
         ? `${(bg.winner === 'A' ? [letzte.a1, letzte.a2] : [letzte.b1, letzte.b2]).map(pname).join(' & ')} ${Math.max(bg.setsA, bg.setsB)}:${Math.min(bg.setsA, bg.setsB)} in Sätzen`
+        : bg.n > 1 && bg.setsA === bg.setsB ? `Unentschieden, ${bg.setsA}:${bg.setsB} in Sätzen`
         : `${sieger(letzte)} gewinnen ${standFuer(letzte)}`;
       toast(savedRows.length === 1 ? 'Satz gespeichert' : `${savedRows.length} Sätze gespeichert`, 'ok', {
         sub, aktion: {label:'Rückgängig', fn: () => partieLoeschen(ids)}});

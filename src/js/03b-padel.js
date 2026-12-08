@@ -101,8 +101,15 @@ function saetzeAuswerten(saetze){
   });
   // Sieger: mehr Sätze; bei Satzgleichstand (die Zeit war um) mehr Games.
   let winner = setsA > setsB ? 'A' : setsB > setsA ? 'B' : gamesA > gamesB ? 'A' : gamesB > gamesA ? 'B' : null;
+  // Ein Gleichstand in Sätzen und Games (2:2, 19:19) lässt sich speichern:
+  // jeder Satz ist eine eigene Zeile mit eigenem Sieger, und die Elo rechnet
+  // nur die Sätze. Das Match hat dann keinen Sieger (`begegnungVon`) und
+  // zählt nirgends als gewonnen oder verloren. Vorher wies die Eingabe ihn
+  // ab, und wer an einem Tag vier Sätze mit denselben Teams 2:2 spielte,
+  // musste den vierten einzeln nachtragen. Abgewiesen wird nur, was keinen
+  // einzigen beendeten Satz hat — davon würde keine Zeile gespeichert.
   if(!saetze.length) fehler = fehler || 'Mindestens einen Satz eintragen.';
-  else if(!winner) fehler = fehler || 'Gleichstand in Sätzen und Games — einen Satz beenden oder einen Match-Tiebreak eintragen.';
+  else if(!winner && setsA + setsB === 0) fehler = fehler || 'Gleichstand in Games — einen Satz beenden oder einen Match-Tiebreak eintragen.';
   const beendet = saetze.filter(s => s.art !== 'open');
   const ersterSieger = sieger.find(x => x);
   const letzterIdx = (() => { for(let i = sieger.length - 1; i >= 0; i--) if(sieger[i]) return i; return -1; })();

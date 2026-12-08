@@ -50,6 +50,11 @@ function _satzStandHtml(st){
     const gw = p.winner === 'A' ? p.gamesA + ':' + p.gamesB : p.gamesB + ':' + p.gamesA;
     return {ok:true, html:`<b>Team ${p.winner}</b> gewinnt ${sw} in Sätzen <span>· ${gw} Games</span>`};
   }
+  // Gleichstand in Sätzen und Games: speicherbar, das Match bleibt ohne
+  // Sieger [§1.3]. Hier stand dieselbe Meldung wie unter dem Knopf, und der
+  // Knopf blieb grau.
+  if(!p.fehler && p.setsA + p.setsB > 0)
+    return {ok:true, html:`<b>Unentschieden</b> ${p.setsA}:${p.setsB} in Sätzen <span>· ${p.gamesA}:${p.gamesB} Games</span>`};
   const leer = !satzListe(st).length;
   return {ok:false, html:`<span>${leer ? 'Games je Satz eintragen, z. B. 6 und 4.' : esc(p.fehler || '')}</span>`};
 }
