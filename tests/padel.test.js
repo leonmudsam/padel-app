@@ -1367,6 +1367,43 @@ const SICHERN = async () => {
     && html.includes('miteinander und gegeneinander') && !html.includes('gemeinsame Begegnungen'),
     'Duo und Direktvergleich: „aus 12 Sätzen", Sätze miteinander und gegeneinander');
 }
+{
+  // Das Blatt eines Rekords zeigte als Bestwert nur „9", und gegen wen, wann
+  // und woraus, stand nirgends; eine Schattenseite trug „0 P" in zwei
+  // Kacheln. Die Grafik darunter hatte keine einzige Zahl und schräge
+  // Linien zwischen Monatsenden, wo ein Rekordwert springt.
+  const L = require('./fixture.js').ladeLiga();
+  const f = J(`(() => { const _p = players, _m = matches, _s = seasons;
+    players = ${JSON.stringify(L.players)}; seasons = ${JSON.stringify(L.seasons)}; matches = ${JSON.stringify(L.matches)}; invalidateCache();
+    const dl = new Map(simulateEloWithSliders(matches).history.map(h => [h.matchId, h.deltas]));
+    matches.forEach(m => { m.deltas = dl.get(m.id) || {}; }); invalidateCache();
+    try { const f = [], H = chronicleHolders(), st = globalThis.setTimeout;
+    const ohne = t => String(t).replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\\s+/g, '');
+    globalThis.setTimeout = fn => fn();
+    try { CHRONICLES.forEach(c => { const h = H[c.id]; if(!h) return;
+      let out = ''; const echt = openSheet; openSheet = x => { out = x; };
+      try { showChronicle(c.id); } catch(e){ f.push(c.id + ': ' + e.message); } finally { openSheet = echt; }
+      if(out.indexOf('class="rek-halt') < 0) f.push(c.id + ': Blatt ohne Beleg des Halters');
+      else (h.holders || []).slice(0, 3).forEach(x => { if(ohne(out).indexOf(ohne(x.ev)) < 0) f.push(c.id + ': Beleg fehlt im Blatt'); });
+      if(c.neg && /class="rcp-z-v[^"]*">0 P/.test(out)) f.push(c.id + ': 0 P in einer Schattenseite');
+      rekordVerlauf(c.id, v => { if(!v) return; const html = belegVerlaufHtml(v);
+        (html.match(/points="[^"]*"/g) || []).forEach(pl => { const pt = pl.slice(8, -1).split(' ').map(q => q.split(','));
+          for(let i = 1; i < pt.length; i++) if(pt[i][0] !== pt[i - 1][0] && pt[i][1] !== pt[i - 1][1]){ f.push(c.id + ': schräge Linie'); break; } });
+        v.reihen.forEach(r => { const t = (r.texte || [])[r.werte.length - 1];
+          if(!t || html.indexOf('<b class="num">' + esc(t) + '</b>') < 0) f.push(c.id + ': Legende ohne Stand von heute'); });
+      }); }); } finally { globalThis.setTimeout = st; }
+    ['stammkunde', 'angstgegner', 'serienstopp'].forEach(id => { const h = H[id];
+      if(!h) f.push(id + ': ohne Halter'); else if(/denselben Gegner|beim Gegner|einen einzelnen Gegner/.test(h.ev)) f.push(id + ': ' + h.ev); });
+    if(!H.peak || !H.peak.zeit) f.push('peak: ohne Tag');
+    return f; } finally { players = _p; matches = _m; seasons = _s; invalidateCache(); } })()`);
+  ok(Array.isArray(f) && !f.length,
+    'Das Rekord-Blatt nennt jeden Halter mit ganzem Beleg, Gegner und Tag, und der Verlauf ist eine Treppe mit Werten: ' + (f.slice(0, 4).join(' · ') || 'alle'));
+  const html = require('fs').readFileSync(require('./ziel.js'), 'utf8');
+  // „Spiel" ist in Padel ein Game: „80 % in 10 Startspielen" und
+  // „Zitterpartien" waren Wörter der Kicker-Liga.
+  const kicker = ['Zitterpartie', 'Startspiel', 'Schlussspiel', 'Rückkehrspiel', 'Favoritenspiel'].filter(w => html.includes(w));
+  ok(!kicker.length, 'Die Rekorde zählen Sätze und Tiebreaks, keine Spiele und Zitterpartien: ' + (kicker.join(', ') || 'keins'));
+}
 Promise.all([ANSCHLUSS, GERAET]).then(ABRUF).then(SICHERN).catch(e => ok(false, 'Anschluss abgebrochen: ' + (e && e.message))).then(() => {
   console.log(fails ? `\n${fails} von ${checks} CHECKS FEHLGESCHLAGEN` : `\nALLE ${checks} CHECKS BESTANDEN`);
   process.exit(fails ? 1 : 0);

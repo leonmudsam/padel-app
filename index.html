@@ -864,6 +864,14 @@
   .rek.fuegung .rek-w{color:var(--silber);text-shadow:none}
   .rek.schatten .rek-w{color:var(--red);text-shadow:none}
   .rek.offen .rek-ev{font-style:italic;margin-top:3px}
+  .rek-halt{display:flex;flex-direction:column;gap:10px;margin:0 0 14px;padding:12px 14px;
+    border:1px solid var(--line);border-radius:14px;background:var(--surface2)}
+  .rek-halt-z{display:grid;grid-template-columns:auto minmax(0,1fr);gap:11px;align-items:center;cursor:pointer}
+  .rek-halt-n{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13px;color:var(--ink)}
+  .rek-halt-n span{font-size:10.5px;color:var(--muted);white-space:nowrap}
+  .rek-halt .rek-ev{font-size:12.5px;color:var(--ink2)}
+  .rek-halt.fuegung .rek-w{color:var(--silber);text-shadow:none}
+  .rek-halt.schatten .rek-w{color:var(--red);text-shadow:none}
   .rek-feld{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
     gap:10px;margin-top:7px}
   .rek-feld .bl-feld{height:16px}
@@ -995,6 +1003,7 @@
     font-family:'Sometype Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.14em;
     text-transform:uppercase;color:var(--muted)}
   .blatt-abschn .ic{font-size:13px;color:var(--faint)}
+  .blatt-abschn > span{white-space:nowrap}
   .blatt-abschn em{margin-left:auto;font-style:normal;letter-spacing:.04em;color:var(--faint);white-space:nowrap}
 
   .botnav{position:fixed;left:0;right:0;bottom:0;z-index:50;max-width:520px;margin:0 auto;
@@ -3399,7 +3408,17 @@
   .bl-lz-z.a .b i{background:linear-gradient(90deg,#b8871f,var(--gold));box-shadow:0 0 10px rgba(247,207,74,.45)}
   .bl-lz-z.a .n,.bl-lz-z.a .v{color:var(--gold)}
   .bl-lz-z .v{text-align:right;color:var(--ink2)}
-  .bl-verlauf{display:block;width:100%;height:84px;overflow:visible}
+  .bl-vl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
+  .bl-vl-y{display:flex;flex-direction:column;justify-content:space-between;height:80px;
+    font-size:10px;color:var(--ink2);text-align:right}
+  .bl-vl-f{min-width:0}
+  .bl-verlauf{display:block;width:100%;height:80px;overflow:visible}
+  .bl-verlauf .bl-v-gitter{stroke:var(--line);stroke-width:1;stroke-dasharray:2 3;fill:none;vector-effect:non-scaling-stroke}
+  .bl-vl-x{position:relative;height:14px;margin-top:4px;font-size:9px;color:var(--faint)}
+  .bl-vl-x span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+  .bl-vl-x span.a{transform:none}
+  .bl-vl-x span.e{transform:translateX(-100%)}
+  .bl-legende b{color:var(--ink);font-weight:700;margin-left:3px}
   .bl-verlauf polyline{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
   .bl-verlauf .bl-v-p1{stroke:var(--gold);stroke-width:2.2}
   .bl-verlauf .bl-v-p2{stroke:var(--silber);stroke-width:1.7}
@@ -3408,7 +3427,6 @@
   .bl-verlauf circle.bl-v-p2{fill:var(--silber);stroke:none}
   .bl-verlauf circle.bl-v-p3{fill:var(--bronze);stroke:none}
   .bl-verlauf .bl-v-seit{fill:var(--gold);stroke:var(--surface);stroke-width:2}
-  .bl-verlauf text{font-family:'Sometype Mono',monospace;font-size:9px;fill:var(--faint)}
   .bl-legende{display:flex;flex-wrap:wrap;gap:4px 14px;font-family:'Sometype Mono',monospace;font-size:10.5px;color:var(--muted);margin-top:6px}
   .bl-legende span::before{content:"";display:inline-block;width:10px;height:2px;border-radius:1px;margin-right:6px;vertical-align:3px;background:var(--muted)}
   .bl-legende .p1::before{background:var(--gold)}
@@ -7299,7 +7317,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.08.00708add';
+const BUILD_VERSION='2026.12.08.a31752c5';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -9199,33 +9217,42 @@ function belegLuftHtml(a, zweiter){
 function belegVerlaufHtml(s){
   const PLATZ = ['p1', 'p2', 'p3'];
   if(!s || !s.labels || s.labels.length < 2 || !s.reihen || !s.reihen.length) return '';
-  const alle = [].concat(...s.reihen.map(r => r.werte)).filter(v => v != null && isFinite(v));
-  if(alle.length < 2) return '';
-  let lo = Math.min(...alle), hi = Math.max(...alle);
-  if(!(hi > lo)){ lo -= 1; hi += 1; }
-  const W = 300, H = 74, n = s.labels.length;
-  const x = i => (8 + i * (W - 16) / (n - 1)).toFixed(1);
-  const y = v => (H - 16 - (v - lo) / (hi - lo) * (H - 26)).toFixed(1);
+  const reihen = s.reihen.slice(0, 3), erste = reihen[0].werte;
+  const punkte = [];
+  reihen.forEach(r => r.werte.forEach((v, i) => { if(v != null && isFinite(v)) punkte.push({v, t:(r.texte || [])[i]}); }));
+  if(punkte.length < 2) return '';
+  const oben = punkte.reduce((a, b) => b.v > a.v ? b : a), unten = punkte.reduce((a, b) => b.v < a.v ? b : a);
+  let lo = unten.v, hi = oben.v;
+  const flach = !(hi > lo);
+  if(flach){ lo -= 1; hi += 1; }
+  const W = 300, H = 80, n = s.labels.length, f = v => v.toFixed(1);
+  const x = i => 6 + i * (W - 12) / (n - 1);
+  const y = v => H - 6 - (v - lo) / (hi - lo) * (H - 12);
   const linie = (werte, cls) => {
-    const teile = []; let lauf = [];
+    const teile = []; let lauf = [], vor = null;
     werte.forEach((v, i) => {
-      if(v == null || !isFinite(v)){ if(lauf.length) teile.push(lauf); lauf = []; return; }
-      lauf.push(x(i) + ',' + y(v));
+      if(v == null || !isFinite(v)){ if(lauf.length) teile.push(lauf); lauf = []; vor = null; return; }
+      if(vor != null) lauf.push(f(x(i)) + ',' + f(y(vor)));
+      lauf.push(f(x(i)) + ',' + f(y(v))); vor = v;
     });
     if(lauf.length) teile.push(lauf);
     return teile.map(t => t.length > 1
       ? `<polyline class="${cls}" points="${t.join(' ')}"/>`
       : `<circle class="${cls}" cx="${t[0].split(',')[0]}" cy="${t[0].split(',')[1]}" r="2"/>`).join('');
   };
-  const reihen = s.reihen.slice(0, 3), erste = reihen[0].werte;
   const linien = reihen.map((r, k) => linie(r.werte, 'bl-v-' + PLATZ[k])).reverse().join('');
   const seit = s.seit != null && erste[s.seit] != null
-    ? `<circle class="bl-v-seit" cx="${x(s.seit)}" cy="${y(erste[s.seit])}" r="4.5"/>` : '';
-  const achse = s.labels.map((l, i) => (i === 0 || i === n - 1 || n <= 6)
-    ? `<text x="${x(i)}" y="${H - 2}" text-anchor="${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}">${esc(l)}</text>` : '').join('');
-  return `<svg class="bl-verlauf" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
-      ${linien}${seit}${achse}</svg>
-    <div class="bl-legende">${reihen.map((r, k) => `<span class="${PLATZ[k]}">${esc(r.name)}</span>`).join('')}${
+    ? `<circle class="bl-v-seit" cx="${f(x(s.seit))}" cy="${f(y(erste[s.seit]))}" r="4.5"/>` : '';
+  const pc = i => (x(i) / W * 100).toFixed(2);
+  const achse = s.labels.map((l, i) => `<span style="left:${pc(i)}%"${i === 0 ? ' class="a"' : i === n - 1 ? ' class="e"' : ''}>${esc(l)}</span>`).join('');
+  const heute = r => { const t = (r.texte || [])[r.werte.length - 1]; return t ? ` <b class="num">${esc(t)}</b>` : ''; };
+  return `<div class="bl-vl">
+      <div class="bl-vl-y num"><span>${esc(oben.t || '')}</span>${flach ? '' : `<span>${esc(unten.t || '')}</span>`}</div>
+      <div class="bl-vl-f"><svg class="bl-verlauf" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+        <path class="bl-v-gitter" d="M0 ${f(y(hi))}H${W}M0 ${f(y(lo))}H${W}"/>${linien}${seit}</svg>
+        <div class="bl-vl-x num">${achse}</div></div>
+    </div>
+    <div class="bl-legende">${reihen.map((r, k) => `<span class="${PLATZ[k]}">${esc(r.name)}${heute(r)}</span>`).join('')}${
       s.seit != null ? `<span class="seit">vorn seit ${esc(s.labels[s.seit])}</span>` : ''}</div>`;
 }
 function belegHtml(o){
@@ -34130,7 +34157,7 @@ const DISZIPLINEN = [
         p=>_stErsterBall(p,3)!=null,
         p=>{const s=_stErsterBall(p,3);return s?s.d:null;},
         0.35,
-        p=>{const s=_stErsterBall(p,3);return `${pct(s.drin)} % in ${s.n} Startspielen, ${pct(s.raus)} % danach`;}))},
+        p=>{const s=_stErsterBall(p,3);return `${pct(s.drin)} % in ${s.n} Startsätzen, ${pct(s.raus)} % danach`;}))},
     allzeit:{
       kammer:'koennen', basis:REKORD_GRUNDWERT.koennen, offen:true,
       zeitraum:'Ganze Laufbahn, je Spieltag',
@@ -34138,18 +34165,18 @@ const DISZIPLINEN = [
       wie:`Für jeden eigenen Spieltag mit mindestens ${ST_TAG} Sätzen wird der erste Satz mit allen übrigen dieses Tages verglichen.`,
       cond:`Größter Vorsprung im ersten Satz eines Spieltags, ab 6 Spieltagen mit je ${ST_TAG} Sätzen`,
       val:p => (p.ksDelta != null && p.ksN >= 6 && p.ksDelta > 0) ? p.ksDelta : null,
-      ev:(p,v) => `${_ppZeichen(v)} %-Punkte · ${pct(p.ksDrin)} % in ${p.ksN} Startspielen, sonst ${_ppGegen(p.ksDrin, v)} %`
+      ev:(p,v) => `${_ppZeichen(v)} %-Punkte · ${pct(p.ksDrin)} % in ${p.ksN} Startsätzen, sonst ${_ppGegen(p.ksDrin, v)} %`
     }},
 
   {id:'wiedereinstieg', name:'Der Wiedereinstieg', short:'Rückkehr', ic:'doorReturn', tone:'gold', art:'leistung',
     allzeit:{
       kammer:'koennen', basis:REKORD_GRUNDWERT.koennen, offen:true,
       zeitraum:'Ganze Laufbahn, jede Rückkehr',
-      mind:'4 Rückkehrspiele',
-      wie:`Ein Rückkehrspiel ist der erste eigene Satz nach ${REKORD_PAUSE_STUNDEN} vollständigen Stunden, also ${REKORD_PAUSE_STUNDEN / 24} Tagen, ohne eigenen Satz. Die Siegquote dieser Rückkehrspiele wird gegen die Siegquote aller übrigen eigenen Sätze gestellt. Der Wert ist der Abstand in Prozentpunkten. Gerechnet wird mit dem Abstand der Zeitpunkte und nicht mit Kalendertagen; der allererste Satz einer Laufbahn zählt nicht mit.`,
-      cond:`Größter Vorsprung im ersten Satz nach ${REKORD_PAUSE_STUNDEN / 24} Tagen Pause gegenüber den übrigen Sätzen, ab 4 Rückkehrspielen`,
+      mind:'4 Rückkehrsätze',
+      wie:`Ein Rückkehrsatz ist der erste eigene Satz nach ${REKORD_PAUSE_STUNDEN} vollständigen Stunden, also ${REKORD_PAUSE_STUNDEN / 24} Tagen, ohne eigenen Satz. Die Siegquote dieser Rückkehrsätze wird gegen die Siegquote aller übrigen eigenen Sätze gestellt. Der Wert ist der Abstand in Prozentpunkten. Gerechnet wird mit dem Abstand der Zeitpunkte und nicht mit Kalendertagen; der allererste Satz einer Laufbahn zählt nicht mit.`,
+      cond:`Größter Vorsprung im ersten Satz nach ${REKORD_PAUSE_STUNDEN / 24} Tagen Pause gegenüber den übrigen Sätzen, ab 4 Rückkehrsätzen`,
       val:p => (p.weDelta != null && p.weN >= 4 && pct(p.weDelta) > 0) ? p.weDelta : null,
-      ev:(p,v) => `${_ppZeichen(v)} %-Punkte · ${pct(p.weW / p.weN)} % in ${p.weN} Rückkehrspielen, sonst ${_ppGegen(p.weW / p.weN, v)} %`
+      ev:(p,v) => `${_ppZeichen(v)} %-Punkte · ${pct(p.weW / p.weN)} % in ${p.weN} Rückkehrsätzen, sonst ${_ppGegen(p.weW / p.weN, v)} %`
     }},
   {id:'schlussball', name:'Der letzte Ball', short:'Schluss', ic:'padelBall', tone:'gold', art:'leistung',
     monat:{
@@ -34163,7 +34190,7 @@ const DISZIPLINEN = [
         p=>_stSchlussBall(p,3)!=null,
         p=>{const s=_stSchlussBall(p,3);return s?s.d:null;},
         0.50,
-        p=>{const s=_stSchlussBall(p,3);return `${pct(s.drin)} % in ${s.n} Schlussspielen, ${pct(s.raus)} % davor`;}))},
+        p=>{const s=_stSchlussBall(p,3);return `${pct(s.drin)} % in ${s.n} Schlusssätzen, ${pct(s.raus)} % davor`;}))},
     allzeit:{
       kammer:'koennen', basis:REKORD_GRUNDWERT.koennen, offen:true,
       zeitraum:'Ganze Laufbahn, je Spieltag',
@@ -34171,7 +34198,7 @@ const DISZIPLINEN = [
       wie:`Für jeden eigenen Spieltag mit mindestens ${ST_TAG} Sätzen wird der zeitlich letzte Satz gegen alle übrigen dieses Tages gestellt. Der Vergleich läuft innerhalb desselben Tages.`,
       cond:`Größter Vorsprung im letzten Satz eines Spieltags, ab 6 Spieltagen mit je ${ST_TAG} Sätzen`,
       val:p => (p.sbDelta != null && p.sbN >= 6 && p.sbDelta > 0) ? p.sbDelta : null,
-      ev:(p,v) => `${_ppZeichen(v)} %-Punkte · ${pct(p.sbDrin)} % in ${p.sbN} Schlussspielen, sonst ${_ppGegen(p.sbDrin, v)} %`
+      ev:(p,v) => `${_ppZeichen(v)} %-Punkte · ${pct(p.sbDrin)} % in ${p.sbN} Schlusssätzen, sonst ${_ppGegen(p.sbDrin, v)} %`
     }},
 
   {id:'unstoppable', name:'Der Unaufhaltsame', short:'Serie', ic:'flameTriple', tone:'orange', art:'ereignis',
@@ -34194,7 +34221,8 @@ const DISZIPLINEN = [
       wie:'Die Elo beginnt jeden Monat neu, der Gipfel ist also der höchste Stand, den je jemand innerhalb eines Monats erreicht hat. Es ist dieselbe Elo, die auch die Liga-Rangliste zeigt.',
       cond:'Höchster Elo-Stand der Ligageschichte',
       unit:'Elo', raw:p => p.peak,
-      ev:(p,v) => `${Math.round(v)} Elo, nie stand jemand höher`
+      ev:(p,v) => `${Math.round(v)} Elo, nie stand jemand höher`,
+      zeit:p => p.peakLabel || ''
     }},
   {id:'glanztag', name:'Der Glanztag', short:'Glanztag', ic:'glanztag', tone:'gold', art:'ereignis',
     allzeit:{
@@ -34373,7 +34401,7 @@ const DISZIPLINEN = [
       wie:'Gezählt werden die gewonnenen Tiebreaks, geteilt durch alle eigenen Sätze, die im Tiebreak oder Match-Tiebreak entschieden wurden. Gefragt ist, wem der letzte Ballwechsel öfter gehört.',
       cond:'Höchster Anteil gewonnener Tiebreaks unter allen im Tiebreak entschiedenen Sätzen, ab 6 solchen Sätzen',
       val:p => (p.nail + p.bitter) >= 6 ? p.nail / (p.nail + p.bitter) : null,
-      ev:(p,v) => `${Math.round(v*100)} % der ${p.nail + p.bitter} Zitterpartien gewonnen · ${p.nail} zu ${p.bitter}`
+      ev:(p,v) => `${Math.round(v*100)} % der ${p.nail + p.bitter} Tiebreaks gewonnen · ${p.nail} zu ${p.bitter}`
     }},
 
   {id:'hardnight', name:'Der schwerste Tag', short:'Losglück', ic:'schwererTag', tone:'blue',
@@ -34490,7 +34518,7 @@ const DISZIPLINEN = [
         p=>true,
         (p,c)=>p.bannLauf,
         15,
-        (p,v)=>`nach ${v} Pleiten in Folge gegen denselben Gegner wieder gewonnen`))}},
+        (p,v)=>`nach ${v} Pleiten in Folge gegen ${p.bannGegner ? pname(p.bannGegner) : 'denselben Gegner'} wieder gewonnen`))}},
 
   {id:'serienstopp', name:'Der Serienstopp', short:'Stopp', ic:'handStop', tone:'purple', art:'ereignis', zufall:'quote',
     allzeit:{
@@ -34500,7 +34528,7 @@ const DISZIPLINEN = [
       wie:'Vor jedem Satz steht für beide Gegner fest, wie viele Siege sie gerade in Folge tragen. Gewinnt das eigene Team, ist die längere der beiden Serien beendet. Gewertet wird die längste so beendete Serie, nicht die Zahl solcher Siege und nicht die Summe beider Gegner.',
       cond:'Längste Siegesserie eines Gegners, die mit einem eigenen Sieg endete',
       val:p => p.stoppMax > 0 ? p.stoppMax : null,
-      ev:(p,v) => `${v} Siege in Folge beim Gegner, mit einem eigenen Sieg beendet`,
+      ev:(p,v) => `${v} Siege in Folge ${p.stoppGeg ? 'von ' + pname(p.stoppGeg) : 'beim Gegner'}, mit einem eigenen Sieg beendet`,
       zeit:p => p.stoppLabel || ''
     }},
 
@@ -34631,7 +34659,7 @@ const DISZIPLINEN = [
       wie:'Gezählt werden die Tiebreak-Niederlagen, geteilt durch alle eigenen Sätze, die im Tiebreak oder Match-Tiebreak entschieden wurden.',
       cond:'Höchster Anteil an Tiebreak-Niederlagen unter allen im Tiebreak entschiedenen Sätzen, ab 6 solchen Sätzen',
       val:p => (p.nail + p.bitter) >= 6 ? p.bitter / (p.nail + p.bitter) : null,
-      ev:(p,v) => `${Math.round(v*100)} % der ${p.nail + p.bitter} Zitterpartien verloren · ${p.nail} zu ${p.bitter}`
+      ev:(p,v) => `${Math.round(v*100)} % der ${p.nail + p.bitter} Tiebreaks verloren · ${p.nail} zu ${p.bitter}`
     }},
 
   {id:'freefall', name:'Der Sturzflug', short:'Sturzflug', ic:'sturzflug', tone:'red', art:'schatten',
@@ -34668,7 +34696,7 @@ const DISZIPLINEN = [
       wie:`Für jeden Gegner mit mindestens ${RF.teil} Sätzen gegeneinander steht der eigene Niederlagenanteil gegen genau diesen Gegner. Gewertet wird der höchste davon.`,
       cond:`Höchster Niederlagenanteil gegen einen einzelnen regelmäßigen Gegner, ab ${RF.teil} Sätzen gegeneinander`,
       val:p => p.angstQ != null ? 1 - p.angstQ : null,
-      ev:p => `${Math.round((1-p.angstQ)*100)} % der ${p.angstN} Sätze gegen einen einzelnen Gegner verloren · ${p.angstN - p.angstW} Pleiten`
+      ev:p => `${Math.round((1-p.angstQ)*100)} % der ${p.angstN} Sätze gegen ${p.angstGeg ? pname(p.angstGeg) : 'einen einzelnen Gegner'} verloren · ${p.angstN - p.angstW} Pleiten`
     }},
 
   {id:'stammkunde', name:'Der Stammkunde', short:'Stammkunde', ic:'stammkunde', tone:'red', art:'schatten',
@@ -34679,7 +34707,7 @@ const DISZIPLINEN = [
       wie:'Je Gegner werden die direkten Niederlagen in Folge gezählt, bis ein Sieg gegen genau diesen Gegner gelingt. Sätze gegen andere Gegner dazwischen unterbrechen die Zählung nicht. Gewertet wird die Serie erst mit diesem Sieg, vorher steht nicht fest, wie lang sie wird.',
       cond:'Die meisten Niederlagen in Folge gegen einen einzelnen Gegner, bis ein Sieg gegen genau diesen Gegner gelang',
       val:p => p.bannMax > 0 ? p.bannMax : null,
-      ev:(p,v) => `${v} Niederlagen in Folge gegen denselben Gegner bis zum nächsten Sieg`,
+      ev:(p,v) => `${v} Niederlagen in Folge gegen ${p.bannGeg ? pname(p.bannGeg) : 'denselben Gegner'} bis zum nächsten Sieg`,
       zeit:p => p.bannLabel || ''
     }},
 
@@ -34774,12 +34802,12 @@ const DISZIPLINEN = [
   {id:'favflop', name:'Der Wackelkandidat', short:'Wackel', ic:'wobbleStep', tone:'red', art:'schatten',
     allzeit:{
       kammer:'shame', basis:REKORD_GRUNDWERT.schatten,
-      zeitraum:'Ganze Laufbahn, alle Favoritenspiele',
+      zeitraum:'Ganze Laufbahn, alle Favoritensätze',
       mind:'10 Sätze als Favorit',
       wie:'Favorit heißt: die Elo-Rechnung gab dem eigenen Team vor dem Satz mehr als 55 Prozent Siegchance. Gewertet wird der Niederlagenanteil in genau diesen Sätzen.',
       cond:'Höchster Niederlagenanteil als Favorit, ab 10 Sätzen als Favorit',
       val:p => p.favN >= 10 ? p.favL/p.favN : null,
-      ev:(p,v) => `${Math.round(v*100)} % der ${p.favN} Favoritenspiele verloren · ${p.favL} Niederlagen`
+      ev:(p,v) => `${Math.round(v*100)} % der ${p.favN} Favoritensätze verloren · ${p.favL} Niederlagen`
     },
     monat:{
       beiname:'Der Favoritenpatzer',
@@ -34809,11 +34837,11 @@ const DISZIPLINEN = [
     allzeit:{
       kammer:'shame', basis:REKORD_GRUNDWERT.schatten, offen:true,
       zeitraum:'Ganze Laufbahn, jede Rückkehr',
-      mind:'4 Rückkehrspiele',
-      wie:`Ein Rückkehrspiel ist der erste eigene Satz nach ${REKORD_PAUSE_STUNDEN} vollständigen Stunden, also ${REKORD_PAUSE_STUNDEN / 24} Tagen, ohne eigenen Satz. Die Siegquote dieser Rückkehrspiele wird gegen die Siegquote aller übrigen eigenen Sätze gestellt. Der Wert ist der Rückstand in Prozentpunkten.`,
-      cond:`Größter Rückstand im ersten Satz nach ${REKORD_PAUSE_STUNDEN / 24} Tagen Pause gegenüber den übrigen Sätzen, ab 4 Rückkehrspielen`,
+      mind:'4 Rückkehrsätze',
+      wie:`Ein Rückkehrsatz ist der erste eigene Satz nach ${REKORD_PAUSE_STUNDEN} vollständigen Stunden, also ${REKORD_PAUSE_STUNDEN / 24} Tagen, ohne eigenen Satz. Die Siegquote dieser Rückkehrsätze wird gegen die Siegquote aller übrigen eigenen Sätze gestellt. Der Wert ist der Rückstand in Prozentpunkten.`,
+      cond:`Größter Rückstand im ersten Satz nach ${REKORD_PAUSE_STUNDEN / 24} Tagen Pause gegenüber den übrigen Sätzen, ab 4 Rückkehrsätzen`,
       val:p => (p.weDelta != null && p.weN >= 4 && pct(p.weDelta) < 0) ? -p.weDelta : null,
-      ev:(p,v) => `${_ppZeichen(-v)} %-Punkte · ${pct(p.weW / p.weN)} % in ${p.weN} Rückkehrspielen, sonst ${_ppGegen(p.weW / p.weN, -v)} %`
+      ev:(p,v) => `${_ppZeichen(-v)} %-Punkte · ${pct(p.weW / p.weN)} % in ${p.weN} Rückkehrsätzen, sonst ${_ppGegen(p.weW / p.weN, -v)} %`
     }},
   {id:'abschwung', name:'Der Abschwung', short:'Abschwung', ic:'abschwung', tone:'red', art:'schatten',
     allzeit:{
@@ -35827,7 +35855,7 @@ const DISZIPLINEN = [
         p => -_stErsterBall(p, 3).d,
         0.40,
         p => { const s = _stErsterBall(p, 3);
-          return `${pct(s.drin)} % in ${s.n} Startspielen, ${pct(s.raus)} % danach`; }))}},
+          return `${pct(s.drin)} % in ${s.n} Startsätzen, ${pct(s.raus)} % danach`; }))}},
 
   {id:'kraefteverfall', name:'Der Kräfteverfall', short:'Verfall', ic:'kraefteverfall', tone:'red', art:'schatten',
     monat:{
@@ -35856,7 +35884,7 @@ const DISZIPLINEN = [
         p => _stSchlussBall(p, 3) != null,
         p => -_stSchlussBall(p, 3).d,
         0.35,
-        p => { const s = _stSchlussBall(p, 3); return `${pct(s.drin)} % in ${s.n} Schlussspielen, ${pct(s.raus)} % davor`; }))}},
+        p => { const s = _stSchlussBall(p, 3); return `${pct(s.drin)} % in ${s.n} Schlusssätzen, ${pct(s.raus)} % davor`; }))}},
 
   {id:'einbruch', name:'Der Einbruch', short:'Einbruch', ic:'einbruch', tone:'red', art:'schatten',
     monat:{
@@ -36148,7 +36176,7 @@ function _bannLaufDerLiga(P, ms){
           if(!g) return;
           const k = id + '|' + g;
           if(gewonnen){
-            if(imMonat && P[id] && (lauf[k] || 0) > P[id].bannLauf) P[id].bannLauf = lauf[k] || 0;
+            if(imMonat && P[id] && (lauf[k] || 0) > P[id].bannLauf){ P[id].bannLauf = lauf[k] || 0; P[id].bannGegner = g; }
             lauf[k] = 0;
           } else {
             lauf[k] = (lauf[k] || 0) + 1;
@@ -36899,12 +36927,15 @@ function _chronicleCtx(bisMs){
     spLauf:0, spSpan:'',
     bannMax:0, bannLabel:'',
     stoppMax:0, stoppLabel:'',
+    bannGeg:'', stoppGeg:'',
+    peakNach:null, peakLabel:'',
     eiskaltLauf:0, eiskaltSpan:'',
     sollLauf:0, sollSpan:'',
   });
 
   const eloVor = {};
-  (gSim.history || []).forEach(h => { eloVor[h.matchId] = h.eloBefore || {}; });
+  const eloNach = {};
+  (gSim.history || []).forEach(h => { eloVor[h.matchId] = h.eloBefore || {}; eloNach[h.matchId] = h.eloAfter || {}; });
 
   ms.forEach(m => {
     const day = mdayKey(m);
@@ -36934,7 +36965,8 @@ function _chronicleCtx(bisMs){
         mate: onA ? (id === m.a1 ? m.a2 : m.a1) : (id === m.b1 ? m.b2 : m.b1),
         mEl: (eloVor[m.id] || {})[onA ? (id === m.a1 ? m.a2 : m.a1) : (id === m.b1 ? m.b2 : m.b1)],
         geg: onA ? [m.b1, m.b2] : [m.a1, m.a2],
-        gR: Math.max(runVor[onA ? m.b1 : m.a1] || 0, runVor[onA ? m.b2 : m.a2] || 0)});
+        gR: Math.max(runVor[onA ? m.b1 : m.a1] || 0, runVor[onA ? m.b2 : m.a2] || 0),
+        gRid: (runVor[onA ? m.b2 : m.a2] || 0) > (runVor[onA ? m.b1 : m.a1] || 0) ? (onA ? m.b2 : m.a2) : (onA ? m.b1 : m.a1)});
       if(pos === 'drive'){ p.drvG++; p.drvGf += gf; p.drvGa += ga; if(w) p.drvW++; p.drvPerf += (w?1:0) - exp; p.drvGm += posGameLeistung(gf, ga, exp); }
       else             { p.revG++; p.revGf += gf; p.revGa += ga; if(w) p.revW++; p.revPerf += (w?1:0) - exp; p.revGm += posGameLeistung(gf, ga, exp); }
       const pz = partie(m), fz = partieFuer(m, onA ? 'A' : 'B');
@@ -36959,6 +36991,8 @@ function _chronicleCtx(bisMs){
       if(!dayCount[id]) dayCount[id] = {};
       dayCount[id][day] = (dayCount[id][day] || 0) + 1;
       if(dayCount[id][day] > p.maxDay){ p.maxDay = dayCount[id][day]; p.maxDayLabel = dLabel(day); }
+      const nachE = (eloNach[m.id] || {})[id];
+      if(nachE != null && (p.peakNach == null || nachE > p.peakNach)){ p.peakNach = nachE; p.peakLabel = dLabel(day); }
       if(!dayWins[id]) dayWins[id] = {};
       if(w) dayWins[id][day] = (dayWins[id][day] || 0) + 1;
       if(sid){
@@ -37185,12 +37219,12 @@ function _chronicleCtx(bisMs){
       r.forEach(x => x.geg.forEach(g => {
         if(!g) return;
         if(x.w){
-          if((bann[g] || 0) > p.bannMax){ p.bannMax = bann[g]; p.bannLabel = dLabel(x.day); }
+          if((bann[g] || 0) > p.bannMax){ p.bannMax = bann[g]; p.bannLabel = dLabel(x.day); p.bannGeg = g; }
           bann[g] = 0;
         } else bann[g] = (bann[g] || 0) + 1;
       }));
       r.forEach(x => {
-        if(x.w && x.gR > p.stoppMax){ p.stoppMax = x.gR; p.stoppLabel = dLabel(x.day); }
+        if(x.w && x.gR > p.stoppMax){ p.stoppMax = x.gR; p.stoppLabel = dLabel(x.day); p.stoppGeg = x.gRid || ''; }
       });
     }
     {
@@ -37492,15 +37526,19 @@ function rekordVerlauf(cid, fertig){
   const monate = allPastSeasons().slice(-6);
   const schnitte = monate.map(sid => seasonEnd(sid).getTime()).concat([0]);
   const labels = monate.map(sid => String(seasonLabel(sid)).split(' ')[0].slice(0, 3)).concat(['heute']);
-  const werte = drei.map(() => []), vorn = [];
+  const werte = drei.map(() => []), texte = drei.map(() => []), vorn = [];
   const wert = (C, pid) => {
     if(!pid || !C.P[pid]) return null;
     try { const v = def.val(C.P[pid], C); return v == null || !isFinite(v) ? null : v; } catch(e){ return null; }
   };
+  const text = (C, pid, v) => {
+    if(v == null) return '';
+    try { return _chronKurz(def.ev(C.P[pid], v, C)); } catch(e){ return ''; }
+  };
   let i = 0;
   const schritt = () => {
     const C = _chronicleCtx(schnitte[i] || undefined);
-    drei.forEach((pid, k) => werte[k].push(wert(C, pid)));
+    drei.forEach((pid, k) => { const v = wert(C, pid); werte[k].push(v); texte[k].push(text(C, pid, v)); });
     const x = werte[0][werte[0].length - 1];
     let best = -Infinity;
     Object.keys(C.P).forEach(pid => { const v = wert(C, pid); if(v != null && v > best) best = v; });
@@ -37509,7 +37547,7 @@ function rekordVerlauf(cid, fertig){
     let seit = vorn.length - 1;
     while(seit > 0 && vorn[seit - 1]) seit--;
     const ergebnis = {labels, seit,
-      reihen:drei.map((pid, k) => ({pid, name:pname(pid), werte:werte[k]}))};
+      reihen:drei.map((pid, k) => ({pid, name:pname(pid), werte:werte[k], texte:texte[k]}))};
     _topfDeckel(_cache._rekVerlauf, 16);
     _cache._rekVerlauf[key] = ergebnis;
     fertig(ergebnis);
@@ -37844,12 +37882,21 @@ function showChronicle(cid){
     : `Die Rekorde werden vergeben, sobald die Liga ${CHRON_MIN_GAMES} Sätze gespielt hat. Bisher sind es ${tor.n}.`;
   const q = h ? rekordQuelleVon(h.pid, cid) : null;
   const beitrag = q ? Math.round(q.p) : 0;
-  const zahlen = rcpZahlenHtml([
-    {l:'Bestwert',   v:h ? _chronKurz(h.ev) : '—'},
-    {l:'Grundwert',  v:def.basis > 0 ? def.basis + ' P' : '0 P'},
-    {l:'Beitrag',    v:def.basis > 0 ? (beitrag > 0 ? '+' + beitrag + ' P' : '—') : '0 P',
-     ton:def.neg ? 'neg' : ''}
-  ]);
+  const zahlen = def.basis > 0 ? rcpZahlenHtml([
+    {l:'Grundwert',  v:def.basis + ' P'},
+    {l:'Beitrag',    v:beitrag > 0 ? '+' + beitrag + ' P' : '—'}
+  ]) : '';
+  const halterHtml = h ? `<div class="rek-halt${def.neg ? ' schatten' : def.kind === 'fuegung' ? ' fuegung' : ''}">${
+    (h.holders && h.holders.length ? h.holders : [{pid:h.pid, ev:h.ev, zeit:h.zeit}]).slice(0, 3).map(x => {
+      const p = pmap()[x.pid], ev = String(x.ev || '');
+      const m = ev.match(/^([+\u2212-]?\d[^\s]*(?:\s?%)?)\s+(.*)$/);
+      return `<div class="rek-halt-z" data-tplayer="${esc(x.pid)}">
+        ${p ? avHtml(p, 'width:34px;height:34px;font-size:12px;border-radius:11px') : ''}
+        <div class="rek-halt-b"><div class="rek-halt-n"><b>${esc(pname(x.pid))}</b>${
+          x.zeit ? `<span class="num">${esc(String(x.zeit))}</span>` : ''}</div>
+        <div class="rek-wz">${m ? `<span class="rek-w num">${esc(m[1])}</span><span class="rek-ev">${esc(m[2])}</span>`
+          : `<span class="rek-ev">${esc(ev)}</span>`}</div></div></div>`;
+    }).join('')}</div>` : '';
   const fakten = [
     def.zeitraum ? ['Zeitraum', def.zeitraum] : null,
     def.mind     ? ['Mindestbasis', def.mind] : null,
@@ -37876,6 +37923,7 @@ function showChronicle(cid){
     <div class="chron-hero" style="--tt:${t.c};--ttr:${t.rgb}">
       <span class="c">${esc(def.cond)}</span>
     </div>
+    ${halterHtml}
     ${zahlen}
     <div class="rek-def">${fakten.map(([l, v]) =>
       `<div class="rek-df"><span class="l">${esc(l)}</span><span class="v">${esc(v)}</span></div>`
@@ -37885,7 +37933,7 @@ function showChronicle(cid){
     ${def.wie ? `${blattAbschnittHtml('info', 'So wird gezählt')}<div class="blatt-text">${esc(def.wie)}</div>` : ''}
     ${beleg}
     ${rang.length
-      ? `${blattAbschnittHtml('trophy', 'Die Tafel', `${rang.length} von ${allChronicles().rated} erfüllen die Mindestbasis`)}
+      ? `${blattAbschnittHtml('trophy', 'Die Tafel', `${rang.length} von ${allChronicles().rated} in der Wertung`)}
          ${_chronPodestHtml(rang.map(r => ({pid:r.pid, wert:_chronKurz(r.ev), zeit:r.zeit, v:r.wert})))}`
       : emptyState('scroll', leer)}
     ${verfolger.length ? `<div class="rek-verfolger">${verfolger.map((r, i) => {

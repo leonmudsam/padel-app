@@ -324,6 +324,10 @@ function _chronicleCtx(bisMs){
     spLauf:0, spSpan:'',                 // abwechselnd Favorit und Aussenseiter
     bannMax:0, bannLabel:'',             // laengste beendete Pleitenserie gegen einen Gegner
     stoppMax:0, stoppLabel:'',           // laengste beendete Siegesserie eines Gegners
+    // Gegen wen die beiden Serien liefen. Der Beleg sagte nur „gegen
+    // denselben Gegner" und „beim Gegner", und wer es war, stand nirgends.
+    bannGeg:'', stoppGeg:'',
+    peakNach:null, peakLabel:'',         // der Tag des hoechsten Elo-Stands
     eiskaltLauf:0, eiskaltSpan:'',       // im Tiebreak gewonnene Partien in Folge
     sollLauf:0, sollSpan:'',             // eigene Spieltage im Soll in Folge
   });
@@ -335,7 +339,8 @@ function _chronicleCtx(bisMs){
   // wird nicht nachgerechnet — `eloBefore` steht in der Historie, die
   // `simulateElo` ohnehin fuehrt.
   const eloVor = {};
-  (gSim.history || []).forEach(h => { eloVor[h.matchId] = h.eloBefore || {}; });
+  const eloNach = {};
+  (gSim.history || []).forEach(h => { eloVor[h.matchId] = h.eloBefore || {}; eloNach[h.matchId] = h.eloAfter || {}; });
 
   ms.forEach(m => {
     const day = mdayKey(m);
@@ -386,7 +391,9 @@ function _chronicleCtx(bisMs){
         // Die laengere der beiden Gegner-Siegesserien VOR dem Beginn der Partie.
         // „Der Serienstopp" fragt, welche Serie ein eigener Sieg beendet hat,
         // und `run` steht fuer die A-Seite hier schon auf dem neuen Stand.
-        gR: Math.max(runVor[onA ? m.b1 : m.a1] || 0, runVor[onA ? m.b2 : m.a2] || 0)});
+        gR: Math.max(runVor[onA ? m.b1 : m.a1] || 0, runVor[onA ? m.b2 : m.a2] || 0),
+        // Wessen Serie das war: der Gegner mit der laengeren.
+        gRid: (runVor[onA ? m.b2 : m.a2] || 0) > (runVor[onA ? m.b1 : m.a1] || 0) ? (onA ? m.b2 : m.a2) : (onA ? m.b1 : m.a1)});
       if(pos === 'drive'){ p.drvG++; p.drvGf += gf; p.drvGa += ga; if(w) p.drvW++; p.drvPerf += (w?1:0) - exp; p.drvGm += posGameLeistung(gf, ga, exp); }
       else             { p.revG++; p.revGf += gf; p.revGa += ga; if(w) p.revW++; p.revPerf += (w?1:0) - exp; p.revGm += posGameLeistung(gf, ga, exp); }
       // Die Felder tragen die Namen aus der Kicker-Liga und meinen [§1.3]:
@@ -416,6 +423,10 @@ function _chronicleCtx(bisMs){
       if(!dayCount[id]) dayCount[id] = {};
       dayCount[id][day] = (dayCount[id][day] || 0) + 1;
       if(dayCount[id][day] > p.maxDay){ p.maxDay = dayCount[id][day]; p.maxDayLabel = dLabel(day); }
+      // Der Tag des hoechsten Elo-Stands: „Der hoechste Gipfel" nannte nur
+      // die Zahl, und wann sie stand, sagte nichts.
+      const nachE = (eloNach[m.id] || {})[id];
+      if(nachE != null && (p.peakNach == null || nachE > p.peakNach)){ p.peakNach = nachE; p.peakLabel = dLabel(day); }
       if(!dayWins[id]) dayWins[id] = {};
       if(w) dayWins[id][day] = (dayWins[id][day] || 0) + 1;
       if(sid){
@@ -776,12 +787,12 @@ function _chronicleCtx(bisMs){
       r.forEach(x => x.geg.forEach(g => {
         if(!g) return;
         if(x.w){
-          if((bann[g] || 0) > p.bannMax){ p.bannMax = bann[g]; p.bannLabel = dLabel(x.day); }
+          if((bann[g] || 0) > p.bannMax){ p.bannMax = bann[g]; p.bannLabel = dLabel(x.day); p.bannGeg = g; }
           bann[g] = 0;
         } else bann[g] = (bann[g] || 0) + 1;
       }));
       r.forEach(x => {
-        if(x.w && x.gR > p.stoppMax){ p.stoppMax = x.gR; p.stoppLabel = dLabel(x.day); }
+        if(x.w && x.gR > p.stoppMax){ p.stoppMax = x.gR; p.stoppLabel = dLabel(x.day); p.stoppGeg = x.gRid || ''; }
       });
     }
     // „Der Eiskalte": im Tiebreak gewonnene Partien in Folge.
@@ -1213,15 +1224,21 @@ function rekordVerlauf(cid, fertig){
   const monate = allPastSeasons().slice(-6);
   const schnitte = monate.map(sid => seasonEnd(sid).getTime()).concat([0]);
   const labels = monate.map(sid => String(seasonLabel(sid)).split(' ')[0].slice(0, 3)).concat(['heute']);
-  const werte = drei.map(() => []), vorn = [];
+  const werte = drei.map(() => []), texte = drei.map(() => []), vorn = [];
   const wert = (C, pid) => {
     if(!pid || !C.P[pid]) return null;
     try { const v = def.val(C.P[pid], C); return v == null || !isFinite(v) ? null : v; } catch(e){ return null; }
   };
+  // Der Wert, wie der Beleg ihn schreibt („17", „6 %", „581"): der rohe
+  // Wert einer Quote ist 0,06, und die Grafik soll sagen, was die Karte sagt.
+  const text = (C, pid, v) => {
+    if(v == null) return '';
+    try { return _chronKurz(def.ev(C.P[pid], v, C)); } catch(e){ return ''; }
+  };
   let i = 0;
   const schritt = () => {
     const C = _chronicleCtx(schnitte[i] || undefined);
-    drei.forEach((pid, k) => werte[k].push(wert(C, pid)));
+    drei.forEach((pid, k) => { const v = wert(C, pid); werte[k].push(v); texte[k].push(text(C, pid, v)); });
     const x = werte[0][werte[0].length - 1];
     let best = -Infinity;
     Object.keys(C.P).forEach(pid => { const v = wert(C, pid); if(v != null && v > best) best = v; });
@@ -1232,7 +1249,7 @@ function rekordVerlauf(cid, fertig){
     let seit = vorn.length - 1;
     while(seit > 0 && vorn[seit - 1]) seit--;
     const ergebnis = {labels, seit,
-      reihen:drei.map((pid, k) => ({pid, name:pname(pid), werte:werte[k]}))};
+      reihen:drei.map((pid, k) => ({pid, name:pname(pid), werte:werte[k], texte:texte[k]}))};
     _topfDeckel(_cache._rekVerlauf, 16);
     _cache._rekVerlauf[key] = ergebnis;
     fertig(ergebnis);

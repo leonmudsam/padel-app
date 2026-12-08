@@ -16,7 +16,7 @@
 - Kein Halter trägt mehr als ein Viertel der Tafel; jeder gewertete Spieler mindestens einen Eintrag. Die Schandtafel (`art:'schatten'`) zählt nichts und fragt eher den Abstand zum Eigenen als das Niveau; kein Halter über zwei Fünftel davon, mindestens sechs Namen.
 - Dieselbe Frage auf zwei Zeitachsen bleibt EINE Disziplin (zweiundzwanzig tragen beide); liest der Monat eine Zählung als Wende und die Laufbahn als Kehrseite, sind es zwei Fragen und zwei Einträge („Der Ausbruch" und „Der Stammkunde"). Ein neuer Rekord steht im Katalog neben seinem nächsten Verwandten. Was eine Beziehung zweier Spieler misst oder an der Spielzahl hängt, wird kein Rekord.
 - `cond` nennt jede Schwelle der Wertfunktion, `wie` sagt, wie gemessen wird, samt Nenner. Gestrichene Rekorde stehen namentlich in `STORY_ABGEMELDET`; eine ID wechselt nicht, wenn ein Eintrag seine Frage wechselt, und die ID eines gestrichenen Rekords wird nicht für eine neue Frage wiederbenutzt (die Folge der Tage im Soll heißt `sollstrecke`, nicht `kopfhoch`).
-- Ein Verhältnis gewonnener zu verlorenen Extremergebnissen ist nur ein Rekord, wenn es die Liga nicht wie die Siegquote ordnet. 10:9 zu 9:10 folgt ihr gemessen mit r = 0,62 und steht als Paar: „Das Kaltblut" (Fügung) und „Die weichen Knie" (Schattenseite), ab zehn Zitterpartien, der Nenner sind die Zitterpartien; „Die weichen Knie" tragen dazu die Monatsachse. 10:0 zu 0:10 folgt ihr mit r = 0,98 und ist keiner; die Frage steht im Monat („Der Zerstörer", „Der Widerstand").
+- Ein Verhältnis gewonnener zu verlorenen Extremergebnissen ist nur ein Rekord, wenn es die Liga nicht wie die Siegquote ordnet. Gewonnene zu verlorenen Tiebreaks steht als Paar: „Das Kaltblut" (Fügung) und „Die weichen Knie" (Schattenseite), ab sechs im Tiebreak entschiedenen Sätzen, der Nenner sind diese Sätze; „Die weichen Knie" tragen dazu die Monatsachse. 10:0 zu 0:10 folgt ihr mit r = 0,98 und ist keiner; die Frage steht im Monat („Der Zerstörer", „Der Widerstand").
 
 ## Stellen
 
@@ -200,7 +200,7 @@ abgefragt, der Text steht in der Zeile.
 dieselbe Mindestbasis: sonst wäre eine Hälfte leichter zu halten als die
 andere. Keines ist mehr je Seite geeicht: Unaufhaltsamer und
 Durststrecke verlangen ihr erstes Glied, Wiedereinstieg und Rost vier
-Rückkehrspiele, Kaltblut und weiche Knie zehn Zitterpartien.
+Rückkehrsätze, Kaltblut und weiche Knie sechs im Tiebreak entschiedene Sätze.
 **Ein Rekord hat keine Wertlatte, nur eine Stichprobe.** Der Rekord ist
 der beste Wert, den es gibt, und nicht der beste über einer Latte. Siebzehn Rekorde trugen eine solche Latte — in Prozent („mindestens
 25 %", „höchstens 45 % Siegchance", „ein Sturmanteil zwischen 43 und

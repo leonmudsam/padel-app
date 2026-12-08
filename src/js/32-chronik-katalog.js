@@ -1170,7 +1170,7 @@ const DISZIPLINEN = [
         p=>_stErsterBall(p,3)!=null,
         p=>{const s=_stErsterBall(p,3);return s?s.d:null;},
         0.35,
-        p=>{const s=_stErsterBall(p,3);return `${pct(s.drin)} % in ${s.n} Startspielen, ${pct(s.raus)} % danach`;}))},
+        p=>{const s=_stErsterBall(p,3);return `${pct(s.drin)} % in ${s.n} Startsätzen, ${pct(s.raus)} % danach`;}))},
     allzeit:{
       kammer:'koennen', basis:REKORD_GRUNDWERT.koennen, offen:true,
       zeitraum:'Ganze Laufbahn, je Spieltag',
@@ -1178,7 +1178,7 @@ const DISZIPLINEN = [
       wie:`Für jeden eigenen Spieltag mit mindestens ${ST_TAG} Sätzen wird der erste Satz mit allen übrigen dieses Tages verglichen.`,
       cond:`Größter Vorsprung im ersten Satz eines Spieltags, ab 6 Spieltagen mit je ${ST_TAG} Sätzen`,
       val:p => (p.ksDelta != null && p.ksN >= 6 && p.ksDelta > 0) ? p.ksDelta : null,
-      ev:(p,v) => `${_ppZeichen(v)} %-Punkte · ${pct(p.ksDrin)} % in ${p.ksN} Startspielen, sonst ${_ppGegen(p.ksDrin, v)} %`
+      ev:(p,v) => `${_ppZeichen(v)} %-Punkte · ${pct(p.ksDrin)} % in ${p.ksN} Startsätzen, sonst ${_ppGegen(p.ksDrin, v)} %`
     }},
 
   // Dieselbe Frage wie der Kaltstart darueber und deshalb hier [§C35], nur
@@ -1193,11 +1193,11 @@ const DISZIPLINEN = [
       zeitraum:'Ganze Laufbahn, jede Rückkehr',
       // Vier Rückkehrspiele und nicht acht: nach sechs Tagen Pause kamen an
       // den echten Partien nur zwei Spieler auf acht, und der Rost blieb leer.
-      mind:'4 Rückkehrspiele',
-      wie:`Ein Rückkehrspiel ist der erste eigene Satz nach ${REKORD_PAUSE_STUNDEN} vollständigen Stunden, also ${REKORD_PAUSE_STUNDEN / 24} Tagen, ohne eigenen Satz. Die Siegquote dieser Rückkehrspiele wird gegen die Siegquote aller übrigen eigenen Sätze gestellt. Der Wert ist der Abstand in Prozentpunkten. Gerechnet wird mit dem Abstand der Zeitpunkte und nicht mit Kalendertagen; der allererste Satz einer Laufbahn zählt nicht mit.`,
-      cond:`Größter Vorsprung im ersten Satz nach ${REKORD_PAUSE_STUNDEN / 24} Tagen Pause gegenüber den übrigen Sätzen, ab 4 Rückkehrspielen`,
+      mind:'4 Rückkehrsätze',
+      wie:`Ein Rückkehrsatz ist der erste eigene Satz nach ${REKORD_PAUSE_STUNDEN} vollständigen Stunden, also ${REKORD_PAUSE_STUNDEN / 24} Tagen, ohne eigenen Satz. Die Siegquote dieser Rückkehrsätze wird gegen die Siegquote aller übrigen eigenen Sätze gestellt. Der Wert ist der Abstand in Prozentpunkten. Gerechnet wird mit dem Abstand der Zeitpunkte und nicht mit Kalendertagen; der allererste Satz einer Laufbahn zählt nicht mit.`,
+      cond:`Größter Vorsprung im ersten Satz nach ${REKORD_PAUSE_STUNDEN / 24} Tagen Pause gegenüber den übrigen Sätzen, ab 4 Rückkehrsätzen`,
       val:p => (p.weDelta != null && p.weN >= 4 && pct(p.weDelta) > 0) ? p.weDelta : null,
-      ev:(p,v) => `${_ppZeichen(v)} %-Punkte · ${pct(p.weW / p.weN)} % in ${p.weN} Rückkehrspielen, sonst ${_ppGegen(p.weW / p.weN, v)} %`
+      ev:(p,v) => `${_ppZeichen(v)} %-Punkte · ${pct(p.weW / p.weN)} % in ${p.weN} Rückkehrsätzen, sonst ${_ppGegen(p.weW / p.weN, v)} %`
     }},
   {id:'schlussball', name:'Der letzte Ball', short:'Schluss', ic:'padelBall', tone:'gold', art:'leistung',
     monat:{
@@ -1211,7 +1211,7 @@ const DISZIPLINEN = [
         p=>_stSchlussBall(p,3)!=null,
         p=>{const s=_stSchlussBall(p,3);return s?s.d:null;},
         0.50,
-        p=>{const s=_stSchlussBall(p,3);return `${pct(s.drin)} % in ${s.n} Schlussspielen, ${pct(s.raus)} % davor`;}))},
+        p=>{const s=_stSchlussBall(p,3);return `${pct(s.drin)} % in ${s.n} Schlusssätzen, ${pct(s.raus)} % davor`;}))},
     allzeit:{
       kammer:'koennen', basis:REKORD_GRUNDWERT.koennen, offen:true,
       zeitraum:'Ganze Laufbahn, je Spieltag',
@@ -1219,7 +1219,7 @@ const DISZIPLINEN = [
       wie:`Für jeden eigenen Spieltag mit mindestens ${ST_TAG} Sätzen wird der zeitlich letzte Satz gegen alle übrigen dieses Tages gestellt. Der Vergleich läuft innerhalb desselben Tages.`,
       cond:`Größter Vorsprung im letzten Satz eines Spieltags, ab 6 Spieltagen mit je ${ST_TAG} Sätzen`,
       val:p => (p.sbDelta != null && p.sbN >= 6 && p.sbDelta > 0) ? p.sbDelta : null,
-      ev:(p,v) => `${_ppZeichen(v)} %-Punkte · ${pct(p.sbDrin)} % in ${p.sbN} Schlussspielen, sonst ${_ppGegen(p.sbDrin, v)} %`
+      ev:(p,v) => `${_ppZeichen(v)} %-Punkte · ${pct(p.sbDrin)} % in ${p.sbN} Schlusssätzen, sonst ${_ppGegen(p.sbDrin, v)} %`
     }},
 
   {id:'unstoppable', name:'Der Unaufhaltsame', short:'Serie', ic:'flameTriple', tone:'orange', art:'ereignis',
@@ -1245,7 +1245,8 @@ const DISZIPLINEN = [
       wie:'Die Elo beginnt jeden Monat neu, der Gipfel ist also der höchste Stand, den je jemand innerhalb eines Monats erreicht hat. Es ist dieselbe Elo, die auch die Liga-Rangliste zeigt.',
       cond:'Höchster Elo-Stand der Ligageschichte',
       unit:'Elo', raw:p => p.peak,
-      ev:(p,v) => `${Math.round(v)} Elo, nie stand jemand höher`
+      ev:(p,v) => `${Math.round(v)} Elo, nie stand jemand höher`,
+      zeit:p => p.peakLabel || ''
     }},
   // Ein einzelner Tag, an dem alles saß, gemessen an der eigenen Quote: so
   // haelt ihn nicht der, der ohnehin jeden Tag gewinnt [§C38].
@@ -1472,7 +1473,7 @@ const DISZIPLINEN = [
       wie:'Gezählt werden die gewonnenen Tiebreaks, geteilt durch alle eigenen Sätze, die im Tiebreak oder Match-Tiebreak entschieden wurden. Gefragt ist, wem der letzte Ballwechsel öfter gehört.',
       cond:'Höchster Anteil gewonnener Tiebreaks unter allen im Tiebreak entschiedenen Sätzen, ab 6 solchen Sätzen',
       val:p => (p.nail + p.bitter) >= 6 ? p.nail / (p.nail + p.bitter) : null,
-      ev:(p,v) => `${Math.round(v*100)} % der ${p.nail + p.bitter} Zitterpartien gewonnen · ${p.nail} zu ${p.bitter}`
+      ev:(p,v) => `${Math.round(v*100)} % der ${p.nail + p.bitter} Tiebreaks gewonnen · ${p.nail} zu ${p.bitter}`
     }},
 
   {id:'hardnight', name:'Der schwerste Tag', short:'Losglück', ic:'schwererTag', tone:'blue',
@@ -1608,7 +1609,7 @@ const DISZIPLINEN = [
         p=>true,
         (p,c)=>p.bannLauf,
         15,
-        (p,v)=>`nach ${v} Pleiten in Folge gegen denselben Gegner wieder gewonnen`))}},
+        (p,v)=>`nach ${v} Pleiten in Folge gegen ${p.bannGegner ? pname(p.bannGegner) : 'denselben Gegner'} wieder gewonnen`))}},
 
   // Das Gegenstueck zum Ausbruch von der anderen Seite: nicht die eigene
   // Pleitenserie endet, sondern die Siegesserie eines Gegners. Gezaehlt
@@ -1622,7 +1623,8 @@ const DISZIPLINEN = [
       wie:'Vor jedem Satz steht für beide Gegner fest, wie viele Siege sie gerade in Folge tragen. Gewinnt das eigene Team, ist die längere der beiden Serien beendet. Gewertet wird die längste so beendete Serie, nicht die Zahl solcher Siege und nicht die Summe beider Gegner.',
       cond:'Längste Siegesserie eines Gegners, die mit einem eigenen Sieg endete',
       val:p => p.stoppMax > 0 ? p.stoppMax : null,
-      ev:(p,v) => `${v} Siege in Folge beim Gegner, mit einem eigenen Sieg beendet`,
+      // Wessen Serie, steht im Beleg: „beim Gegner" liess offen, bei wem.
+      ev:(p,v) => `${v} Siege in Folge ${p.stoppGeg ? 'von ' + pname(p.stoppGeg) : 'beim Gegner'}, mit einem eigenen Sieg beendet`,
       zeit:p => p.stoppLabel || ''
     }},
 
@@ -1796,7 +1798,7 @@ const DISZIPLINEN = [
       wie:'Gezählt werden die Tiebreak-Niederlagen, geteilt durch alle eigenen Sätze, die im Tiebreak oder Match-Tiebreak entschieden wurden.',
       cond:'Höchster Anteil an Tiebreak-Niederlagen unter allen im Tiebreak entschiedenen Sätzen, ab 6 solchen Sätzen',
       val:p => (p.nail + p.bitter) >= 6 ? p.bitter / (p.nail + p.bitter) : null,
-      ev:(p,v) => `${Math.round(v*100)} % der ${p.nail + p.bitter} Zitterpartien verloren · ${p.nail} zu ${p.bitter}`
+      ev:(p,v) => `${Math.round(v*100)} % der ${p.nail + p.bitter} Tiebreaks verloren · ${p.nail} zu ${p.bitter}`
     }},
 
   {id:'freefall', name:'Der Sturzflug', short:'Sturzflug', ic:'sturzflug', tone:'red', art:'schatten',
@@ -1837,7 +1839,7 @@ const DISZIPLINEN = [
       wie:`Für jeden Gegner mit mindestens ${RF.teil} Sätzen gegeneinander steht der eigene Niederlagenanteil gegen genau diesen Gegner. Gewertet wird der höchste davon.`,
       cond:`Höchster Niederlagenanteil gegen einen einzelnen regelmäßigen Gegner, ab ${RF.teil} Sätzen gegeneinander`,
       val:p => p.angstQ != null ? 1 - p.angstQ : null,
-      ev:p => `${Math.round((1-p.angstQ)*100)} % der ${p.angstN} Sätze gegen einen einzelnen Gegner verloren · ${p.angstN - p.angstW} Pleiten`
+      ev:p => `${Math.round((1-p.angstQ)*100)} % der ${p.angstN} Sätze gegen ${p.angstGeg ? pname(p.angstGeg) : 'einen einzelnen Gegner'} verloren · ${p.angstN - p.angstW} Pleiten`
     }},
 
   // Der Angstgegner als Folge statt als Anteil: wie oft in Folge gegen
@@ -1857,7 +1859,8 @@ const DISZIPLINEN = [
       wie:'Je Gegner werden die direkten Niederlagen in Folge gezählt, bis ein Sieg gegen genau diesen Gegner gelingt. Sätze gegen andere Gegner dazwischen unterbrechen die Zählung nicht. Gewertet wird die Serie erst mit diesem Sieg, vorher steht nicht fest, wie lang sie wird.',
       cond:'Die meisten Niederlagen in Folge gegen einen einzelnen Gegner, bis ein Sieg gegen genau diesen Gegner gelang',
       val:p => p.bannMax > 0 ? p.bannMax : null,
-      ev:(p,v) => `${v} Niederlagen in Folge gegen denselben Gegner bis zum nächsten Sieg`,
+      // Gegen wen, steht im Beleg: „gegen denselben Gegner" nannte ihn nicht.
+      ev:(p,v) => `${v} Niederlagen in Folge gegen ${p.bannGeg ? pname(p.bannGeg) : 'denselben Gegner'} bis zum nächsten Sieg`,
       zeit:p => p.bannLabel || ''
     }},
 
@@ -1966,12 +1969,12 @@ const DISZIPLINEN = [
   {id:'favflop', name:'Der Wackelkandidat', short:'Wackel', ic:'wobbleStep', tone:'red', art:'schatten',
     allzeit:{
       kammer:'shame', basis:REKORD_GRUNDWERT.schatten,
-      zeitraum:'Ganze Laufbahn, alle Favoritenspiele',
+      zeitraum:'Ganze Laufbahn, alle Favoritensätze',
       mind:'10 Sätze als Favorit',
       wie:'Favorit heißt: die Elo-Rechnung gab dem eigenen Team vor dem Satz mehr als 55 Prozent Siegchance. Gewertet wird der Niederlagenanteil in genau diesen Sätzen.',
       cond:'Höchster Niederlagenanteil als Favorit, ab 10 Sätzen als Favorit',
       val:p => p.favN >= 10 ? p.favL/p.favN : null,
-      ev:(p,v) => `${Math.round(v*100)} % der ${p.favN} Favoritenspiele verloren · ${p.favL} Niederlagen`
+      ev:(p,v) => `${Math.round(v*100)} % der ${p.favN} Favoritensätze verloren · ${p.favL} Niederlagen`
     },
     // Derselbe Anteil im Monat [§13.1], mit der Teilmengen-Grenze der
     // Monatschronik statt der zwanzig Favoritenspiele der Laufbahn.
@@ -2008,11 +2011,11 @@ const DISZIPLINEN = [
     allzeit:{
       kammer:'shame', basis:REKORD_GRUNDWERT.schatten, offen:true,
       zeitraum:'Ganze Laufbahn, jede Rückkehr',
-      mind:'4 Rückkehrspiele',
-      wie:`Ein Rückkehrspiel ist der erste eigene Satz nach ${REKORD_PAUSE_STUNDEN} vollständigen Stunden, also ${REKORD_PAUSE_STUNDEN / 24} Tagen, ohne eigenen Satz. Die Siegquote dieser Rückkehrspiele wird gegen die Siegquote aller übrigen eigenen Sätze gestellt. Der Wert ist der Rückstand in Prozentpunkten.`,
-      cond:`Größter Rückstand im ersten Satz nach ${REKORD_PAUSE_STUNDEN / 24} Tagen Pause gegenüber den übrigen Sätzen, ab 4 Rückkehrspielen`,
+      mind:'4 Rückkehrsätze',
+      wie:`Ein Rückkehrsatz ist der erste eigene Satz nach ${REKORD_PAUSE_STUNDEN} vollständigen Stunden, also ${REKORD_PAUSE_STUNDEN / 24} Tagen, ohne eigenen Satz. Die Siegquote dieser Rückkehrsätze wird gegen die Siegquote aller übrigen eigenen Sätze gestellt. Der Wert ist der Rückstand in Prozentpunkten.`,
+      cond:`Größter Rückstand im ersten Satz nach ${REKORD_PAUSE_STUNDEN / 24} Tagen Pause gegenüber den übrigen Sätzen, ab 4 Rückkehrsätzen`,
       val:p => (p.weDelta != null && p.weN >= 4 && pct(p.weDelta) < 0) ? -p.weDelta : null,
-      ev:(p,v) => `${_ppZeichen(-v)} %-Punkte · ${pct(p.weW / p.weN)} % in ${p.weN} Rückkehrspielen, sonst ${_ppGegen(p.weW / p.weN, -v)} %`
+      ev:(p,v) => `${_ppZeichen(-v)} %-Punkte · ${pct(p.weW / p.weN)} % in ${p.weN} Rückkehrsätzen, sonst ${_ppGegen(p.weW / p.weN, -v)} %`
     }},
   {id:'abschwung', name:'Der Abschwung', short:'Abschwung', ic:'abschwung', tone:'red', art:'schatten',
     allzeit:{
@@ -3190,7 +3193,7 @@ const DISZIPLINEN = [
         p => -_stErsterBall(p, 3).d,
         0.40,
         p => { const s = _stErsterBall(p, 3);
-          return `${pct(s.drin)} % in ${s.n} Startspielen, ${pct(s.raus)} % danach`; }))}},
+          return `${pct(s.drin)} % in ${s.n} Startsätzen, ${pct(s.raus)} % danach`; }))}},
 
   {id:'kraefteverfall', name:'Der Kräfteverfall', short:'Verfall', ic:'kraefteverfall', tone:'red', art:'schatten',
     monat:{
@@ -3221,7 +3224,7 @@ const DISZIPLINEN = [
         p => _stSchlussBall(p, 3) != null,
         p => -_stSchlussBall(p, 3).d,
         0.35,
-        p => { const s = _stSchlussBall(p, 3); return `${pct(s.drin)} % in ${s.n} Schlussspielen, ${pct(s.raus)} % davor`; }))}},
+        p => { const s = _stSchlussBall(p, 3); return `${pct(s.drin)} % in ${s.n} Schlusssätzen, ${pct(s.raus)} % davor`; }))}},
 
   {id:'einbruch', name:'Der Einbruch', short:'Einbruch', ic:'einbruch', tone:'red', art:'schatten',
     monat:{
@@ -3539,7 +3542,7 @@ function _stGleichesMass(m){
       if(!zeig || v == null || r == null || !isFinite(v) || !isFinite(r)) return text;
       const a = zeig(r), b = zeig(v);
       // Ein gewerteter Wert unter null heißt nur „auf der anderen Seite":
-      // „67 % in 3 Schlussspielen, 60 % davor · gewertet −4 Prozentpunkte"
+      // „67 % in 3 Schlusssätzen, 60 % davor · gewertet −4 Prozentpunkte"
       // sagte unter „Am nächsten dran" nichts, was der Beleg nicht sagt.
       return a === b || b.charAt(0) === '−' ? text : text + ' · gewertet ' + b;
     };

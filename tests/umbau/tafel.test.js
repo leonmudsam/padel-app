@@ -640,8 +640,9 @@ console.log('\n═══ 7e. DIE REKORDE SIND SORTIERT, DIE VITRINE HAT KEINE L�
   ok((blatt.match(/class="pod-karte /g)||[]).length === 3,
      'das Podest hat drei Plätze',
      (blatt.match(/class="pod-karte /g)||[]).length + ' Karten');
-  // Der Halter steht in der Mitte und ist der Erste der Reihenfolge.
-  const ersterImBlatt = (blatt.match(/data-tplayer="([^"]+)"/)||[])[1];
+  // Der Halter steht in der Mitte und ist der Erste der Reihenfolge. Gelesen
+  // im Podest: darüber steht der Beleg des Halters mit seinem Gesicht.
+  const ersterImBlatt = ((blatt.split('class="podest"')[1] || '').match(/data-tplayer="([^"]+)"/)||[])[1];
   const halter = K.eval(`(chronicleHolders()['hardnight']||{}).pid`);
   const zweiter = K.eval(`chronicleRang('hardnight')[1].pid`);
   ok(ersterImBlatt === zweiter,
