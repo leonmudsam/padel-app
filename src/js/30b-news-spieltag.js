@@ -1053,13 +1053,27 @@ function _spKontext(F){
   const W = _spNl(F.W), L = _spNl(F.L), n = F.treffen.length;
   const s = F.treffen.filter(x => _spGew(x, F.W[0])).length;
   const st = _spMatchStand(F);
-  if(st) return {
-    t:st.sw === st.sl ? `${W} gleichen im Match zum ${st.sw}:${st.sl} aus`
-      : st.sw > st.sl ? `${W} holen den ${_spZahl(st.nr)}. Satz zum ${st.sw}:${st.sl}`
-      : `${W} verkürzen im Match auf ${st.sw}:${st.sl}`,
-    // „sind es damit 1 von 3 Sätzen" war keine Zahl, die man sagt.
-    d:n > st.nr ? `Gegen ${L} ${s === 1 ? 'ist es damit der erste Sieg' : `sind es damit ${_spZahl(s)} Siege`} aus ${_spZahl(n)} Sätzen.`
-      : `Im Match steht es ${_spZahl(st.gw)}:${_spZahl(st.gl)} in Games.`};
+  // Zwei Beschreibungen: `dt` steht unter der eigenen Schlagzeile, die den
+  // Stand im Match schon nennt; `d` unter jeder anderen („setzen ein klares
+  // Zeichen", „gewinnen den Münzwurf") und nennt ihn deshalb selbst. Dort
+  // stand „Im Match steht es 15:12 in Games." unter dem 6:2, das ein Match
+  // 2:1 entschied — der Stand in Sätzen fehlte auf der Karte ganz.
+  if(st){
+    const games = `${_spZahl(st.gw)}:${_spZahl(st.gl)} in Games`;
+    return {
+      // Keine „Führung": die Karte entsteht, bevor feststeht, ob noch ein
+      // Satz kommt, und unter dem 6:1, das ein Match 2:1 entschied, stand
+      // „gehen im Match 2:1 in Führung". Der Satz zum Stand stimmt in beiden
+      // Fällen.
+      t:st.sw === st.sl ? `${W} gleichen im Match zum ${st.sw}:${st.sl} aus`
+        : st.sw > st.sl ? `${W} holen den ${_spZahl(st.nr)}. Satz zum ${st.sw}:${st.sl}`
+        : `${W} verkürzen im Match auf ${st.sw}:${st.sl}`,
+      d:st.sw === st.sl ? `Im Match steht es ${st.sw}:${st.sl}, ${games}.`
+        : `Im Match steht es ${Math.max(st.sw, st.sl)}:${Math.min(st.sw, st.sl)} für ${st.sw > st.sl ? W : L}, ${games}.`,
+      // „sind es damit 1 von 3 Sätzen" war keine Zahl, die man sagt.
+      dt:n > st.nr ? `Gegen ${L} ${s === 1 ? 'ist es damit der erste Sieg' : `sind es damit ${_spZahl(s)} Siege`} aus ${_spZahl(n)} Sätzen.`
+        : `Im Match steht es ${games}.`};
+  }
   const wahl = [];
   if(n >= 3) wahl.push({
     t:s * 2 > n ? (s - 1) * 2 <= n - 1 ? `${W} gehen in der Bilanz gegen ${L} in Führung` : `${W} bleiben in der Bilanz gegen ${L} vorn`

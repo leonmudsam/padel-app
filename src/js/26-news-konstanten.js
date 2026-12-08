@@ -90,9 +90,11 @@ const NEWS_TOAST_MS = 4000;
 const NEWS_TOAST_START_MS = 7000;
 
 // Generator-Limits — Schutz gegen zu viele Stories pro Typ
-// Ab so vielen Tagen ohne Partie meldet sich die Pause. Drei Tage sind ein
-// gewöhnliches Wochenende, gespielt wird werktags.
-const NEWS_PAUSE_TAGE = 5;
+// Ab so vielen Tagen ohne Satz meldet sich die Pause. Die Liga spielt etwa
+// fünf Tage im Monat, und gemessen lagen zwischen den Spieltagen des
+// Novembers sechs bis acht Tage: mit fünf stand „5 Tage Pause" nach fast
+// jedem Spieltag im Feed, obwohl nichts Ungewöhnliches geschah.
+const NEWS_PAUSE_TAGE = 10;
 const NEWS_LIMITS = {
   // v9.4: bewusst kleiner → weniger News-Flut direkt nach Matches.
   topForm: 2,       // max Spieler "in Top-Form" gleichzeitig

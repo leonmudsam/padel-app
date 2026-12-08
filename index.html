@@ -7238,7 +7238,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.08.df18c0bc';
+const BUILD_VERSION='2026.12.08.1773d5e8';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -20718,7 +20718,7 @@ const NEWS_TOAST_COOLDOWN_MS = 6 * 60 * 60 * 1000;
 const NEWS_TOAST_MS = 4000;
 const NEWS_TOAST_START_MS = 7000;
 
-const NEWS_PAUSE_TAGE = 5;
+const NEWS_PAUSE_TAGE = 10;
 const NEWS_LIMITS = {
   topForm: 2,
   lossStreak: 2,
@@ -21454,8 +21454,9 @@ function _buildStories(){
           cat: 'season',
           ic: 'saisonKal',
           title: `${currentSeason().label} hat eine Tabelle`,
-          desc: `${nameOf(rang[0].pid)} führt mit ${rang[0].elo} Elo, `
-              + `${_vorText(vor, nameOf(rang[1].pid))}. `
+          desc: (vor === 0
+                ? `${nameOf(rang[0].pid)} und ${nameOf(rang[1].pid)} führen gemeinsam mit ${rang[0].elo} Elo. `
+                : `${nameOf(rang[0].pid)} führt mit ${rang[0].elo} Elo, ${_vorText(vor, nameOf(rang[1].pid))}. `)
               + `Gewertet sind ${frei.partien} Sätze und `
               + `${frei.genug} Spieler mit mindestens ${STORY_RANG_MIN_EINSAETZE} Sätzen.`,
           when: new Date(saison[k].created_at),
@@ -21497,16 +21498,20 @@ function _buildStories(){
         const m = letzter.m;
         const vorher = letzter.vor;
         const zurueck = fuehrt.pid === wechsel[0].vor;
-        const title = zurueck
+        const geteilt = !!zweiter && abstand === 0;
+        const title = geteilt
+          ? `${nameOf(fuehrt.pid)} und ${nameOf(zweiter.pid)} teilen sich die Tabellenspitze`
+          : zurueck
           ? `${nameOf(fuehrt.pid)} holt die Tabellenspitze zurück`
           : `${nameOf(fuehrt.pid)} übernimmt die Tabellenspitze`;
         const malWort = ['', 'einmal', 'zweimal', 'dreimal', 'viermal', 'fünfmal', 'sechsmal',
           'siebenmal', 'achtmal', 'neunmal', 'zehnmal', 'elfmal', 'zwölfmal'];
         const wieOft = malWort[wechsel.length] || (wechsel.length + '-mal');
         const desc = [
-          `${nameOf(fuehrt.pid)} steht mit ${fuehrt.elo} Elo oben`
+          geteilt ? `Beide stehen mit ${fuehrt.elo} Elo oben.`
+            : `${nameOf(fuehrt.pid)} steht mit ${fuehrt.elo} Elo oben`
             + (zweiter ? `, ${_vorText(abstand, nameOf(zweiter.pid))}` : '') + '.',
-          `Vorher stand dort ${nameOf(vorher)}.`,
+          geteilt && vorher === zweiter.pid ? `Vorher stand dort ${nameOf(vorher)} allein.` : `Vorher stand dort ${nameOf(vorher)}.`,
           wechsel.length > 1 ? `Die Spitze wechselte an diesem Tag ${wieOft}.` : ''
         ].filter(Boolean).join(' ');
         const ereignisse = wechsel.map(w => _storyEreignis({
@@ -21671,7 +21676,7 @@ function _buildStories(){
   try {
     const seit = now.getTime() - NEWS_FENSTER_TAGE * _dayMs;
     const marken = new Set([5, 8, 10]);
-    const lauf = {}, laufStart = {}, kand = [];
+    const lauf = {}, laufStart = {}, letzterSieg = {}, kand = [];
     chronoMatches.forEach(m => {
       if(mts(m) > now.getTime()) return;
       const aGewinnt = m.winner === 'A';
@@ -21679,13 +21684,14 @@ function _buildStories(){
         .forEach(([pid, sieg]) => {
         if(!pid) return;
         lauf[pid] = sieg ? 0 : (lauf[pid] || 0) + 1;
+        if(sieg) letzterSieg[pid] = mts(m);
         if(lauf[pid] === 1) laufStart[pid] = m.id;
         const n = lauf[pid];
         if(!(marken.has(n) || (n > 10 && n % 5 === 0))) return;
         if(mts(m) < seit) return;
         const _st = matchVonId.get(laufStart[pid]);
         kand.push({pid, streak:n, when:new Date(m.created_at), matchId:m.id,
-                   lauf:laufStart[pid] || '', seit:_st ? mts(_st) : 0});
+                   lauf:laufStart[pid] || '', seit:_st ? mts(_st) : 0, sieg:letzterSieg[pid] || 0});
       });
     });
     const jeTag = new Map();
@@ -21701,7 +21707,8 @@ function _buildStories(){
         cat: 'misfortune',
         ic: c.streak >= 7 ? 'dropTriple' : 'dropDouble',
         title: `${nameOf(c.pid)} verliert zum ${c.streak}. Mal in Folge`,
-        desc: c.seit ? `Der letzte Sieg liegt vor dem ${tagImSatz(c.seit)}` : '',
+        desc: c.sieg ? `Der letzte Sieg war ${wannImSatz(c.sieg, c.when)}`
+          : c.seit ? 'Ein Sieg steht noch aus.' : '',
         when: c.when,
         prio: STORY_PRIO.loss_streak + (c.streak >= 8 ? 4 : 0),
         dataRef: {type:'loss_streak', pid: c.pid, streak: c.streak,
@@ -22151,8 +22158,8 @@ function _buildStories(){
         if(!zeig(id) || !zeig(mit) || z.n < 8 || z.n % 8) continue;
         const liste = Object.keys(partner[id]).filter(x => partner[id][x].n >= 6 && zeig(x))
           .sort((a, b) => partner[id][b].s / partner[id][b].n - partner[id][a].s / partner[id][a].n || partner[id][b].n - partner[id][a].n);
-        if(liste[0] !== mit) continue;
         const g = gesamt[id];
+        if(liste[0] !== mit || liste.length < 2 || z.s * g.n <= g.s * z.n) continue;
         neuSt.push({id:'partner_' + id + '_' + mit + '_' + m.id, cat:'team', ic:'handshake',
           title:`${nameOf(id)} gewinnt mit ${nameOf(mit)} ${quote(z.s, z.n)} % der Sätze`,
           desc:`${z.s} von ${z.n} gemeinsamen Sätzen gewonnen. Mit allen Partnern sind es ${quote(g.s, g.n)} %.`,
@@ -22630,7 +22637,7 @@ function _buildStories(){
         let tx = null;
         try { tx = _spScoreText(m) || _spKontext(_spFakten(m)); }
         catch(e){ tx = null; }
-        if(tx){ title = tx.t; desc = tx.d; }
+        if(tx){ title = tx.t; desc = tx.dt || tx.d; }
       } else {
         try { desc = _spKontext(_spFakten(m)).d; } catch(e){}
       }
@@ -22868,7 +22875,7 @@ function _buildStories(){
           id: 'dry_spell_'+matches[matches.length-1].id,
           cat: 'fun',
           ic: 'clock',
-          title: `${sinceLastDays} Tage Pause`,
+          title: `Die Liga pausiert seit ${sinceLastDays} Tagen`,
           desc: isRecord
             ? `So lange blieb der Court noch nie leer.`
             : `Die längste Pause der Liga waren ${maxGapDays} Tage.`,
@@ -23249,7 +23256,7 @@ function _buildStories(){
         let prestigeSatz = '';
         if(mitPlus.length){
           const teile = mitPlus.map(pid => `${nameOf(pid)} +${prestigeDelta[pid]}`);
-          prestigeSatz = ` Für die Laufbahn zählt der Wechsel wirklich: ${_namenListe(teile)} Prestige.`;
+          prestigeSatz = ` Das bringt Prestige für die Laufbahn: ${_namenListe(teile)}.`;
         } else if(ohnePlus.length){
           const istSelbst = ohnePlus.some(pid => titelJeSpieler[pid] === t.name);
           const staerker = [...new Set(ohnePlus.map(pid => titelJeSpieler[pid]).filter(Boolean))];
@@ -23261,7 +23268,7 @@ function _buildStories(){
             : (staerker.length === 1 && ohnePlus.length === 1)
             ? ` In der Chronik bleibt „${staerker[0]}“ stärker,`
               + ` also kommt für die Laufbahn kein Prestige hinzu.`
-            : ' Für die Laufbahn kommt durch diesen Wechsel kein Prestige hinzu.';
+            : ' Für die Laufbahn kommt dadurch kein Prestige hinzu.';
         } else {
           prestigeSatz = '';
         }
@@ -24191,6 +24198,9 @@ function _ambientTemplatePool(now, pm, nameOf){
 
   T.push({key:'duo_neu', make: () => {
     const B = basis();
+    let erster = Infinity;
+    for(const m of matches) erster = Math.min(erster, mts(m));
+    if(!(erster < jetzt - 2 * 14 * TAG)) return null;
     const o = Object.keys(B.duo).map(k => ({k, z:B.duo[k], p:k.split('|')}))
       .filter(y => aktiv(y.p[0]) && aktiv(y.p[1]) && y.z.n14 >= FF_MIN.duoNeu && y.z.nVor <= FF_MIN.duoNeuVor)
       .sort((p, q) => q.z.n14 - p.z.n14 || (p.k < q.k ? -1 : 1))[0];
@@ -24331,7 +24341,8 @@ function _ambientTemplatePool(now, pm, nameOf){
     const desc = `Die Elo beginnt jeden Monat neu, die Tabelle zählt nur die Sätze des Monats. `
       + (wechsel ? `Vor einer Woche stand ${nameOf(alt.pid)} vorn.`
         : altGap != null && altGap !== gap ? `Vor einer Woche betrug der Vorsprung ${altGap} Elo.`
-        : `Verglichen wird mit dem Stand vor einer Woche.`);
+        : !alt ? `Vor einer Woche hatte der ${MON} noch keine Tabelle.`
+        : `${N} stand schon vor einer Woche vorn.`);
     const title = wechsel ? `${N} übernimmt im ${MON} die Spitze`
       : gap > 0 ? `${N} führt den ${MON} mit ${gap} Elo Vorsprung an` : `${N} führt den ${MON} an`;
     return {cat:'season', ic:'chartBar', prio:5, title, desc, neu:wechsel,
@@ -24569,6 +24580,9 @@ const STORY_ABGEMELDET = [
 ];
 function _storyWiderrufen(s){
   const d = (s && s.dataRef) || {};
+  if(d.type === 'partner_best' && Number(d.n) > 0)
+    return Math.round(100 * Number(d.s) / Number(d.n)) <= Number(d.allg);
+  if(d.type === 'dry_spell') return Number(d.daysSince) < NEWS_PAUSE_TAGE;
   if(d.type === 'woche_spitze'){
     const m = d.matchId ? _spMatch(d.matchId) : null;
     return !!m && _spieltagDerWoche(m) < WOCHE_MIN_SPIELTAGE;
@@ -28125,12 +28139,17 @@ function _spKontext(F){
   const W = _spNl(F.W), L = _spNl(F.L), n = F.treffen.length;
   const s = F.treffen.filter(x => _spGew(x, F.W[0])).length;
   const st = _spMatchStand(F);
-  if(st) return {
-    t:st.sw === st.sl ? `${W} gleichen im Match zum ${st.sw}:${st.sl} aus`
-      : st.sw > st.sl ? `${W} holen den ${_spZahl(st.nr)}. Satz zum ${st.sw}:${st.sl}`
-      : `${W} verkürzen im Match auf ${st.sw}:${st.sl}`,
-    d:n > st.nr ? `Gegen ${L} ${s === 1 ? 'ist es damit der erste Sieg' : `sind es damit ${_spZahl(s)} Siege`} aus ${_spZahl(n)} Sätzen.`
-      : `Im Match steht es ${_spZahl(st.gw)}:${_spZahl(st.gl)} in Games.`};
+  if(st){
+    const games = `${_spZahl(st.gw)}:${_spZahl(st.gl)} in Games`;
+    return {
+      t:st.sw === st.sl ? `${W} gleichen im Match zum ${st.sw}:${st.sl} aus`
+        : st.sw > st.sl ? `${W} holen den ${_spZahl(st.nr)}. Satz zum ${st.sw}:${st.sl}`
+        : `${W} verkürzen im Match auf ${st.sw}:${st.sl}`,
+      d:st.sw === st.sl ? `Im Match steht es ${st.sw}:${st.sl}, ${games}.`
+        : `Im Match steht es ${Math.max(st.sw, st.sl)}:${Math.min(st.sw, st.sl)} für ${st.sw > st.sl ? W : L}, ${games}.`,
+      dt:n > st.nr ? `Gegen ${L} ${s === 1 ? 'ist es damit der erste Sieg' : `sind es damit ${_spZahl(s)} Siege`} aus ${_spZahl(n)} Sätzen.`
+        : `Im Match steht es ${games}.`};
+  }
   const wahl = [];
   if(n >= 3) wahl.push({
     t:s * 2 > n ? (s - 1) * 2 <= n - 1 ? `${W} gehen in der Bilanz gegen ${L} in Führung` : `${W} bleiben in der Bilanz gegen ${L} vorn`

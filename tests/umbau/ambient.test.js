@@ -4033,7 +4033,7 @@ const _zeil = JSON.parse(K.eval(`JSON.stringify((function(){
   const lang = zeilen.filter(t => saetze(t.text) > 3 || String(t.text||'').length > 130);
   // Gemeint sind die drei Saetze, die die Prestige-Mechanik erklaeren: „In
   // der Chronik bleibt ‚X' staerker, also kommt fuer die Laufbahn kein
-  // Prestige hinzu", „Fuer die Laufbahn kommt durch diesen Wechsel kein
+  // Prestige hinzu", „Fuer die Laufbahn kommt dadurch kein
   // Prestige hinzu" und „Die Halterlage aendert sich, der Prestige-Stand
   // nicht". Das blanke „staerker" traf daneben jeden Beleg, der das Wort
   // enthaelt: „Der Rückenwind" nennt „+4 Punkte staerkere Mitspieler als

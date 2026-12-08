@@ -1150,6 +1150,12 @@ function _ambientTemplatePool(now, pm, nameOf){
   // Die Säulen sind die gemeinsamen Sätze je Woche, die letzten zwei hell.
   T.push({key:'duo_neu', make: () => {
     const B = basis();
+    // Neu heißt: es gab ein Davor. In den ersten vierzehn Tagen der Liga ist
+    // jedes Duo neu, und „Lukas und Matti bilden ein neues Duo … Davor
+    // spielten sie nie zusammen" stand zehn Tage nach dem ersten Satz.
+    let erster = Infinity;
+    for(const m of matches) erster = Math.min(erster, mts(m));
+    if(!(erster < jetzt - 2 * 14 * TAG)) return null;
     const o = Object.keys(B.duo).map(k => ({k, z:B.duo[k], p:k.split('|')}))
       .filter(y => aktiv(y.p[0]) && aktiv(y.p[1]) && y.z.n14 >= FF_MIN.duoNeu && y.z.nVor <= FF_MIN.duoNeuVor)
       .sort((p, q) => q.z.n14 - p.z.n14 || (p.k < q.k ? -1 : 1))[0];
@@ -1341,7 +1347,11 @@ function _ambientTemplatePool(now, pm, nameOf){
     const desc = `Die Elo beginnt jeden Monat neu, die Tabelle zählt nur die Sätze des Monats. `
       + (wechsel ? `Vor einer Woche stand ${nameOf(alt.pid)} vorn.`
         : altGap != null && altGap !== gap ? `Vor einer Woche betrug der Vorsprung ${altGap} Elo.`
-        : `Verglichen wird mit dem Stand vor einer Woche.`);
+        // „Verglichen wird mit dem Stand vor einer Woche." stand auch am
+        // zweiten Tag der Liga, als es vor einer Woche keine Tabelle gab: der
+        // Satz erklärte einen Vergleich, statt ihn zu nennen.
+        : !alt ? `Vor einer Woche hatte der ${MON} noch keine Tabelle.`
+        : `${N} stand schon vor einer Woche vorn.`);
     const title = wechsel ? `${N} übernimmt im ${MON} die Spitze`
       : gap > 0 ? `${N} führt den ${MON} mit ${gap} Elo Vorsprung an` : `${N} führt den ${MON} an`;
     return {cat:'season', ic:'chartBar', prio:5, title, desc, neu:wechsel,

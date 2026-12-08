@@ -576,6 +576,77 @@ ok(/^Ohne gemeinsamen Sieg seit \d\d:\d\d Uhr\.$/.test(_feed.pleite) && _feed.ki
 // „P3 und P4: Spieler des Tages". Jetzt gibt es einen, und am 11.11. auch.
 ok(/^P\d ist Player of the Day\|1 \/ P\d ist Player of the Day\|1$/.test(_feed.potd),
   `Jeder Tag hat genau einen Player of the Day, im Feed unter demselben Namen wie im Profil (${_feed.potd})`);
+// ── Die Liga mit ihren eigenen Sätzen erzählt richtig ────────────────
+// Die 32 Sätze der Liga vom 11.11. bis 8.12., die Namen ersetzt (Q1 bis Q9),
+// mit ihren Reglern. Gelesen im Feed nach jedem Spieltag:
+// „Q4 verliert zum 5. Mal in Folge … Der letzte Sieg liegt vor dem 19.11.",
+// obwohl der Sieg am 19.11. war; „Q1 gewinnt mit Q2 44 % der Sätze … Mit
+// allen Partnern sind es 47 %" als bester Partner, obwohl Q2 der einzige war;
+// „Q5 übernimmt die Tabellenspitze" über „gleichauf mit Q6"; ein 6:2 zum 2:1
+// im Match mit „Im Match steht es 15:12 in Games." ohne den Stand in Sätzen;
+// „Q3 und Q4 bilden ein neues Duo" zehn Tage nach dem ersten Satz der Liga;
+// „Verglichen wird mit dem Stand vor einer Woche." am zweiten Tag der Liga;
+// „Für die Laufbahn zählt der Wechsel wirklich" unter einer Chronik, die
+// vorher niemand hielt.
+const _LIGA = `11-11T15:42:33.521 Q1 Q2 Q3 Q4 1:2 n 0b4549fe\n11-11T15:58:30.186 Q1 Q2 Q3 Q4 1:2 n d3f0d69a\n11-11T15:58:37.840 Q1 Q2 Q3 Q4 2:0 n 9bfed1fd\n11-11T15:58:37.850 Q1 Q2 Q3 Q4 1:2 n a2506764\n11-11T15:58:37.860 Q1 Q2 Q3 Q4 0:2 n 4d9e9b2e\n11-11T16:18:48.187 Q1 Q2 Q5 Q6 0:2 n 975d3101\n11-11T16:18:49.187 Q1 Q2 Q5 Q6 0:2 n 4be99601\n11-11T16:18:50.187 Q1 Q2 Q5 Q6 2:1 n 08ca01d4\n11-11T16:19:20.266 Q3 Q4 Q5 Q6 0:2 n 73c945a7\n11-11T16:19:20.276 Q3 Q4 Q5 Q6 2:1 n da55cbfe\n11-11T16:19:21.266 Q3 Q4 Q5 Q6 0:2 n 6b609446\n11-11T16:19:21.276 Q3 Q4 Q5 Q6 2:1 n 4217537d\n11-11T16:19:22.266 Q3 Q4 Q5 Q6 1:2 n 0d408f8f\n11-11T16:37:39.612 Q1 Q2 Q5 Q6 2:1 n e525b362\n11-11T16:53:01.010 Q1 Q2 Q3 Q4 2:1 n 9f0a0f01\n11-11T16:53:17.265 Q1 Q2 Q5 Q6 0:2 n f2a73925\n11-11T16:53:17.275 Q1 Q2 Q5 Q6 2:1 n cd192adf\n11-11T16:53:17.275 Q1 Q2 Q5 Q6 2:1 n f28b8496\n11-11T16:58:00.226 Q4 Q3 Q5 Q6 0:2 n 478ab380\n11-11T17:27:47.271 Q1 Q2 Q5 Q6 4:5 n e5644b51\n11-19T18:46:00.073 Q3 Q4 Q7 Q6 7:6 tb 584e5a78\n11-19T18:46:01.073 Q3 Q4 Q7 Q6 5:7 n 702ff78c\n11-19T18:46:02.073 Q3 Q4 Q7 Q6 1:6 n 0c538c09\n11-25T18:12:44.211 Q3 Q2 Q8 Q4 7:5 n b2e741b6\n11-25T18:12:45.211 Q3 Q2 Q8 Q4 6:2 n ab46614d\n12-03T22:40:48.187 Q3 Q4 Q1 Q9 5:6 n 96fb9382\n12-03T22:42:07.345 Q1 Q9 Q4 Q3 2:6 n 54f34fad\n12-03T22:42:26.743 Q1 Q9 Q4 Q3 6:2 n e8cf4073\n12-08T16:31:26.791 Q1 Q2 Q3 Q6 3:6 n 7f04158d\n12-08T16:31:27.791 Q1 Q2 Q3 Q6 6:4 n 18ab688c\n12-08T16:31:28.791 Q1 Q2 Q3 Q6 6:2 n 91ad55b7\n12-08T16:31:34.078 Q1 Q2 Q3 Q6 3:6 n c4adea70`.split('\n').map(z => z.split(' '));
+const _ligaStories = (() => {
+  const cfgLiga = {k_factor:30,start_elo:0,risk_split:0,pos_swing:0.1,win_boost:1.08,mov_max_boost:0.7,mov_loss_damp:0.5,match_bonus:0,
+    low_elo_loss_damp:0.2,exp_protect_max:0.1,underdog_elo_max:0.5,underdog_games_max:0.5,new_player_mult:1.5,new_player_mid_mult:1.2,
+    veteran_damp:0.5,gewicht_eins:0.17,gewicht_drei:0.5,gewicht_ueber6:0.15,tb_ausgleich:0.5};
+  const zeilen = _LIGA.map(z => ({id:z[7], created_at:'2026-' + z[0] + 'Z', a1:z[1], a2:z[2], b1:z[3], b2:z[4],
+    a1_side:'reves', a2_side:'drive', b1_side:'reves', b2_side:'drive', s:z[5].split(':').map(Number), art:z[6]}));
+  const alle = new Map();
+  ['2026-11-11T20:00:00Z', '2026-11-25T21:00:00Z', '2026-11-30T22:00:00Z', '2026-12-04T10:00:00Z', '2026-12-08T20:00:00Z', '2026-12-19T20:00:00Z'].forEach(t => {
+    setNow(new Date(t).getTime());
+    J(`(()=>{const _m=matches,_p=players,_s=seasons,_c=cfg;cfg=${JSON.stringify(cfgLiga)};
+      players=['Q1','Q2','Q3','Q4','Q5','Q6','Q7','Q8','Q9'].map(id=>({id,name:id,hidden:false,elo:0,drive:.5,created_at:'2026-11-11T09:00:00Z'}));seasons=[];
+      matches=${JSON.stringify(zeilen.filter(z => z.created_at <= t))}.map(z=>{const r=Object.assign({},z,partieFelder([{a:z.s[0],b:z.s[1],art:z.art}]));delete r.s;delete r.art;return r;});
+      invalidateCache();const sim=simulateEloWithSliders(matches);matches.forEach(m=>{const h=sim.history.find(x=>x.matchId===m.id);m.deltas=h?h.deltas:{};m.exp_a=h?h.expA:.5;});
+      invalidateCache();_cache._stories=[];
+      globalThis.__liga=_buildStories().map(s=>({id:s.id,t:(s.dataRef||{}).type,title:s.title,desc:s.desc,d:s.dataRef||{}}));
+      matches=_m;players=_p;seasons=_s;cfg=_c;invalidateCache();_cache._stories=[];return 0;})()`);
+    J(`globalThis.__liga`).forEach(s => { if(!alle.has(s.id)) alle.set(s.id, s); });
+  });
+  setNow(new Date(2026, 7, 26, 18, 40).getTime());
+  return [...alle.values()];
+})();
+const _ls = (typ, f) => _ligaStories.filter(s => s.t === typ && (!f || f(s)));
+const _verlust = _ls('loss_streak', s => s.d.pid === 'Q4')[0] || {};
+ok(_verlust.desc === 'Der letzte Sieg war am 19.11.',
+  `Eine Pleitenserie nennt den Tag des letzten Siegs, nicht den der ersten Niederlage (${_verlust.desc})`);
+const _partner = _ls('partner_best');
+ok(_partner.every(s => s.d.s / s.d.n * 100 > s.d.allg) && !_partner.some(s => s.d.pid === 'Q1' && s.d.mit === 'Q2'),
+  `Der beste Partner ist besser als der Schnitt mit allen und einer von mindestens zwei (${_partner.map(s => s.title).join(' / ') || 'keiner'})`);
+ok(J(`[_storyWiderrufen({dataRef:{type:'partner_best',s:7,n:16,allg:47}}),_storyWiderrufen({dataRef:{type:'partner_best',s:2,n:8,allg:25}}),_storyWiderrufen({dataRef:{type:'partner_best',s:6,n:8,allg:50}})].join()`) === 'true,true,false',
+  'Gespeicherte Karten vom besten Partner ohne Vorsprung treten zurück');
+const _ligaSpitze = _ls('lead_change', s => /^2026-11-11/.test(s.d.dayKey || '') || s.id.indexOf('2026-11-11') > 0)[0] || {};
+ok(/^(Q5 und Q6|Q6 und Q5) teilen sich die Tabellenspitze$/.test(_ligaSpitze.title || '') && /^Beide stehen mit \d+ Elo oben\. Vorher stand dort Q\d\./.test(_ligaSpitze.desc || ''),
+  `Gleichauf oben ist eine geteilte Spitze (${_ligaSpitze.title} / ${_ligaSpitze.desc})`);
+const _klar = _ligaStories.find(s => s.id === 'spiel_91ad55b7') || {};
+ok(_klar.title === 'Q1 und Q2 setzen ein klares Zeichen' && _klar.desc === 'Im Match steht es 2:1 für Q1 und Q2, 15:12 in Games.',
+  `Unter einem besonderen Ausgang steht der Stand im Match in Sätzen (${_klar.title} / ${_klar.desc})`);
+const _neuDuo = _ls('ambient', s => /bilden ein neues Duo/.test(s.title) && s.id < 'ambient_2026-12-09');
+const _stand = _ls('ambient', s => s.id.indexOf('ambient_2026-11-12') === 0)[0] || {};
+ok(!_neuDuo.length && !/Verglichen wird/.test(_ligaStories.map(s => s.desc).join(' ')),
+  `In den ersten Wochen der Liga ist kein Duo neu, und der Monat vergleicht nur mit einer Tabelle, die es gab (${_neuDuo.map(s => s.title).join(' / ') || _stand.desc || 'kein Monatsstand'})`);
+const _chron = _ls('chronik_geholt');
+ok(_chron.some(s => /Das bringt Prestige für die Laufbahn: Q\d \+\d+/.test(s.desc)) && !_chron.some(s => /Wechsel/.test(s.desc)),
+  `Die Chronik nennt das Prestige ohne einen Wechsel, den es nicht gab (${(_chron.find(s => /Prestige/.test(s.desc)) || {}).desc})`);
+
+// Die Pause meldet sich erst ab zehn Tagen und als Satz: mit fünf stand
+// „5 Tage Pause" nach dem 25.11. im Feed, bei einer Liga, die etwa fünf
+// Tage im Monat spielt und deren Spieltage sechs bis acht Tage auseinander
+// liegen.
+// Gleichauf an der Spitze führen beide, wenn der Monat seine Tabelle hat.
+const _start = _ls('season_start')[0] || {};
+ok(/^(Q5 und Q6|Q6 und Q5) führen gemeinsam mit \d+ Elo\. Gewertet sind/.test(_start.desc || ''),
+  `Gleichauf führen beide, wenn der Monat seine Tabelle hat (${_start.desc})`);
+const _pausen = _ls('dry_spell').map(s => s.title);
+ok(_pausen.join() === 'Die Liga pausiert seit 11 Tagen',
+  `Die Pause meldet sich erst ab zehn Tagen, als Satz (${_pausen.join(' / ') || 'keine'})`);
+ok(J(`[5,9,10].map(t=>_storyWiderrufen({dataRef:{type:'dry_spell',daysSince:t}})).join()`) === 'true,true,false',
+  'Gespeicherte Pausen unter zehn Tagen treten zurück');
+
 // ── Ein Match ohne Sieger ────────────────────────────────────────────
 // Vier Sätze auf einmal, 6:2 2:6 7:5 4:6: die Eingabe nennt das
 // Unentschieden, gespeichert werden vier Zeilen mit je einem Sieger, das

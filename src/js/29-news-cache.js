@@ -167,6 +167,14 @@ const STORY_ABGEMELDET = [
 // ihrer Partie und kippt durch spätere Spieltage nicht.
 function _storyWiderrufen(s){
   const d = (s && s.dataRef) || {};
+  // Der beste Partner, der nicht besser war als mit allen: gespeichert,
+  // als die Karte nur einen Partner kannte (`partner_best` im Generator).
+  if(d.type === 'partner_best' && Number(d.n) > 0)
+    return Math.round(100 * Number(d.s) / Number(d.n)) <= Number(d.allg);
+  // Eine Pause unter `NEWS_PAUSE_TAGE`: gespeichert, als schon fünf Tage
+  // eine Nachricht waren, bei einer Liga mit sechs bis acht Tagen zwischen
+  // den Spieltagen.
+  if(d.type === 'dry_spell') return Number(d.daysSince) < NEWS_PAUSE_TAGE;
   if(d.type === 'woche_spitze'){
     const m = d.matchId ? _spMatch(d.matchId) : null;
     return !!m && _spieltagDerWoche(m) < WOCHE_MIN_SPIELTAGE;
