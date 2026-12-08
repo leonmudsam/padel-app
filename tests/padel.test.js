@@ -41,6 +41,19 @@ ok(p.w === null && !!p.f, 'Ein einzelner offener Satz im Gleichstand hat keinen 
 p = aus([S(6,2), S(2,6), S(7,5), S(4,6)]);
 ok(p.w === null && p.sa === 2 && p.sb === 2 && p.ga === 19 && p.gb === 19 && !p.f,
   `Ein Gleichstand in Sätzen und Games lässt sich speichern, ohne Sieger (${p.f || 'kein Fehler'})`);
+// Gleich viele Sätze heißt unentschieden, auch wenn die Games einen
+// Vorsprung haben: vorher entschieden bei 1:1 oder 2:2 die Games, und ein
+// 6:2 4:6 hieß „gewinnen das Match 1:1". Erst 2:1 oder 3:2 hat einen Sieger.
+p = aus([S(6,2), S(4,6)]);
+ok(p.w === null && p.sa === 1 && p.sb === 1 && p.ga === 10 && p.gb === 8 && !p.f,
+  `1:1 in Sätzen bleibt ohne Sieger, auch bei 10:8 Games (${p.w})`);
+p = aus([S(6,2), S(2,6), S(7,5), S(4,6), S(5,2,'open')]);
+ok(p.w === null && p.sa === 2 && p.sb === 2 && !p.f,
+  `2:2 und ein offener Satz mit Vorsprung bleibt ohne Sieger (${p.w})`);
+p = aus([S(6,2), S(2,6), S(7,5), S(4,6), S(6,4)]);
+ok(p.w === 'A' && p.sa === 3 && p.sb === 2, 'Erst ein 3:2 in Sätzen hat wieder einen Sieger');
+p = aus([S(1,6), S(6,4), S(6,4)]);
+ok(p.w === 'A' && p.wende, 'Ein 2:1 nach verlorenem ersten Satz ist ein Sieg und eine Wende');
 
 // ── Die Satz-Eingabe liest die Art selbst ────────────────────────────
 const liste = st => J(`satzListe(${JSON.stringify(st)}).map(s=>s.art).join(',')`);
@@ -109,7 +122,8 @@ ok(J(`(()=>{const m={id:'r1',a1:'p1',a2:'p2',b1:'p3',b2:'p4',a1_side:'reves',a2_
   return inEinem===0&&naechstes===1;})()`),
   'Revanchist heißt das nächste Match gegen dasselbe Paar gewonnen, ein 1:1 im selben Match zählt nicht');
 ok(zaehl('nail_biter', [S(4,6), S(6,4), S(10,8,'mtb')]) === 1, 'Ein Sieg im Match-Tiebreak ist ein Zittersieg');
-ok(zaehl('wall_badge', [S(4,6), S(6,3)]) === 1, 'Satzrückstand gedreht ist „Die Wende"');
+ok(zaehl('wall_badge', [S(4,6), S(6,3), S(6,2)]) === 1 && zaehl('wall_badge', [S(4,6), S(6,3)]) === 0,
+  'Satzrückstand gedreht ist „Die Wende", ein 1:1 nicht');
 
 // ── Das Insignium auf Padel-Volumen ──────────────────────────────────
 ok(J(`INSIGNIEN.map(x=>x.min).join(',')`) === '0,400,800,1200,1700,2500,3200',

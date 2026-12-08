@@ -15,6 +15,8 @@
 //
 // Was daraus folgt und überall gleich gemeint ist:
 //   Satzstand   die beendeten Sätze, z. B. 2:1. Ein offener Satz zählt nicht.
+//               Gleich viele (1:1, 2:2) heißt unentschieden, auch bei
+//               ungleichen Games.
 //   Games       alle Games; ein Match-Tiebreak zählt als ein Game für den,
 //               der ihn gewinnt (sonst wöge ein 10:8 mehr als ein ganzer Satz).
 //   Zu Null     ein Satz ohne abgegebenes Game, 6:0 (ein Bagel). Die Liga
@@ -99,15 +101,19 @@ function saetzeAuswerten(saetze){
     if(s.art === 'n' && w === 'A' && s.b === 0 && s.a >= BAGEL_AB) bagelsA++;
     if(s.art === 'n' && w === 'B' && s.a === 0 && s.b >= BAGEL_AB) bagelsB++;
   });
-  // Sieger: mehr Sätze; bei Satzgleichstand (die Zeit war um) mehr Games.
-  let winner = setsA > setsB ? 'A' : setsB > setsA ? 'B' : gamesA > gamesB ? 'A' : gamesB > gamesA ? 'B' : null;
-  // Ein Gleichstand in Sätzen und Games (2:2, 19:19) lässt sich speichern:
-  // jeder Satz ist eine eigene Zeile mit eigenem Sieger, und die Elo rechnet
-  // nur die Sätze. Das Match hat dann keinen Sieger (`begegnungVon`) und
-  // zählt nirgends als gewonnen oder verloren. Vorher wies die Eingabe ihn
-  // ab, und wer an einem Tag vier Sätze mit denselben Teams 2:2 spielte,
-  // musste den vierten einzeln nachtragen. Abgewiesen wird nur, was keinen
-  // einzigen beendeten Satz hat — davon würde keine Zeile gespeichert.
+  // Sieger: mehr beendete Sätze. Bei gleich vielen hat das Match keinen
+  // Sieger, auch wenn die Games ungleich stehen: ein 1:1 oder 2:2 ist
+  // unentschieden, erst ein 2:1 oder 3:2 entscheidet. Vorher entschieden bei
+  // Satzgleichstand die Games, und ein 6:2 4:6 hieß „gewinnen das Match
+  // 1:1“. Nur wer gar keinen Satz beendet hat (ein offener Satz, die Zeit
+  // war um), wird nach Games gewertet — das ist die Zeile dieses Satzes.
+  // Jeder Satz eines Unentschiedens ist eine eigene Zeile mit eigenem
+  // Sieger, und die Elo rechnet nur die Sätze; das Match zählt nirgends als
+  // gewonnen oder verloren (`begegnungVon`). Abgewiesen wird nur, was keinen
+  // einzigen beendeten Satz und keinen Vorsprung in Games hat — davon würde
+  // keine Zeile gespeichert.
+  let winner = setsA > setsB ? 'A' : setsB > setsA ? 'B'
+    : setsA + setsB > 0 ? null : gamesA > gamesB ? 'A' : gamesB > gamesA ? 'B' : null;
   if(!saetze.length) fehler = fehler || 'Mindestens einen Satz eintragen.';
   else if(!winner && setsA + setsB === 0) fehler = fehler || 'Gleichstand in Games — einen Satz beenden oder einen Match-Tiebreak eintragen.';
   const beendet = saetze.filter(s => s.art !== 'open');

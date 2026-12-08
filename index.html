@@ -7323,7 +7323,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.08.578ddcfb';
+const BUILD_VERSION='2026.12.08.8a64ad50';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -7996,7 +7996,8 @@ function saetzeAuswerten(saetze){
     if(s.art === 'n' && w === 'A' && s.b === 0 && s.a >= BAGEL_AB) bagelsA++;
     if(s.art === 'n' && w === 'B' && s.a === 0 && s.b >= BAGEL_AB) bagelsB++;
   });
-  let winner = setsA > setsB ? 'A' : setsB > setsA ? 'B' : gamesA > gamesB ? 'A' : gamesB > gamesA ? 'B' : null;
+  let winner = setsA > setsB ? 'A' : setsB > setsA ? 'B'
+    : setsA + setsB > 0 ? null : gamesA > gamesB ? 'A' : gamesB > gamesA ? 'B' : null;
   if(!saetze.length) fehler = fehler || 'Mindestens einen Satz eintragen.';
   else if(!winner && setsA + setsB === 0) fehler = fehler || 'Gleichstand in Games — einen Satz beenden oder einen Match-Tiebreak eintragen.';
   const beendet = saetze.filter(s => s.art !== 'open');
@@ -29550,7 +29551,7 @@ function _newsMatchStory(g, ende){
   const ms = g.zeilen, letzte = ms[ms.length - 1];
   const b = begegnungVon(letzte);
   const A = _spTeam(letzte, 'A'), B = _spTeam(letzte, 'B');
-  const remis = b.setsA === b.setsB, bv = !remis && b.winner === 'B';
+  const remis = !b.winner, bv = !remis && b.winner === 'B';
   const W = bv ? B : A, L = bv ? A : B;
   const sw = bv ? b.setsB : b.setsA, sl = bv ? b.setsA : b.setsB;
   const gw = bv ? b.gamesB : b.gamesA, gl = bv ? b.gamesA : b.gamesB;
@@ -40890,7 +40891,7 @@ function _analyseMatchRows(rows, opts){
       saetze = [{a:ga, b:gb, art:null}];
     }
     const felder = partieFelder(saetze.map(x => ({a:x.a, b:x.b, art:satzArt([x.a, x.b], x.art)})));
-    if(!felder.winner){ res.fehler.push({zeile, grund: 'Kein Sieger erkennbar (Gleichstand in Sätzen und Games).'}); continue; }
+    if(!felder.winner){ res.fehler.push({zeile, grund: 'Kein Sieger erkennbar (Gleichstand).'}); continue; }
 
     const dateRaw = _col(row, idx, 'Datum (ISO)', 'Datum', 'created_at');
     let created = null;

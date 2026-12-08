@@ -2633,9 +2633,9 @@ function _newsMatchStory(g, ende){
   // Aus Sicht von Team A des letzten Satzes; die Sätze sind dorthin gedreht.
   const b = begegnungVon(letzte);
   const A = _spTeam(letzte, 'A'), B = _spTeam(letzte, 'B');
-  // Gleich viele Sätze heißt unentschieden, auch wenn die Games einen
-  // Sieger hätten: „gewinnen das Match 1:1" ist keiner.
-  const remis = b.setsA === b.setsB, bv = !remis && b.winner === 'B';
+  // Gleich viele Sätze heißt unentschieden [§1.3]: „gewinnen das Match
+  // 1:1" ist keiner.
+  const remis = !b.winner, bv = !remis && b.winner === 'B';
   const W = bv ? B : A, L = bv ? A : B;
   const sw = bv ? b.setsB : b.setsA, sl = bv ? b.setsA : b.setsB;
   const gw = bv ? b.gamesB : b.gamesA, gl = bv ? b.gamesA : b.gamesB;

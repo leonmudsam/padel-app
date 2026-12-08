@@ -50,7 +50,7 @@ function _satzStandHtml(st){
     const gw = p.winner === 'A' ? p.gamesA + ':' + p.gamesB : p.gamesB + ':' + p.gamesA;
     return {ok:true, html:`<b>Team ${p.winner}</b> gewinnt ${sw} in Sätzen <span>· ${gw} Games</span>`};
   }
-  // Gleichstand in Sätzen und Games: speicherbar, das Match bleibt ohne
+  // Gleichstand in Sätzen (1:1, 2:2): speicherbar, das Match bleibt ohne
   // Sieger [§1.3]. Hier stand dieselbe Meldung wie unter dem Knopf, und der
   // Knopf blieb grau.
   if(!p.fehler && p.setsA + p.setsB > 0)

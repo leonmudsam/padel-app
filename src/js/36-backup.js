@@ -670,7 +670,7 @@ function _analyseMatchRows(rows, opts){
       saetze = [{a:ga, b:gb, art:null}];
     }
     const felder = partieFelder(saetze.map(x => ({a:x.a, b:x.b, art:satzArt([x.a, x.b], x.art)})));
-    if(!felder.winner){ res.fehler.push({zeile, grund: 'Kein Sieger erkennbar (Gleichstand in Sätzen und Games).'}); continue; }
+    if(!felder.winner){ res.fehler.push({zeile, grund: 'Kein Sieger erkennbar (Gleichstand).'}); continue; }
 
     const dateRaw = _col(row, idx, 'Datum (ISO)', 'Datum', 'created_at');
     let created = null;

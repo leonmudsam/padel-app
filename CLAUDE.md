@@ -26,9 +26,10 @@ Satz, eine Serie sind Sätze in Folge, Zu Null ist ein Satz 6:0. Was nur
 Doppel-Bagel, drei umkämpfte Sätze — steht in der **Begegnung** (in der
 Oberfläche „Match"): Sätze derselben zwei Paare
 direkt hintereinander am selben Tag (`begegnungVon`), gewertet nur an
-ihrem letzten Satz (`begegnungAm`). Ein 2:2 in Sätzen und Games lässt
-sich eintragen: jeder Satz zählt mit seinem Sieger, das Match hat keinen
-und zählt nirgends als gewonnen oder verloren. Alles, was ein Ergebnis liest, fragt
+ihrem letzten Satz (`begegnungAm`). Gleich viele Sätze (1:1, 2:2) heißt
+unentschieden, auch bei ungleichen Games: jeder Satz zählt mit seinem
+Sieger, das Match hat keinen und zählt nirgends als gewonnen oder
+verloren; erst ein 2:1 oder 3:2 entscheidet. Alles, was ein Ergebnis liest, fragt
 `03b-padel.js` [§1.3]. Jeder Spieler steht auf einer Seite: `drive`
 (rechts) oder `reves` (links); das Seitenprofil ersetzt Sturm/Abwehr
 [§C44]. Ein Satz wiegt nach den Games des Siegers, gestaffelt nach der
