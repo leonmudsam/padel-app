@@ -7323,7 +7323,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.08.8a64ad50';
+const BUILD_VERSION='2026.12.08.7fa2cc9d';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -15309,9 +15309,10 @@ function vHistory(){
     const bg=begegnungAm(m);
     const matchChip=bg.n>1&&bg.winner?`<span class="mrow-match">${svgI(bg.wende?'wende':'padelBall')}Match ${Math.max(bg.setsA,bg.setsB)}:${Math.min(bg.setsA,bg.setsB)}${bg.wende?' · Wende':bg.doppelBagel?' · Doppel-Bagel':''}</span>`
       :bg.n>1&&bg.setsA===bg.setsB&&bg.setsA>0?`<span class="mrow-match">${svgI('padelBall')}Match ${bg.setsA}:${bg.setsB} · unentschieden</span>`:'';
-    const badgeChips=(earned.length||matchChip)?`<div class="mrow-bd">${matchChip}${earned.map(e=>
+    const badgeChips=(matchChip?`<div class="mrow-bd mrow-mz">${matchChip}</div>`:'')
+      +(earned.length?`<div class="mrow-bd">${earned.map(e=>
       `<span title="${esc(e.badge.name)}">${badgeIc(e.badge,'12px')}<span>${esc(pname(e.playerId).split(' ')[0])}</span></span>`
-    ).join('')}</div>`:'';
+    ).join('')}</div>`:'');
     const k=tagKey(mts(m));
     const kopf=k!==tagVorher?`<div class="mtag"><b>${esc(datumFmt(mts(m),'wt'))}</b><span>${esc(datumFmt(mts(m),'tm'))}</span>`
       +`<em class="num">${proTag[k]} ${proTag[k]===1?'Satz':'Sätze'}</em></div>`:'';

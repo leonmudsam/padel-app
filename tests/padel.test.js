@@ -692,6 +692,11 @@ setNow(new Date(2026, 7, 26, 18, 40).getTime());
 _remis.chip = ((_remis.verlauf.match(/<span class="mrow-match">.*?<\/svg><\/span>([^<]*)<\/span>/) || [])[1]) || '';
 ok(_remis.ok && _remis.html === 'Unentschieden 2:2 in Sätzen · 19:19 Games' && _remis.zeilen === 4 && _remis.sieger === 'ABAB' && _remis.elo === 4,
   `Die Eingabe nimmt ein 2:2 an und speichert vier Sätze mit je einem Sieger und Elo (${_remis.html} / ${_remis.zeilen} Zeilen ${_remis.sieger})`);
+// Das Match steht in einer eigenen Zeile über den Auszeichnungen; in
+// derselben Reihe lief es als erste Pille zwischen den Namen mit.
+const _mz = (_remis.verlauf.match(/<div class="mrow-bd mrow-mz">([\s\S]*?)<\/div>\s*<div class="mrow-bd">/) || [])[1] || '';
+ok((_mz.match(/<span class="mrow-match">/g) || []).length === 1 && !_mz.includes('title='),
+  'Im Verlauf steht das Match in einer eigenen Zeile über den Auszeichnungen');
 ok(_remis.bg === null && _remis.sa === 2 && _remis.sb === 2 && _remis.chip === 'Match 2:2 · unentschieden',
   `Das Match hat keinen Sieger, der Verlauf nennt es unentschieden (${_remis.bg} / ${_remis.chip})`);
 ok(_remis.title === 'R1 und R2 trennen sich von R3 und R4 2:2' && _remis.desc === '6:2, 2:6, 7:5 und 4:6, zusammen 19:19 Games.'

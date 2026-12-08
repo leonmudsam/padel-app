@@ -240,14 +240,18 @@ function vHistory(){
     // Am letzten Satz eines Matches über mehrere Sätze [§1.3] steht dessen
     // Stand; die Sätze davor stehen wie jeder andere.
     const bg=begegnungAm(m);
-    // Ein Match ohne Sieger (2:2 in Sätzen und Games) trägt seinen Stand
+    // Ein Match ohne Sieger (1:1, 2:2 in Sätzen) trägt seinen Stand
     // auch, als Unentschieden: ohne ihn stand am vierten Satz nichts, und
     // das Match sah aus wie vier einzelne Sätze.
     const matchChip=bg.n>1&&bg.winner?`<span class="mrow-match">${svgI(bg.wende?'wende':'padelBall')}Match ${Math.max(bg.setsA,bg.setsB)}:${Math.min(bg.setsA,bg.setsB)}${bg.wende?' · Wende':bg.doppelBagel?' · Doppel-Bagel':''}</span>`
       :bg.n>1&&bg.setsA===bg.setsB&&bg.setsA>0?`<span class="mrow-match">${svgI('padelBall')}Match ${bg.setsA}:${bg.setsB} · unentschieden</span>`:'';
-    const badgeChips=(earned.length||matchChip)?`<div class="mrow-bd">${matchChip}${earned.map(e=>
+    // Das Match steht in einer eigenen Zeile über den Auszeichnungen: in
+    // derselben Reihe lief es als erste Pille zwischen den Namen mit und
+    // brach bei vielen Auszeichnungen mitten in die zweite Zeile.
+    const badgeChips=(matchChip?`<div class="mrow-bd mrow-mz">${matchChip}</div>`:'')
+      +(earned.length?`<div class="mrow-bd">${earned.map(e=>
       `<span title="${esc(e.badge.name)}">${badgeIc(e.badge,'12px')}<span>${esc(pname(e.playerId).split(' ')[0])}</span></span>`
-    ).join('')}</div>`:'';
+    ).join('')}</div>`:'');
     const k=tagKey(mts(m));
     const kopf=k!==tagVorher?`<div class="mtag"><b>${esc(datumFmt(mts(m),'wt'))}</b><span>${esc(datumFmt(mts(m),'tm'))}</span>`
       +`<em class="num">${proTag[k]} ${proTag[k]===1?'Satz':'Sätze'}</em></div>`:'';
