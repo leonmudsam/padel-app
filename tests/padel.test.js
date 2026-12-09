@@ -408,6 +408,57 @@ ok(_tor.vor.blatt, 'Das Rekord-Blatt nennt das Tor der Liga und ihre Sätze bish
 ok(_tor.nach.tor.offen && _tor.nach.rated === 5 && _tor.nach.halter && !_tor.nach.leiste && _tor.nach.blatt,
   'Mit dem 40. Satz der Liga sind die Rekorde vergeben, die Zeile zum Tor fällt weg');
 ok(_tor.nach.p5, 'Das Tor gilt für die Liga: wer erst zwei Sätze hat, steht trotzdem im Rennen');
+
+// ── Die Rekorde sind eröffnet ─────────────────────────────────────────
+// Am Tag, an dem das Tor aufging, stand eine Sammelkarte mit Dutzenden
+// Zeilen „Erstmals vergeben", und dass die Tafel erst jetzt gilt, sagte
+// keine davon. Jetzt eine einzige Breaking-Karte mit fester ID, am Satz,
+// der das Tor öffnet; die Rekordmeldungen dieses Tages treten zurück. Eine
+// Liga, deren Tor vor dem Fenster des Feeds aufging, bekommt sie nicht.
+setNow(new Date(2026, 7, 10, 20, 0).getTime());
+const _auf = J(`(()=>{const _m=matches,_p=players,_s=seasons;
+  players=['p1','p2','p3','p4','p5'].map((id,i)=>({id,name:['Leon','Domi','Fabio','Niggo','Matti'][i],hidden:false,elo:0,drive:.5}));seasons=[];
+  const mk=n=>Array.from({length:n},(_,i)=>({id:'q'+i,a1:i%3?'p1':'p3',a2:'p2',b1:i%3?'p3':'p1',b2:i>=CHRON_MIN_GAMES-2?'p5':'p4',
+    a1_side:'reves',a2_side:'drive',b1_side:'reves',b2_side:'drive',
+    ...partieFelder([{a:6,b:i%5,art:'n'}]),exp_a:.5,created_at:new Date(2026,7,10,8,i).toISOString()}));
+  const lauf=n=>{matches=mk(n);invalidateCache();const sim=simulateEloWithSliders(matches);
+    matches.forEach((m,i)=>{m.deltas=sim.history[i].deltas;});invalidateCache();_cache._stories=[];return _buildStories();};
+  const st=lauf(CHRON_MIN_GAMES+3);
+  const auf=st.filter(x=>(x.dataRef||{}).type==='rekorde_eroeffnet');
+  const a=auf[0]||{}, d=a.dataRef||{};
+  const kons=_consolidateStories(st).filter(x=>(x.dataRef||{}).type==='rekorde_eroeffnet'||(x.dataRef||{}).type==='sammel'&&(x.dataRef.teile||[]).some(t=>/^rekord_/.test(String(t.type||(t.dataRef||{}).type||''))));
+  let karte='',blatt='',kopf='';
+  try{ karte=_newsCardHtmlM2(a,false,false,''); }catch(e){ karte='FEHLER '+e.message; }
+  try{ blatt=_newsDetailMitte(a); kopf=(_ndEigenesBlatt(a)||{}).kopf||''; }catch(e){ blatt='FEHLER '+e.message; }
+  const r={n:auf.length,id:a.id,brk:_isBreaking(a),wann:a.when?new Date(a.when).getMinutes():-1,desc:a.desc||'',title:a.title||'',
+    rekord:st.filter(x=>/^rekord_/.test(String((x.dataRef||{}).type||''))).length,
+    vergeben:d.vergeben,liste:(d.rekorde||[]).length,vorn:(d.spitze||[])[0]?pname(d.spitze[0].pid):'',
+    kons:kons.map(x=>(x.dataRef||{}).type),
+    karte:/class="nf-tor/.test(karte)&&(karte.match(/<i class="an"/g)||[]).length===CHRON_MIN_GAMES&&/class="rek-saeulen"/.test(karte)&&!/data-tplayer/.test(karte),
+    blatt:(blatt.match(/data-chron=/g)||[]).length,kopf:/nf-tor gross/.test(kopf)&&/data-tplayer/.test(kopf)};
+  r.vorher=lauf(CHRON_MIN_GAMES-1).filter(x=>(x.dataRef||{}).type==='rekorde_eroeffnet').length;
+  matches=_m;players=_p;seasons=_s;invalidateCache();_cache._stories=[];
+  return r;})()`);
+setNow(new Date(2026, 8, 5, 20, 0).getTime());
+const _aufSpaet = J(`(()=>{const _m=matches,_p=players,_s=seasons;
+  players=['p1','p2','p3','p4','p5'].map((id,i)=>({id,name:'S'+i,hidden:false,elo:0,drive:.5}));seasons=[];
+  matches=Array.from({length:CHRON_MIN_GAMES+3},(_,i)=>({id:'q'+i,a1:'p1',a2:'p2',b1:'p3',b2:'p4',a1_side:'reves',a2_side:'drive',b1_side:'reves',b2_side:'drive',
+    ...partieFelder([{a:6,b:i%5,art:'n'}]),exp_a:.5,created_at:new Date(2026,7,10,8,i).toISOString()}));
+  invalidateCache();_cache._stories=[];const n=_buildStories().filter(x=>(x.dataRef||{}).type==='rekorde_eroeffnet').length;
+  matches=_m;players=_p;seasons=_s;invalidateCache();_cache._stories=[];return n;})()`);
+setNow(new Date(2026, 7, 26, 18, 40).getTime());
+const _TOR = J('CHRON_MIN_GAMES');
+ok(_auf.n === 1 && _auf.id === 'rekorde_eroeffnet' && _auf.brk && _auf.wann === _TOR - 1 && _auf.title === 'Die Rekorde sind eröffnet',
+  `Mit dem ${_TOR}. Satz der Liga steht genau eine Breaking-Karte „Die Rekorde sind eröffnet", an diesem Satz (${_auf.n}, ${_auf.wann})`);
+ok(_auf.rekord === 0 && _auf.kons.length === 1 && _auf.kons[0] === 'rekorde_eroeffnet',
+  `Die Rekordmeldungen des Eröffnungstags treten hinter die Eröffnung zurück (${_auf.rekord} Rekordkarten, ${_auf.kons.join(',')})`);
+ok(_auf.vergeben > 0 && _auf.vergeben === _auf.liste && _auf.desc.startsWith('Mit dem ' + _TOR + '. Satz der Liga werden die Rekorde vergeben, und ' + _auf.vergeben + ' haben einen Halter.')
+  && _auf.desc.includes(_auf.vorn),
+  `Der Text nennt die Zahl der vergebenen und wer die meisten hält (${_auf.desc})`);
+ok(_auf.karte && _auf.kopf && _auf.blatt === _auf.liste,
+  `Karte und Blatt zeigen das volle Tor, die Säulen der Halter und jeden vergebenen Rekord (${_auf.blatt} von ${_auf.liste})`);
+ok(_auf.vorher === 0 && _aufSpaet === 0,
+  `Vor dem Tor und nach dem Fenster des Feeds gibt es die Karte nicht (${_auf.vorher}, ${_aufSpaet})`);
 // Der Kopf des Reiters zählte vor dem Tor „0 von 58 vergeben", was sich als
 // Fehler las; die Zahl steht erst, wenn vergeben wird.
 ok(_tor.vor.kopf === 'Alle Saisons' && /^Alle Saisons · [1-9]\d* von \d+ vergeben$/.test(_tor.nach.kopf || ''),

@@ -483,7 +483,7 @@ function _consolidateStoriesLegacy(list){
   // genau die Karte, die ihre Schlagzeile ist. Solange das Fenster sieben
   // Tage breit war, fiel das nicht auf: da passten zwei Sieger hinein.
   const TAG_PFLICHT = new Set(['potd', 'woche', 'season_recap',
-    'chronik_frei', 'karriereende']);
+    'chronik_frei', 'karriereende', 'rekorde_eroeffnet']);
 
   // ── Was eine Auszeichnung erzaehlt, erzaehlt das Ergebnis nicht ──
   // Der Generator laesst die Ergebnis-Karte weg, wenn eine Auszeichnung aus
@@ -636,7 +636,7 @@ function _consolidateStoriesLegacy(list){
   // Tag: es gibt sie je Runde genau einmal, also wiederholt sie nichts.
   const _OHNE_SPERRE = new Set(['ambient', 'sammel', 'season_endgame', 'spiel',
                                 'potd', 'woche', 'season_recap', 'runde', 'match',
-                                'ehrung', 'karriereende']);
+                                'ehrung', 'karriereende', 'rekorde_eroeffnet']);
   const _aussage = st => {
     const d = (st && st.dataRef) || {};
     const typ = d.type || '';
@@ -1869,7 +1869,8 @@ function _consolidateStoriesLegacy(list){
   // derselben Woche zu unterschlagen wäre genau der Fehler, den die Regel
   // verhindern soll. Und `ambient`/`group` sind ohnehin je Slot einzeln.
   const OHNE_DECKEL = new Set(['lead_change','elo_record','streak_record',
-                               'season_endgame','ambient','group','runde','match','ehrung']);
+                               'season_endgame','ambient','group','runde','match','ehrung',
+                               'rekorde_eroeffnet']);
   const NF_DECKEL = Number.POSITIVE_INFINITY;
   // Eine Sammelkarte zaehlt nach ihrer ACHSE mit, nicht als „sammel". Sie war
   // ganz ausgenommen, und gemessen standen am 26.08. vier Karten „Ein Spiel,

@@ -307,6 +307,9 @@ function _newsRueckblickKnopf(s){
     };
     return blattFussHtml(f(b).map(knopf));
   }
+  // Die Eröffnung führt in den Reiter, der die Rekorde von heute zeigt.
+  if(d.type === 'rekorde_eroeffnet')
+    return blattFussHtml([{label:'Zu den Rekorden', ic:'trophyStar', prim:true, attr:'data-ff-weg="reiter|awards|rekorde"'}]);
   if(d.type === 'karriereende' && d.pid && pmap()[d.pid])
     return `<button class="btn nd-rueck" type="button" data-rueckblick="${esc('abschied|' + d.pid)}">${svgI('hourglass')}Der ganze Abschied</button>`;
   const ziel = d.type === 'potd' && d.dayKey ? 'tag|' + d.dayKey
@@ -1897,7 +1900,25 @@ const _ND_BLATT = {win_streak:_ndSerieBlatt, loss_streak:_ndSerieBlatt, team_str
   jubilee:_ndMeilensteinBlatt, milestone_wins:_ndMeilensteinBlatt, milestone_goals:_ndMeilensteinBlatt,
   milestone_elo:_ndMeilensteinBlatt, top_form:_ndFormBlatt, elo_swing:_ndAusschlagBlatt,
   top_clash:_ndSpitzenspielBlatt, badge_marken:_ndMarkenBlatt, dry_spell:_ndFaktBlatt, ambient:_ndFaktBlatt,
-  karriereende:_ndAbschiedBlatt, ehrung:_ndEhrungBlatt};
+  karriereende:_ndAbschiedBlatt, ehrung:_ndEhrungBlatt, rekorde_eroeffnet:_ndEroeffnungBlatt};
+// Das Blatt der Eröffnung: dieselbe Bühne, größer, die Säulen der Halter
+// und darunter jeder vergebene Rekord nach seiner Kammer, mit Haltern und
+// Wert, wie er an diesem Tag stand. Ein Blatt zeigt alles [allgemein]; ein
+// Tippen öffnet den Rekord, wie er heute steht.
+function _ndEroeffnungBlatt(s){
+  const d = s.dataRef || {}, pm = pmap();
+  const liste = (d.rekorde || []).filter(r => r && r.name);
+  if(!liste.length) return null;
+  const ab = (t, html) => html ? `<div class="nd-section">${esc(t)}</div>${html}` : '';
+  const mitte = Object.keys(CHRON_KINDS).filter(k => k !== 'shame')
+    .sort((a, b) => CHRON_KINDS[a].ord - CHRON_KINDS[b].ord)
+    .map(k => ab(CHRON_KINDS[k].pl, liste.filter(r => r.kind === k).map(r => rcpZeileHtml({
+      ic:r.ic || 'trophy', ton:(CHRONICLE_BY_ID[r.id] || {}).tone, name:r.name,
+      sub:_namenListe((r.pids || []).filter(id => pm[id]).map(id => pm[id].name)),
+      rechts:r.w || '', attr:CHRONICLE_BY_ID[r.id] ? `data-chron="${esc(r.id)}"` : ''})).join(''))).join('');
+  return {kopf:_newsTorKopf(d, true) + `<div class="nd-tor-s">${rekordSaeulenHtml((d.spitze || []).filter(z => pm[z.pid]), true)}</div>`,
+          mitte};
+}
 // Das Blatt eines Karriereendes zeigt die Bühne und den Anfang des
 // Abschieds; der ganze steht einen Knopf weiter [§C40].
 function _ndAbschiedBlatt(s){

@@ -323,9 +323,9 @@ function showPositionHistory(seasonId, wahlOffen){
   const wahlBinden = () => {
     const sheet = document.getElementById('sheet');
     const karte = sheet.querySelector('.posv-info-pill.wahl'), feld = sheet.querySelector('.posv-wahl');
-    // Über das Attribut, nicht die Eigenschaft `.hidden`: die liest sich
-    // wie die Frage nach einem Ruheständler, und die gibt es nur über
-    // `sichtbar` und `ligaAktiv` [§C40].
+    // Über das Attribut, nicht über die Eigenschaft gleichen Namens: die
+    // liest sich wie die Frage nach einem Ruheständler, und die gibt es nur
+    // über `sichtbar` und `ligaAktiv` [§C40].
     if(karte && feld) karte.onclick = () => {
       const auf = feld.hasAttribute('hidden');
       feld.toggleAttribute('hidden', !auf);
