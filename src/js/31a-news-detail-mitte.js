@@ -1045,6 +1045,11 @@ function _ndMitteRoh(s){
           : `<div class="nd-section">Die Revanche</div>`;
       }
       case 'tagesmarathon': {
+        // Erreichen mehrere den Satz zusammen, steht jeder mit seinen Siegen
+        // da: das Gitter zeigte sonst nur den ersten der Schlagzeile.
+        if(d.mit && d.mit.length) return `<div class="nd-gwert"><b>${d.n}</b><span>Sätze an diesem Tag</span></div>`
+          + [{pid:d.pid, s:d.s}].concat(d.mit).map(x => `<div class="nd-stat-row"><div class="nd-stat-label">${esc(nameOf(x.pid))}</div>
+            <div class="nd-stat-val">${esc(String(x.s))} gewonnen</div></div>`).join('');
         return `<div class="nd-gitter">
             <div><b class="g">${d.n}</b><span>Sätze an diesem Tag</span></div>
             <div><b>${d.s}</b><span>davon gewonnen</span></div>

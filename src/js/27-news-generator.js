@@ -856,6 +856,11 @@ function _buildStories(){
       if(rar !== 'common') return false;
       // Die gewhitelisteten Sonderfaelle haben ihre eigene Karte.
       if(NEWS_BADGE_WHITELIST.has(ev.badge.id)) return false;
+      // Eine Marke, deren Vergaben alle vom selben Tag sind, ist keine: am
+      // ersten Spieltag (Sätze bis 2) holten zwei Spieler eine gewöhnliche
+      // Auszeichnung fünfmal an einem Nachmittag [§11.0c].
+      const l = _bZeiten[ev.playerId + '|' + ev.badge.id] || [];
+      if(l.length && tagKey(l[0].t) === tagKey(ev.when.getTime())) return false;
       return _badgeTakt('common', _bRang(ev));
     });
     const _markenPartie = {};
@@ -1005,14 +1010,18 @@ function _buildStories(){
     // jede fünfzigste: die 450. Partie stand nur im Zählwerk des Fußes,
     // ohne Satz und nur, wenn der Fuß gerade sie wählte. Gezählt werden
     // Sätze, und an einem Tag mit kurzen Sätzen spielt jeder zehn bis
-    // vierzehn: ab 10 feierte am ersten Spieltag jeder Spieler sein
-    // „Jubiläum", und ab 25 wäre es der zweite Abend.
+    // vierzehn: am ersten Spieltag feierte jeder Spieler sein „Jubiläum"
+    // zum zehnten. Ein Jubiläum braucht deshalb mehr als einen Tag: am
+    // ersten eigenen Spieltag gibt es keins. Die Marke stand dafür auf 50,
+    // und das erste Jubiläum kam nach einem halben Jahr (JUBILAEUM_AB).
     const seit = now.getTime() - NEWS_FENSTER_TAGE * _dayMs;
     players.filter(p => sichtbar(p)).forEach(p => {
       const arr = byPlayer[p.id] || [];
+      const ersterTag = arr.length ? tagKey(arr[0].created_at) : '';
       arr.forEach((m, i) => {
         const n = i + 1;
         if(mts(m) < seit || mts(m) > now.getTime() || !_rundeMarke(n, JUBILAEUM_AB)) return;
+        if(tagKey(m.created_at) === ersterTag) return;
         candidates.push({pid: p.id, total: n, when: new Date(m.created_at), matchId: m.id});
       });
     });
@@ -1057,11 +1066,17 @@ function _buildStories(){
   // Stufen und nicht jeden Schritt.
   try {
     const seit = now.getTime() - NEWS_FENSTER_TAGE * _dayMs;
-    const DUO_STUFEN = new Set([25, 50, 75, 100, 150, 200, 250, 300, 400, 500]);
-    // Ab dem 15. Satz des Tages: mit kurzen Sätzen kommt jeder auf zehn bis
-    // vierzehn, und am ersten Spieltag hingen fünf Karten „bestreitet den 10.
-    // Satz des Tages" im Feed — für die Hälfte der Liga.
-    const TAG_STUFEN = new Set([15, 20, 25, 30, 40, 50]);
+    // Ab dem zehnten gemeinsamen Satz: ein Paar spielt an einem Spieltag
+    // zwei bis drei Sätze zusammen, und der fünfundzwanzigste kam erst nach
+    // Monaten.
+    const DUO_STUFEN = new Set([10, 25, 50, 75, 100, 150, 200, 250, 300, 400, 500]);
+    // Ab dem sechsten Satz des Tages, und nur, wenn wenigstens die Hälfte
+    // davon volle Sätze waren (`vollerSatz`): mit kurzen Sätzen kommt jeder
+    // auf zehn bis vierzehn, und am ersten Spieltag hingen fünf Karten
+    // „bestreitet den 10. Satz des Tages" im Feed — für die Hälfte der Liga.
+    // Die Stufen standen danach ab 15; an gewöhnlichen Tagen spielt ein
+    // Spieler zwei bis drei Sätze bis sechs, und sechs sind ein langer Tag.
+    const TAG_STUFEN = new Set([6, 8, 10, 12, 15, 20, 25, 30, 40, 50]);
     const sieger = m => m.winner === 'A' ? [m.a1, m.a2] : [m.b1, m.b2];
     const verlierer = m => m.winner === 'A' ? [m.b1, m.b2] : [m.a1, m.a2];
     const duo = ids => ids.slice().sort().join('|');
@@ -1146,16 +1161,35 @@ function _buildStories(){
           dataRef:{type:'revanche', W:W.slice(), L:L.slice(), vorherId:vor.id, matchId:m.id, playerIds:W.concat(L)}});
       }
       duelle[dk] = m;
-      // (4) Der lange Tag: die zehnte, fünfzehnte … Partie eines Spielers an
-      // einem Tag.
+      // (4) Der lange Tag: der sechste, achte … Satz eines Spielers an
+      // einem Tag. Wer ihn zusammen erreicht, steht in EINER Meldung: eine
+      // Gruppe von vier spielt den Tag meist zusammen, und unter einem Satz
+      // standen viermal „bestreitet den 6. Satz des Tages", je Spieler eine.
+      const lang = [];
       W.concat(L).forEach(id => {
-        const k = id + '|' + tagKey(m.created_at), z = tagN[k] || (tagN[k] = {n:0, s:0});
-        z.n++; if(W.includes(id)) z.s++;
-        if(neu && TAG_STUFEN.has(z.n) && zeig(id)) neuSt.push({id:'marathon_' + id + '_' + tagKey(m.created_at) + '_' + z.n, cat:'personal', ic:'hourglass',
-          title:`${nameOf(id)} bestreitet den ${z.n}. Satz des Tages`,
-          desc:`${z.s} davon gewonnen.`,
+        const k = id + '|' + tagKey(m.created_at), z = tagN[k] || (tagN[k] = {n:0, s:0, voll:0});
+        z.n++; if(W.includes(id)) z.s++; if(vollerSatz(m)) z.voll++;
+        if(neu && TAG_STUFEN.has(z.n) && z.voll * 2 >= z.n && zeig(id)) lang.push({id, n:z.n, s:z.s});
+      });
+      [...new Set(lang.map(x => x.n))].forEach(n => {
+        // Die ID trägt den ersten nach der ID, nicht nach den Siegen: sonst
+        // hieße dieselbe Meldung nach einer Korrektur anders.
+        const l = lang.filter(x => x.n === n).sort((a, b) => b.s - a.s || (a.id < b.id ? -1 : 1));
+        const erster = l.map(x => x.id).sort()[0];
+        const je = [...new Set(l.map(x => x.s))].map(v => {
+          const wer = l.filter(x => x.s === v).map(x => nameOf(x.id));
+          return wer.length > 1 ? `${_namenListe(wer)} je ${v}` : `${wer[0]} ${v}`;
+        });
+        neuSt.push({id:'marathon_' + erster + '_' + tagKey(m.created_at) + '_' + n, cat:'personal', ic:'hourglass',
+          title: l.length > 1 ? `${_namenListe(l.map(x => nameOf(x.id)))} bestreiten den ${n}. Satz des Tages`
+            : `${nameOf(l[0].id)} bestreitet den ${n}. Satz des Tages`,
+          // „R1 und R2 je 4 und R3 und R4 je 2" las sich als eine Liste von
+          // vier; die Gruppen trennt deshalb ein Komma.
+          desc: l.length === 1 ? `${l[0].s} davon gewonnen.`
+            : `Davon gewonnen haben ${je.join(', ')}.`,
           when:zeit, prio:STORY_PRIO.tagesmarathon,
-          dataRef:{type:'tagesmarathon', pid:id, n:z.n, s:z.s, matchId:m.id, playerIds:[id]}});
+          dataRef:{type:'tagesmarathon', pid:l[0].id, n, s:l[0].s, mit:l.slice(1).map(x => ({pid:x.id, s:x.s})),
+            matchId:m.id, playerIds:l.map(x => x.id)}});
       });
       // (5) Der Höchststand: ein Sieger übertrifft seine beste Elo, und
       // die lag mindestens zwanzig eigene Partien zurück. Die Elo beginnt
@@ -1267,11 +1301,12 @@ function _buildStories(){
         desc:`Zum ersten Mal an diesem Tag über +75, nach ${tagFakt.n} Sätzen.`,
         when:zeit, prio:STORY_PRIO.tag_hoehe,
         dataRef:{type:'tag_hoehe', pid:tagFakt.id, elo:Math.round(tagFakt.elo), n:tagFakt.n, matchId:m.id, playerIds:[tagFakt.id]}});
-      // (10) Der Monat: der größte Gewinn eines Siegers ab dem zwanzigsten
-      // Satz und mindestens 22 Elo, oder die Siegquote erreicht ab dem
-      // fünfzehnten Satz 50 % von unten. Der Monat ist die Saison der Partie.
-      // Ab dem achten stand am ersten Spieltag „mehr als mit jedem Sieg davor
-      // im November" über einem Sieg, vor dem es sieben Sätze gab.
+      // (10) Der Monat: der größte Gewinn eines Siegers ab dem achten Satz
+      // und mindestens 22 Elo, oder die Siegquote erreicht ab dem neunten
+      // Satz 50 % von unten. Der Monat ist die Saison der Partie. Ein Spieler
+      // spielt im Monat etwa zwölf Sätze; ab dem zwanzigsten und fünfzehnten,
+      // wie es nach dem ersten Spieltag stand, gab es beides fast nie. Auf
+      // einen kurzen Satz kommen keine 22 Elo (`partieGewicht`).
       const sid = seasonOf(m.created_at).id;
       let monatFakt = null;
       W.concat(L).forEach(id => {
@@ -1282,10 +1317,10 @@ function _buildStories(){
         // zweiten Partie wieder darüber, gemessen Julian zweimal im August.
         // Gemerkt auch vor dem Fenster, sonst meldete sich ein zweites Mal,
         // sobald das erste aus dem Fenster fiel.
-        const halb = !z.halb && vor.n >= 14 && vor.s * 2 < vor.n && z.s * 2 >= z.n;
+        const halb = !z.halb && vor.n >= 8 && vor.s * 2 < vor.n && z.s * 2 >= z.n;
         if(halb) z.halb = true;
         if(!neu || monatFakt || !sieg || !zeig(id)) return;
-        if(z.n >= 20 && d >= 22 && d > vor.best)
+        if(z.n >= 8 && d >= 22 && d > vor.best)
           monatFakt = {art:'gewinn', id, elo:Math.round(d), vorher:Math.round(vor.best), n:z.n};
         else if(halb) monatFakt = {art:'halb', id, s:z.s, n:z.n};
       });
@@ -1357,17 +1392,27 @@ function _buildStories(){
         dataRef:{type:'duo_pleiten_ende', a:W[0], b:W[1], n:dn, matchId:m.id, playerIds:W.slice()}});
       // (14) Die Rückkehr: die erste Partie nach mindestens vierzehn Tagen.
       // Sie stand nur als Zeichnung im Fuß („Zurück"), ohne Satz, und nur,
-      // wenn der Fuß gerade sie wählte.
+      // wenn der Fuß gerade sie wählte. Wer mit derselben Pause, auf derselben
+      // Seite und vom selben letzten Spieltag zurückkommt, steht in EINER
+      // Meldung: eine Gruppe pausiert zusammen, und unter einem Satz standen
+      // viermal „spielt nach 22 Tagen wieder".
+      const zurueck = [];
       W.concat(L).forEach(id => {
         const vor = zuletzt[id];
-        if(neu && vor && t - vor >= 14 * _dayMs && zeig(id)){
-          const tage = Math.floor((t - vor) / _dayMs), sieg = W.includes(id);
-          neuSt.push({id:'rueckkehr_' + id + '_' + m.id, cat:'personal', ic:'doorReturn',
-            title:sieg ? `${nameOf(id)} gewinnt nach ${tage} Tagen Pause` : `${nameOf(id)} spielt nach ${tage} Tagen wieder`,
-            desc:`Der letzte Satz davor war am ${tagImSatz(vor)}`,
-            when:zeit, prio:STORY_PRIO.rueckkehr,
-            dataRef:{type:'rueckkehr', pid:id, tage, sieg, vorher:vor, matchId:m.id, playerIds:[id]}});
-        }
+        if(neu && vor && t - vor >= 14 * _dayMs && zeig(id))
+          zurueck.push({id, vor, tage:Math.floor((t - vor) / _dayMs), sieg:W.includes(id)});
+      });
+      const rkKey = x => x.tage + '|' + x.sieg + '|' + tagKey(x.vor);
+      [...new Set(zurueck.map(rkKey))].forEach(k => {
+        const l = zurueck.filter(x => rkKey(x) === k).sort((a, b) => a.id < b.id ? -1 : 1);
+        const x = l[0], wer = _namenListe(l.map(y => nameOf(y.id))), viele = l.length > 1;
+        neuSt.push({id:'rueckkehr_' + x.id + '_' + m.id, cat:'personal', ic:'doorReturn',
+          title:x.sieg ? `${wer} ${viele ? 'gewinnen' : 'gewinnt'} nach ${x.tage} Tagen Pause`
+            : `${wer} ${viele ? 'spielen' : 'spielt'} nach ${x.tage} Tagen wieder`,
+          desc:`Der letzte Satz davor war am ${tagImSatz(x.vor)}`,
+          when:zeit, prio:STORY_PRIO.rueckkehr,
+          dataRef:{type:'rueckkehr', pid:x.id, tage:x.tage, sieg:x.sieg, vorher:x.vor, mit:l.slice(1).map(y => y.id),
+            matchId:m.id, playerIds:l.map(y => y.id)}});
       });
       W.forEach(id => { pleiten[id] = 0; letzterSieg[id] = t; });
       L.forEach(id => { pleiten[id] = (pleiten[id] || 0) + 1; });

@@ -238,8 +238,14 @@ const NEWS_BADGE_MARKEN = [1, 5, 10, 20, 25, 50, 75, 100, 125];
 // ist eine Zahl, ueber die man redet. Gezählt wird je Satz, und an einem
 // Tag mit kurzen Sätzen holt einer eine gewöhnliche Auszeichnung fünfmal:
 // am ersten Spieltag hießen zwei Karten „Fabio holt Thronfäller zum 5. Mal"
-// und „Leon holt Carry zum 5. Mal". Die erste Marke ist deshalb die zehnte.
-const NEWS_BADGE_MARKEN_KLEIN = [10, 25, 50, 100, 250];
+// und „Leon holt Carry zum 5. Mal". Die Marke stand danach bei der zehnten,
+// und an gewöhnlichen Spieltagen (zwei bis drei Sätze je Spieler, Sätze bis
+// sechs) kam sie damit erst nach Monaten: in den ersten vier Wochen der
+// Liga trugen 21 von 32 Matchkarten nichts als ihr Ergebnis. Die Marke ist
+// wieder die fünfte; vom ersten Spieltag hält sie der Tag fern, nicht die
+// Zahl — eine Marke, deren Vergaben alle vom selben Tag sind, erzählt der
+// Generator nicht (`_kleine`, 27-news-generator.js).
+const NEWS_BADGE_MARKEN_KLEIN = [5, 10, 25, 50, 100];
 function _badgeTakt(rar, rang){
   if(rar === 'legendary') return true;
   if(rar === 'rare') return NEWS_BADGE_MARKEN.indexOf(rang) >= 0
@@ -274,10 +280,13 @@ function _badgeNaechsteMarke(rang){
 // 25 Prozentpunkte sind an den echten Partien geeicht, nicht geschätzt:
 // gemessen fällt die Karte 0,46 mal je Spieltag. Bei 20 wären es 0,63 und
 // bei 30 nur noch 0,25 — dann steht sie an drei von vier Spieltagen nicht.
-// Gezählt in Sätzen: zehn wären ein einziger Spieltag, und die Form-Karte
-// erzählte von einem guten Abend statt von einer Form.
-const FORM_FENSTER = 20;
-const FORM_BASIS_MIN = 20;   // so viele Sätze braucht der Vergleichswert
+// Gezählt in Sätzen: zehn sind bei zwei bis drei Sätzen je Spieler und Tag
+// drei bis vier Spieltage, also etwa ein Monat. Das Fenster stand nach dem
+// ersten Spieltag (vierzehn kurze Sätze je Spieler) auf zwanzig mit zwanzig
+// davor: vierzig Sätze sind ein halbes Jahr, und die Karte kam in der
+// ganzen ersten Saison für niemanden in Frage.
+const FORM_FENSTER = 10;
+const FORM_BASIS_MIN = 10;   // so viele Sätze braucht der Vergleichswert
 const FORM_VORSPRUNG = 0.25; // Anteilspunkte über dem eigenen Schnitt
 
 // ─── §11.0a — Die eine Rangfolge ─────────────────────────────────────
@@ -593,7 +602,9 @@ const NEWS_BADGE_WHITELIST = new Set([
 ]);
 
 // Ab dem wievielten Satz eines Spielers ein Jubiläum erzählt wird
-// (`_rundeMarke`, 27-news-generator.js): 50, 100, 150 … Ein Satz bis 2
-// dauert wenige Minuten, und ab dem zehnten feierte jeder an seinem ersten
-// Abend.
-const JUBILAEUM_AB = 50;
+// (`_rundeMarke`, 27-news-generator.js): 10, 20 … 100, 150 … Ein Satz bis 2
+// dauert wenige Minuten, und ab dem zehnten feierte am ersten Spieltag
+// jeder. Mit 50 kam dafür das erste Jubiläum nach einem halben Jahr; am
+// ersten eigenen Spieltag erzählt der Generator deshalb keins, die Zahl
+// bleibt klein.
+const JUBILAEUM_AB = 10;

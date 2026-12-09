@@ -770,13 +770,44 @@ ok(J('[REKORD_GRUNDWERT.koennen, REKORD_GRUNDWERT.fuegung, CHRONIK_GRUNDWERT]').
 // ── Der Feed an einem Tag mit kurzen Sätzen ─────────────────────────
 // Am ersten Spieltag (Sätze bis 2, bis 14 je Spieler) stand „0 vor Domi",
 // jeder feierte sein „Jubiläum" zum 10. Satz und zwei holten eine
-// gewöhnliche Auszeichnung „zum 5. Mal".
+// gewöhnliche Auszeichnung „zum 5. Mal". Die Marken standen danach bei 50
+// und bei der zehnten Vergabe, und an gewöhnlichen Tagen (zwei bis drei
+// Sätze bis sechs) trugen 21 von 32 Matchkarten nichts als ihr Ergebnis.
+// Den ersten Tag hält jetzt der Tag fern, nicht die Zahl.
 ok(J(`_vorText(0,'Domi')`) === 'gleichauf mit Domi' && J(`_vorText(7,'Domi')`) === '7 Elo vor Domi',
   'Ein Abstand von null Elo heißt „gleichauf", nicht „0 vor", und ein Abstand nennt seine Einheit');
-ok(J('JUBILAEUM_AB') === 50 && J('[10,25].some(n=>_rundeMarke(n,JUBILAEUM_AB))') === false && J('_rundeMarke(50,JUBILAEUM_AB)') === true,
-  'Ein Jubiläum gibt es ab dem 50. Satz, nicht schon zum 10. oder 25.');
-ok(J(`[1,5].every(n=>!_badgeTakt('common',n)) && [10,25].every(n=>_badgeTakt('common',n))`) === true,
-  'Eine gewöhnliche Auszeichnung wird erst ab der zehnten Vergabe erzählt');
+const _jub = _ls('jubilee').map(s => s.d.pid + ':' + s.d.total + '@' + (_LIGA.find(z => z[7] === s.d.matchId) || [''])[0].slice(0, 5)).sort();
+ok(_jub.join() === 'Q1:20@12-08,Q2:20@12-08,Q3:20@12-03,Q4:20@12-03,Q6:20@12-08',
+  `Ein Jubiläum gibt es ab dem 10. Satz, aber nicht am ersten eigenen Spieltag (${_jub.join(' / ') || 'keins'})`);
+const _marken11 = _ls('badge_marken', s => s.d.tag === '2026-11-11');
+ok(J(`[1].every(n=>!_badgeTakt('common',n)) && [5,10,25].every(n=>_badgeTakt('common',n))`) === true && !_marken11.length,
+  `Eine gewöhnliche Auszeichnung wird ab der fünften Vergabe erzählt, aber nicht, wenn alle vom selben Tag sind (${_marken11.map(s => s.title).join(' / ') || 'am 11.11. keine'})`);
+
+// ── Der lange Tag und die Rückkehr einer Gruppe ─────────────────────
+// Eine Gruppe von vier spielt den Tag zusammen und pausiert zusammen:
+// unter einem Satz standen viermal „bestreitet den 6. Satz des Tages" und
+// viermal „spielt nach 18 Tagen wieder". Zehn kurze Sätze sind dagegen kein
+// langer Tag.
+setNow(new Date('2026-11-20T20:00:00Z').getTime());
+const _gruppe = J(`(()=>{const _m=matches,_p=players,_s=seasons;
+  players=['G1','G2','G3','G4','K1','K2','K3','K4'].map(id=>({id,name:id,hidden:false,elo:0,drive:.5,created_at:'2026-11-01T09:00:00Z'}));seasons=[];
+  const z=(id,t,a,b,s)=>Object.assign({id,created_at:t,a1:a[0],a2:a[1],b1:b[0],b2:b[1],a1_side:'reves',a2_side:'drive',b1_side:'reves',b2_side:'drive',deltas:{},exp_a:.5},partieFelder([{a:s[0],b:s[1],art:'n'}]));
+  const G1=['G1','G2'],G2=['G3','G4'],K1=['K1','K2'],K2=['K3','K4'];
+  matches=[z('g0','2026-11-01T17:00:00Z',G1,G2,[6,4]),z('k0','2026-11-19T17:00:00Z',K1,K2,[6,4])];
+  [[6,3],[6,4],[3,6],[6,2],[4,6],[7,5]].forEach((s,i)=>matches.push(z('g'+(i+1),'2026-11-20T1'+(i+2)+':00:00Z',G1,G2,s)));
+  for(let i=0;i<10;i++) matches.push(z('k'+(i+1),'2026-11-20T17:'+String(10+i*4).padStart(2,'0')+':00Z',K1,K2,i%2?[1,2]:[2,1]));
+  invalidateCache();_cache._stories=[];
+  const st=_buildStories().map(s=>({t:(s.dataRef||{}).type,title:s.title,desc:s.desc,mid:(s.dataRef||{}).matchId}));
+  matches=_m;players=_p;seasons=_s;invalidateCache();_cache._stories=[];
+  return st.filter(s=>s.t==='tagesmarathon'||s.t==='rueckkehr');})()`);
+setNow(new Date(2026, 7, 26, 18, 40).getTime());
+const _lang = _gruppe.filter(s => s.t === 'tagesmarathon');
+ok(_lang.length === 1 && _lang[0].mid === 'g6' && _lang[0].title === 'G1, G2, G3 und G4 bestreiten den 6. Satz des Tages'
+  && _lang[0].desc === 'Davon gewonnen haben G1 und G2 je 4, G3 und G4 je 2.',
+  `Erreichen vier den 6. Satz zusammen, steht das in einer Meldung, und zehn kurze Sätze sind kein langer Tag (${_lang.map(s => s.title + ' / ' + s.desc).join(' · ') || 'keine'})`);
+const _zurueck = _gruppe.filter(s => s.t === 'rueckkehr').map(s => s.title).sort();
+ok(_zurueck.join(' / ') === 'G1 und G2 gewinnen nach 18 Tagen Pause / G3 und G4 spielen nach 18 Tagen wieder',
+  `Wer zusammen pausiert, kehrt in einer Meldung zurück (${_zurueck.join(' / ') || 'keine'})`);
 
 // ── Was die Liga betrifft, steht in der Liga, nicht auf einem Gerät ──
 // Ein Profilbild und die Regler lagen bei einem abgelehnten Speichern still
