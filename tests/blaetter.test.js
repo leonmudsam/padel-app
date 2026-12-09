@@ -184,6 +184,33 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
       }
       closeSheet(true); return JSON.stringify(f); })()`).then(JSON.parse);
     ok(!ueber.length, `Kein Zähler einer Auszeichnung steht über seinem Ziel ${JSON.stringify(ueber.slice(0, 4))}`);
+    // Eine fehlende Auszeichnung sagt, was das erste Mal an Prestige bringt
+    // und wann sie kommen kann. Vorher stand rechts oben nichts, und bei
+    // jeder ohne Balken „Möglich schon im nächsten Satz oder über die Saison
+    // hinweg" — auch beim Untouchable, der drei abgeschlossene Saisons
+    // verlangt. Die Notiz des Award-Sammlers stand in Schreibmaschinenschrift
+    // und sagte „Reset".
+    const offen = await K(`(()=>{ const f=[], z={};
+      for(const p of activePlayers()) for(const b of BADGES){
+        if(((getCachedBadges(p.id).find(e=>e.id===b.id)||{}).count||0) > 0) continue;
+        closeSheet(true); showBadgePopover(b.id, p.id);
+        const bp=document.getElementById('bp'), t=bp.innerText.replace(/\\s+/g,' ');
+        const p1=auszeichnungsTeilwert(b.id,1), st=bp.querySelector('.bp-status.offen .bp-status-count');
+        const soll=p1>0 ? '+'+String(Math.round(p1*10)/10).replace('.',',') : null, ist=st ? st.textContent.trim() : null;
+        if(ist!==soll) f.push(p.name+' '+b.id+': '+ist+' statt '+soll);
+        if(/über die Saison|Reset/.test(t)) f.push(p.name+' '+b.id+': allgemeiner Satz');
+        if(!bp.querySelector('.bp-prog, .bp-weekdays, .bp-locked-hint')) f.push(p.name+' '+b.id+': ohne Stand');
+        if(!z[b.id]) z[b.id]=t;
+      }
+      closeSheet(true); showBadgePopover('award_collector', activePlayers()[0].id);
+      const h=document.querySelector('#bp .bp-run-hint');
+      const sammler={schrift:h ? getComputedStyle(h).fontFamily : '', text:h ? h.textContent : ''};
+      closeSheet(true);
+      return JSON.stringify({f, sammler, unt:z.untouchable||'', god:z.godly_streak||'', mei:z.champion||z.vice_champion||'', potw:z.potw||''}); })()`).then(JSON.parse);
+    ok(!offen.f.length && /Saisons in Folge in den Top 3/.test(offen.unt) && /Spieltage in Folge als Player of the Day/.test(offen.god)
+      && /Vergeben am Ende einer Saison/.test(offen.mei) && (!offen.potw || /Ende einer Kalenderwoche/.test(offen.potw))
+      && offen.sammler.text && !/Mono/.test(offen.sammler.schrift) && !/Reset/.test(offen.sammler.text),
+      `Eine fehlende Auszeichnung nennt ihr erstes Prestige und wann sie kommt ${JSON.stringify({f:offen.f.slice(0, 4), unt:offen.unt.slice(0, 90), mei:offen.mei.slice(0, 90), sammler:offen.sammler})}`);
     // Die Duo-Zeile las „+0 Games" und „−1 Games", die Aufschlüsselung einer
     // Elo-Rechnung „1 Sätze weniger", der Wochenrückblick „Siegesserie von 5
     // Sätze", der Höchststand im Feed „vor eines Satzes" und „vor 3 Sätze".

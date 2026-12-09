@@ -1990,8 +1990,7 @@
     border-radius:10px;padding:11px 13px;text-align:center;font-size:11.5px;
     color:var(--ink2);line-height:1.5}
   .bp-locked-hint .bp-locked-em{color:var(--ink);font-weight:700}
-  .bp-run-hint{font-size:10px;color:var(--muted);margin-top:7px;line-height:1.45;
-    font-family:'Sometype Mono',monospace}
+  .bp-run-hint{font-size:11px;color:var(--muted);margin-top:7px;line-height:1.45}
   .bp-run-label{margin-top:9px;font-family:'Sometype Mono',monospace;
     font-size:10.5px;color:var(--ink2);font-weight:600}
   .bp-weekdays{display:flex;gap:6px}
@@ -2011,6 +2010,8 @@
     font-family:'Archivo Black',sans-serif;letter-spacing:-.005em;text-transform:uppercase}
   .bp-close:active{transform:scale(.985);background:var(--surface2)}
   .bp-status-p{margin-top:5px;font-family:'Sometype Mono',monospace;font-size:10px;color:var(--ink2);white-space:nowrap}
+  .bp-status.offen .bp-status-count{font-family:'Sometype Mono',monospace;font-size:15px;font-weight:700;color:var(--ink2)}
+  .bp-status.offen .bp-status-p{margin-top:2px;color:var(--muted);font-family:inherit}
   .bp-fuss{margin-top:16px}
   .bp-fuss.zwei{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .bp-fuss .bp-close{margin-top:0}
@@ -7332,7 +7333,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.09.cb0bde2e';
+const BUILD_VERSION='2026.12.09.09fedbd4';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -17035,6 +17036,9 @@ function countAwardCollector(id, matchSubset, bisMs){
 
 
 function countUntouchable(id, bisMs){
+  return _untouchableLauf(id, bisMs).count;
+}
+function _untouchableLauf(id, bisMs){
   const rk = getSeasonRankingsCache();
   const curId = currentSeason().id;
   const stand = Number.isFinite(bisMs) ? bisMs : Infinity;
@@ -17048,7 +17052,7 @@ function countUntouchable(id, bisMs){
       cur = 0;
     }
   }
-  return count;
+  return {count, lauf:cur};
 }
 
 function countMrPerfect(id, matchSubset){
@@ -17084,6 +17088,9 @@ function _allwetterTage(id, matchSubset, bisMs){
 }
 
 function countGodlyStreak(id, matchSubset, bisMs){
+  return _goetterLauf(id, matchSubset, bisMs).count;
+}
+function _goetterLauf(id, matchSubset, bisMs){
   const quelle = Array.isArray(matchSubset) ? matchSubset : matches;
   const sieger = _periodWinnerMap(quelle, 'day', bisMs);
   const proTag = matchesByDay(quelle);
@@ -17100,7 +17107,7 @@ function countGodlyStreak(id, matchSubset, bisMs){
       cur = 0;
     }
   }
-  return count;
+  return {count, lauf:cur};
 }
 
 function longestPlayerStreak(id,ms){
@@ -18913,12 +18920,23 @@ function _badgeStreakState(badgeId, playerId){
         {cur:res.potd, tgt:PERIODE_SAMMLER.tag, label:'Tagessiege'},
         {cur:res.potw, tgt:PERIODE_SAMMLER.woche, label:'Wochensiege'}
       ],
-      hint:'Zählt nur die laufende Saison, beide Ziele nötig, zum Saisonbeginn beginnt die Zählung neu.'
+      hint:'Beide Ziele in derselben Saison. Mit der nächsten beginnt die Zählung von vorn.'
     };
   }
   if(badgeId === 'allwetter'){
     const weekdays = _allwetterTage(playerId);
     return {weekdays, tgt:4, label:'Wochentage als Tagessieger', kind:'weekday'};
+  }
+
+  if(badgeId === 'untouchable'){
+    const platz = _bpSaisonPlatz(playerId);
+    return {cur:_untouchableLauf(playerId).lauf, tgt:3, label:'Saisons in Folge in den Top 3',
+      hint:'Gezählt wird jede abgeschlossene Saison, eine außerhalb der Top 3 setzt zurück'
+        + (platz ? `. In der laufenden steht ${pname(playerId)} gerade auf Platz ${platz}.` : '.')};
+  }
+  if(badgeId === 'godly_streak'){
+    return {cur:_goetterLauf(playerId).lauf, tgt:3, label:'Spieltage in Folge als Player of the Day',
+      hint:'Ein Spieltag ohne den Titel setzt zurück, ein Spieltag ohne Einsatz nicht.'};
   }
 
   const ordered = matches.filter(m => matchOf(playerId,m))
@@ -18934,6 +18952,11 @@ function _badgeStreakState(badgeId, playerId){
       let cur = 0;
       ordered.forEach(m => { cur = bgKnapp(m) ? cur + 1 : 0; });
       return {cur, tgt:BG.krimi, label:'knappe Sätze in Folge', hint:'Setzt bei einem deutlichen Ergebnis zurück'};
+    }
+    case 'krimi_loser': {
+      let cur = 0;
+      ordered.forEach(m => { cur = !won(playerId, m) && bgKnapp(m) ? cur + 1 : 0; });
+      return {cur, tgt:BG.krimiNied, label:'knappe Niederlagen in Folge', hint:'Setzt bei einem Sieg oder einem deutlichen Ergebnis zurück'};
     }
     case 'losing5': {
       let cur=0;
@@ -19011,6 +19034,25 @@ function _badgeStreakSectionHtml(badgeId, playerId, rarity){
     <div class="bp-run-hint">${esc(erreicht ? 'Dieser Lauf ist schon gezählt. ' + st.hint + ', dann beginnt der nächste.' : st.hint)}</div>`;
 }
 
+function _bpSaisonPlatz(playerId){
+  try { return saisonRang(currentSeason().id).findIndex(e => e.id === playerId) + 1; }
+  catch(e){ return 0; }
+}
+
+function _badgeWann(badgeId, playerId){
+  if(imRuhestand(playerId)) return 'Mit dem Karriereende nicht mehr erreichbar.';
+  if(EHRUNG_SCHLUSS.monat.includes(badgeId)){
+    const platz = badgeId === 'champion' || badgeId === 'vice_champion' ? _bpSaisonPlatz(playerId) : 0;
+    return 'Vergeben am Ende einer Saison.'
+      + (platz ? ` In der laufenden steht ${pname(playerId)} gerade auf Platz ${platz}.` : '');
+  }
+  if(EHRUNG_SCHLUSS.woche.includes(badgeId)) return 'Vergeben am Ende einer Kalenderwoche.';
+  if(EHRUNG_SCHLUSS.tag.includes(badgeId) || badgeId === 'black_day' || badgeId === 'crash_day')
+    return 'Vergeben am Ende eines Spieltags.';
+  if(badgeId === 'wall_badge' || badgeId === 'revanchist') return 'Möglich schon im nächsten Match.';
+  return 'Möglich schon im nächsten Satz.';
+}
+
 function showBadgePopover(badgeId, playerId){
   const b = BADGES.find(x => x.id === badgeId); if(!b) return;
   const r = rarityOf(b.id);
@@ -19067,13 +19109,15 @@ function showBadgePopover(badgeId, playerId){
             <span>${pct}\u00A0%</span>
           </div>
         </div>`;
-    } else {
+    } else if(!_badgeStreakState(badgeId, playerId)){
       bodyHtml = `
         <div class="bp-section">Status</div>
         <div class="bp-locked-hint">
-          Noch <span class="bp-locked-em">nicht erreicht</span>.<br>
-          Möglich schon im nächsten Satz oder über die Saison hinweg.
+          Noch <span class="bp-locked-em">${r === 'negative' ? 'nicht passiert' : 'nicht erreicht'}</span>.<br>
+          ${esc(_badgeWann(badgeId, playerId))}
         </div>`;
+    } else {
+      bodyHtml = '';
     }
   }
 
@@ -19088,11 +19132,17 @@ function showBadgePopover(badgeId, playerId){
       prestigeTxt = `<div class="bp-status-p num">+${(Number.isInteger(v) ? String(v) : v.toFixed(1)).replace('.', ',')} Prestige</div>`;
     }
   }
+  let offenHtml = '';
+  if(!unlocked && playerId && !imRuhestand(playerId)){
+    let p1 = 0;
+    try { p1 = auszeichnungsTeilwert(badgeId, 1); } catch(e){ p1 = 0; }
+    if(p1 > 0) offenHtml = `<div class="bp-status offen"><div class="bp-status-count num">+${String(Math.round(p1 * 10) / 10).replace('.', ',')}</div><div class="bp-status-label">Prestige</div><div class="bp-status-p">beim ersten Mal</div></div>`;
+  }
   const statusHtml = unlocked
     ? (isRepeatable
         ? `<div class="bp-status"><div class="bp-status-count" style="color:${{legendary:'var(--gold)',rare:'var(--purple)',common:'var(--acid)',negative:'var(--red)'}[r]||'var(--ink)'}">×${cnt}</div><div class="bp-status-label">erreicht</div>${prestigeTxt}</div>`
         : `<div class="bp-status"><div class="bp-status-count" style="color:${{legendary:'var(--gold)',rare:'var(--purple)',common:'var(--acid)',negative:'var(--red)'}[r]||'var(--ink)'}">✓</div><div class="bp-status-label">freigeschaltet</div>${prestigeTxt}</div>`)
-    : '';
+    : offenHtml;
 
   const laufbahnKnopf = playerId && (pmap() || {})[playerId] ? `<button class="bp-close" id="bpLaufbahnBtn">Laufbahn</button>` : '';
   const bp = document.getElementById('bp');
