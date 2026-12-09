@@ -815,6 +815,14 @@ const _bilder = J(`({n:AVATAR_OPTIONS.length, ids:new Set(AVATAR_OPTIONS.map(x=>
 ok(_bilder.n === 99 && _bilder.ids === 99 && _bilder.em === 99 && _bilder.liga && _bilder.ohne === 0,
   `99 Profilbilder, jedes mit eigener ID und eigenem Zeichen, jedes Bild der Liga bleibt, keins mit Feuer, Stern oder Krone (${_bilder.n})`);
 
+// ── Ein Beiname heißt nicht wie eine Auszeichnung ──────────────────
+// „Der Revanchist" (Die Revanche) und „Der Aufsteiger" (Der Aufstieg)
+// standen im Profilkopf, während „Revanchist" und „Aufsteiger" zugleich
+// Auszeichnungen mit eigener Bedingung sind: ein Name für zwei Dinge.
+const _beiAusz = J(`(()=>{const a=new Set(BADGES.map(b=>b.name.toLowerCase()));
+  return SEASON_TITLES.filter(t=>a.has(String(t.beiname||'').replace(/^(Der|Die|Das) /,'').toLowerCase())).map(t=>t.id+': '+t.beiname);})()`);
+ok(_beiAusz.length === 0, 'Kein Beiname einer Chronik heißt wie eine Auszeichnung' + (_beiAusz.length ? ': ' + _beiAusz.join(', ') : ''));
+
 // ── Erklärkarten lassen sich schließen ─────────────────────────────
 ok(J(`(()=>{const a=vorschauHtml('info','Probe','Satz',null,'','<i>Ersatz</i>');
   hinweiseWeg().add('Probe');const b=vorschauHtml('info','Probe','Satz',null,'','<i>Ersatz</i>');
