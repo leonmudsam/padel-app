@@ -112,6 +112,48 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
       return 'null';})()`).then(JSON.parse);
     ok(bpPrestige && bpPrestige.zeile === bpPrestige.soll && bpPrestige.knopf && bpPrestige.laufbahn && bpPrestige.zu,
       `Die Detailansicht einer Auszeichnung nennt ihren Beitrag zum Prestige und öffnet die Laufbahn ${JSON.stringify(bpPrestige)}`);
+    // Aus einer Auszeichnung führt ein Monat zu seinem Rückblick, auch ohne
+    // gespeicherten Saison-Eintrag: `showSeasonRecap(undefined)` warf, und
+    // der Tipp tat nichts.
+    const bpMonat = await K(`(async()=>{
+      for(const p of activePlayers()) for(const b of BADGES){
+        closeSheet(true); showBadgePopover(b.id, p.id);
+        const z=document.querySelector('#bp .bp-match[data-bp-zeit^="monat|"]');
+        if(!z) continue;
+        // Der Monat ohne Saison-Eintrag, wie vor dem ersten Abschluss.
+        const sid=z.dataset.bpZeit.split('|')[1], vorher=seasons;
+        seasons=(seasons||[]).filter(x=>x.id!==sid);
+        try{ z.click(); }catch(e){}
+        await new Promise(f=>setTimeout(f,500));
+        seasons=vorher;
+        const kopf=(document.querySelector('#sheet .rcp-head')||{}).innerText||'';
+        const r={sid,rueckblick:!!document.querySelector('#sheet #closeRecapBtn'),kopf:kopf.replace(/\s+/g,' ').trim().slice(0,60)};
+        closeSheet(true); return JSON.stringify(r);
+      }
+      return 'null';})()`).then(JSON.parse);
+    ok(bpMonat && bpMonat.rueckblick && !/undefined/.test(bpMonat.kopf),
+      `Ein Monat in der Detailansicht einer Auszeichnung öffnet seinen Rückblick ${JSON.stringify(bpMonat)}`);
+    // „Eine der 3 Ergebnisse anders" (Ergebnis ist sächlich), „Eine der 1
+    // Ergebnisse" und „Hannes & Ida liegt gleichauf" (ein Duo ist zwei).
+    const lesbar = await K(`(()=>{
+      const t = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\\s+/g, ' ').trim(); };
+      return JSON.stringify({eins:t(belegLuftHtml({k:2, n:3}, {name:'Ida', q:0.5})),
+        einsVonEins:t(belegLuftHtml({k:1, n:1}, {name:'Ida', q:0})),
+        duo:t(belegLuftHtml({k:4, n:4}, {name:'Hannes & Ida', q:0.5})),
+        duoGleich:t(belegLuftHtml({k:2, n:4}, {name:'Hannes & Ida', q:0.5}))}); })()`).then(JSON.parse);
+    ok(/Eines der 3 Ergebnisse/.test(lesbar.eins) && /Das eine Ergebnis anders/.test(lesbar.einsVonEins)
+      && /Hannes & Ida lägen gleichauf/.test(lesbar.duo) && /Hannes & Ida liegen mit 50 % gleichauf/.test(lesbar.duoGleich),
+      `Beinahe-Sätze stimmen in Geschlecht und Zahl ${JSON.stringify(lesbar)}`);
+    // Ein Lauf über dem Ziel hat die Auszeichnung schon gebracht: dort stand
+    // „9 / 5 · 100 %", als liefe ein Zähler über.
+    const ueber = await K(`(()=>{ const f=[];
+      for(const p of activePlayers()) for(const b of BADGES){
+        closeSheet(true); showBadgePopover(b.id, p.id);
+        const t=(document.getElementById('bp')||{}).innerText||'';
+        for(const m of t.matchAll(/(\\d+) \\/ (\\d+)/g)) if(+m[1] > +m[2]) f.push(p.name+' '+b.id+': '+m[0]);
+      }
+      closeSheet(true); return JSON.stringify(f); })()`).then(JSON.parse);
+    ok(!ueber.length, `Kein Zähler einer Auszeichnung steht über seinem Ziel ${JSON.stringify(ueber.slice(0, 4))}`);
     // Saisons so, wie die Testliga sie hat: ohne gespeicherten Titel.
     await gruppe('Saison-Rückblicke', L.s.map(s => [s, `showSeasonRecap(seasons.find(x=>x.id==='${s}')||{id:'${s}'})`]));
     await gruppe('Rückblicke und Übersichten', ['showRangSystem()', 'showLigaChronik()', 'showPositionHistory()',

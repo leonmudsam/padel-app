@@ -369,7 +369,7 @@ function vSettings(){
       + sl('cfgStartElo','Start-Elo',c.startElo,0,1000,'','','Damit beginnt jeder eine Saison.'))}
     ${gruppe('Länge des Satzes',
       sl('cfgGewEins','Satz bis 1 Game',c.eins,5,100,' %','','Gewicht eines Satzes, den der Sieger mit einem Game gewinnt.')
-      + sl('cfgGewDrei','Satz bis 3 Games',c.drei,20,100,' %','','Satz bis 6 zählt voll, dazwischen nach der Länge.')
+      + sl('cfgGewDrei','Satz bis 3 Games',c.drei,20,100,' %','','Gewicht eines Satzes, den der Sieger mit drei Games gewinnt. Bis 6 Games steigt es auf 100 %.')
       + sl('cfgGewUeber6','Je Game über 6',c.ueber6,0,50,' %','','7:5 und 7:6 dauern länger und bringen so viel mehr, höchstens 150 %.')
       + sl('cfgTbAusgleich','Ausgleich im Tiebreak',c.tb,0,100,' %','','So viel weniger verliert, wer einen Satz über 6 verliert.'))}
     ${gruppe('Ergebnis',
@@ -378,7 +378,7 @@ function vSettings(){
       + sl('cfgMovDamp','Deutlich verloren',c.movDamp,0,100,' %','','Welcher Teil davon bei einer Niederlage mitzählt.')
       + sl('cfgBonus','Zuschlag je Satz',c.bonus,0,50,' Elo',komma(c.bonus / 10, 1),'Für jeden Satz, gewonnen oder verloren.'))}
     ${gruppe('Partner und Seite',
-      sl('cfgRisk','Last des schwächeren Partners',c.risk,0,100,' %','','Wer mit einem deutlich Schwächeren spielt, verliert weniger.')
+      sl('cfgRisk','Last des schwächeren Partners',c.risk,0,100,' %','','Neben einem deutlich Schwächeren bewegt sich die Elo weniger, beim Schwächeren mehr.')
       + sl('cfgPos','Ausgleich der Seite',c.pos,0,100,' %','','Auf der schwächeren Seite mehr Gewinn und weniger Verlust.'))}
     ${gruppe('Neue und Erfahrene',
       sl('cfgNpMult','Neulinge',c.npMult,100,200,' %','',`Tempo in den ersten ${NEULING_BIS} Sätzen einer Saison.`)
@@ -387,7 +387,7 @@ function vSettings(){
       + sl('cfgExpProt','Schutz für Erfahrene',c.expProt,0,30,' %','','Weniger Verlust nach vielen Sätzen in der Saison.'))}
     ${gruppe('Außenseiter',
       sl('cfgUdElo','Sieg gegen Stärkere',c.udElo,0,100,' %','','Zuschlag nach dem Elo-Abstand. Kostet nie etwas.')
-      + sl('cfgUdGames','Weniger gespielt',c.udGames,0,100,' %','','Zuschlag für wen, der in der Saison weniger Sätze hat.')
+      + sl('cfgUdGames','Weniger gespielt',c.udGames,0,100,' %','','Wer in der Saison weniger Sätze hat als die Gegner, bekommt mehr. Kostet nie etwas.')
       + sl('cfgLowEloLossDamp','Schutz für Schwächere',c.lowDamp,0,100,' %','','Weniger Verlust unter dem Schnitt der vier.'))}
     <div class="card" style="margin-top:14px;border:1px solid rgba(228,242,74,.18);background:linear-gradient(155deg,rgba(228,242,74,.06),var(--surface) 80%)">
       <div class="mini-label" style="color:var(--acid);display:flex;align-items:center;gap:6px">${svgI('info')}Wirkung der Regler</div>
