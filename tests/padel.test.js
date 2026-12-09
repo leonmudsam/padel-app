@@ -727,7 +727,7 @@ const _sprint = J(`(()=>{const _m=matches,_p=players,orig=getGlobalSim;
     partieFelder([{a:6,b:i%3}]));});
   invalidateCache();
   const ids=players.map(p=>p.id), sid=currentSeason().id;
-  const bau=d=>{const elo={}, g={};ids.forEach((id,i)=>{elo[id]=1000-(i===0?0:d+i*5);g[id]=20;});return {elo,seasonPlayed:{[sid]:g}};};
+  const bau=d=>{const elo={}, g={};ids.forEach((id,i)=>{elo[id]=1000-(i===0?0:d+i*5);g[id]=20;});return {elo,seasonPlayed:{[sid]:g},seasonEndElos:{[sid]:elo}};}; // der Monatsstand trägt die Rangliste (saisonRang)
   const hol=()=>{_cache._buildStoriesKey=null;_cache._buildStoriesResult=null;
     return _buildStories().filter(s=>(s.dataRef||{}).type==='season_endgame')[0]||{};};
   try { getGlobalSim=()=>bau(12); const eng=hol(); getGlobalSim=()=>bau(-5); const gleich=hol();

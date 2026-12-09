@@ -164,6 +164,80 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
       [' Sätze weniger', '</b> Sätze am Stück', "'eines Satzes'", '_spZahl(d.seit)}</b> Sätze' + String.fromCharCode(96)].forEach(x=>{ if(h.includes(x)) f.push(x); });
       tab='ranking'; render(); return JSON.stringify(f); })()`).then(JSON.parse);
     ok(!zahlwort.length, `Gleichstand heißt ±0, und Zahl und Fall stimmen ${JSON.stringify(zahlwort)}`);
+    // Ein Monat hat eine Reihenfolge. Bei 46 gegen 46 Elo stand Matti in der
+    // Tabelle auf drei (mehr Siege) und Leon in seinem Profil auch (die
+    // ungerundete Elo lag um Zehntel vorn); Podest, Monatsabschluss und die
+    // Auszeichnung für die ersten drei sortierten noch einmal anders. Hier
+    // wird ein solcher Gleichstand gebaut: auf der Anzeige gleich, die
+    // ungerundete Elo beim Spieler mit weniger Siegen vorn.
+    const folge = await K(`(()=>{
+      const sid = allPastSeasons().find(s => saisonRang(s).length >= 5);
+      const r0 = saisonRang(sid);
+      const k = r0.findIndex((e, j) => j >= 1 && j + 1 < r0.length && j < 3 && e.wins !== r0[j + 1].wins);
+      const x = r0[k], y = r0[k + 1], mehr = x.wins > y.wins ? x : y, weniger = mehr === x ? y : x;
+      const snap = getGlobalSim().seasonEndElos[sid], alt = {...snap};
+      const E = Math.round(snap[x.id]);
+      snap[weniger.id] = E + 0.3; snap[mehr.id] = E - 0.3;
+      _cache._periodStatsKey = null; _cache._seasonRankingsKey = null;
+      try {
+        const platz = {};
+        const rang = saisonRang(sid);
+        platz.rueckblick = [mehr, weniger].map(e => rang.findIndex(z => z.id === e.id) + 1);
+        platz.profil = [mehr, weniger].map(e => (computeSeasonHistory(e.id).find(h => h.id === sid) || {}).place);
+        closeSheet(true); ligaSeasonId = sid; period = 'season'; rankMetric = 'elo'; tab = 'ranking'; render();
+        const zeilen = [...document.querySelectorAll('#main .rrow[data-detail]')].map(z => z.dataset.detail);
+        platz.tabelle = [mehr, weniger].map(e => zeilen.indexOf(e.id) + 1);
+        const top3 = getSeasonRankingsCache()[sid].top3;
+        platz.top3 = [mehr, weniger].map(e => top3.has(e.id));
+        platz.erwartet = [mehr, weniger].map(e => rang.findIndex(z => z.id === e.id) < 3);
+        platz.k = k;
+        return JSON.stringify(platz);
+      } finally { Object.assign(snap, alt); _cache._periodStatsKey = null; _cache._seasonRankingsKey = null; ligaSeasonId = null; render(); }
+    })()`).then(JSON.parse);
+    ok(folge.tabelle[0] && folge.tabelle[0] < folge.tabelle[1]
+      && JSON.stringify(folge.profil) === JSON.stringify(folge.tabelle)
+      && JSON.stringify(folge.rueckblick) === JSON.stringify(folge.tabelle)
+      && JSON.stringify(folge.top3) === JSON.stringify(folge.erwartet),
+      `Bei gleicher Elo auf der Anzeige nennen Tabelle, Profil, Rückblick und die ersten drei denselben Platz, mehr Siege vorn ${JSON.stringify(folge)}`);
+    // Dasselbe für die Gesamtwertung: die Tabelle stand nach der gerundeten
+    // Karriere-Elo in der Reihenfolge der Spielerliste, der Rang im Feed nach
+    // der ungerundeten.
+    const gesamt = await K(`(()=>{
+      const c = getGlobalSim().careerElo, alt = {...c}, st = allPlayerStats();
+      const ids = activePlayers().map(p => p.id).filter(id => c[id] != null && st[id] && st[id].games)
+        .sort((a, b) => c[b] - c[a]);
+      const k = ids.findIndex((id, j) => j + 1 < ids.length && st[id].wins !== st[ids[j + 1]].wins);
+      const x = ids[k], y = ids[k + 1], mehr = st[x].wins > st[y].wins ? x : y, weniger = mehr === x ? y : x;
+      const E = Math.round(c[x]); c[weniger] = E + 0.3; c[mehr] = E - 0.3;
+      try {
+        closeSheet(true); period = 'all'; rankMetric = 'elo'; tab = 'ranking'; render();
+        const zeilen = [...document.querySelectorAll('#main .rlist .rrow[data-detail]')].map(z => z.dataset.detail);
+        const r = {tabelle:[mehr, weniger].map(id => zeilen.indexOf(id) + 1), feed:[mehr, weniger].map(id => _newsGesamtrang(id))};
+        return JSON.stringify(r);
+      } finally { Object.assign(c, alt); period = 'season'; render(); }
+    })()`).then(JSON.parse);
+    ok(gesamt.tabelle[0] > 0 && gesamt.tabelle[0] < gesamt.tabelle[1] && gesamt.feed[0] < gesamt.feed[1],
+      `Bei gleicher Karriere-Elo auf der Anzeige stehen in Tabelle und Feed mehr Siege vorn ${JSON.stringify(gesamt)}`);
+    // Eine Zahl, ein Name: der Karriere-Rang im Profil nannte die Zahl der
+    // Ewigen Tafel „Ø Saison-Elo“.
+    const name = await K(`(()=>{ const p = activePlayers()[0]; closeSheet(true); showPlayer(p.id);
+      const l = (document.querySelector('#sheet .pp-rank-elo-lbl') || {}).textContent || '';
+      const ganz = (document.getElementById('sheet') || {}).innerText || '';
+      closeSheet(true); return JSON.stringify({l, alt:/Saison-Elo/.test(ganz)}); })()`).then(JSON.parse);
+    ok(name.l === 'Karriere-Elo' && !name.alt, `Der Karriere-Rang nennt seine Zahl wie die Ewige Tafel ${JSON.stringify(name)}`);
+    // Die Elo-Analyse schrieb „-23,64“ und „-47 → -10“ mit Bindestrich und
+    // „K=1,0 · Erw. 47,5 %“ unter den Stand.
+    const analyse = await K(`(async()=>{ const f=[];
+      for(const m of matches.slice(-6)){
+        closeSheet(true); showMatchDetail(m.id);
+        const b=document.getElementById('showBreakdownBtn'); if(b) b.click();
+        await new Promise(r=>setTimeout(r,60));
+        const t=[...document.querySelectorAll('.ea-spieler')].map(e=>e.innerText).join('\\n');
+        if(!t) f.push(m.id+': leer');
+        (t.match(/(^|[\\s(→])-\\d|K=|Erw\\./g)||[]).forEach(x=>f.push(m.id+': '+x.trim()));
+      }
+      closeSheet(true); return JSON.stringify(f); })()`).then(JSON.parse);
+    ok(!analyse.length, `Die Elo-Analyse schreibt das Minuszeichen und die Siegchance, keine Rechengröße ${JSON.stringify(analyse.slice(0, 4))}`);
     // Saisons so, wie die Testliga sie hat: ohne gespeicherten Titel.
     await gruppe('Saison-Rückblicke', L.s.map(s => [s, `showSeasonRecap(seasons.find(x=>x.id==='${s}')||{id:'${s}'})`]));
     await gruppe('Rückblicke und Übersichten', ['showRangSystem()', 'showLigaChronik()', 'showPositionHistory()',
