@@ -47,7 +47,9 @@ function positionsBlockHtml(arr, pos, ohneRang){
   return karte('') + `<div class="rlist">${arr.map((x,i)=>{
     const perfChip = x.pAvg>0.08?'<span class="perf-up">▲</span>':x.pAvg<-0.08?'<span class="perf-dn">▼</span>':'';
     // Rechts steht der Wert, nach dem sortiert wird; der Game-Anteil hat
-    // seine eigene ruhige Zeile darunter.
+    // seine eigene ruhige Zeile darunter. Die Zahl der Sätze stand dort
+    // noch einmal („· 70 Sätze“), obwohl die Bilanz darüber sie schon
+    // trägt (47–23), und schnitt die Zeile auch bei 390 px ab.
     const wert = Math.round(x.score*100);
     return `<div class="rrow ${!ohneRang&&i<3?'top'+(i+1):''}${ohneRang?' ruhe-row':''}" data-detail="${x.p.id}">
       ${ohneRang ? '' : `<span class="pos num">${i+1}</span>`}
@@ -59,7 +61,7 @@ function positionsBlockHtml(arr, pos, ohneRang){
           <span class="wbar"><i style="width:${Math.round(x.wr*100)}%"></i></span>
           <span>${Math.round(x.wr*100)} %</span>
         </div>
-        <div class="rmeta rmeta-tore">${Math.round(x.anteil*100)} % der Games geholt · ${x.g} ${x.g===1?'Satz':'Sätze'}</div>
+        <div class="rmeta rmeta-tore">${Math.round(x.anteil*100)} % der Games geholt</div>
       </div>
       <div class="rval"><div class="big num">${wert}</div><div class="small">Wert</div></div>
     </div>`;}).join('')}</div>`;

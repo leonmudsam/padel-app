@@ -85,10 +85,12 @@ function rankBadgeHtml(id, size='sm'){
 // als Punkt.
 const METRIC_LABEL={elo:'Elo',wins:'Siege',winrate:'Siegquote',
   goaldiff:'Game-Bilanz',prestige:'Prestige',games:'Sätze'};
-// Fünf Reiter teilen sich 328 px: „Siegquote" stand dort als „Siegq…".
-// Im Reiter reicht das Wort, das die Spalte meint; unter der Zahl steht
-// weiter der volle Name.
-const METRIC_REITER={winrate:'Quote'};
+// Ein Reiter, dessen Wort nicht in seine Spalte passt, bekommt hier ein
+// kürzeres. Ab fünf Reitern ist die Schrift kleiner (`.ui-tabs`), und
+// „Siegquote" passt wieder; „Game-Bilanz" braucht auch dann 69 von 55 px
+// und stand bei 320 px als „ame-Bilan", an beiden Seiten beschnitten. Unter
+// der Zahl steht weiter der volle Name.
+const METRIC_REITER={goaldiff:'Games'};
 // Die LIGA-Rangliste ist die Elo-Rangliste — in Saison, Woche und Tag gibt
 // es dort nichts zu sortieren. Wer nach Siegrate oder Tordiff schaut, sucht
 // keine Rangliste, sondern eine Bestenliste, und die steht im Awards-Tab.

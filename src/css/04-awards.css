@@ -412,16 +412,22 @@
   /* Der Halter steht auf der NAMENSZEILE, nicht in einer eigenen Spalte
      ueber die ganze Kartenhoehe: dort wurde er zwischen zwei Zeilen Beleg
      zusammengequetscht, und in der letzten Karte verdeckte ihn der FAB. */
-  .rek-z1{display:flex;align-items:center;gap:8px;width:100%;min-width:0}
-  .rek-nt{flex:1;min-width:0;font-size:13.5px;font-weight:700;color:var(--ink);
+  /* Passen Name und Halter nicht nebeneinander, rücken die Halter in eine
+     zweite Zeile, rechtsbündig. Nebeneinander erzwungen stand bei 320 px
+     „Der Unaufhal…“ neben „Martin &…“, und bei drei Haltern blieben dem
+     Namen 44 Pixel. */
+  .rek-z1{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;width:100%;min-width:0}
+  .rek-nt{flex:1 1 auto;min-width:0;font-size:13.5px;font-weight:700;color:var(--ink);
     overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .rek.offen .rek-nt{color:var(--ink2);font-weight:500}
   .rek.schatten .rek-nt{color:var(--ink2)}
-  .rek-h{display:flex;align-items:center;gap:5px;flex:0 0 auto;max-width:48%}
+  /* Ein geteilter Rekord nennt jeden Halter: die Namen brechen um, statt zu
+     kürzen — fünf Halter standen bei 320 px als „Ella, Clara, Ida, Fi…“. */
+  .rek-h{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:3px 5px;flex:0 1 auto;max-width:100%;min-width:0;margin-left:auto}
   .rek-h .rav,.rek-h .av{flex:0 0 auto}
   .rek-h .rav+.rav,.rek-h .av+.av{margin-left:-9px}
   .rek-hn{font-family:'Sometype Mono',monospace;font-size:11px;color:var(--ink2);
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    min-width:0;text-align:right;text-wrap:balance}
   .rek.offen .rek-hn{font-style:italic;color:var(--faint)}
   /* Der Beleg ist die Aussage der Karte, also traegt seine Zahl sie auch. */
   /* Wert und Beleg in einer Reihe: der Wert groß in der Farbe der Kammer,

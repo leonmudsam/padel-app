@@ -3077,7 +3077,7 @@ const DISZIPLINEN = [
   // Name und Beiname sagen „Gegner", nicht „Duell": ein Satz gegeneinander
   // ist in Padel kein Duell, das Wort kam aus der Kicker-Vorlage. Die id
   // bleibt, an ihr hängen Archiv und Zeichen [§C41].
-  {id:'stammduell', name:'Der Stammgegner', short:'Stammgegner', ic:'stammduell', tone:'gold', art:'leistung',
+  {id:'stammduell', name:'Der Stammgegner', short:'Stammduell', ic:'stammduell', tone:'gold', art:'leistung',
     monat:{
       beiname:'Der Rivalenbezwinger',
       art:'koennen',

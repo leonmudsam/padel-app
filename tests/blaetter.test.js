@@ -689,11 +689,64 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
         .map(e => e.textContent.trim().slice(0, 30)), sel);
       schmal.push(...r);
     };
-    await messen(`showPlayer(players[0].id)`, '.pp-k .l, .pp-r-rich .l');
+    await messen(`showPlayer(players[0].id)`, '.pp-k .l, .pp-r-rich .l, .pp-et-col .sub');
     await messen(`showPotdRecap({force:true})`, '.rcp-aw-label');
+    // Ebenso gemessen: in den Positionen „63 % der Games geholt · 5 Sätze“
+    // um neunzig Pixel gekürzt, in der Tagesrangliste „Überraschung“, „Noch
+    // nicht vergeben“ und „ab 2 Siegen · die meisten Siege“, in der Chronik
+    // „Stammgegner“ in seiner Zelle.
+    await messen(`tab='positions';render()`, '.rmeta');
+    await messen(`tab='ranking';period='day';render()`, '.wk-hl-label, .wk-hl-detail, .nw-h .l, .nw-h .m');
+    await messen(`tab='awards';awView='chronik';render()`, '.lc-cell .n');
+    // Im Rekorde-Reiter stand „Der Unaufhal…“ neben „Martin &…“.
+    await messen(`tab='awards';awView='rekorde';render()`, '.rek-nt, .rek-hn');
+    // Unter der Spitze im Profil stand „diese Sai…“, in der Liga-Chronik
+    // „Der Wiedergä…“ neben sieben Haltern, im Blatt des Zirkus „David & Jo…“.
+    await messen(`showLigaChronik()`, '.chline .n');
+    await messen(`tab='awards';awView='awards';render();showAward('zirkus')`, '.bl-lz-z .n');
+    // Die Reiter der Ewigen Tafel: „Game-Bilanz“ stand als „ame-Bilan“.
+    await messen(`tab='ranking';period='all';render()`, '.ui-tabs button');
+    // Und die Zahl rechts einer Zeile der Ewigen Tafel liegt neben der Zeile,
+    // nicht unter ihr: bei 320 px lag die Quote unter „EINSTEIGER“.
+    const tafelDeckt = JSON.parse(await K(`(()=>{ closeSheet(true); tab='ranking'; period='all'; rankMetric='elo'; render(); const d=[];
+      document.querySelectorAll('#main .rrow').forEach(z=>{ const v=z.querySelector('.rval'), m=z.querySelector('.rmid'); if(!v||!m) return;
+        const w=v.getBoundingClientRect();
+        [...m.querySelectorAll('*')].forEach(e=>{ const r=e.getBoundingClientRect();
+          if(r.width&&r.height&&r.right>w.left+.5&&r.bottom>w.top&&r.top<w.bottom) d.push(z.querySelector('.rname').textContent.trim()+': '+e.textContent.trim().slice(0,12)); }); });
+      period='season'; render(); return JSON.stringify(d); })()`));
+    schmal.push(...tafelDeckt.map(x => 'deckt ' + x));
+    // In den Blättern der Storys: kein Name auf dem Court gekürzt, kein
+    // Gesicht aus der Anzeige gedrängt, und der Anlass einer Zeile der Runde
+    // steht neben den Gesichtern, nicht darauf. Gemessen stand „Rolle“
+    // rechtsbündig über dem zweiten Paar, auf dem Court „Gr…“ statt „Greta“,
+    // und ein Gesicht des Siegerpaars ragte aus der Anzeige.
+    const imBlatt = JSON.parse(await K(`(()=>{ closeSheet(true); tab='ranking'; render();
+      let st=getStoriesCache()||[]; if(!st.length){ _cache._stories=_buildStories()||[]; st=_cache._stories; }
+      const R=e=>e.getBoundingClientRect(), ueber=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1;
+      const paare=(xs,ys,was,id)=>{ for(const x of xs) for(const y of ys) if(x!==y&&ueber(R(x),R(y))) f.push(id+' '+was+' '+x.textContent.trim().slice(0,14)+' / '+y.textContent.trim().slice(0,14)); };
+      const f=[], n={zeilen:0,namen:0,gesichter:0,anzeigen:0}, nd=document.getElementById('nd');
+      for(const s of st){ openNewsDetail(s.id);
+        for(const z of nd.querySelectorAll('.sp-rd-p')){ const a=z.querySelector('.sp-rd-a'); if(!a) continue; n.zeilen++;
+          // Gemessen werden Zeichen und Wort, nicht der Kasten: der lag
+          // schmal am Rand der Zeile, und sein Inhalt ragte nach links hinaus.
+          if([...a.children].some(c=>[...z.querySelectorAll('.av, b')].some(e=>ueber(R(c),R(e))))) f.push(s.id+' Anlass '+a.textContent.trim()); }
+        for(const e of nd.querySelectorAll('.sp-f-n')){ n.namen++; if(e.scrollWidth>e.clientWidth+1) f.push(s.id+' Name '+e.textContent.trim()); }
+        for(const k of nd.querySelectorAll('.sp-ag .sp-kp')){ const r=R(k.closest('.sp-ag-s')||k.closest('.sp-ag'));
+          for(const e of k.querySelectorAll('.av')){ n.gesichter++; const q=R(e);
+            if(q.left<r.left-1||q.right>r.right+1) f.push(s.id+' Gesicht '+e.textContent.trim()); } }
+        // Die Leiste unter dem Ergebnis, das Band des klaren Siegs und die
+        // Anzeige: keine Aufschrift auf einer anderen, kein Wappen auf dem
+        // Stand, keine Elo auf der Chance.
+        for(const k of nd.querySelectorAll('.sp-kl')){ const sm=[...k.querySelectorAll('small, b')]; paare(sm,sm,'Leiste',s.id); }
+        for(const b of nd.querySelectorAll('.sp-band')) paare([...b.querySelectorAll('.sp-band-avs')],[...b.querySelectorAll('.sp-band-sc, .sp-band-d')],'Band',s.id);
+        for(const a of nd.querySelectorAll('.sp-ag')){ n.anzeigen++; paare([...a.querySelectorAll('.sp-ag-s .num, .sp-ag-s .av')],[...a.querySelectorAll('.sp-ag-c, .sp-ag-k')],'Anzeige',s.id); }
+        closeNewsDetail(); }
+      return JSON.stringify({f:[...new Set(f)],n}); })()`));
     await K('closeSheet(true)');
     await page.setViewportSize({width:390, height:844});
-    ok(!schmal.length, `Bei 320 px passt jede Aufschrift in Profil und Tagesrückblick in ihren Kasten${schmal.length ? ' — ' + schmal.join(' | ') : ''}`);
+    ok(!schmal.length, `Bei 320 px passt jede Aufschrift in Profil, Tagesrückblick, Positionen, Tagesrangliste, Chronik, Rekorden, Liga-Chronik, Award-Blatt und Ewiger Tafel in ihren Kasten, und keine Zeile der Tafel liegt unter ihrer Zahl${schmal.length ? ' — ' + schmal.join(' | ') : ''}`);
+    ok(!imBlatt.f.length && Object.values(imBlatt.n).every(x => x > 0),
+      `Bei 320 px steht in den Storys kein Anlass auf den Gesichtern, kein Name auf dem Court ist gekürzt, kein Gesicht ragt aus der Anzeige, und in Leiste, Band und Anzeige liegt nichts aufeinander (${JSON.stringify(imBlatt.n)}${imBlatt.f.length ? ' — ' + imBlatt.f.slice(0, 4).join(' | ') : ''})`);
 
     // ── Eine Liga nach dreißig Saisons ────────────────────────────────
     // Die Testliga, dreißig Monate lang wiederholt: so sieht die Liga nach
