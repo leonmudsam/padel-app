@@ -383,5 +383,22 @@ ok(ruhe.a24 && ruhe.a25 && ruhe.a26 && ruhe.a27 === false,
     `„Letzter Tag" zeigt den letzten Tag mit einem Player of the Day, auch wenn er mit ${l.siege} Siegen gewann (${l.dk})`);
 }
 
+// ── Ein Satz ohne Nachsatz ───────────────────────────────────────────
+// Die Ehrung hängte die Klasse an („…zum 17. Mal, eine seltene
+// Auszeichnung."), die der Fuß der Karte je Klasse zeigt; Jubiläum und
+// Siegmarke rechneten aus zwei Zahlen daneben die Quote vor („das sind
+// 47 %"); unter „5. Mal" stand an der Medaille „noch 5 bis zur 10.".
+{
+  stand(Infinity, ms('2026-08-28', 10, 0));
+  const r = J(`(()=>{const n = re => __roh.filter(s => re.test(s.id)).length;
+    const p = players.filter(x => sichtbar(x)).map(x => x.id), b = BADGES.find(x => rarityOf(x.id) === 'rare' && !badgeEinmalig(x.id));
+    const med = _spMedailleBild({id:b.id, name:b.name, ic:b.ic, klasse:'rare', alle:[{pid:p[0], rang:5, naechste:10}],
+      ids:p, traeger:p.slice(0, 3), wiederholung:true, rang:5}).replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ');
+    return {eh:__roh.filter(s => (s.dataRef||{}).type === 'ehrung').length, ju:n(/^jubilee_/), mw:n(/^milestone_wins_/), med,
+      falsch:__roh.filter(s => /, eine (seltene|legendäre) Auszeichnung|das sind \\d+ %/.test(String(s.desc || ''))).map(s => s.id + ': ' + s.desc)};})()`);
+  ok(r.eh > 0 && r.ju > 0 && Array.isArray(r.falsch) && !r.falsch.length && /5\. Mal/.test(r.med || '') && !/ bis zur /.test(r.med || ''),
+    `Ehrung, Jubiläum, Siegmarke und Medaille enden ohne Nachsatz über Klasse, Quote oder nächste Marke (${(r.falsch || []).slice(0, 1).join('') || r.fehler || 'keine'}${/ bis zur /.test(r.med || '') ? ' — Medaille: ' + r.med.trim().slice(0, 120) : ''})`);
+}
+
 console.log(fails ? `\n${fails} von ${checks} CHECKS FEHLGESCHLAGEN` : `\nALLE ${checks} CHECKS BESTANDEN`);
 process.exit(fails ? 1 : 0);

@@ -286,6 +286,22 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
       return JSON.stringify(r); })()`).then(JSON.parse);
     ok(werkzeug.karten === 0 && werkzeug.kopf === 0 && werkzeug.saison > 0 && werkzeug.ruhe === werkzeug.ruheSoll,
       `Unter der Ewigen Tafel stehen kein Positionsverlauf und kein Saison-Rückblick, nur die Ruheständler ${JSON.stringify(werkzeug)}`);
+    // Jede Zahl einmal: über der Aufschlüsselung der Laufbahn standen die
+    // drei Summen, die die Köpfe ihrer Gruppen tragen, am Sechseck jeder Wert,
+    // den seine Zeile im Feld darunter trägt, und im Regel-Blatt sagten drei
+    // Karten „1. und 2. Mal voll" und „nie 0" wie der Satz darüber.
+    const einmal = await K(`(()=>{ closeSheet(true); showLaufbahn(prestigeTabelle().rang[0]);
+      const sh = document.getElementById('sheet');
+      const r = {kacheln:sh.querySelectorAll('.lb-teil').length
+          + [...sh.querySelectorAll('.pp-sec-title h4')].filter(h => /Woher es kommt/.test(h.textContent)).length,
+        radar:[...sh.querySelectorAll('.fa-radar text')].map(t => t.textContent.trim()), feld:sh.querySelectorAll('.fa-feld .fa-v').length};
+      showPrestigeRegeln(prestigeTabelle().rang[0]);
+      r.karten = [...document.querySelectorAll('#sheet .lb-regeln span')].map(e => e.textContent.replace(/\\s+/g, ' ').trim());
+      r.intro = (document.querySelector('#sheet .lb-regel-intro') || {}).textContent || '';
+      closeSheet(true); return JSON.stringify(r); })()`).then(JSON.parse);
+    ok(einmal.kacheln === 0 && einmal.radar.length === 6 && einmal.radar.every(t => !/\d/.test(t)) && einmal.feld === 6
+       && einmal.karten.length === 3 && einmal.karten.every(t => /%/.test(t) && !/voll|nie 0/.test(t)) && /nie auf null/.test(einmal.intro),
+      `Laufbahn und Regel-Blatt nennen jede Zahl und jede Regel einmal ${JSON.stringify({k:einmal.kacheln, r:einmal.radar, kt:einmal.karten})}`);
     // Eine Zahl, ein Name: der Karriere-Rang im Profil nannte die Zahl der
     // Ewigen Tafel „Ø Saison-Elo“.
     const name = await K(`(()=>{ const p = activePlayers()[0]; closeSheet(true); showPlayer(p.id);
