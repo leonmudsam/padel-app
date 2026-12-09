@@ -73,6 +73,16 @@ function tausender(text){
 // zweites Argument die der Sieger. Gespeichert ist er aus Sicht von Team A;
 // mehrere Stellen schrieben ihn so ab und drehten ihn nicht um [§C27].
 function standFuer(m, gewonnen = true){ return saetzeText(m, gewonnen); }
+// ── Nie ein Rest von eins ───────────────────────────────────────────
+// Eine Zeile „und 1 weitere" ist so hoch wie der Eintrag, den sie zählt, und
+// sagt weniger: unter einer Tafel-Karte stand sie da, wo der Anlass selbst
+// hätte stehen können. Bleibt nach `zeige` genau ein Eintrag aus `alle`
+// übrig, kommt er dazu; erst ab zwei zählt eine Zeile den Rest.
+function mitEinzelRest(zeige, alle){
+  if(alle.length - zeige.length !== 1) return zeige;
+  const da = new Set(zeige);
+  return zeige.concat(alle.filter(x => !da.has(x)));
+}
 function emptyState(e,t){
   // Wenn 'e' ein Icon-Name aus ICONS ist → SVG rendern; sonst als Text/Emoji belassen
   const inner = icPfad(e) ? `<div class="ee svg-ic">${svgI(e)}</div>` : `<div class="ee">${e}</div>`;

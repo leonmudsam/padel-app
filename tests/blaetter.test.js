@@ -135,7 +135,7 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
         const r={zeile:z?z.textContent.trim():null,soll,knopf:!!lb};
         if(lb){lb.click();await new Promise(f=>setTimeout(f,400));
           const bg=document.getElementById('sheetBg'),bpBg=document.getElementById('bpBg');
-          r.laufbahn=!!(bg&&bg.classList.contains('show')&&document.querySelector('#sheet .lb-feld'));
+          r.laufbahn=!!(bg&&bg.classList.contains('show')&&document.querySelector('#sheet #lbLeiter'));
           r.zu=!(bpBg&&bpBg.classList.contains('show'));}
         closeSheet(true);return JSON.stringify(r);
       }
@@ -302,6 +302,55 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
     ok(einmal.kacheln === 0 && einmal.radar.length === 6 && einmal.radar.every(t => !/\d/.test(t)) && einmal.feld === 6
        && einmal.karten.length === 3 && einmal.karten.every(t => /%/.test(t) && !/voll|nie 0/.test(t)) && /nie auf null/.test(einmal.intro),
       `Laufbahn und Regel-Blatt nennen jede Zahl und jede Regel einmal ${JSON.stringify({k:einmal.kacheln, r:einmal.radar, kt:einmal.karten})}`);
+    // ── Alle Stufen und die Aura klappen auf ───────────────────────────
+    // Beide standen offen unter der Vitrine, einundzwanzig Felder und zehn
+    // Auren, und die Vitrine darüber zeigt die Leiter schon. Frisch geöffnet
+    // stehen sie zu, als eine Zeile mit ihrer Zahl, ihr Inhalt entsteht erst
+    // beim Aufklappen; wer aus einem Blatt darüber zurückkommt, findet sie,
+    // wie er sie verließ.
+    const teile = await K(`(async()=>{ closeSheet(true); showLaufbahn(prestigeTabelle().rang[0]);
+      const warte = ms => new Promise(r => setTimeout(r, ms));
+      const zeile = k => document.querySelector('#sheet [data-lbteil="' + k + '"]');
+      const stand = () => ['stufen', 'aura'].map(k => { const z = zeile(k);
+        return z ? (z.classList.contains('auf') ? 'auf' : 'zu') + ':' + z.querySelector('.einblick-i').children.length : 'fehlt'; }).join(' ');
+      const out = {frisch:stand(), em:['stufen', 'aura'].map(k => { const z = zeile(k), e = z && z.querySelector('.einblick-k em'); return e ? e.textContent : ''; })};
+      const _kaura = zeile('aura'); if(_kaura) _kaura.querySelector('.einblick-k').click();
+      out.aura = stand();
+      const r = document.querySelector('#sheet [data-prestige-regeln]');
+      if(r){ r.click(); await warte(500); out.oben = !document.querySelector('#sheet [data-lbteil]');
+        closeSheet(); await warte(900); out.zurueck = stand(); }
+      const _kstufen = zeile('stufen'); if(_kstufen) _kstufen.querySelector('.einblick-k').click();
+      out.beide = stand();
+      out.feld = !!document.querySelector('#lbAlle [data-lbfeld]') && typeof document.querySelector('#lbAlle [data-lbfeld]').onclick === 'function';
+      closeSheet(true); showLaufbahn(prestigeTabelle().rang[0]); out.neu = stand();
+      closeSheet(true); return JSON.stringify(out); })()`).then(JSON.parse);
+    ok(teile.frisch === 'zu:0 zu:0' && /^\d+ von 21 erreicht$/.test(teile.em[0]) && /^\d+ Titel$/.test(teile.em[1])
+       && teile.aura === 'zu:0 auf:2' && teile.oben && teile.zurueck === 'zu:0 auf:2' && teile.beide === 'auf:1 auf:2'
+       && teile.feld && teile.neu === 'zu:0 zu:0',
+      `Alle Stufen und die Aura stehen zu mit ihrer Zahl, klappen auf, bleiben beim Zurück, wie sie waren, und ein neues Öffnen beginnt zu ${JSON.stringify(teile)}`);
+    // Den Faden trägt nur das Blatt einer Tafel-Karte: zwei gestellte Karten
+    // zum selben Rekord, die zweite holt ihn zurück [§C33]. Im Feed stand er
+    // als Zeile „Setzt fort · 23.11. …" unter der Karte, nahm Platz und lenkte
+    // von der Nachricht ab.
+    const faden = await K(`(()=>{ closeSheet(true);
+      const [A, B] = players.map(p => p.id), jetzt = Date.now();
+      const mk = (id, ms, halter, vorher) => ({id, cat:'tafel', ic:'trophy', prio:80, title:id === 'tf_alt' ? 'Rekord geholt' : 'Rekord zurückgeholt',
+        desc:'Ein Rekord wechselt.', when:new Date(ms), dataRef:{type:'rekord_geholt', rekordId:'peak', halter, vorher, playerIds:halter}});
+      _cache._stories = [mk('tf_neu', jetzt - 864e5, [A], [B]), mk('tf_alt', jetzt - 3 * 864e5, [B], [A])]
+        .concat(_cache._stories || []).sort((a, b) => new Date(b.when) - new Date(a.when));
+      _cache._consolFrom = null; openNewsFeed(); _newsFeedRest();
+      const sheet = document.getElementById('sheet');
+      const r = {imFeed:sheet.querySelectorAll('.nf-faden').length, karte:!!sheet.querySelector('.nf-card[data-sid="tf_neu"]')};
+      openNewsDetail('tf_neu');
+      const nd = document.getElementById('nd'), f = nd.querySelector('.nd-faeden .nf-faden');
+      r.imBlatt = !!f;
+      if(f){ r.soll = (sheet.querySelector('.nf-card[data-sid="' + CSS.escape(f.dataset.ziel) + '"] .nf-h') || {}).textContent || '(nicht im Feed)';
+        f.click(); r.titel = (nd.querySelector('.nd-title') || {}).textContent || '';
+        r.weiter = [...nd.querySelectorAll('.nd-faeden .nf-faden')].some(x => /Geht weiter/.test(x.textContent)); }
+      try { closeNewsDetail(); } catch(e){}
+      closeSheet(true); return JSON.stringify(r); })()`).then(JSON.parse);
+    ok(faden.karte && faden.imFeed === 0 && faden.imBlatt && faden.titel === faden.soll && faden.weiter,
+      `Im Feed steht kein Faden; das Blatt der Tafel-Karte öffnet die frühere, und deren Blatt zeigt, wo es weitergeht ${JSON.stringify(faden)}`);
     // Eine Zahl, ein Name: der Karriere-Rang im Profil nannte die Zahl der
     // Ewigen Tafel „Ø Saison-Elo“.
     const name = await K(`(()=>{ const p = activePlayers()[0]; closeSheet(true); showPlayer(p.id);

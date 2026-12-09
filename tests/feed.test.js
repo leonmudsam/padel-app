@@ -400,5 +400,80 @@ ok(ruhe.a24 && ruhe.a25 && ruhe.a26 && ruhe.a27 === false,
     `Ehrung, Jubiläum, Siegmarke und Medaille enden ohne Nachsatz über Klasse, Quote oder nächste Marke (${(r.falsch || []).slice(0, 1).join('') || r.fehler || 'keine'}${/ bis zur /.test(r.med || '') ? ' — Medaille: ' + r.med.trim().slice(0, 120) : ''})`);
 }
 
+// ── Nie ein Rest von eins ────────────────────────────────────────────
+// „und 1 weitere" unter einer Tafel-Karte war so hoch wie der Anlass, den
+// es zählte. Wo eine Liste kürzt, steht ein einzelner Rest mit da; erst ab
+// zwei zählt eine Zeile oder ein Knopf [allgemein].
+{
+  stand(Infinity, ms('2026-08-28', 10, 0));
+  const r = J(`(function(){
+    const z = n => Array.from({length:n}, (_, i) => ({ic:'award', titel:'Anlass ' + (i + 1), id:'z' + i}));
+    const zeilen = h => (h.match(/class="nf-sam-z/g) || []).length;
+    const rest = h => (h.match(/und (\\d+) weitere/) || [])[1] || '';
+    const ts = n => Array.from({length:n}, (_, i) => ({text:'Matti holt ' + (i + 1), art:'chronik', ic:'award'}));
+    const pids = players.map(p => p.id);
+    const saeulen = n => rekordSaeulenHtml(Array.from({length:n}, (_, i) => ({pid:pids[i % pids.length], n:n - i, fueg:0})));
+    const knopf = n => _chronRestHtml('tplates', '<i></i>', n);
+    return {
+      hilfe: [mitEinzelRest([1], [1, 2]).length, mitEinzelRest([1], [1, 2, 3]).length, mitEinzelRest([1, 2], [1, 2]).length],
+      band4: {z:zeilen(_newsSammelBand(z(4), [])), r:rest(_newsSammelBand(z(4), []))},
+      band5: {z:zeilen(_newsSammelBand(z(5), [])), r:rest(_newsSammelBand(z(5), []))},
+      schluss4: {z:zeilen(_ehrungSchlussHtml(ts(4), {max:3})), r:rest(_ehrungSchlussHtml(ts(4), {max:3}))},
+      schluss5: {z:zeilen(_ehrungSchlussHtml(ts(5), {max:3})), r:rest(_ehrungSchlussHtml(ts(5), {max:3}))},
+      saeulen13: {s:(saeulen(13).match(/class="rek-sl"/g) || []).length, w:/weitere/.test(saeulen(13))},
+      saeulen14: {s:(saeulen(14).match(/class="rek-sl"/g) || []).length, w:(saeulen(14).match(/(\\d+) weitere/) || [])[1] || ''},
+      knopf1: {k:/data-chron-more/.test(knopf(1)), offen:/chron-rest open/.test(knopf(1))},
+      knopf2: {k:/data-chron-more="2 weitere anzeigen"/.test(knopf(2)), offen:/chron-rest open/.test(knopf(2))},
+      serie13: {p:(_newsSerienBand(13).match(/<i><\\/i>/g) || []).length, em:/<em>/.test(_newsSerienBand(13))},
+      serie14: {p:(_newsSerienBand(14).match(/<i><\\/i>/g) || []).length, em:(_newsSerienBand(14).match(/<em>\\+(\\d+)/) || [])[1] || ''}
+    };
+  })()`);
+  ok(String(r.hilfe) === '2,1,2'
+     && r.band4.z === 4 && !r.band4.r && r.band5.z === 3 && r.band5.r === '2'
+     && r.schluss4.z === 4 && !r.schluss4.r && r.schluss5.z === 3 && r.schluss5.r === '2'
+     && r.saeulen13.s === 13 && !r.saeulen13.w && r.saeulen14.s === 12 && r.saeulen14.w === '2'
+     && !r.knopf1.k && r.knopf1.offen && r.knopf2.k && !r.knopf2.offen
+     && r.serie13.p === 13 && !r.serie13.em && r.serie14.p === 12 && r.serie14.em === '2',
+    `Nie ein Rest von eins: Sammelband, Ende des Tages, Säulen der Halter, Aufklappen und Serienlauf zeigen den einen mit, ab zwei zählt die Zeile (${r.fehler || JSON.stringify(r).slice(0, 220)})`);
+}
+
+// ── Eine einmalige Auszeichnung wird freigeschaltet ──────────────────
+// Die Ehrung schrieb für „Allwetter" „holt ‚Allwetter‘ zum ersten Mal",
+// als gäbe es ein zweites [allgemein].
+{
+  const r = J(`(function(){
+    const pid = players[0].id, nm = pname(pid);
+    const mk = (id, name, bis) => (_ehrungKarte([{pid, summe:5, posten:[{id, name, ic:'medal', klasse:'legendary', mal:1, bis, p:5}]}],
+      'probe_' + id, Date.now(), {}) || {}).desc;
+    return {nm, frei:mk('allwetter', 'Allwetter', 1), erst:mk('potd', 'Player of the Day', 1), dritt:mk('potd', 'Player of the Day', 3)};
+  })()`);
+  ok(r.frei === r.nm + ' schaltet „Allwetter“ frei.' && r.erst === r.nm + ' holt „Player of the Day“ zum ersten Mal.'
+     && r.dritt === r.nm + ' holt „Player of the Day“ zum 3. Mal.',
+    `Die Ehrung schaltet eine einmalige Auszeichnung frei und zählt nur, was sich wiederholt (${r.fehler || r.frei + ' / ' + r.erst + ' / ' + r.dritt})`);
+}
+
+// ── Die Tabelle der Woche vergleicht ─────────────────────────────────
+// Unter „übernimmt die Woche, 5 von 6 gewonnen" stand eine Tabelle mit dem
+// einen allein, und ihre Schwelle war eine Fünf aus der Kicker-Liga, nicht
+// die drei Siege der Woche. Gezeichnet wird ab zwei über der Schwelle,
+// höchstens die besten drei.
+{
+  const r = J(`(function(){
+    const pids = players.map(p => p.id), zeilen = h => (h.match(/<tr class=/g) || []).length;
+    const bild = n => _spWocheBild({pid:pids[0], liste:pids.slice(0, n).map((id, i) => ({id, s:9 - i, n:12, q:75 - i}))});
+    const out = {eins:bild(1) === '', fuenf:zeilen(bild(5)), zwei:zeilen(bild(2)),
+      kopf:bild(2).indexOf('ab ' + PERIODE_MIN_SIEGE.woche + ' Siegen') >= 0, daten:{null:0, ok:0, falsch:[]}};
+    matches.forEach(m => {
+      const d = _spWocheDaten({m, x:{pid:m.a1}});
+      if(!d){ out.daten.null++; return; }
+      if(d.liste.length < 2 || d.liste.length > 3 || d.liste.some(q => q.s < PERIODE_MIN_SIEGE.woche)) out.daten.falsch.push(m.id);
+      else out.daten.ok++;
+    });
+    return out;
+  })()`);
+  ok(r.eins && r.fuenf === 3 && r.zwei === 2 && r.kopf && r.daten && r.daten.ok > 0 && r.daten.null > 0 && !r.daten.falsch.length,
+    `Die Tabelle der Woche steht erst ab zwei über der Schwelle und zeigt höchstens die besten drei (${r.fehler || JSON.stringify(r).slice(0, 200)})`);
+}
+
 console.log(fails ? `\n${fails} von ${checks} CHECKS FEHLGESCHLAGEN` : `\nALLE ${checks} CHECKS BESTANDEN`);
 process.exit(fails ? 1 : 0);
