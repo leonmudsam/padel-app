@@ -1377,7 +1377,7 @@ const DISZIPLINEN = [
       zeitraum:'Ganze Ligageschichte',
       mind:'15 Sätze',
       wie:'Rechts nach links oder links nach rechts verlängert die Folge, zweimal hintereinander dieselbe Seite beginnt sie neu. Gezählt werden Sätze, nicht Wechsel, und gewechselt wird erst ab zwei Sätzen. Tag und Monat unterbrechen sie nicht. Wo jemand steht, entscheidet die Aufstellung.',
-      cond:'Längste Folge von Sätzen mit jedes Mal der anderen Seite als im Satz davor',
+      cond:'Längste Folge von Sätzen, in der jedes Mal die Seite wechselt',
       unit:'Sätze in Folge', min:2, raw:p => p.pdLauf,
       ev:(p,v) => `${v} Sätze in Folge mit Seitenwechsel`,
       zeit:p => p.pdSpan || ''
@@ -1392,7 +1392,7 @@ const DISZIPLINEN = [
       zeitraum:'Ganze Ligageschichte',
       mind:'15 Sätze',
       wie:'Ein anderer Partner als im Satz davor verlängert die Folge, derselbe Partner zweimal hintereinander beginnt sie neu. Ein früherer Partner darf wiederkommen, nur nicht direkt danach, und ein Wechsel braucht zwei Sätze. Wer neben wem steht, entscheidet die Auslosung.',
-      cond:'Längste Folge von Sätzen mit jedes Mal einem anderen Partner als im Satz davor',
+      cond:'Längste Folge von Sätzen, in der jedes Mal der Partner wechselt',
       unit:'Sätze in Folge', min:2, raw:p => p.wpLauf,
       ev:(p,v) => `${v} Sätze in Folge mit wechselndem Partner`,
       zeit:p => p.wpSpan || ''
@@ -1537,7 +1537,7 @@ const DISZIPLINEN = [
       beiname:'Der Ausbalancierte',
       art:'konstanz',
       klasse:'besonders', aus:0.88, streu:0.397,
-      wie:'Gewonnene und abgegebene Games über den ganzen Monat, umgerechnet auf 10 Sätze. Je näher beide beieinander liegen, desto besser; zwischen einem und fünf Games Abstand liegt dabei mehr als zwischen fünf und zehn.',
+      wie:'Gewonnene und abgegebene Games über den ganzen Monat, umgerechnet auf 10 Sätze. Je näher beide beieinander liegen, desto besser. Der Schritt von einem zu fünf Games Abstand wiegt dabei mehr als der von fünf zu zehn.',
       stichprobe:false,
       cond:'Am Monatsende höchstens 5 Games Differenz, auf 10 Sätze gerechnet'
 ,
@@ -2300,7 +2300,7 @@ const DISZIPLINEN = [
       beiname:'Der Anschlussfinder',
       art:'koennen',
       klasse:'besonders', aus:1.89, streu:0.164, mitte:-0.0125, n0:9, echt:0,
-      wie:'Jeder Satz wird mit dem direkt davor gespielten Satz desselben Spieltags verglichen: nach einem Partnerwechsel gegen mit demselben Partner wie davor. Gemessen wird jeweils das Ergebnis gegen die Siegchance vor dem Satz, also über oder unter der Rechnung, und nicht die Siegquote. Der erste Satz eines Tages zählt in keiner Gruppe.',
+      wie:'Jeder Satz wird mit dem Satz direkt davor am selben Spieltag verglichen. Zwei Gruppen: nach einem Partnerwechsel und mit demselben Partner wie davor. Gemessen wird jeweils das Ergebnis gegen die Siegchance vor dem Satz, also über oder unter der Rechnung, und nicht die Siegquote. Der erste Satz eines Tages zählt in keiner Gruppe.',
       stichprobe:p => (u => _stH(u.filter(x => x.wechsel).length, u.filter(x => !x.wechsel).length))(_stUebergaenge(p)),
       cond:`Nach einem Partnerwechsel mindestens 30 Prozentpunkte weiter über der Rechnung als mit demselben Partner, ab ${ST_TEIL} Sätzen in jeder Gruppe an 3 Spieltagen`,
       ...(_stWertung(
@@ -2325,7 +2325,7 @@ const DISZIPLINEN = [
       klasse:'besonders', aus:1.81, streu:0.164, mitte:0.0537, n0:7.2, echt:1,
       wie:'Gezählt werden nur Sätze desselben Spieltags nach einem Partnerwechsel. Stand der neue Partner im Satz davor auf der Gegenseite, ist es ein Bündnis, sonst ein gewöhnlicher Wechsel. Gemessen wird jeweils das Ergebnis gegen die Siegchance vor dem Satz, nicht die Siegquote.',
       stichprobe:p => (u => _stH(u.filter(x => x.bund).length, u.filter(x => !x.bund).length))(_stUebergaenge(p).filter(x => x.wechsel)),
-      cond:`Neben dem Gegner des Satzes davor mindestens 35 Prozentpunkte weiter über der Rechnung als nach anderen Partnerwechseln, ab ${ST_TEIL} Sätzen in jeder Gruppe an 3 Spieltagen`,
+      cond:`Mit dem Gegner aus dem Satz davor als Partner mindestens 35 Prozentpunkte weiter über der Rechnung als nach anderen Partnerwechseln, ab ${ST_TEIL} Sätzen in jeder Gruppe an 3 Spieltagen`,
       ...(_stWertung(
         p=>{const u=_stUebergaenge(p).filter(x=>x.wechsel);return p.tagN>=3&&u.filter(x=>x.bund).length>=ST_TEIL&&u.filter(x=>!x.bund).length>=ST_TEIL;},
         p=>{const u=_stUebergaenge(p).filter(x=>x.wechsel),m=a=>a.reduce((x,y)=>x+y.r,0)/a.length;
@@ -3011,7 +3011,7 @@ const DISZIPLINEN = [
       klasse:'selten', wende:true, aus:1.7, streu:0.139, mitte:-0.0344, n0:12, echt:0.6,
       wie:'Nur der erste Satz gegen dieselben zwei Gegner an einem späteren Tag, wenn der letzte gegen sie verloren ging. Verglichen wird die Siegquote darin mit der Siegchance, die die Elo-Rechnung diesen Sätzen gab.',
       stichprobe:p => _stSpaeteRevanchen(p).length,
-      cond:`Im ersten Wiedersehen mit denselben zwei Gegnern an einem späteren Tag nach einer Niederlage gegen sie mindestens 20 Prozentpunkte über der Rechnung, ab ${ST_TEIL} solchen Sätzen`,
+      cond:`Nach einer Niederlage beim ersten Wiedersehen mit denselben zwei Gegnern an einem späteren Tag mindestens 20 Prozentpunkte über der Rechnung, ab ${ST_TEIL} solchen Sätzen`,
       ...(_stWertung(
         p => _stSpaeteRevanchen(p).length >= ST_TEIL,
         p => _stUeberSoll(_stSpaeteRevanchen(p)),

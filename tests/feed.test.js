@@ -59,9 +59,9 @@ ok(e1.e && !e1.potdEhrung && e1.gleich && e1.prio && e1.folge === 1,
   'Die Ehrung des Tages ist eine eigene Karte zur Zeit des Spielers des Tages, direkt unter ihm; er selbst trägt keine Auszeichnungen');
 const k1 = J(`(()=>{const p=__roh.find(x=>x.id==='potd_${D1}'), e=__roh.find(x=>x.id==='tagesehrung_${D1}');
   return {e:e?_newsCardHtmlM2(e,false,false,''):'', p:p?_newsCardHtmlM2(p,false,false,''):'', b:e?String((_ndEhrungBlatt(e)||{}).mitte||''):''};})()`);
-ok(/Mit dem Schluss des Tages/.test(k1.e || '') && /Der letzte Ball/.test(k1.e || '') && /Mit dem Schluss des Tages/.test(k1.b || '')
+ok(/Am Ende des Tages/.test(k1.e || '') && /Der letzte Ball/.test(k1.e || '') && /Am Ende des Tages/.test(k1.b || '')
    && /EHRUNG DES TAGES|Ehrung des Tages/.test(k1.e || '') && !/Ehrung des Tages|nf-eht/.test(k1.p || ''),
-  'Karte und Blatt der Ehrung des Tages zeigen die Zeilen des Schlusses, die Karte des Spielers des Tages keine Ehrung');
+  'Karte und Blatt der Ehrung des Tages zeigen, was das Ende des Tages ändert, die Karte des Spielers des Tages keine Ehrung');
 
 // ── Ein Sonntag: die größere Ehrung trägt den Tag ───────────────────
 // Am 02.08. endet die Woche mit dem Spieltag. Es gibt nur die Ehrung der
@@ -89,8 +89,8 @@ const s2 = J(`(()=>{const l=__roh.slice().sort(_storyFolge), i=id=>l.findIndex(x
     potd:p?new Date(p.when).toTimeString().slice(0,8):null,
     folge:w&&ew&&p?[i(w.id),i(ew.id),i(p.id)]:null};})()`);
 ok(!s2.tagesehrung && s2.ein === 'woche' && (s2.ts || []).indexOf('Ben übernimmt „Der letzte Ball“') >= 0
-   && /Mit dem Schluss des Tages/.test(s2.karte || ''),
-  `Endet mit dem Spieltag die Woche, gibt es keine Ehrung des Tages; der Spieler des Tages trägt, was der Schluss ändert (${(s2.ts || []).length} Zeilen)`);
+   && /Am Ende des Tages/.test(s2.karte || ''),
+  `Endet mit dem Spieltag die Woche, gibt es keine Ehrung des Tages; der Spieler des Tages trägt, was das Ende des Tages ändert (${(s2.ts || []).length} Zeilen)`);
 ok(s2.woche === '23:59:05' && s2.ew === '23:59:05' && s2.potd === '23:59:00' && !!s2.folge
    && s2.folge[1] === s2.folge[0] + 1 && s2.folge[2] > s2.folge[1],
   `Am Sonntag: Wochenkarte und Ehrung der Woche um 23:59:05, die wichtigere oben, darunter der Spieler des Tages um 23:59 (${s2.woche}/${s2.ew}/${s2.potd})`);
@@ -347,6 +347,40 @@ ok(ruhe.a24 && ruhe.a25 && ruhe.a26 && ruhe.a27 === false,
   }
   ok(n > 500 && !treffer.length, `Jeder Satz des Feeds ist ein Satz und sagt, was er meint (${n} Karten)`
     + (treffer.length ? ' — ' + treffer.length + ' Treffer, ' + treffer.slice(0, 3).join(' | ') : ''));
+}
+
+// ── Der Text unter dem Player of the Day und der letzte Tag ──────────
+// „Mehr Siege hat am 08.12. niemand geholt" stand unter Matti, als Fabio,
+// Leon und Niggo ebenso zwei Sätze gewonnen hatten. Bei Gleichstand nennt der
+// Text die anderen und was entschied, sonst sagt er, dass niemand so viele
+// hat. Und der Knopf „Letzter Tag" suchte einen Tag mit drei Siegen, während
+// die Liga ab zwei wertet: er zeigte den 11.11., als seitdem vier Tage einen
+// Player of the Day hatten.
+{
+  stand(Infinity, ms('2026-08-27', 12, 0));
+  const r = J(`(()=>{const tage=[...new Set(matches.map(m=>tagKey(m.created_at)))].sort();
+    return tage.map(dk=>{const res=_newsPeriodWinner(matches.filter(m=>tagKey(m.created_at)===dk),'tag');
+      if(!res) return null;
+      return {dk, gleich:(res.gleich||[]).map(pname), durch:res.durch, text:_potdSatz(res.winners.map(w=>pname(w.id)), res.main, (res.gleich||[]).map(pname), res.durch)};
+    }).filter(Boolean);})()`);
+  const liste = Array.isArray(r) ? r : [];
+  const mitG = liste.filter(x => x.gleich.length), ohne = liste.filter(x => !x.gleich.length);
+  const falsch = liste.filter(x => x.gleich.length
+    ? !(/, so viele wie /.test(x.text) && x.gleich.every(n => x.text.indexOf(n) >= 0) && !/Niemand sonst/.test(x.text)
+        && (x.durch !== 'verdient' || / Den Ausschlag geben die Elo des Tages und die Stärke der Gegner\.$/.test(x.text)))
+    : !/ Niemand sonst gewinnt an diesem Tag so viele\.$/.test(x.text));
+  ok(mitG.length > 0 && mitG.some(x => x.durch === 'verdient') && ohne.length > 0 && !falsch.length
+     && !liste.some(x => /Mehr Siege|niemand mehr|das sind/i.test(x.text)),
+    `Unter dem Player of the Day steht bei Gleichstand, wer ebenso viele Sätze hat und was entschied, sonst, dass niemand so viele hat (${mitG.length} Gleichstände: ${(mitG[0] || {}).text}${falsch.length ? ' — falsch: ' + falsch[0].text : ''})`);
+  const t = '2026-08-27';
+  const neu = [[0, 1, 2, 3, 'A'], [0, 2, 1, 3, 'A'], [1, 3, 0, 2, 'A']].map(([a, b, c, d, w], i) => ({
+    id:'letzter' + i, a1:L.ids[a], a2:L.ids[b], b1:L.ids[c], b2:L.ids[d], winner:w, sets:[[6, 3]], set_kind:['normal'],
+    games_a:6, games_b:3, created_at:new Date(ms(t, 18, i)).toISOString(), deltas:{}}));
+  stand(Infinity, ms('2026-08-28', 10, 0), neu);
+  const l = J(`(()=>{const d=_potdLastDayData(), r=d?_periodeRangliste(d.dayMatches,'tag',true):[];
+    return {dk:d&&d.dayKey, siege:r.length?r[0].wins:null};})()`);
+  ok(l.dk === t && l.siege === 2,
+    `„Letzter Tag" zeigt den letzten Tag mit einem Player of the Day, auch wenn er mit ${l.siege} Siegen gewann (${l.dk})`);
 }
 
 console.log(fails ? `\n${fails} von ${checks} CHECKS FEHLGESCHLAGEN` : `\nALLE ${checks} CHECKS BESTANDEN`);

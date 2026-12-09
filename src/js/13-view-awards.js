@@ -1137,7 +1137,7 @@ const AWARD_META={
   scorer:      {title:'Tiebreak-König',        cls:'orange',why:`Die höchste Siegquote in Tiebreaks, Match-Tiebreaks eingeschlossen. Ab ${AW_MIN.tiebreaks} Tiebreaks.`},
   wall:        {title:'Zu Null',               cls:'blue',  why:`Die meisten Sätze zu Null gewonnen (6:0).`},
   ice:         {title:'Klare Sache',           cls:'blue',  why:`Die meisten deutlich gewonnenen Sätze, 6:2 oder klarer.`},
-  endgegner:   {title:'Endgegner',             cls:'purple',why:`Zwei Spieler, die sich am häufigsten als Gegner begegnen, gemessen am Anteil an den Sätzen dessen, der weniger spielt. Ab ${AW_MIN.duell} Sätzen gegeneinander, beide ab ${AW_MIN.spieler} Sätzen.`},
+  endgegner:   {title:'Endgegner',             cls:'purple',why:`Die zwei Spieler, die am häufigsten gegeneinander spielen. Gezählt wird der Anteil an den Sätzen des Spielers, der weniger spielt. Ab ${AW_MIN.duell} Sätzen gegeneinander, beide ab ${AW_MIN.spieler} Sätzen.`},
   clutch:      {title:'Clutch-Player',         cls:'acid',  why:`Die höchste Siegquote in knappen Sätzen (Tiebreak, 6:4 oder 7:5). Ab ${AW_MIN.enge} knappen Sätzen.`},
   carryKing:   {title:'Carry-King',            cls:'acid',  why:`Die meisten gewonnenen Sätze mit einem Partner, der vorher der Schwächste der vier war.`},
   bestDuo:     {title:'Unzertrennlich',        cls:'blue',  why:`Das Duo mit den meisten gemeinsamen Sätzen der Saison.`},
