@@ -243,6 +243,16 @@ const ok=(c,msg)=>{checks++;if(!c)fails++;console.log((c?'  ok  ':'  ✗   ')+ms
     ok(waehler.every(w=>w.fix&&w.bewegt&&w.amZiel),'Die feste Wählergeometrie trifft nach dem Gleiten dieselbe Wahl');
     ok(await K(`getComputedStyle(document.getElementById('sheet')).overscrollBehaviorY==='contain'`),
       'Das Scrollen im Blatt wird nicht in die verdeckte Hauptseite weitergereicht');
+    // Eine Linie unter der Kopfleiste lief bei jedem Öffnen und Wechsel und
+    // sagte nichts, was der Punkt oben links nicht sagt [§C43]. Gemessen wird
+    // jedes flache, breite Teil in der Kopfleiste, gleich wie es heißt —
+    // während Daten kommen und während ein Wechsel rechnet.
+    const linie=await K(`(()=>{const l=document.querySelector('.appbar');
+      const flach=()=>[...l.querySelectorAll('*')].filter(e=>e.offsetWidth>l.offsetWidth/2&&e.offsetHeight>0&&e.offsetHeight<=4).length;
+      setConn('lädt','load');const laden=flach();_wechselBeginnt(true);const wechsel=flach();
+      _wechselSteht();setConn('verbunden','ok');return JSON.stringify({laden,wechsel,danach:flach()});})()`).then(JSON.parse);
+    ok(linie.laden===0&&linie.wechsel===0&&linie.danach===0,
+      'Unter der Kopfleiste läuft keine Linie, weder solange Daten kommen noch beim Wechsel '+JSON.stringify(linie));
     const bedienflaeche=await page.evaluate(()=>{
       const b=document.querySelector('#probeSwitch button');b.focus();
       return {geste:getComputedStyle(b).touchAction,seite:getComputedStyle(document.body).touchAction,

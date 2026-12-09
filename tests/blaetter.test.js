@@ -275,6 +275,17 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
     })()`).then(JSON.parse);
     ok(gesamt.tabelle[0] > 0 && gesamt.tabelle[0] < gesamt.tabelle[1] && gesamt.feed[0] < gesamt.feed[1],
       `Bei gleicher Karriere-Elo auf der Anzeige stehen in Tabelle und Feed mehr Siege vorn ${JSON.stringify(gesamt)}`);
+    // Die Ewige Tafel ist alle Saisons zugleich: Positionsverlauf und
+    // Rückblick eines Monats standen unter ihr, als gehörten sie zu ihr.
+    // Unter Gesamt bleibt nur die Tafel der Ruheständler [§C40].
+    const werkzeug = await K(`(()=>{ closeSheet(true); tab = 'ranking'; period = 'all'; render();
+      const r = {karten: document.querySelectorAll('#main .seasontools .st-card').length,
+        kopf: document.querySelectorAll('#main .st-sec').length,
+        ruhe: !!document.querySelector('#main .seasontools [data-einblick="ruhe_liga"]'), ruheSoll: ruhestandSpieler().length > 0};
+      period = 'season'; render(); r.saison = document.querySelectorAll('#main .seasontools .st-card').length;
+      return JSON.stringify(r); })()`).then(JSON.parse);
+    ok(werkzeug.karten === 0 && werkzeug.kopf === 0 && werkzeug.saison > 0 && werkzeug.ruhe === werkzeug.ruheSoll,
+      `Unter der Ewigen Tafel stehen kein Positionsverlauf und kein Saison-Rückblick, nur die Ruheständler ${JSON.stringify(werkzeug)}`);
     // Eine Zahl, ein Name: der Karriere-Rang im Profil nannte die Zahl der
     // Ewigen Tafel „Ø Saison-Elo“.
     const name = await K(`(()=>{ const p = activePlayers()[0]; closeSheet(true); showPlayer(p.id);
