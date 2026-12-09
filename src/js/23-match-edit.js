@@ -58,7 +58,7 @@ function showEditMatch(mid){
     checkE();
   });
   satzEditorBinden(document.getElementById('eSatzSlot'), E, checkE);
-  document.getElementById('cancelEdit').onclick=()=>showMatchDetail(mid);
+  document.getElementById('cancelEdit').onclick=()=>closeSheet();
   document.getElementById('saveEdit').onclick=async()=>{
     if(speichert) return;
     selectsLesen();
