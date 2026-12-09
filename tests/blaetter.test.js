@@ -816,6 +816,53 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
       ok(/„5er Serie“/.test(e.betont || '') && /<b>4<\/b>/.test(e.betont || ''),
          `eine Zahl im Namen einer Auszeichnung wird nicht fett gesetzt, die Zahl des Satzes schon (${e.betont})`);
     }
+    // Der letzte Fuß einer Karte steht so weit von ihrer Unterkante wie von
+    // ihren Seiten [§C33]. Vorher lag er auf ihr: die Karte selbst hat keinen
+    // Innenabstand, und die runde Zahl berührte den Rahmen. Die Medaille einer
+    // seltenen Auszeichnung stand 64 × 74 px hoch, größer als jedes Gesicht
+    // der Karte, und eine einzelne runde Zahl links mit leerem Raum darüber.
+    // Die Testliga hat im Fenster keine Medaille; sie wird darum aus einer
+    // seltenen Auszeichnung mit langem Namen in eine Karte gezeichnet.
+    {
+      await K(`closeSheet(true);_cache._stories=_buildStories();openNewsFeed();
+        (()=>{const s=document.getElementById('sheet');const b=BADGES.filter(x=>rarityOf(x.id)==='rare').sort((x,y)=>y.name.length-x.name.length)[0];
+          const p=players.filter(x=>sichtbar(x)).map(x=>x.id);
+          const k=document.createElement('div');k.className='nf-card';k.id='__medaille';
+          k.innerHTML=_spMedailleBild({id:b.id,name:b.name,ic:b.ic,klasse:'rare',alle:[{pid:p[0],rang:5,naechste:10}],ids:p,traeger:p.slice(0,3),wiederholung:true,rang:5})
+            +_spMarkenBild({liste:[{pid:p[1],wert:100,label:'Partie'}]});
+          s.appendChild(k);})();0`);
+      const f = await page.evaluate(() => {
+        const sheet = document.getElementById('sheet'), fehler = [], arten = {};
+        sheet.querySelectorAll('.nf-card').forEach(c => { c.style.contentVisibility = 'visible'; });
+        document.getAnimations().forEach(a => { try { a.finish(); } catch(e){} });
+        sheet.querySelectorAll('.nf-card').forEach(k => {
+          const kinder = [...k.children].filter(e => !/^kl/.test(e.className) && e.getClientRects().length);
+          const letzt = kinder[kinder.length - 1];
+          if(!letzt || !/^sp-/.test(letzt.className)) return;
+          const art = letzt.className.split(' ').find(c => c !== 'sp-fk' && /^sp-/.test(c)) || letzt.className;
+          arten[art] = (arten[art] || 0) + 1;
+          const abstand = k.getBoundingClientRect().bottom - letzt.getBoundingClientRect().bottom;
+          if(abstand < 8) fehler.push((k.dataset.sid || k.id) + ' ' + art + ': ' + abstand.toFixed(1) + ' px bis zur Unterkante');
+        });
+        const m = sheet.querySelector('#__medaille .sp-md-m'), r = m ? m.getBoundingClientRect() : null;
+        if(!r || r.height > 60 || r.width > 52) fehler.push('Medaille ' + (r ? r.width.toFixed(0) + ' × ' + r.height.toFixed(0) + ' px' : 'fehlt'));
+        let eins = 0;
+        sheet.querySelectorAll('.nf-card .sp-zm').forEach(z => {
+          const zeilen = z.querySelectorAll('.sp-zm-z');
+          if(zeilen.length !== 1) return;
+          eins++;
+          const a = z.getBoundingClientRect(), t = [...zeilen[0].children].map(e => e.getBoundingClientRect());
+          const mitte = (Math.min(...t.map(q => q.left)) + Math.max(...t.map(q => q.right))) / 2 - (a.left + a.right) / 2;
+          if(Math.abs(mitte) > 4) fehler.push((z.closest('.nf-card').dataset.sid || 'Probe') + ': runde Zahl ' + mitte.toFixed(1) + ' px neben der Mitte');
+        });
+        document.getElementById('__medaille').remove();
+        return {fehler, arten, eins};
+      });
+      await K(`closeSheet(true);0`);
+      ok(Object.keys(f.arten).length >= 4 && f.eins > 1 && !f.fehler.length,
+         `Der letzte Fuß einer Karte steht mindestens 8 px über ihrer Unterkante, die Medaille höchstens 60 px hoch, eine einzelne runde Zahl in der Mitte (${
+           f.fehler.slice(0, 3).join(' | ') || Object.entries(f.arten).map(([a, n]) => a + ' ' + n).join(', ') + ' · ' + f.eins + ' einzelne Zahlen'})`);
+    }
     // In den Einstellungen liegt kein FAB über „Neu laden", und die Leiste
     // oben ist deckend: vorher schien im unteren Sechstel der Inhalt durch,
     // und beim Scrollen stand „Alle Sätze neu berechnen" hinter dem Logo.
