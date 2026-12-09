@@ -55,12 +55,12 @@
   .display{font-family:'Archivo Black',sans-serif;letter-spacing:-.02em}
 
   #app{position:relative;z-index:1;max-width:520px;margin:0 auto;
-    padding-bottom:calc(160px + var(--safe-bot));min-height:100vh}
+    padding-bottom:calc(160px + var(--safe-bot) + var(--tastatur,0px));min-height:100vh}
 
   .appbar{
     position:sticky;top:0;z-index:40;
     padding:calc(var(--safe-top) + 14px) 18px 14px;
-    background:linear-gradient(180deg,var(--bg) 60%,rgba(10,12,11,.85) 85%,transparent);
+    background:var(--bg);
   }
   .news-toast{position:absolute;right:60px;top:calc(var(--safe-top) + 56px);z-index:45;
     display:none;cursor:pointer;user-select:none;color:var(--ink);white-space:normal;
@@ -103,6 +103,8 @@
   @keyframes nhBlatt{0%,100%{transform:none}30%{transform:rotate(-10deg) translateY(-1px)}65%{transform:rotate(6deg)}}
   @keyframes nhFunke{0%{opacity:0;transform:scale(.3) rotate(0)}45%{opacity:1;transform:scale(1.1) rotate(35deg)}
     100%{opacity:0;transform:scale(.6) rotate(80deg)}}
+  .appbar::after{content:"";position:absolute;left:0;right:0;top:100%;height:10px;pointer-events:none;
+    background:linear-gradient(180deg,var(--bg),rgba(8,11,16,0))}
   .appbar-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
   .logo{display:flex;align-items:center;gap:10px;min-width:0}
   .logo-mark{background:#000 url("data:image/webp;base64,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") center/cover no-repeat}
@@ -135,6 +137,7 @@
   .view.active{display:block}
 
   .view-head{margin:8px 2px 18px}
+  .view-head.cfg-abschnitt{margin-top:30px}
   .view-head h2{font-family:'Archivo Black',sans-serif;font-size:27px;letter-spacing:-.03em;line-height:1}
   .view-head p{color:var(--muted);font-size:12.5px;margin-top:6px}
   .kopf-info{display:inline-grid;place-items:center;width:26px;height:26px;margin-left:6px;vertical-align:4px;
@@ -7324,7 +7327,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.09.52699763';
+const BUILD_VERSION='2026.12.09.ffb85c0b';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -11777,7 +11780,7 @@ function renderNav(){
     b.classList.toggle('on',aktiv);
     if(aktiv)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
   });
-  document.getElementById('fab').style.display = tab==='match' ? 'none' : 'grid';
+  document.getElementById('fab').style.display = tab==='match' || tab==='settings' ? 'none' : 'grid';
   _navSchlitten();
   _zurueckAbgleichen();
 }
@@ -15398,43 +15401,7 @@ function vSettings(){
     udElo:pz(cfg.underdog_elo_max ?? 0.15), udGames:pz(cfg.underdog_games_max ?? 0.05), lowDamp:pz(cfg.low_elo_loss_damp ?? 0),
   };
   const gruppe = (titel, inhalt) => `<div class="cfg-section-title">${titel}</div><div class="card">${inhalt}</div>`;
-  return `
-    <div class="view-head"><h2>Elo-Formel</h2><p>Jeder Satz ist eine eigene Rechnung</p></div>
-    ${gruppe('Grundwerte',
-      sl('cfgK','Tempo',c.k,8,64,'','','Wie stark ein Satz die Elo bewegt.')
-      + sl('cfgStartElo','Start-Elo',c.startElo,0,1000,'','','Damit beginnt jeder eine Saison.'))}
-    ${gruppe('Länge des Satzes',
-      sl('cfgGewEins','Satz bis 1 Game',c.eins,5,100,' %','','Gewicht eines Satzes, den der Sieger mit einem Game gewinnt.')
-      + sl('cfgGewDrei','Satz bis 3 Games',c.drei,20,100,' %','','Gewicht eines Satzes, den der Sieger mit drei Games gewinnt. Bis 6 Games steigt es auf 100 %.')
-      + sl('cfgGewUeber6','Je Game über 6',c.ueber6,0,50,' %','','7:5 und 7:6 dauern länger und bringen so viel mehr, höchstens 150 %.')
-      + sl('cfgTbAusgleich','Ausgleich im Tiebreak',c.tb,0,100,' %','','So viel weniger verliert, wer einen Satz über 6 verliert.'))}
-    ${gruppe('Ergebnis',
-      sl('cfgWinBoost','Mehr für Siege',c.winBoost,100,140,' %','','Ein gewonnener Satz bringt mehr, als ein verlorener kostet.')
-      + sl('cfgMovMax','Deutlicher Satz',c.movMax,0,100,' %','','Zuschlag bis zu einem 6:0, ein 6:4 kaum.')
-      + sl('cfgMovDamp','Deutlich verloren',c.movDamp,0,100,' %','','Welcher Teil davon bei einer Niederlage mitzählt.')
-      + sl('cfgBonus','Zuschlag je Satz',c.bonus,0,50,' Elo',komma(c.bonus / 10, 1),'Für jeden Satz, gewonnen oder verloren.'))}
-    ${gruppe('Partner und Seite',
-      sl('cfgRisk','Last des schwächeren Partners',c.risk,0,100,' %','','Neben einem deutlich Schwächeren bewegt sich die Elo weniger, beim Schwächeren mehr.')
-      + sl('cfgPos','Ausgleich der Seite',c.pos,0,100,' %','','Auf der schwächeren Seite mehr Gewinn und weniger Verlust.'))}
-    ${gruppe('Neue und Erfahrene',
-      sl('cfgNpMult','Neulinge',c.npMult,100,200,' %','',`Tempo in den ersten ${NEULING_BIS} Sätzen einer Saison.`)
-      + sl('cfgNpMidMult','Eingewöhnung',c.npMidMult,100,200,' %','',`Tempo bis zum ${EINGEWOEHNT_BIS}. Satz.`)
-      + sl('cfgVetDamp','Spitze',c.vetDamp,50,100,' %','','Tempo ab 400 Elo über dem Start.')
-      + sl('cfgExpProt','Schutz für Erfahrene',c.expProt,0,30,' %','','Weniger Verlust nach vielen Sätzen in der Saison.'))}
-    ${gruppe('Außenseiter',
-      sl('cfgUdElo','Sieg gegen Stärkere',c.udElo,0,100,' %','','Zuschlag nach dem Elo-Abstand. Kostet nie etwas.')
-      + sl('cfgUdGames','Weniger gespielt',c.udGames,0,100,' %','','Wer in der Saison weniger Sätze hat als die Gegner, bekommt mehr. Kostet nie etwas.')
-      + sl('cfgLowEloLossDamp','Schutz für Schwächere',c.lowDamp,0,100,' %','','Weniger Verlust unter dem Schnitt der vier.'))}
-    <div class="card" style="margin-top:14px;border:1px solid rgba(228,242,74,.18);background:linear-gradient(155deg,rgba(228,242,74,.06),var(--surface) 80%)">
-      <div class="mini-label" style="color:var(--acid);display:flex;align-items:center;gap:6px">${svgI('info')}Wirkung der Regler</div>
-      ${
-''}<p style="font-size:13px;color:var(--ink2);line-height:1.55;margin-top:8px">
-        Regler wirken auf <b style="color:var(--acid)">neue Sätze</b>. Neu berechnen wendet sie auf alle an und
-        <b style="color:var(--red)">überschreibt die gespeicherte Elo</b>.
-      </p>
-      <button class="btn" id="recalcBtn" style="margin-top:14px;width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px">${svgI('neuRechnen')} Alle Sätze neu berechnen</button>
-    </div>
-
+  const allgemein = `
     <div class="card" style="margin-top:14px">
       <div class="mini-label">Sicherung und Export</div>
 
@@ -15474,6 +15441,52 @@ function vSettings(){
         <button class="btn ghost sm" id="hinweiseZurueckBtn" style="width:auto;padding:7px 12px;font-size:11px;flex-shrink:0" ${hinweiseWeg().size?'':'disabled'}>Alle wieder zeigen</button>
       </div>
     </div>
+`;
+  const tuer = `
+    <div class="card cfg-tuer" style="margin-top:14px">
+      <div class="mini-label">Feintuning</div>
+      <p class="cfg-satz leise" style="margin-top:8px">Die Regler der Elo-Formel. Sie gelten für die ganze Liga und brauchen das Passwort.</p>
+      <button class="btn ghost" id="feintuningBtn" style="margin-top:12px;width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px">${svgI('lock')} Feintuning öffnen</button>
+    </div>`;
+  return `
+    <div class="view-head"><h2>Einstellungen</h2></div>
+    ${allgemein}
+    ${settingsUnlocked ? `    <div class="view-head cfg-abschnitt" id="feintuning"><h2>Feintuning</h2><p>Jeder Satz ist eine eigene Rechnung</p></div>
+    ${gruppe('Grundwerte',
+      sl('cfgK','Tempo',c.k,8,64,'','','Wie stark ein Satz die Elo bewegt.')
+      + sl('cfgStartElo','Start-Elo',c.startElo,0,1000,'','','Damit beginnt jeder eine Saison.'))}
+    ${gruppe('Länge des Satzes',
+      sl('cfgGewEins','Satz bis 1 Game',c.eins,5,100,' %','','Gewicht eines Satzes, den der Sieger mit einem Game gewinnt.')
+      + sl('cfgGewDrei','Satz bis 3 Games',c.drei,20,100,' %','','Gewicht eines Satzes, den der Sieger mit drei Games gewinnt. Bis 6 Games steigt es auf 100 %.')
+      + sl('cfgGewUeber6','Je Game über 6',c.ueber6,0,50,' %','','7:5 und 7:6 dauern länger und bringen so viel mehr, höchstens 150 %.')
+      + sl('cfgTbAusgleich','Ausgleich im Tiebreak',c.tb,0,100,' %','','So viel weniger verliert, wer einen Satz über 6 verliert.'))}
+    ${gruppe('Ergebnis',
+      sl('cfgWinBoost','Mehr für Siege',c.winBoost,100,140,' %','','Ein gewonnener Satz bringt mehr, als ein verlorener kostet.')
+      + sl('cfgMovMax','Deutlicher Satz',c.movMax,0,100,' %','','Zuschlag bis zu einem 6:0, ein 6:4 kaum.')
+      + sl('cfgMovDamp','Deutlich verloren',c.movDamp,0,100,' %','','Welcher Teil davon bei einer Niederlage mitzählt.')
+      + sl('cfgBonus','Zuschlag je Satz',c.bonus,0,50,' Elo',komma(c.bonus / 10, 1),'Für jeden Satz, gewonnen oder verloren.'))}
+    ${gruppe('Partner und Seite',
+      sl('cfgRisk','Last des schwächeren Partners',c.risk,0,100,' %','','Neben einem deutlich Schwächeren bewegt sich die Elo weniger, beim Schwächeren mehr.')
+      + sl('cfgPos','Ausgleich der Seite',c.pos,0,100,' %','','Auf der schwächeren Seite mehr Gewinn und weniger Verlust.'))}
+    ${gruppe('Neue und Erfahrene',
+      sl('cfgNpMult','Neulinge',c.npMult,100,200,' %','',`Tempo in den ersten ${NEULING_BIS} Sätzen einer Saison.`)
+      + sl('cfgNpMidMult','Eingewöhnung',c.npMidMult,100,200,' %','',`Tempo bis zum ${EINGEWOEHNT_BIS}. Satz.`)
+      + sl('cfgVetDamp','Spitze',c.vetDamp,50,100,' %','','Tempo ab 400 Elo über dem Start.')
+      + sl('cfgExpProt','Schutz für Erfahrene',c.expProt,0,30,' %','','Weniger Verlust nach vielen Sätzen in der Saison.'))}
+    ${gruppe('Außenseiter',
+      sl('cfgUdElo','Sieg gegen Stärkere',c.udElo,0,100,' %','','Zuschlag nach dem Elo-Abstand. Kostet nie etwas.')
+      + sl('cfgUdGames','Weniger gespielt',c.udGames,0,100,' %','','Wer in der Saison weniger Sätze hat als die Gegner, bekommt mehr. Kostet nie etwas.')
+      + sl('cfgLowEloLossDamp','Schutz für Schwächere',c.lowDamp,0,100,' %','','Weniger Verlust unter dem Schnitt der vier.'))}
+    <div class="card" style="margin-top:14px;border:1px solid rgba(228,242,74,.18);background:linear-gradient(155deg,rgba(228,242,74,.06),var(--surface) 80%)">
+      <div class="mini-label" style="color:var(--acid);display:flex;align-items:center;gap:6px">${svgI('info')}Wirkung der Regler</div>
+      ${
+''}<p style="font-size:13px;color:var(--ink2);line-height:1.55;margin-top:8px">
+        Regler wirken auf <b style="color:var(--acid)">neue Sätze</b>. Neu berechnen wendet sie auf alle an und
+        <b style="color:var(--red)">überschreibt die gespeicherte Elo</b>.
+      </p>
+      <button class="btn" id="recalcBtn" style="margin-top:14px;width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px">${svgI('neuRechnen')} Alle Sätze neu berechnen</button>
+    </div>
+
     ${players.filter(p=>p.hidden).length?`
     <div class="card" style="margin-top:14px">
       <div class="mini-label">Ausgeblendete Spieler</div>
@@ -15489,6 +15502,7 @@ function vSettings(){
       </div>
     </div>`:''}
 
+` : tuer}
     `;
 }
 
@@ -16084,9 +16098,25 @@ function _sheetTastatur(){
   document.documentElement.style.setProperty('--tastatur', (h > 80 ? Math.round(h) : 0) + 'px');
 }
 if(window.visualViewport){
-  window.visualViewport.addEventListener('resize', _sheetTastatur);
+  window.visualViewport.addEventListener('resize', () => { _sheetTastatur(); _feldSichtbar(); });
   window.visualViewport.addEventListener('scroll', _sheetTastatur);
 }
+
+const _FELD_TEXT = /^(text|search|password|email|number|tel|url)$/;
+function _feldSichtbar(sofort){
+  const el = document.activeElement, vv = window.visualViewport;
+  if(!el || !vv || !(el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && _FELD_TEXT.test(el.type || 'text')))) return;
+  const blatt = el.closest('#sheet');
+  if(el.closest('#settingsLockOverlay')) return;
+  const r = el.getBoundingClientRect();
+  const oben = vv.offsetTop + (blatt ? 12 : 84), unten = vv.offsetTop + vv.height - 16;
+  if(r.top >= oben && r.bottom <= unten) return;
+  const ziel = el.closest('.combo') ? oben + 8 : Math.max(oben, (oben + unten - r.height) / 2);
+  const d = Math.round(r.top - ziel), wie = sofort ? 'auto' : 'smooth';
+  if(blatt) blatt.scrollBy({top:d, behavior:wie}); else window.scrollBy({top:d, behavior:wie});
+}
+let _feldPlan = 0;
+document.addEventListener('focusin', () => { clearTimeout(_feldPlan); _feldPlan = setTimeout(() => _feldSichtbar(), 320); });
 function openSheet(html, opts){
   opts = opts || {};
   const sheet=document.getElementById('sheet');
@@ -18156,7 +18186,9 @@ const rankProgHtml = rInfo ? `
       <div class="pp-kpi">
         <div class="pp-k">${kachelZahl(s.wins + ':' + s.losses)}<div class="l">Sätze</div></div>
         <div class="pp-k f" style="--q:${(wr / 100).toFixed(2)}">${kachelZahl(`${wr}\u00A0%`)}<div class="l">Siegquote</div></div>
-        <div class="pp-k ${s.gd>=0?'pos':'neg'}">${kachelZahl((s.gd>=0?'+':'−') + Math.abs(s.gd))}<div class="l">Game-Bilanz</div></div>
+        ${
+''}
+        <div class="pp-k ${s.gd>=0?'pos':'neg'}">${kachelZahl(AW_WERT.plusMinus.z({v: s.games ? s.gd / s.games : 0}))}<div class="l">Game-Bilanz je Satz</div></div>
         <div class="pp-k">${kachelZahl(s.matchW + ':' + s.matchL)}<div class="l">Matches</div></div>
         <div class="pp-k">${kachelZahl(`${s.matchW + s.matchL ? Math.round(100 * s.matchW / (s.matchW + s.matchL)) : 0}&nbsp;%`)}<div class="l">Matchquote</div></div>
         <div class="pp-k">${kachelZahl(s.zuNullW)}<div class="l">Zu Null</div></div>
@@ -19408,7 +19440,7 @@ function showAddPlayer(){
     if(error){toast(error.message.includes('duplicate')?'Der Name ist schon vergeben':'Fehler',true);return;}
     closeSheet(true);toast('Spieler angelegt','ok');await loadAll();
     const neu=data&&players.find(p=>p.id===data.id);
-    if(neu) showPlayer(neu.id);};
+    if(neu && tab!=='match') showPlayer(neu.id);};
   document.getElementById('confirmAdd').onclick=go;
   ni.onkeydown=e=>{if(e.key==='Enter')go();};
 }
@@ -19583,6 +19615,8 @@ function bind(){
     toast('Neuberechnung abgeschlossen','ok');
     await loadAll();
   };
+  const feintuningBtn=document.getElementById('feintuningBtn');
+  if(feintuningBtn) feintuningBtn.onclick=openSettingsLock;
   const forceReloadBtn=document.getElementById('forceReloadBtn');
   if(forceReloadBtn) forceReloadBtn.onclick=forceReload;
 
@@ -20490,11 +20524,15 @@ function showEditMatch(mid){
 const SETTINGS_HASH='03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4';
 let settingsUnlocked=false;
 
+function _zumFeintuning(){
+  const f=document.getElementById('feintuning');
+  if(f) window.scrollTo(0, Math.max(0, f.getBoundingClientRect().top + window.scrollY - 76));
+}
 async function openSettingsLock(){
-  if(settingsUnlocked){tab='settings';_renderNachEingabe();window.scrollTo(0,0);return;}
+  if(settingsUnlocked){tab='settings';_renderNachEingabe();_zumFeintuning();return;}
   const ov=document.createElement('div');
   ov.id='settingsLockOverlay';
-  ov.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:24px';
+  ov.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:24px 24px calc(24px + var(--tastatur,0px))';
   ov.innerHTML=`
     <div style="background:var(--surface2);border:1px solid var(--line);border-radius:18px;padding:28px 24px;width:100%;max-width:320px;text-align:center">
       <div style="display:flex;justify-content:center;margin-bottom:16px">
@@ -20526,7 +20564,7 @@ async function openSettingsLock(){
     if(hash===SETTINGS_HASH){
       settingsUnlocked=true;
       ov.remove();
-      tab='settings';_renderNachEingabe();window.scrollTo(0,0);
+      tab='settings';_renderNachEingabe();_zumFeintuning();
     } else {
       err.textContent='Falsches Passwort';
       inp.value='';
@@ -20538,7 +20576,7 @@ async function openSettingsLock(){
   inp.onkeydown=e=>{if(e.key==='Enter')tryUnlock();};
 }
 
-document.getElementById('settingsBtn').onclick=openSettingsLock;
+document.getElementById('settingsBtn').onclick=()=>{tab='settings';_renderNachEingabe();window.scrollTo(0,0);};
 
 (function setupRecapBtn(){
   const btn=document.getElementById('recapBtn');
@@ -38207,10 +38245,9 @@ function _lchronZeilen(cols){
       const a = chronikEintragVon(T, pid);
       wert[pid] = (wert[pid] || 0) + chronikPunkte(a.titleId, a.wert);
     });
-    (T.empty || []).forEach(pid => { if(seen[pid] === undefined){ seen[pid] = 0; wert[pid] = 0; } });
   });
   return Object.keys(seen)
-    .filter(pid => pmap()[pid])
+    .filter(pid => pmap()[pid] && seen[pid] > 0)
     .sort((a,b) => (wert[b] || 0) - (wert[a] || 0)
                 || seen[b] - seen[a]
                 || pname(a).localeCompare(pname(b)));

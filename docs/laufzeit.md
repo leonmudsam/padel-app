@@ -21,6 +21,8 @@ Zurückkommen die ganze Tafel sehen und nicht den Ausschnitt von vorhin.
 
 Eine Ausnahme ist `_hinweiseWeg` in `25-helpers.js`: die Titel der Erklärkarten (`vorschauHtml`), die auf diesem Gerät geschlossen wurden. Er gehört dem Gerät und nicht der Ansicht, wird nie zurückgesetzt, einmal je Start aus dem Speicher des Geräts gelesen (`padel_hinweise_weg_v1`) und nur über „Erklärkarten · Alle wieder zeigen" in den Einstellungen geleert. Fehlt der Speicher (privates Fenster), erscheinen die Karten wieder.
 
+`settingsUnlocked` (`24-lock.js`) sagt, ob das Feintuning entsperrt ist, und gilt bis zum Neuladen. Das Zahnrad öffnet die Einstellungen ohne Passwort (Sicherung und Export, Erklärkarten, Stand der App); nur das Feintuning darunter — die Regler, „Neu berechnen" und das Einblenden — fragt nach ihm, weil nur das in die Liga schreibt. Vorher führte das Zahnrad direkt zur Passwortabfrage, und wer eine Erklärkarte zurückholen oder eine Sicherung speichern wollte, kam nicht hinein.
+
 `ligaSeasonId` gilt **nur** für den Liga-Tab — Awards, News und Ambient
 rechnen weiter mit `currentSeason()`. Sie wird beim Tabwechsel UND beim
 Zeitraumwechsel geleert: die gewählte Saison gehört zur Ansicht „Saison",
@@ -480,6 +482,11 @@ mit `_cb` (Update-Check, Neu laden) liegen nie darin.
 nach der laufenden Aufgabe ab (`setTimeout` 0, höchstens einer offen):
 Schließen und Öffnen folgen oft im selben Zug, und ein sofortiges
 `history.back()` nähme den Eintrag, den das neue Blatt gerade hingelegt hat.
+
+Ein Textfeld, das den Fokus bekommt, wird 320 ms später über die Tastatur
+geholt (`_feldPlan`, `_feldSichtbar`, `16-sheet-infra.js`): so lange braucht
+die Tastatur zum Aufgehen; höchstens einer ist offen, ein neuer Fokus ersetzt
+ihn. Dieselbe Prüfung läuft, wenn sich der sichtbare Ausschnitt ändert.
 
 Zwei Zeitgeber laufen dauerhaft (`37-boot.js`): `_tickDaten` alle dreißig
 Sekunden, `_tickVersion` alle fünf Minuten. Beide **ruhen, solange die Seite

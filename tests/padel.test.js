@@ -232,9 +232,21 @@ ok(_quote >= 0.8 && _quote <= 1.25,
 // Regler endete bei 30 %, und mehr ließ sich in der Liga nicht einstellen,
 // obwohl die Rechnung keine Grenze kennt.
 const _udRegler = String(K(`(()=>{const _m=matches,_p=players,_s=seasons;players=[];matches=[];seasons=[];invalidateCache();
-  const h=vSettings();matches=_m;players=_p;seasons=_s;invalidateCache();return h;})()`)).match(/id="cfgUdGames"[^>]*/);
+  settingsUnlocked=true;const h=vSettings();settingsUnlocked=false;matches=_m;players=_p;seasons=_s;invalidateCache();return h;})()`)).match(/id="cfgUdGames"[^>]*/);
 ok(!!_udRegler && /\smin="0"/.test(_udRegler[0]) && /\smax="100"/.test(_udRegler[0]),
   `Der Regler „Weniger gespielt“ reicht von 0 bis 100 % (${_udRegler ? _udRegler[0] : 'fehlt'})`);
+// Das Zahnrad öffnet die Einstellungen ohne Passwort: Sicherung,
+// Erklärkarten und der Stand der App gehören jedem Gerät. Nur das
+// Feintuning (Regler, Neuberechnen, Einblenden) steht hinter dem Schloss.
+// Vorher führte das Zahnrad direkt zur Passwortabfrage.
+const _einst = J(`(()=>{const f=h=>({sich:/Sicherung und Export/.test(h), erkl:/Erklärkarten/.test(h), stand:/Stand der App/.test(h),
+    tuer:/id="feintuningBtn"/.test(h), regler:/id="cfgK"/.test(h), neu:/id="recalcBtn"/.test(h),
+    folge:h.indexOf('Stand der App') >= 0 && h.indexOf('Stand der App') < h.indexOf('Feintuning')});
+  settingsUnlocked=false; const zu=f(vSettings()); settingsUnlocked=true; const auf=f(vSettings()); settingsUnlocked=false;
+  return {zu, auf, zahnrad:!/openSettingsLock/.test(String(document.getElementById('settingsBtn').onclick))};})()`);
+ok(_einst.zu && _einst.zu.sich && _einst.zu.erkl && _einst.zu.stand && _einst.zu.tuer && !_einst.zu.regler && !_einst.zu.neu && _einst.zu.folge
+   && _einst.auf.regler && _einst.auf.neu && !_einst.auf.tuer && _einst.auf.folge && _einst.zahnrad,
+  `Das Zahnrad öffnet Sicherung, Erklärkarten und Stand der App ohne Passwort, darunter das Feintuning hinter dem Schloss (${JSON.stringify(_einst)})`);
 const satzDelta = (a, b) => J(`(()=>{players=['p1','p2','p3','p4'].map(id=>({id,name:id,hidden:false,elo:0,drive:.5}));seasons=[];
   const m={id:'t',a1:'p1',a2:'p2',b1:'p3',b2:'p4',a1_side:'reves',a2_side:'drive',b1_side:'reves',b2_side:'drive',
     ...partieFelder([{a:${a},b:${b},art:satzArt([${a},${b}])}]),created_at:'2026-08-10T18:00:00Z'};
@@ -1447,6 +1459,7 @@ const SICHERN = async () => {
   const znFalsch = zn.filter(t => !/6:0|0:6/.test(t.wie) || /mindestens zwei Sätze|[0-3]:[0-3]\b/.test(t.wie.replace(/6:0|0:6/g, '')));
   ok(zn.length >= 3 && !znFalsch.length,
     'Jede Erklärung zu „zu Null" nennt einen Satz 6:0 oder 0:6 und kein Match-Ergebnis: ' + (znFalsch.map(t => t.id + ': ' + t.wie.slice(0, 60)).join(' · ') || zn.length + ' Erklärungen'));
+
 }
 Promise.all([ANSCHLUSS, GERAET]).then(ABRUF).then(SICHERN).catch(e => ok(false, 'Anschluss abgebrochen: ' + (e && e.message))).then(() => {
   console.log(fails ? `\n${fails} von ${checks} CHECKS FEHLGESCHLAGEN` : `\nALLE ${checks} CHECKS BESTANDEN`);

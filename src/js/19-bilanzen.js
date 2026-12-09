@@ -119,10 +119,11 @@ function showAddPlayer(){
     if(error){toast(error.message.includes('duplicate')?'Der Name ist schon vergeben':'Fehler',true);return;}
     // Danach öffnet sich das Profil des Neuen: dort sieht man ihn, kann den
     // Namen ändern und ein Bild wählen. Vorher schloss sich das Blatt, und
-    // vor der ersten Partie stand er nirgends.
+    // vor der ersten Partie stand er nirgends. Beim Eintragen nicht: dort
+    // wird er gleich aufgestellt, und das Profil läge über der Aufstellung.
     closeSheet(true);toast('Spieler angelegt','ok');await loadAll();
     const neu=data&&players.find(p=>p.id===data.id);
-    if(neu) showPlayer(neu.id);};
+    if(neu && tab!=='match') showPlayer(neu.id);};
   document.getElementById('confirmAdd').onclick=go;
   ni.onkeydown=e=>{if(e.key==='Enter')go();};
 }

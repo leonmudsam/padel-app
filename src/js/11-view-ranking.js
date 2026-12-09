@@ -729,8 +729,8 @@ function rrow(p, s, i, metric, globalElo, letzte){
   else if(metric==='winrate'){big=Math.round(s.wr*100)+'\u00A0%'; small=s.wins+'–'+s.losses;}
   else if(metric==='goaldiff'){
     // Geschrieben wie Plus-Minus, mit derselben Regel [§C27]: „Ø +1,4" und
-    // darunter „je Partie" — „Game-Bilanz" steht schon im gewählten Reiter,
-    // und als „Game-Bilanz je Partie" lag die Aufschrift bei 360 px über der
+    // darunter „je Satz" — „Game-Bilanz" steht schon im gewählten Reiter,
+    // und als „Game-Bilanz je Satz" lag die Aufschrift bei 360 px über der
     // Bilanz der Zeile. Wer noch unter der Schwelle liegt, erfährt, warum
     // er hinten steht.
     big = AW_WERT.plusMinus.z({v: s.games ? s.gd / s.games : 0});

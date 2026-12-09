@@ -91,6 +91,26 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
       closeSheet(true); return JSON.stringify({funde:funde.slice(0,4), selten}); })()`).then(JSON.parse);
     ok(!formel.funde.length && /^1 von (über )?[\d.]+$/.test(formel.selten || ''),
       `Laufbahn und Chronik-Blatt zeigen Seltenheit als „1 von N" und kein σ, √ oder ÷ ${JSON.stringify(formel)}`);
+    // Im Raster der Chronik steht nur, wer in einer der Spalten einen Eintrag
+    // hält. Wer gewertet wurde und leer ausging, stand als Zeile aus lauter
+    // Strichen da — die Leiste der Rekorde zeigt auch nur, wer etwas hält.
+    // Die Testliga hat keinen solchen Spieler; er wird gebaut: ein Halter
+    // verliert seine Einträge und steht in jedem Monat nur als gewertet da.
+    const raster = await K(`(()=>{ const cols=allSeasonTitles().slice(0,8).reverse();
+      const x=(cols.find(T=>T.awarded.length)||{awarded:[{}]}).awarded[0].pid;
+      const ohneX=cols.map(T=>Object.assign({}, T, {awarded:T.awarded.filter(a=>a.pid!==x), empty:(T.empty||[]).concat(x)}));
+      const zeilen=_lchronZeilen(ohneX), echt=_lchronZeilen(cols);
+      return JSON.stringify({x:pname(x), echt:echt.includes(x), drin:zeilen.includes(x), zeilen:zeilen.length}); })()`).then(JSON.parse);
+    ok(raster.echt && !raster.drin && raster.zeilen > 0,
+      `Im Raster der Chronik steht niemand ohne Eintrag: ${raster.x} mit Einträgen ${raster.echt ? 'in' : 'nicht in'} der Matrix, ohne ${raster.drin ? 'weiter drin' : 'nicht mehr'}`);
+    // Die Game-Bilanz im Profil ist ein Schnitt je Satz wie in der Rangliste.
+    // Dort stand die Summe („+38"), neben einer Rangliste, die den Schnitt zeigt.
+    const prof = await K(`JSON.stringify(activePlayers().slice(0, 4).map(p => { closeSheet(true); showPlayer(p.id);
+      const k=[...document.querySelectorAll('#sheet .pp-k')].find(e=>/Game-Bilanz je Satz/.test(e.textContent)), s=allPlayerStats()[p.id]||playerStats(p.id);
+      const z=k ? k.textContent.replace('Game-Bilanz je Satz','').trim() : null; closeSheet(true);
+      return {z, soll:AW_WERT.plusMinus.z({v:s.games ? s.gd/s.games : 0}).replace(/<[^>]+>/g,'').trim(), gd:s.gd, g:s.games}; }))`).then(JSON.parse);
+    ok(prof.length === 4 && prof.every(x => x.z && x.z === x.soll && /,\d/.test(x.z)),
+      `Das Profil zeigt die Game-Bilanz als Schnitt je Satz: ${prof.map(x => x.z + ' (' + x.gd + '/' + x.g + ')').join(' · ')}`);
     // Die Detailansicht einer Auszeichnung sagt, was sie zum Prestige des
     // Spielers beiträgt, und führt zur Laufbahn. Vorher stand dort nur, wie
     // oft sie kam; wie viel das wiegt, stand drei Blätter tiefer.
@@ -758,6 +778,40 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
          `über dem Blatt steht „${e.kopf}“ wie auf der Karte, der Satz darunter ohne „dabei“ (${e.desc})`);
       ok(/„5er Serie“/.test(e.betont || '') && /<b>4<\/b>/.test(e.betont || ''),
          `eine Zahl im Namen einer Auszeichnung wird nicht fett gesetzt, die Zahl des Satzes schon (${e.betont})`);
+    }
+    // In den Einstellungen liegt kein FAB über „Neu laden", und die Leiste
+    // oben ist deckend: vorher schien im unteren Sechstel der Inhalt durch,
+    // und beim Scrollen stand „Alle Sätze neu berechnen" hinter dem Logo.
+    {
+      const r = JSON.parse(await K(`(()=>{ settingsUnlocked=false; tab='settings'; render();
+        const fab=getComputedStyle(document.getElementById('fab')).display, cs=getComputedStyle(document.querySelector('.appbar'));
+        const a=(cs.backgroundColor.match(/rgba?\\(([^)]+)\\)/)||[,''])[1].split(',').map(Number);
+        tab='ranking'; render(); return JSON.stringify({fab, bild:cs.backgroundImage, deckend:a.length===3||a[3]===1}); })()`));
+      ok(r.fab === 'none' && r.bild === 'none' && r.deckend, `In den Einstellungen kein FAB, und die Leiste oben ist deckend (${JSON.stringify(r)})`);
+    }
+    // Kein Textfeld unter der Tastatur [§C27]. Die Tastatur ist hier ein
+    // sichtbarer Ausschnitt, der 340 px kürzer ist als das Fenster. Ein Feld
+    // am Ende der Seite und eines tief in einem Blatt stehen danach zwischen
+    // der Leiste oben und der Tastatur, das Blatt selbst über ihr.
+    {
+      const r = JSON.parse(await K(`(()=>{ closeSheet(true); tab='ranking'; render(); window.scrollTo(0, 0);
+        const vvEcht = Object.getOwnPropertyDescriptor(window, 'visualViewport') || Object.getOwnPropertyDescriptor(Window.prototype, 'visualViewport');
+        const H = window.innerHeight, vh = H - 340;
+        Object.defineProperty(window, 'visualViewport', {configurable:true, value:{height:vh, offsetTop:0, addEventListener(){}}});
+        _sheetTastatur();
+        const main = document.getElementById('main'), platz = document.createElement('div');
+        platz.innerHTML = '<div style="height:2400px"></div><input id="__feld" type="text">'; main.appendChild(platz);
+        const f = document.getElementById('__feld'); f.scrollIntoView({block:'end'}); f.focus({preventScroll:true});
+        _feldSichtbar(true); const a = f.getBoundingClientRect(); platz.remove();
+        openSheet('<div style="height:1600px"></div><input id="__feld2" type="text">');
+        const s = document.getElementById('sheet'); s.style.transition = 'none';
+        const g = document.getElementById('__feld2'); g.focus({preventScroll:true}); s.scrollTop = 0;
+        _feldSichtbar(true); const b = g.getBoundingClientRect(), unten = getComputedStyle(s).bottom;
+        if(vvEcht) Object.defineProperty(window, 'visualViewport', vvEcht); else delete window.visualViewport;
+        _sheetTastatur(); closeSheet(true);
+        return JSON.stringify({vh, seite:[Math.round(a.top), Math.round(a.bottom)], blatt:[Math.round(b.top), Math.round(b.bottom)], unten}); })()`));
+      ok(r.seite[0] >= 84 && r.seite[1] <= r.vh - 16 && r.blatt[0] >= 0 && r.blatt[1] <= r.vh - 16 && r.unten === '340px',
+         `Kein Textfeld unter der Tastatur: auf der Seite ${r.seite.join('–')} px, im Blatt ${r.blatt.join('–')} px, sichtbar bis ${r.vh} px, das Blatt ${r.unten} über dem Rand`);
     }
   } finally { await browser.close(); }
   console.log(fails ? `\n${fails} von ${checks} CHECKS FEHLGESCHLAGEN` : `\nALLE ${checks} CHECKS BESTANDEN`);
