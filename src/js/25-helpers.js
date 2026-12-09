@@ -264,6 +264,10 @@ function _processAchToastQueue(){
 const HILFE = {
   liga: {titel:'Liga', absaetze:[
     () => `<b>Saison</b> ist der laufende Monat; jeder beginnt ihn mit der Start-Elo. <b>Woche</b> ist die Kalenderwoche ab ihrem <b>${WOCHE_MIN_SPIELTAGE}. Spieltag</b>, wie der Player of the Week. <b>Tag</b> zeigt den Spieltag, <b>Gesamt</b> die Laufbahn über alle Saisons.`,
+    // Die Karriere-Elo stand nirgends in der Hilfe; wie sie entsteht, stand
+    // allein im Kommentar der Engine (_eloErgebnis), und Gesamt las sich
+    // wie die Elo von heute.
+    'In <b>Gesamt</b> steht die <b>Karriere-Elo</b>: der Schnitt der Elo, mit der jemand jede Saison beendet hat, gewichtet nach den Sätzen darin. Ein Monat mit 20 Sätzen zählt zwanzigmal so viel wie einer mit einem, die laufende Saison zählt mit dem Stand von heute. Ein Monat mit wenigen Sätzen verschiebt sie deshalb kaum.',
     'Die Reiter über der Liste sortieren um: Elo, Siegquote, Game-Bilanz und mehr. Ein Tippen auf einen Namen öffnet das Profil.',
     'Sätze trägt das Plus unten rechts ein. Mehrere Sätze derselben Paare direkt hintereinander zählen außerdem als Match.']},
   seiten: {titel:'Seiten', absaetze:[

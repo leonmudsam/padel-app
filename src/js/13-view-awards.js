@@ -1066,7 +1066,11 @@ function _vAwardsCore(){
 function vAwards(){
   const unter = {
     awards:  () => awPeriodLabel(),
-    rekorde: () => { const h = chronicleHolders();
+    // Bis die Liga CHRON_MIN_GAMES Sätze gespielt hat, ist kein Rekord
+    // vergeben; „0 von 58 vergeben" las sich dann als Fehler, und wie weit
+    // die Liga ist, sagt die Leiste darunter.
+    rekorde: () => { if(!rekordTor().offen) return 'Alle Saisons';
+      const h = chronicleHolders();
       return `Alle Saisons · ${CHRONICLES.filter(d => h[d.id]).length} von ${CHRONICLES.length} vergeben`; },
     chronik: () => 'Monat für Monat'
   }[awView];

@@ -944,6 +944,29 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
       && !zieh.schraeg.sicht && !zieh.nachScroll.sicht && !zieh.mitten.sicht && zieh.mitten.y>0 && !zieh.blatt.sicht && zieh.blatt.zahl===1,
       'Herunterziehen holt die Liga erst ab 140 px oben auf der ruhigen Seite, nicht schräg, nicht nach dem Scrollen, nicht mitten auf der Seite und nicht unter einem Blatt: '
       +JSON.stringify(zieh));
+
+    // Die Karte der Saison im Positionsverlauf wechselt die Saison [§C27]:
+    // vorher zeigte das Blatt nur die laufende, und eine vergangene war über
+    // keinen Weg zu erreichen, der den Verlauf zeigt.
+    const posv=await K(`(async()=>{
+      closeSheet(true);const warte=ms=>new Promise(r=>setTimeout(r,ms));
+      showPositionHistory();await warte(500);
+      const sheet=document.getElementById('sheet'),karte=()=>sheet.querySelector('.posv-info-pill.wahl'),feld=()=>sheet.querySelector('.posv-wahl');
+      const r={karte:!!karte(),zu:!!(feld()&&feld().hidden)};
+      if(!karte()) return r;
+      karte().click();await warte(100);
+      r.auf=!feld().hidden && karte().getAttribute('aria-expanded')==='true';
+      const anders=[...feld().querySelectorAll('[data-posvsaison]')].find(b=>!b.classList.contains('on'));
+      r.sid=anders&&anders.dataset.posvsaison;
+      if(anders) anders.click();await warte(500);
+      const on=sheet.querySelector('.posv-wahl [data-posvsaison].on');
+      r.gewaehlt=!!on&&on.dataset.posvsaison===r.sid;
+      r.titel=(sheet.querySelector('.posv-info-sub')||sheet.querySelector('.posv-empty')||{}).textContent||'';
+      r.label=r.sid?seasonLabel(r.sid):'';
+      r.offen=!!feld()&&!feld().hidden;
+      closeSheet(true);return r;})()`);
+    ok(posv.karte && posv.zu && posv.auf && posv.sid && posv.gewaehlt && posv.offen && posv.titel.includes(posv.label),
+      'Ein Tippen auf die Karte der Saison im Positionsverlauf öffnet den Wähler, eine andere Saison zeichnet das Blatt für sie neu: '+JSON.stringify(posv));
     }
     // In den Einstellungen liegt kein FAB über „Neu laden", und die Leiste
     // oben ist deckend: vorher schien im unteren Sechstel der Inhalt durch,

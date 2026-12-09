@@ -3999,6 +3999,14 @@
   .posv-info-text{flex:1;min-width:0}
   .posv-info-title{font-family:'Archivo Black',sans-serif;font-size:13px;line-height:1.1}
   .posv-info-sub{font-size:11px;color:var(--muted);margin-top:2px;font-family:'Sometype Mono',monospace;letter-spacing:.04em}
+  button.posv-info-pill{width:100%;font:inherit;color:inherit;text-align:left;cursor:pointer}
+  button.posv-info-pill:active{transform:scale(.99)}
+  .posv-info-pill[aria-expanded="true"]{margin-bottom:8px}
+  .posv-info-chev{display:grid;place-items:center;color:var(--muted);flex-shrink:0}
+  .posv-info-chev svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;
+    transform:rotate(90deg);transition:transform .2s}
+  .posv-info-pill[aria-expanded="true"] .posv-info-chev svg{transform:rotate(-90deg)}
+  .posv-wahl .saisonwahl{margin-bottom:14px}
 
   .posv-chart-host{position:relative;width:100%;background:var(--surface);border:1px solid var(--line);
     border-radius:14px;padding:12px 8px 10px 6px;margin-bottom:10px;overflow:hidden}
@@ -7355,7 +7363,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.09.71c44b8e';
+const BUILD_VERSION='2026.12.09.7bc0fca3';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -10825,19 +10833,36 @@ function _attachPosvHighlight(rootEl, data){
   });
 }
 
-function showPositionHistory(seasonId){
+function showPositionHistory(seasonId, wahlOffen){
   if(!seasonId) seasonId = currentSeason().id;
   _sheetSetReopen(()=>showPositionHistory(seasonId));
   const data = getSeasonPositionHistory(seasonId);
   const sLabel = seasonLabel(seasonId);
+  const wahl = saisonWaehlerHtml('posvSaisonwahl', seasonId, {attr:'posvsaison'});
+  const wahlBinden = () => {
+    const sheet = document.getElementById('sheet');
+    const karte = sheet.querySelector('.posv-info-pill.wahl'), feld = sheet.querySelector('.posv-wahl');
+    if(karte && feld) karte.onclick = () => {
+      const auf = feld.hasAttribute('hidden');
+      feld.toggleAttribute('hidden', !auf);
+      karte.setAttribute('aria-expanded', String(auf));
+      if(auf) saisonWaehlerZeigen(feld);
+    };
+    if(feld && !feld.hasAttribute('hidden')) saisonWaehlerZeigen(feld);
+    sheet.querySelectorAll('[data-posvsaison]').forEach(b => b.onclick = () => {
+      if(b.dataset.posvsaison !== seasonId) showPositionHistory(b.dataset.posvsaison, true);
+    });
+  };
 
   if(data.empty || data.activeIds.length === 0 || data.lastDay === 0){
     openSheet(`
+      ${wahl ? `<div class="posv-wahl">${wahl}</div>` : ''}
       <div class="posv-empty">
         <div class="posv-empty-title">Noch kein Verlauf</div>
         <div>Sobald in dieser Saison die ersten Sätze gespielt sind,<br>steht hier die Entwicklung der Tabellenplätze.</div>
       </div>
     `);
+    wahlBinden();
     return;
   }
 
@@ -10855,7 +10880,7 @@ function showPositionHistory(seasonId){
       ${blattKopfHtml({ic:'trendUp', titel:'Positionsverlauf', unter:'Tabellenplätze während der Saison'})}
       <div style="height:12px"></div>
 
-      <div class="posv-info-pill">
+      <${wahl ? `button type="button" class="posv-info-pill wahl" aria-expanded="${!!wahlOffen}" aria-controls="posvSaisonwahl"` : 'div class="posv-info-pill"'}>
         <div class="posv-info-ic">
           <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
         </div>
@@ -10864,7 +10889,9 @@ function showPositionHistory(seasonId){
           <div class="posv-info-sub">${esc(subInfo)}</div>
         </div>
         <div class="posv-info-n"><b class="num">${n}</b><small>${n === 1 ? 'Spieltag' : 'Spieltage'}</small></div>
-      </div>
+        ${wahl ? `<span class="posv-info-chev">${svgI('chevron')}</span>` : ''}
+      </${wahl ? 'button' : 'div'}>
+      ${wahl ? `<div class="posv-wahl"${wahlOffen ? '' : ' hidden'}>${wahl}</div>` : ''}
 
       <div class="posv-chart-host" id="posvChartHost">
         <div class="posv-chart-axislabel">Position</div>
@@ -10888,6 +10915,7 @@ function showPositionHistory(seasonId){
 
   const sheet = document.getElementById('sheet');
   _attachPosvHighlight(sheet, data);
+  wahlBinden();
 
   const refreshBtn = sheet.querySelector('#posvRefreshBtn');
   if(refreshBtn){
@@ -14603,7 +14631,8 @@ function _vAwardsCore(){
 function vAwards(){
   const unter = {
     awards:  () => awPeriodLabel(),
-    rekorde: () => { const h = chronicleHolders();
+    rekorde: () => { if(!rekordTor().offen) return 'Alle Saisons';
+      const h = chronicleHolders();
       return `Alle Saisons · ${CHRONICLES.filter(d => h[d.id]).length} von ${CHRONICLES.length} vergeben`; },
     chronik: () => 'Monat für Monat'
   }[awView];
@@ -20930,6 +20959,7 @@ function _processAchToastQueue(){
 const HILFE = {
   liga: {titel:'Liga', absaetze:[
     () => `<b>Saison</b> ist der laufende Monat; jeder beginnt ihn mit der Start-Elo. <b>Woche</b> ist die Kalenderwoche ab ihrem <b>${WOCHE_MIN_SPIELTAGE}. Spieltag</b>, wie der Player of the Week. <b>Tag</b> zeigt den Spieltag, <b>Gesamt</b> die Laufbahn über alle Saisons.`,
+    'In <b>Gesamt</b> steht die <b>Karriere-Elo</b>: der Schnitt der Elo, mit der jemand jede Saison beendet hat, gewichtet nach den Sätzen darin. Ein Monat mit 20 Sätzen zählt zwanzigmal so viel wie einer mit einem, die laufende Saison zählt mit dem Stand von heute. Ein Monat mit wenigen Sätzen verschiebt sie deshalb kaum.',
     'Die Reiter über der Liste sortieren um: Elo, Siegquote, Game-Bilanz und mehr. Ein Tippen auf einen Namen öffnet das Profil.',
     'Sätze trägt das Plus unten rechts ein. Mehrere Sätze derselben Paare direkt hintereinander zählen außerdem als Match.']},
   seiten: {titel:'Seiten', absaetze:[

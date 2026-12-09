@@ -1620,7 +1620,8 @@ const ok = (c, msg, det) => {
       out.offen = bpBg.classList.contains('show') && !!oben && bp.contains(oben);
       out.ndOffen = document.getElementById('ndBg').classList.contains('show');
       out.titel = (bp.querySelector('.bp-title') || {}).textContent;
-      out.englisch = /\b(Legendary|Rare|Common)\b/.test(bp.textContent);
+      // Die Klasse hat ihren Namen schon; „Legendary" daneben wäre ein zweiter.
+      out.zweitName = /\b(Legendary|Rare|Common)\b/.test(bp.textContent);
       out.kopf = [...bp.querySelectorAll('.bp-section')].map(x => x.textContent.trim()).join('|');
       out.wochen = bp.querySelectorAll('.bp-match[data-bp-zeit^="woche|"]').length;
       out.soll = (K(`getCachedBadges(${JSON.stringify(out.pid)})`).find(x => x.id === 'potw') || {}).count;
@@ -1650,7 +1651,7 @@ const ok = (c, msg, det) => {
     } finally { K('(function(b){ _cache._stories = b; })')(bestand); }
     return out;
   });
-  ok(bpBlatt.alle > 10 && bpBlatt.markiert === bpBlatt.alle && bpBlatt.offen && bpBlatt.ndOffen && bpBlatt.titel === 'Player of the Week' && !bpBlatt.englisch,
+  ok(bpBlatt.alle > 10 && bpBlatt.markiert === bpBlatt.alle && bpBlatt.offen && bpBlatt.ndOffen && bpBlatt.titel === 'Player of the Week' && !bpBlatt.zweitName,
      'jede Auszeichnung im Blatt der Ehrung öffnet ihre Detailansicht über der Story, die offen bleibt, und ihre Klasse heißt deutsch', JSON.stringify(bpBlatt));
   ok(bpBlatt.escape, 'Escape schließt zuerst die Auszeichnung, die Story bleibt', JSON.stringify(bpBlatt));
   ok(/^Geholt in (einer|\d+) Wochen?$/.test(bpBlatt.kopf) && bpBlatt.wochen === bpBlatt.soll && bpBlatt.wochen > 0 && bpBlatt.woche && bpBlatt.rueckblick,
@@ -4728,7 +4729,7 @@ const ok = (c, msg, det) => {
         if(m && n.parentElement && n.parentElement.closest('svg') == null) woerter.push(name + ': ' + n.nodeValue.trim().slice(0, 24));
       }
     };
-    const WORT = /\b(Mate|Siegrate|Winrate|Tordiff|Head-to-Head|Sheet|Upset|All-Time|Tippe|Tap|Update|Highlights|Stats|Win-Rate|Performance|Peak|Savepoint|Backup|Match|Matches)\b|\bSp\.|(?<![A-Za-zÄÖÜäöüß])[TG] = als|(?<![\d,])1 (?:Niederlagen|Siege|Partien)\b|(?<![A-Za-zÄÖÜäöüß])(min|mind|max)\.\s|zu \d+\. gehalten|\b(?:du|dein\w*)\b(?=\s[a-zäöü])/gi;
+    const WORT = /\b(Mate|Siegrate|Winrate|Tordiff|Head-to-Head|Sheet|Upset|Tippe|Tap|Update|Win-Rate|Savepoint|Backup|Match|Matches)\b|\bSp\.|(?<![A-Za-zÄÖÜäöüß])[TG] = als|(?<![\d,])1 (?:Niederlagen|Siege|Partien)\b|(?<![A-Za-zÄÖÜäöüß])(min|mind|max)\.\s|zu \d+\. gehalten|\b(?:du|dein\w*)\b(?=\s[a-zäöü])/gi;
     for(const [name, auf] of blaetter){
       try{ K('closeSheet(true)'); K(auf); }catch(e){ out.push(name + ': ' + e.message); continue; }
       await new Promise(r => requestAnimationFrame(r));

@@ -393,11 +393,13 @@ const _tor = J(`(()=>{const _m=matches,_p=players,_s=seasons;
     leiste:a.reiter.includes('sobald die Liga <b>'+CHRON_MIN_GAMES+' Sätze</b> gespielt hat')
       &&(a.reiter.match(/<i class="an"><\\/i>/g)||[]).length===CHRON_MIN_GAMES-1&&a.reiter.includes('noch 1<'),
     karte:a.reiter.includes('Vergeben werden die Rekorde, sobald die Liga <b>'+CHRON_MIN_GAMES+' Sätze</b>'),
-    blatt:a.blatt.includes('sobald die Liga '+CHRON_MIN_GAMES+' Sätze gespielt hat. Bisher sind es '+(CHRON_MIN_GAMES-1)+'.')};
+    blatt:a.blatt.includes('sobald die Liga '+CHRON_MIN_GAMES+' Sätze gespielt hat. Bisher sind es '+(CHRON_MIN_GAMES-1)+'.'),
+    kopf:(a.reiter.match(/<h2>Awards[\\s\\S]*?<p>([^<]*)<\\/p>/)||[])[1]};
   matches=mk(CHRON_MIN_GAMES);invalidateCache();
   const b=sicht();
   const nach={tor:rekordTor(),rated:allChronicles().rated,p5:!!_chronicleCtx().P.p5,leiste:/class="rek-tor"/.test(b.reiter),
-    halter:!!chronicleHolders().unstoppable,blatt:!b.blatt.includes('Bisher sind es')};
+    halter:!!chronicleHolders().unstoppable,blatt:!b.blatt.includes('Bisher sind es'),
+    kopf:(b.reiter.match(/<h2>Awards[\\s\\S]*?<p>([^<]*)<\\/p>/)||[])[1]};
   matches=_m;players=_p;seasons=_s;invalidateCache();
   return {vor,nach};})()`);
 ok(!_tor.vor.tor.offen && _tor.vor.tor.n === 39 && _tor.vor.rated === 0 && _tor.vor.halter === 0 && _tor.vor.leiste && _tor.vor.karte,
@@ -406,6 +408,10 @@ ok(_tor.vor.blatt, 'Das Rekord-Blatt nennt das Tor der Liga und ihre Sätze bish
 ok(_tor.nach.tor.offen && _tor.nach.rated === 5 && _tor.nach.halter && !_tor.nach.leiste && _tor.nach.blatt,
   'Mit dem 40. Satz der Liga sind die Rekorde vergeben, die Zeile zum Tor fällt weg');
 ok(_tor.nach.p5, 'Das Tor gilt für die Liga: wer erst zwei Sätze hat, steht trotzdem im Rennen');
+// Der Kopf des Reiters zählte vor dem Tor „0 von 58 vergeben", was sich als
+// Fehler las; die Zahl steht erst, wenn vergeben wird.
+ok(_tor.vor.kopf === 'Alle Saisons' && /^Alle Saisons · [1-9]\d* von \d+ vergeben$/.test(_tor.nach.kopf || ''),
+  `Der Kopf der Rekorde zählt die vergebenen erst ab dem Tor der Liga (${_tor.vor.kopf} | ${_tor.nach.kopf})`);
 
 // ── Player of the Week erst ab zwei Spieltagen ──────────────────────
 // Mit einem einzigen Spieltag in der Woche war der Player of the Week fast
