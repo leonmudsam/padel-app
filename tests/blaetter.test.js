@@ -76,21 +76,31 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
     await gruppe('Monatschroniken', L.di.map(d => [d, `showDisziplin('${d}')`]));
     await gruppe('Auszeichnungen', L.b.map(b => [b, `showBadgePopover('${b}','${L.p[0]}')`]));
     // ── Keine Formel auf dem Bildschirm ───────────────────────────────
-    // Das Chronik-Blatt zeigte „Ausschlag 2,55 σ" und die Laufbahn „für
-    // 0,8 σ weiter als verlangt · 3. Chronik ÷ √2" — Statistik, die in der
-    // Liga niemand liest. Seltenheit steht als „1 von N", eine Dämpfung als
-    // Anteil, eine Teilung in Worten.
-    const formel = await K(`(()=>{ const funde=[]; let selten=null;
+    // Das Chronik-Blatt zeigte „Ausschlag 2,55 σ", dann „Seltenheit 1 von
+    // 650" als vierte Kachel, in der „legendär" aus seiner Zelle lief; die
+    // Laufbahn „für 0,8 σ weiter als verlangt · 3. Chronik ÷ √2", zuletzt
+    // „+ 12 Bonus, weil weiter als verlangt"; das Rekord-Blatt „30 P
+    // Grundwert", „Beitrag" und „Mindestbasis". Jetzt: drei Kacheln, gleich
+    // hoch und mittig, in der Laufbahn nur die Rechnung, im Rekord-Blatt
+    // Prestige, Zeitraum und „Gewertet ab" als Zeilen.
+    const formel = await K(`(()=>{ const funde=[], kachel=[], rek=[], weil=[];
       const lies=(was)=>{ const t=(document.getElementById('sheet')||{}).innerText||'';
-        const z=t.split('\\n').find(x=>/[σ√÷]/.test(x)); if(z) funde.push(was+': '+z.trim().slice(0,90)); return t; };
-      for(const id of ${JSON.stringify(L.p)}){ closeSheet(true); showLaufbahn(id); lies('Laufbahn '+id); }
-      for(const d of ${JSON.stringify(L.di)}){ closeSheet(true); showDisziplin(d);
-        const t=lies('Chronik '+d);
-        const z=[...document.querySelectorAll('#sheet .rcp-z-s')].find(e=>/Seltenheit/.test((e.querySelector('.rcp-z-l')||{}).textContent||''));
-        if(z && !selten) selten=z.querySelector('.rcp-z-v').textContent.trim(); }
-      closeSheet(true); return JSON.stringify({funde:funde.slice(0,4), selten}); })()`).then(JSON.parse);
-    ok(!formel.funde.length && /^1 von (über )?[\d.]+$/.test(formel.selten || ''),
-      `Laufbahn und Chronik-Blatt zeigen Seltenheit als „1 von N" und kein σ, √ oder ÷ ${JSON.stringify(formel)}`);
+        const z=t.split('\\n').find(x=>/[σ√÷]|Seltenheit|Grundwert|Beitrag|Mindestbasis/.test(x)); if(z) funde.push(was+': '+z.trim().slice(0,90)); return t; };
+      for(const id of ${JSON.stringify(L.p)}){ closeSheet(true); showLaufbahn(id);
+        const t=(document.getElementById('sheet')||{}).innerText||''; if(/weil|verlangt/.test(t)) weil.push(id); }
+      for(const d of ${JSON.stringify(L.di)}){ closeSheet(true); showDisziplin(d); lies('Chronik '+d);
+        const z=[...document.querySelectorAll('#sheet .chron-fakten .rcp-z-s')];
+        const mitte=z.map(e=>{ const o=e.firstElementChild.getBoundingClientRect(), u=e.lastElementChild.getBoundingClientRect(), k=e.getBoundingClientRect();
+          return (o.top+u.bottom)/2-(k.top+k.bottom)/2; });
+        const zu=z.filter(e=>{ const v=e.querySelector('.rcp-z-v'); return v.scrollWidth>v.clientWidth+1; });
+        if(z.length<2||z.length>3||zu.length||mitte.some(m=>Math.abs(m)>1.5)) kachel.push(d+' '+z.length+' '+mitte.map(m=>m.toFixed(1)).join('/')+(zu.length?' zu breit':'')); }
+      for(const c of ${JSON.stringify(L.ch)}){ closeSheet(true); showChronicle(c); lies('Rekord '+c);
+        const l=[...document.querySelectorAll('#sheet .rek-df .l')].map(e=>e.textContent.trim());
+        const v=(document.querySelector('#sheet .rek-df .v')||{}).textContent||'';
+        if(l[0]!=='Prestige'||!/^(\\+\\d+ für \\S|\\d+ für den, der ihn aufstellt|Keins\\.)/.test(v.trim())) rek.push(c+': '+l.join('/')+' '+v.slice(0,40)); }
+      closeSheet(true); return JSON.stringify({funde:funde.slice(0,4), kachel:kachel.slice(0,4), rek:rek.slice(0,4), weil:weil.length}); })()`).then(JSON.parse);
+    ok(!formel.funde.length && !formel.kachel.length && !formel.rek.length && !formel.weil,
+      `Chronik- und Rekord-Blatt zeigen keine Rechengröße (σ, Seltenheit, Grundwert, Beitrag, Mindestbasis), die Chronik drei Kacheln mittig, der Rekord sein Prestige zuerst, die Laufbahn nur die Rechnung ${JSON.stringify(formel)}`);
     // Im Raster der Chronik steht nur, wer in einer der Spalten einen Eintrag
     // hält. Wer gewertet wurde und leer ausging, stand als Zeile aus lauter
     // Strichen da — die Leiste der Rekorde zeigt auch nur, wer etwas hält.
