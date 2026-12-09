@@ -7323,7 +7323,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.08.7fa2cc9d';
+const BUILD_VERSION='2026.12.08.f949185b';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -34605,7 +34605,7 @@ const DISZIPLINEN = [
       beiname:'Der Eingebrochene',
       art:'schatten',
       klasse:'schatten', aus:2.55, streu:0.0319, mitte:0.0194, n0:20, echt:0.1,
-      wie:'Zu Null verloren heißt: kein Satz gewonnen, bei mindestens zwei Sätzen (0:2, 0:3). Gezählt wird ihr Anteil an den eigenen Niederlagen des Monats: es zählt, wie hoch verloren wird, nicht wie oft.',
+      wie:'Zu Null verloren heißt: ein Satz ohne eigenes Game, 0:6. Gezählt wird ihr Anteil an den eigenen Niederlagen des Monats: es zählt, wie hoch verloren wird, nicht wie oft.',
       stichprobe:p => p.losses,
       cond:`Mindestens 40 % der eigenen Pleiten zu Null, ab ${ST_TEIL} Pleiten`,
       ...(_stWertung(
@@ -34617,7 +34617,7 @@ const DISZIPLINEN = [
       kammer:'shame', basis:REKORD_GRUNDWERT.schatten,
       zeitraum:'Ganze Laufbahn, alle Niederlagen',
       mind:'12 Niederlagen',
-      wie:'Gezählt werden die Niederlagen zu Null (kein Satz gewonnen, mindestens zwei Sätze), geteilt durch alle eigenen Niederlagen. Es zählt, wie hoch verloren wird, nicht wie oft.',
+      wie:'Gezählt werden die Sätze, die ohne eigenes Game verloren gingen (0:6), geteilt durch alle eigenen Niederlagen. Es zählt, wie hoch verloren wird, nicht wie oft.',
       cond:'Höchster Anteil an Niederlagen zu Null unter allen eigenen Niederlagen, ab 12 Niederlagen',
       val:p => p.losses >= 12 ? p.debacle/p.losses : null,
       ev:(p,v) => `${Math.round(v*100)} % aller ${p.losses} Niederlagen zu Null · ${p.debacle} Stück`
@@ -35001,7 +35001,7 @@ const DISZIPLINEN = [
       beiname:'Der Saubermann',
       art:'koennen',
       klasse:'besonders', aus:2.14, streu:0.0331, mitte:0.0292, n0:22, echt:1,
-      wie:'Zu Null heißt: jeden Satz gewonnen, bei mindestens zwei Sätzen (2:0, 3:0). Ein einzelner gewonnener Satz zählt nicht.',
+      wie:'Zu Null heißt: ein Satz ohne abgegebenes Game, 6:0. Gezählt wird ihr Anteil an den eigenen Siegen des Monats.',
       stichprobe:p => p.wins,
       cond:`Mindestens 50 % der eigenen Siege zu Null, ab ${ST_TEIL} Siegen`,
       ...(_stWertung(
@@ -37632,7 +37632,7 @@ function _chronFaktenHtml(def, wert, schatten){
   return rcpZahlenHtml([
     {v:klasse, l:'Klasse'},
     art !== klasse ? {v:art, l:'Art'} : null,
-    {v:chronikSigma(def.aus), l:'Ausschlag', d:z > 0 ? '+' + chronikSigma(z) : null},
+    {v:chronikSeltenheit(def.aus), l:'Seltenheit', d:z > 0 ? 'Halter ' + chronikSeltenheit(def.aus + z) : null},
     p > 0 ? {v:'+' + p, l:'Prestige', ton:'gold',
              d:z == null ? '+ Bonus' : CHRONIK_GRUNDWERT + ' + ' + chronikBonus(def.id, wert)}
           : {v:'0', l:'Prestige', d:schatten ? 'überschattet' : null},
@@ -39420,8 +39420,14 @@ function chronikUeberschattet(T, a){
   });
   return best;
 }
-function chronikSigma(z){
-  return String(Math.round((Number(z) || 0) * 100) / 100).replace('.', ',') + ' \u03c3';
+function chronikSeltenheit(z){
+  const x = Math.max(0, Number(z) || 0), t = 1 / (1 + 0.2316419 * x);
+  const q = 0.3989423 * Math.exp(-x * x / 2)
+    * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+  const n = 1 / Math.max(q, 1e-9);
+  if(n > 1000) return '1 von über 1.000';
+  const stufe = Math.pow(10, Math.max(0, Math.floor(Math.log10(n)) - 1));
+  return '1 von ' + Math.max(2, Math.round(n / stufe) * stufe).toLocaleString('de-DE');
 }
 function chronikPunkte(titleId, wert){
   const m = _chronikMonat(titleId);
@@ -39971,8 +39977,8 @@ function _prestigeQuellSatz(q, ohneKopf){
     if(!ohneKopf) teile.push((CHRON_KINDS[q.kind] || {}).label
       || CHRONIK_ART_NAME[q.art] || 'Bestmarke');
     let rechnung = `Grundwert ${zahl(q.basis)}`;
-    if(q.halter > 1) rechnung += ` ÷ ${q.halter} Halter`;
-    if(q.staffel > 1) rechnung += ` · ${q.rang}. Rekord ÷ √${q.staffel}`;
+    if(q.halter > 1) rechnung += `, geteilt durch ${q.halter} Halter`;
+    if(q.staffel > 1) rechnung += ` · ${q.rang}. Rekord zählt ${Math.round(100 / Math.sqrt(q.staffel))} %`;
     teile.push(rechnung);
   }
   else if(q.q === 'auszeichnung'){
@@ -39988,8 +39994,8 @@ function _prestigeQuellSatz(q, ohneKopf){
     if(CHRONIK_ART_NAME[q.kunst]) teile.push(CHRONIK_ART_NAME[q.kunst]);
     const basis = q.grundwert == null ? q.voll : q.grundwert;
     let rechnung = `Grundwert ${zahl(basis)}`;
-    if(q.bonus > 0) rechnung += ` + ${zahl(q.bonus)} für ${chronikSigma(q.ueber)} weiter als verlangt`;
-    if(q.staffel > 1) rechnung += ` · ${q.rang}. Chronik ÷ √${q.staffel}`;
+    if(q.bonus > 0) rechnung += ` + ${zahl(q.bonus)} Bonus, weil weiter als verlangt`;
+    if(q.staffel > 1) rechnung += ` · ${q.rang}. Chronik zählt ${Math.round(100 / Math.sqrt(q.staffel))} %`;
     teile.push(rechnung);
   }
   return teile.join(' · ');

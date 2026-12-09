@@ -391,9 +391,20 @@ function chronikUeberschattet(T, a){
   });
   return best;
 }
-// Ein Abstand in σ, wie der Ausschlag im Blatt steht: zwei Stellen, Komma.
-function chronikSigma(z){
-  return String(Math.round((Number(z) || 0) * 100) / 100).replace('.', ',') + ' \u03c3';
+// Wie selten ein Wert ist, als „1 von N“ statt als Ausschlag in σ: im
+// Blatt stand „Ausschlag 2,55 σ" und in der Laufbahn „für 0,8 σ weiter als
+// verlangt" — Statistik, die niemand in der Liga liest. Gerechnet wird mit
+// der Normalverteilung, in der `aus` gemessen ist; gerundet auf zwei
+// Stellen, ab tausend nur noch „über 1.000", weil so weit draußen die
+// Verteilung nichts Genaues mehr sagt.
+function chronikSeltenheit(z){
+  const x = Math.max(0, Number(z) || 0), t = 1 / (1 + 0.2316419 * x);
+  const q = 0.3989423 * Math.exp(-x * x / 2)
+    * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+  const n = 1 / Math.max(q, 1e-9);
+  if(n > 1000) return '1 von über 1.000';
+  const stufe = Math.pow(10, Math.max(0, Math.floor(Math.log10(n)) - 1));
+  return '1 von ' + Math.max(2, Math.round(n / stufe) * stufe).toLocaleString('de-DE');
 }
 // Ohne `wert` der Grundwert allein — für eine Chronik, die noch niemand
 // hält, und für einen Monat, dessen Halterwert nicht bekannt ist.
@@ -1305,8 +1316,8 @@ function _prestigeQuellSatz(q, ohneKopf){
     if(!ohneKopf) teile.push((CHRON_KINDS[q.kind] || {}).label
       || CHRONIK_ART_NAME[q.art] || 'Bestmarke');
     let rechnung = `Grundwert ${zahl(q.basis)}`;
-    if(q.halter > 1) rechnung += ` ÷ ${q.halter} Halter`;
-    if(q.staffel > 1) rechnung += ` · ${q.rang}. Rekord ÷ √${q.staffel}`;
+    if(q.halter > 1) rechnung += `, geteilt durch ${q.halter} Halter`;
+    if(q.staffel > 1) rechnung += ` · ${q.rang}. Rekord zählt ${Math.round(100 / Math.sqrt(q.staffel))} %`;
     teile.push(rechnung);
   }
   else if(q.q === 'auszeichnung'){
@@ -1330,8 +1341,8 @@ function _prestigeQuellSatz(q, ohneKopf){
     // mit „höchstens" (die Punktlandung, die Wahrscheinlichkeit eines
     // Monats) las sich „über der Schwelle" so, als brächte der größere
     // Abstand den Bonus. Er kommt aus dem kleineren.
-    if(q.bonus > 0) rechnung += ` + ${zahl(q.bonus)} für ${chronikSigma(q.ueber)} weiter als verlangt`;
-    if(q.staffel > 1) rechnung += ` · ${q.rang}. Chronik ÷ √${q.staffel}`;
+    if(q.bonus > 0) rechnung += ` + ${zahl(q.bonus)} Bonus, weil weiter als verlangt`;
+    if(q.staffel > 1) rechnung += ` · ${q.rang}. Chronik zählt ${Math.round(100 / Math.sqrt(q.staffel))} %`;
     teile.push(rechnung);
   }
   return teile.join(' · ');

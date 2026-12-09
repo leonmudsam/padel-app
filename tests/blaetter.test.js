@@ -75,6 +75,22 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
     await gruppe('Rekorde', L.ch.map(c => [c, `showChronicle('${c}')`]));
     await gruppe('Monatschroniken', L.di.map(d => [d, `showDisziplin('${d}')`]));
     await gruppe('Auszeichnungen', L.b.map(b => [b, `showBadgePopover('${b}','${L.p[0]}')`]));
+    // ── Keine Formel auf dem Bildschirm ───────────────────────────────
+    // Das Chronik-Blatt zeigte „Ausschlag 2,55 σ" und die Laufbahn „für
+    // 0,8 σ weiter als verlangt · 3. Chronik ÷ √2" — Statistik, die in der
+    // Liga niemand liest. Seltenheit steht als „1 von N", eine Dämpfung als
+    // Anteil, eine Teilung in Worten.
+    const formel = await K(`(()=>{ const funde=[]; let selten=null;
+      const lies=(was)=>{ const t=(document.getElementById('sheet')||{}).innerText||'';
+        const z=t.split('\\n').find(x=>/[σ√÷]/.test(x)); if(z) funde.push(was+': '+z.trim().slice(0,90)); return t; };
+      for(const id of ${JSON.stringify(L.p)}){ closeSheet(true); showLaufbahn(id); lies('Laufbahn '+id); }
+      for(const d of ${JSON.stringify(L.di)}){ closeSheet(true); showDisziplin(d);
+        const t=lies('Chronik '+d);
+        const z=[...document.querySelectorAll('#sheet .rcp-z-s')].find(e=>/Seltenheit/.test((e.querySelector('.rcp-z-l')||{}).textContent||''));
+        if(z && !selten) selten=z.querySelector('.rcp-z-v').textContent.trim(); }
+      closeSheet(true); return JSON.stringify({funde:funde.slice(0,4), selten}); })()`).then(JSON.parse);
+    ok(!formel.funde.length && /^1 von (über )?[\d.]+$/.test(formel.selten || ''),
+      `Laufbahn und Chronik-Blatt zeigen Seltenheit als „1 von N" und kein σ, √ oder ÷ ${JSON.stringify(formel)}`);
     // Die Detailansicht einer Auszeichnung sagt, was sie zum Prestige des
     // Spielers beiträgt, und führt zur Laufbahn. Vorher stand dort nur, wie
     // oft sie kam; wie viel das wiegt, stand drei Blätter tiefer.

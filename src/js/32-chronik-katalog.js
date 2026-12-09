@@ -1729,7 +1729,7 @@ const DISZIPLINEN = [
       beiname:'Der Eingebrochene',
       art:'schatten',
       klasse:'schatten', aus:2.55, streu:0.0319, mitte:0.0194, n0:20, echt:0.1,
-      wie:'Zu Null verloren heißt: kein Satz gewonnen, bei mindestens zwei Sätzen (0:2, 0:3). Gezählt wird ihr Anteil an den eigenen Niederlagen des Monats: es zählt, wie hoch verloren wird, nicht wie oft.',
+      wie:'Zu Null verloren heißt: ein Satz ohne eigenes Game, 0:6. Gezählt wird ihr Anteil an den eigenen Niederlagen des Monats: es zählt, wie hoch verloren wird, nicht wie oft.',
       stichprobe:p => p.losses,
       cond:`Mindestens 40 % der eigenen Pleiten zu Null, ab ${ST_TEIL} Pleiten`,
       ...(_stWertung(
@@ -1741,7 +1741,7 @@ const DISZIPLINEN = [
       kammer:'shame', basis:REKORD_GRUNDWERT.schatten,
       zeitraum:'Ganze Laufbahn, alle Niederlagen',
       mind:'12 Niederlagen',
-      wie:'Gezählt werden die Niederlagen zu Null (kein Satz gewonnen, mindestens zwei Sätze), geteilt durch alle eigenen Niederlagen. Es zählt, wie hoch verloren wird, nicht wie oft.',
+      wie:'Gezählt werden die Sätze, die ohne eigenes Game verloren gingen (0:6), geteilt durch alle eigenen Niederlagen. Es zählt, wie hoch verloren wird, nicht wie oft.',
       cond:'Höchster Anteil an Niederlagen zu Null unter allen eigenen Niederlagen, ab 12 Niederlagen',
       val:p => p.losses >= 12 ? p.debacle/p.losses : null,
       ev:(p,v) => `${Math.round(v*100)} % aller ${p.losses} Niederlagen zu Null · ${p.debacle} Stück`
@@ -2195,7 +2195,7 @@ const DISZIPLINEN = [
       beiname:'Der Saubermann',
       art:'koennen',
       klasse:'besonders', aus:2.14, streu:0.0331, mitte:0.0292, n0:22, echt:1,
-      wie:'Zu Null heißt: jeden Satz gewonnen, bei mindestens zwei Sätzen (2:0, 3:0). Ein einzelner gewonnener Satz zählt nicht.',
+      wie:'Zu Null heißt: ein Satz ohne abgegebenes Game, 6:0. Gezählt wird ihr Anteil an den eigenen Siegen des Monats.',
       stichprobe:p => p.wins,
       cond:`Mindestens 50 % der eigenen Siege zu Null, ab ${ST_TEIL} Siegen`,
       ...(_stWertung(

@@ -1422,6 +1422,15 @@ const SICHERN = async () => {
   // „Zitterpartien" waren Wörter der Kicker-Liga.
   const kicker = ['Zitterpartie', 'Startspiel', 'Schlussspiel', 'Rückkehrspiel', 'Favoritenspiel'].filter(w => html.includes(w));
   ok(!kicker.length, 'Die Rekorde zählen Sätze und Tiebreaks, keine Spiele und Zitterpartien: ' + (kicker.join(', ') || 'keins'));
+  // Zu Null ist ein Satz 6:0 (`saetzeAuswerten` → `zuNull`), und so zählen
+  // ihn Monatschronik und Rekord. Ihre Erklärung sagte „kein Satz gewonnen,
+  // bei mindestens zwei Sätzen (0:2, 0:3)" — das Maß eines Matches, das der
+  // Code nie gezählt hat.
+  const zn = J(`DISZIPLINEN.filter(d => /zu Null/i.test(JSON.stringify([d.name, d.monat && d.monat.cond, d.allzeit && d.allzeit.cond])))
+    .flatMap(d => [d.monat, d.allzeit].filter(Boolean).map(t => ({id:d.id, wie:t.wie || ''})))`);
+  const znFalsch = zn.filter(t => !/6:0|0:6/.test(t.wie) || /mindestens zwei Sätze|[0-3]:[0-3]\b/.test(t.wie.replace(/6:0|0:6/g, '')));
+  ok(zn.length >= 3 && !znFalsch.length,
+    'Jede Erklärung zu „zu Null" nennt einen Satz 6:0 oder 0:6 und kein Match-Ergebnis: ' + (znFalsch.map(t => t.id + ': ' + t.wie.slice(0, 60)).join(' · ') || zn.length + ' Erklärungen'));
 }
 Promise.all([ANSCHLUSS, GERAET]).then(ABRUF).then(SICHERN).catch(e => ok(false, 'Anschluss abgebrochen: ' + (e && e.message))).then(() => {
   console.log(fails ? `\n${fails} von ${checks} CHECKS FEHLGESCHLAGEN` : `\nALLE ${checks} CHECKS BESTANDEN`);
