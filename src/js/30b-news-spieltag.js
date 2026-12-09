@@ -1869,7 +1869,7 @@ function _spHochBild(d){
     + `<path class="sp-ho-l" d="${pfad}"/><circle class="sp-ho-p" cx="${X(n - 1).toFixed(1)}" cy="${Y(d.elo).toFixed(1)}" r="3.4"/></svg></div>`
     + `<div class="sp-ho-t"><em>Höchststand</em><span class="sp-ho-z">${_spChip(d.pid)}<b class="num">${_spZahl(d.elo)}</b> Elo</span>`
     + `<span class="sp-ho-u">bisher <b class="num">${_spZahl(d.alt)}</b>${d.monat ? ` im ${esc(d.monat)}` : ''}${d.seit
-      ? `, vor ${d.seit === 1 ? 'eines Satzes' : `<b class="num">${_spZahl(d.seit)}</b> Sätze`}` : ''}</span></div></div>`;
+      ? `, vor ${d.seit === 1 ? 'einem Satz' : `<b class="num">${_spZahl(d.seit)}</b> Sätzen`}` : ''}</span></div></div>`;
 }
 // ── Die Köpfe des Katalogs ──────────────────────────────────────────
 // Jeder zeigt den Endstand und alle vier Gesichter, die Sieger links, und

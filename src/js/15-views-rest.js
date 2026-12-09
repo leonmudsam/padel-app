@@ -130,13 +130,15 @@ function vTeams(nurErgebnis=false){
     // Spieler zeigt dasselbe seit jeher als Balken [§C27].
     // Eine negative Bilanz trägt das Minuszeichen wie jede Elo-Änderung der
     // App; mit dem Bindestrich stand „-3“ schmaler und tiefer als „+3“.
+    // Gleichstand ist ±0 und nicht „+0“, ein einzelnes Game steht in der
+    // Einzahl: die Zeile las „+0 Games“ und „−1 Games“.
     return `<div class="rrow tm-row${top ? ' tm-top' : ''}" data-team="${esc(t.ids.join('|'))}" style="--tm-rand:${borderColor}">
       <div class="tm-zeile">
         ${rankBlock}
         ${avPair(t.ids[0],t.ids[1])}
         <div class="tm-mitte">
           <div class="tm-name">${esc(t.ids.map(pname).join(' & '))}</div>
-          <div class="tm-bil num">${t.w}–${t.g-t.w} · ${gd>=0?'+':'−'}${Math.abs(gd)} Games</div>
+          <div class="tm-bil num">${t.w}–${t.g-t.w} · ${gd>0?'+':gd<0?'−':'±'}${Math.abs(gd)} ${Math.abs(gd) === 1 ? 'Game' : 'Games'}</div>
           <div class="tm-bar"><i style="width:${(t.w/t.g*100).toFixed(1)}%"></i></div>
         </div>
         <div class="tm-wert" style="color:${i===0&&isTop&&teamSort==='wr'?'var(--gold)':mainColor}">${mainValue}</div>

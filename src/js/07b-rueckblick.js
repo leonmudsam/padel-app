@@ -135,7 +135,7 @@ function showPotwRecap(opts){
 
     const serieHtml = mainPotwStats.bestStreak >= 3
       ? rcpNotizHtml({ic:'flame',
-          text:`Siegesserie von <b class="num">${mainPotwStats.bestStreak}</b> Sätze am Stück`,
+          text:`Siegesserie über <b class="num">${mainPotwStats.bestStreak}</b> Sätze`,
           attr:`data-potw-player="${esc(mainPotwPlayerId)}"`})
       : '';
 
@@ -492,7 +492,7 @@ function showPotdRecap(opts){
 
     const serieHtml = s.bestStreak >= 3
       ? rcpNotizHtml({ic:'flame',
-          text:`Siegesserie von <b class="num">${s.bestStreak}</b> Sätze am Stück`})
+          text:`Siegesserie über <b class="num">${s.bestStreak}</b> Sätze`})
       : '';
 
     openSheet(

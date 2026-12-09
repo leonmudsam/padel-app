@@ -1427,13 +1427,14 @@ const SICHERN = async () => {
   // war „ein Satz für jeden", ein Kantersieg „6:1 6:3", lang „drei Sätze",
   // ein Tiebreak „der letzte Ballwechsel"; dazu „an dieser Seite" für einen
   // Partner, wo Seite in Padel Drive oder Revés heißt, und für „Der
-  // Rollentausch" 15 und dreißig Sätze davor, wo der Code zehn verlangt.
+  // Rollentausch" 15 und dreißig Sätze davor, wo der Code zehn verlangt;
+  // „Der Quertreiber" las „höher als als Favorit".
   const kat = J(`(()=>{ const t=[]; DISZIPLINEN.forEach(d=>[d.monat,d.allzeit].filter(Boolean).forEach(x=>{
       t.push({id:d.id, s:[x.wie, x.cond, x.zeitraum, x.mind].filter(Boolean).join(' | ')});
       if(typeof x.ev==='function'){ try{ t.push({id:d.id+' ev', s:String(x.ev)}); }catch(e){} } }));
     const r=DISZIPLINEN.find(d=>d.id==='rollentausch').monat;
     return {t, roll:[r.wie, r.cond], min:CHRONIK_MIN_SPIELE}; })()`);
-  const altSatz = /ein Satz für jeden|\d:\d \d:\d|drei Sätze oder|letzte Ballwechsel hat entschieden|an dieser Seite|gewonnene Auftritt|dieselben Gegner, dieselbe Woche|keine einzige gab|JEDE[MN] /;
+  const altSatz = /ein Satz für jeden|\d:\d \d:\d|drei Sätze oder|letzte Ballwechsel hat entschieden|an dieser Seite|gewonnene Auftritt|dieselben Gegner, dieselbe Woche|keine einzige gab|JEDE[MN] |als als /;
   const altFunde = kat.t.filter(x => altSatz.test(x.s)).map(x => x.id + ': ' + x.s.match(altSatz)[0]);
   ok(!altFunde.length && kat.roll.every(x => x.includes(kat.min + ' Sätze')) && !kat.roll.some(x => /dreißig|\b15\b/.test(x)),
     'Der Katalog erklärt Sätze und keine Matches, und „Der Rollentausch" nennt die Grenze, die der Code zieht: ' + (altFunde.slice(0, 4).join(' · ') || 'alle'));

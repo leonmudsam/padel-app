@@ -154,6 +154,16 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
       }
       closeSheet(true); return JSON.stringify(f); })()`).then(JSON.parse);
     ok(!ueber.length, `Kein Zähler einer Auszeichnung steht über seinem Ziel ${JSON.stringify(ueber.slice(0, 4))}`);
+    // Die Duo-Zeile las „+0 Games" und „−1 Games", die Aufschlüsselung einer
+    // Elo-Rechnung „1 Sätze weniger", der Wochenrückblick „Siegesserie von 5
+    // Sätze", der Höchststand im Feed „vor eines Satzes" und „vor 3 Sätze".
+    const zahlwort = await K(`(()=>{ tab='teams'; render();
+      const t=(document.getElementById('main')||{}).innerText||'';
+      const f=[...t.matchAll(/[+−]0 Games|[+−±]1 Games/g)].map(m=>m[0]);
+      const h=document.documentElement.outerHTML;
+      [' Sätze weniger', '</b> Sätze am Stück', "'eines Satzes'", '_spZahl(d.seit)}</b> Sätze' + String.fromCharCode(96)].forEach(x=>{ if(h.includes(x)) f.push(x); });
+      tab='ranking'; render(); return JSON.stringify(f); })()`).then(JSON.parse);
+    ok(!zahlwort.length, `Gleichstand heißt ±0, und Zahl und Fall stimmen ${JSON.stringify(zahlwort)}`);
     // Saisons so, wie die Testliga sie hat: ohne gespeicherten Titel.
     await gruppe('Saison-Rückblicke', L.s.map(s => [s, `showSeasonRecap(seasons.find(x=>x.id==='${s}')||{id:'${s}'})`]));
     await gruppe('Rückblicke und Übersichten', ['showRangSystem()', 'showLigaChronik()', 'showPositionHistory()',
