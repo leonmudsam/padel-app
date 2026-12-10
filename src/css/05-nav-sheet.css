@@ -177,7 +177,6 @@
   /* Der Titel bricht nicht: neben einer langen Zahl stand „Die
      Tafel" in zwei Zeilen. */
   .blatt-abschn > span{white-space:nowrap}
-  .blatt-abschn em{margin-left:auto;font-style:normal;letter-spacing:.04em;color:var(--faint);white-space:nowrap}
 
   /* ============ [§C12] BOTTOM NAV ============ */
   .botnav{position:fixed;left:0;right:0;bottom:0;z-index:50;max-width:520px;margin:0 auto;

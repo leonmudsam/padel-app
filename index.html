@@ -1057,7 +1057,6 @@
     text-transform:uppercase;color:var(--muted)}
   .blatt-abschn .ic{font-size:13px;color:var(--faint)}
   .blatt-abschn > span{white-space:nowrap}
-  .blatt-abschn em{margin-left:auto;font-style:normal;letter-spacing:.04em;color:var(--faint);white-space:nowrap}
 
   .botnav{position:fixed;left:0;right:0;bottom:0;z-index:50;max-width:520px;margin:0 auto;
     padding:8px 10px calc(8px + var(--safe-bot));
@@ -7431,7 +7430,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.10.057145fe';
+const BUILD_VERSION='2026.12.10.97e124d9';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -16242,9 +16241,8 @@ function sheetNav(openChild, ueber){
 }
 window.sheetNav = sheetNav;
 
-function blattAbschnittHtml(ic, titel, rechts){
-  return `<div class="blatt-abschn">${ic ? svgI(ic) : ''}<span>${esc(titel)}</span>${
-    rechts ? `<em class="num">${esc(String(rechts))}</em>` : ''}</div>`;
+function blattAbschnittHtml(ic, titel){
+  return `<div class="blatt-abschn">${ic ? svgI(ic) : ''}<span>${esc(titel)}</span></div>`;
 }
 
 function regelFaltHtml(o){
@@ -20378,7 +20376,7 @@ function showTeam(p1Id,p2Id){
 
   const titlesHtml = d.seasonTitles.length ? `
     <div style="margin-bottom:18px">
-      ${blattAbschnittHtml('crown', 'Liga-Titel', d.seasonTitles.length + ' Titel')}
+      ${blattAbschnittHtml('crown', 'Liga-Titel')}
       <div class="pp-trophies" style="margin:0 -16px;padding:4px 16px">
         ${d.seasonTitles.map(t => `<div class="pp-tr team">
           <span class="ic svg-ic">${svgI('handshake')}</span>
@@ -38107,7 +38105,7 @@ function showSeasonTable(sid){
       <div class="tempty">${esc(emptyNames.join(', '))}<span>Keine Bedingung erfüllt, die Saison zählt trotzdem.</span></div>` : ''}
     ${zuWenigNames.length ? `${blattAbschnittHtml('', 'Nicht gewertet')}
       <div class="tempty">${esc(zuWenigNames.join(', '))}<span>Eine Monatschronik gibt es ab ${CHRONIK_MIN_SPIELE} eigenen Sätzen im Monat.</span></div>` : ''}
-    ${unawarded.length ? `${blattAbschnittHtml('', 'Nicht vergeben', unawarded.length)}
+    ${unawarded.length ? `${blattAbschnittHtml('', 'Nicht vergeben')}
       <div class="tunawarded">${unawarded.map(t => {
         const n = _stNahDef(sid, t.id);
         return `<div class="tun"><span class="i">${svgI(t.ic)}</span>`

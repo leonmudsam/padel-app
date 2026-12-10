@@ -123,7 +123,7 @@ function showSeasonTable(sid){
       <div class="tempty">${esc(emptyNames.join(', '))}<span>Keine Bedingung erfüllt, die Saison zählt trotzdem.</span></div>` : ''}
     ${zuWenigNames.length ? `${blattAbschnittHtml('', 'Nicht gewertet')}
       <div class="tempty">${esc(zuWenigNames.join(', '))}<span>Eine Monatschronik gibt es ab ${CHRONIK_MIN_SPIELE} eigenen Sätzen im Monat.</span></div>` : ''}
-    ${unawarded.length ? `${blattAbschnittHtml('', 'Nicht vergeben', unawarded.length)}
+    ${unawarded.length ? `${blattAbschnittHtml('', 'Nicht vergeben')}
       <div class="tunawarded">${unawarded.map(t => {
         // Wer der Bedingung am naechsten kommt. Vorher stand hier nur die
         // Bedingung, und acht der siebenundzwanzig Eintraege ueberhaupt: der
