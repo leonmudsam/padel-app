@@ -1466,6 +1466,46 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
       ok(r.seite[0] >= 84 && r.seite[1] <= r.vh - 16 && r.blatt[0] >= 0 && r.blatt[1] <= r.vh - 16 && r.unten === '340px',
          `Kein Textfeld unter der Tastatur: auf der Seite ${r.seite.join('–')} px, im Blatt ${r.blatt.join('–')} px, sichtbar bis ${r.vh} px, das Blatt ${r.unten} über dem Rand`);
     }
+
+    // Breaking einer Insignium-Karte trägt Lila, die Farbe ihrer Sorte, nicht
+    // Rot [§C25]: Rot heißt auf dieser Karte Rückfall, und die erste volle
+    // Stufe las sich auf den ersten Blick wie ein Abstieg. Gemessen an Band,
+    // Rahmen, Punkt und Schein der Hülle; jedes andere Breaking bleibt rot.
+    {
+      await K(`closeSheet(true)`);
+      const r = await page.evaluate(() => {
+        const E = window.__perfEval;
+        const basis = E('_buildStories()')[0];
+        const mk = (typ, extra) => Object.assign({}, basis, {id: 'brkfarbe-' + typ,
+          dataRef: Object.assign({}, basis.dataRef || {}, {type: typ}, extra || {})});
+        const zug = {art: 'auf', wieder: false, pid: basis.dataRef && basis.dataRef.pid,
+          vor: {stufe: 3, ebene: 3}, nach: {stufe: 4, ebene: 1}};
+        const platz = document.createElement('div');
+        platz.className = 'nf-liste';
+        document.getElementById('main').appendChild(platz);
+        const messen = s => {
+          platz.innerHTML = E('_newsCardHtmlM2')(s, false, false);
+          const aussen = platz.firstElementChild;
+          const karte = aussen.matches('.nf-card') ? aussen : aussen.querySelector('.nf-card');
+          const cs = (el, pe) => el ? getComputedStyle(el, pe) : {};
+          return {brk: karte.classList.contains('nf-brk'), ins: karte.classList.contains('nf-s-ins'),
+            band: cs(karte.querySelector('.nf-brk-band')).backgroundImage || '',
+            rahmen: cs(karte).borderTopColor || '',
+            punkt: cs(karte.querySelector('.nf-brk-punkt')).backgroundColor || '',
+            schein: aussen.classList.contains('nf-brk-hof') ? cs(aussen, '::before').boxShadow : ''};
+        };
+        const ins = messen(mk('insignium_tag', {zuege: [zug]}));
+        const rot = messen(mk('streak_record'));
+        platz.remove();
+        return {ins, rot};
+      });
+      const lila = v => /167, 139, 250/.test(v) && !/240, 86, 106/.test(v);
+      const rot = v => /240, 86, 106/.test(v) && !/167, 139, 250/.test(v);
+      const f = () => ['band', 'rahmen', 'punkt', 'schein'];
+      ok(r.ins.brk && r.ins.ins && f().every(k => lila(r.ins[k])),
+         'Breaking einer Insignium-Karte trägt Lila in Band, Rahmen, Punkt und Schein, kein Rot: ' + JSON.stringify(r.ins));
+      ok(r.rot.brk && f().every(k => rot(r.rot[k])), 'jedes andere Breaking bleibt rot: ' + JSON.stringify(r.rot));
+    }
   } finally { await browser.close(); }
   console.log(fails ? `\n${fails} von ${checks} CHECKS FEHLGESCHLAGEN` : `\nALLE ${checks} CHECKS BESTANDEN`);
   process.exit(fails ? 1 : 0);
