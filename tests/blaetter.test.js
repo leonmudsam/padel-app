@@ -77,7 +77,7 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
     const duell = await page.evaluate(paare => {
       const E = window.__perfEval;
       const f = [], uhr = /\d\d\.\d\d\.,? \d\d:\d\d/;
-      let n = 0, mitZahl = 0, ohneZahl = 0;
+      let n = 0, mitZahl = 0, ohneZahl = 0, zeilen = 0;
       const blatt = () => document.getElementById('sheet');
       for(const [a, b] of paare){
         E(`closeSheet(true); showH2H('${a}','${b}')`);
@@ -97,6 +97,9 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
         E(`closeSheet(true); showTeam('${a}','${b}')`);
         const d = blatt();
         if(d && uhr.test(d.innerText)) f.push('Duo ' + wer + ': Uhrzeit in der Liste');
+        // Jede Zeile eines Satzes nennt ihren Tag, auch die Überraschung.
+        if(d) for(const r of d.querySelectorAll('[data-match]')){ zeilen++;
+          if(!/\d\d\.\d\d\./.test(r.innerText)) f.push('Duo ' + wer + ': Zeile ohne Tag ' + r.innerText.replace(/\s+/g, ' ').slice(0, 40)); }
       }
       for(const k of E('Object.keys(AWARD_META)')){
         E(`closeSheet(true); showAward('${k}')`);
@@ -104,10 +107,10 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
         if(s && uhr.test(s.innerText)) f.push('Award ' + k + ': Uhrzeit');
       }
       E('closeSheet(true)');
-      return {f: f.slice(0, 6), n, mitZahl, ohneZahl};
+      return {f: f.slice(0, 6), n, mitZahl, ohneZahl, zeilen};
     }, paare);
-    ok(!duell.f.length && duell.n > 10 && duell.ohneZahl > 5,
-      `Der Direkte Vergleich nennt die Namen einmal und keine Zahl neben „Als Team“ und „Als Gegner“, die Zeichnung Zahlen nur über die letzten vierzig (${duell.mitZahl} mit, ${duell.ohneZahl} ohne); Vergleich, Duo und Award-Blätter nennen den Tag ohne Uhrzeit ${duell.f.length ? '— ' + duell.f.join(' | ') : '(' + duell.n + ' Vergleiche)'}`);
+    ok(!duell.f.length && duell.n > 10 && duell.ohneZahl > 5 && duell.zeilen > 50,
+      `Der Direkte Vergleich nennt die Namen einmal und keine Zahl neben „Als Team“ und „Als Gegner“, die Zeichnung Zahlen nur über die letzten vierzig (${duell.mitZahl} mit, ${duell.ohneZahl} ohne); Vergleich, Duo und Award-Blätter nennen den Tag ohne Uhrzeit, im Duo jede Zeile ${duell.f.length ? '— ' + duell.f.join(' | ') : '(' + duell.n + ' Vergleiche)'}`);
     const saetze = L.m.filter((_, i) => i % Math.ceil(L.m.length / 25) === 0);
     await gruppe('Sätze mit Elo-Analyse', saetze.map(id => ['Satz ' + id.slice(0, 8), `showMatchDetail('${id}')`,
       `document.getElementById('showBreakdownBtn').click()`]));
