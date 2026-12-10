@@ -1850,6 +1850,8 @@
     gap:1px;background:var(--line);
     border:1px solid var(--line);border-radius:14px;overflow:hidden;
   }
+  .pp-elo-trinity.n2{grid-template-columns:1fr 1fr}
+  .pp-elo-trinity.n1{grid-template-columns:1fr}
   .pp-et-col{background:var(--surface);padding:14px 8px 12px;text-align:center;position:relative;min-width:0}
   .pp-et-col.now{background:linear-gradient(180deg,rgba(228,242,74,.06),transparent 70%)}
   .pp-et-col .label{
@@ -7430,7 +7432,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.10.cccd7529';
+const BUILD_VERSION='2026.12.10.6b6997de';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -18084,7 +18086,7 @@ function showPlayer(id){
   const posIcon = svgI(_posCls.icon);
   const posLabel = _posCls.label;
 
-  let peakSeason = null, peakAlltime = null, peakAlltimeSeason = '';
+  let peakSeason = null, peakAlltime = null, peakAlltimeSeason = '', peakAlltimeHier = false;
   {
     const histByMatch = getHistoryByMatchId();
     const seasonMsForPeak = seasonMs;
@@ -18113,6 +18115,7 @@ function showPlayer(id){
       if(bestMatch){
         const sn = seasonOf(bestMatch.created_at);
         peakAlltimeSeason = sn.label;
+        peakAlltimeHier = seasonMs.includes(bestMatch);
       }
     }
   }
@@ -18313,22 +18316,23 @@ const rankProgHtml = rInfo ? `
         const ps = peakSeason !== null ? peakSeason : '—';
         const pa = peakAlltime !== null ? peakAlltime : '—';
         const paSub = peakAlltimeSeason ? esc(peakAlltimeSeason) : 'saison-übergreifend';
-        return `<div class="pp-elo-trinity">
-          <div class="pp-et-col now">
-            <div class="label">${_ruhe ? 'Abschied' : 'Aktuell'}</div>
-            <div class="val">${curElo}</div>
-            <div class="sub">${_ruhe ? 'Karriere-Elo' : 'Saison'}</div>
-          </div>
-          <div class="pp-et-col peak">
-            <div class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icPfad('peak')}</svg> Spitze</div>
-            <div class="val">${ps}</div>
-            <div class="sub">${_ruhe ? esc(seasonLabel(_profilSid)) : 'diese Saison'}</div>
-          </div>
-          <div class="pp-et-col alltime">
-            <div class="label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icPfad('rekord')}</svg> Allzeit</div>
-            <div class="val">${pa}</div>
-            <div class="sub">${paSub}</div>
-          </div>
+        const jetztSpitze = !_ruhe && typeof curElo === 'number' && curElo === ps;
+        const spitzeAllzeit = !_ruhe && typeof ps === 'number' && ps === pa && peakAlltimeHier;
+        const icSpitze = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icPfad('peak')}</svg>`;
+        const icAllzeit = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icPfad('rekord')}</svg>`;
+        const zelle = (cls, label, val, sub) => `<div class="pp-et-col ${cls}">
+            <div class="label">${label}</div>
+            <div class="val">${val}</div>
+            <div class="sub">${sub}</div>
+          </div>`;
+        const zellen = [zelle('now', _ruhe ? 'Abschied' : 'Aktuell', curElo,
+          _ruhe ? 'Karriere-Elo' : jetztSpitze ? (spitzeAllzeit ? 'höchster Stand aller Zeiten' : 'höchster Stand der Saison') : 'Saison')];
+        if(!jetztSpitze) zellen.push(spitzeAllzeit
+          ? zelle('alltime', icAllzeit + ' Allzeit', pa, 'diese Saison')
+          : zelle('peak', icSpitze + ' Spitze', ps, _ruhe ? esc(seasonLabel(_profilSid)) : 'diese Saison'));
+        if(!spitzeAllzeit) zellen.push(zelle('alltime', icAllzeit + ' Allzeit', pa, paSub));
+        return `<div class="pp-elo-trinity n${zellen.length}">
+          ${zellen.join('\n          ')}
         </div>`;
       })()}
 

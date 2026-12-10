@@ -1568,6 +1568,25 @@ const SICHERN = async () => {
   ok(ruhe.rek > 30 && ruhe.mon > 20 && ruhe.aw > 20 && ruhe.n === 0,
     'Rekord, Chronik und Award antworten zuerst: keine zweite Rangliste, keine Zahl neben einer Überschrift, keine Tabelle, „So wird gezählt“ einmal, zugeklappt am Ende, der Halter unter dem Podest: '
     + (ruhe.f.slice(0, 4).join(' · ') || ruhe.rek + ' Rekorde, ' + ruhe.mon + ' Chroniken, ' + ruhe.aw + ' Awards'));
+  // Aktuell, Spitze der Saison, Spitze aller Zeiten: wer auf seinem
+  // Höchststand steht, las dreimal dieselbe Zahl nebeneinander [§C45].
+  // Gleiche Werte stehen in einer Kachel, und die Zahl der Spalten passt.
+  const tri = JSON.parse(J(`(() => { const _p = players, _m = matches, _s = seasons;
+    players = ${JSON.stringify(L.players)}; seasons = ${JSON.stringify(L.seasons)}; matches = ${JSON.stringify(L.matches)}; invalidateCache();
+    const dl = new Map(simulateEloWithSliders(matches).history.map(h => [h.matchId, h.deltas]));
+    matches.forEach(m => { m.deltas = dl.get(m.id) || {}; }); invalidateCache();
+    try { return JSON.stringify(players.filter(p => ligaAktiv(p.id)).map(p => {
+      let h = ''; const echt = openSheet; openSheet = x => { h = x; };
+      try { showPlayer(p.id); } finally { openSheet = echt; }
+      if(!h) h = (document.getElementById('sheet') || {}).innerHTML || '';
+      const i = h.indexOf('pp-elo-trinity'), teil = i < 0 ? '' : h.slice(i, h.indexOf('</header>', i));
+      return {name:p.name, n:+((teil.match(/^pp-elo-trinity n(\\d)/) || [])[1] || 0),
+        v:[...teil.matchAll(/<div class="val">([^<]*)<\\/div>/g)].map(m => m[1].trim())}; }));
+    } finally { players = _p; matches = _m; seasons = _s; invalidateCache(); } })()`));
+  const triDoppelt = tri.filter(x => !x.v.length || x.n !== x.v.length || new Set(x.v).size !== x.v.length);
+  ok(tri.length > 4 && !triDoppelt.length && tri.some(x => x.n < 3),
+    'Im Profil steht keine Elo-Zahl zweimal nebeneinander, gleiche Werte in einer Kachel: '
+    + ((triDoppelt.slice(0, 3).map(x => x.name + ' ' + x.v.join('/') + ' n' + x.n).join(' · ')) || tri.map(x => x.v.join('/')).slice(0, 6).join(' · ')));
   const html = require('fs').readFileSync(require('./ziel.js'), 'utf8');
   // „Spiel" ist in Padel ein Game: „80 % in 10 Startspielen" und
   // „Zitterpartien" waren Wörter der Kicker-Liga.
