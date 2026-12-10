@@ -1604,15 +1604,36 @@ const SICHERN = async () => {
     players = ${JSON.stringify(L.players)}; seasons = ${JSON.stringify(L.seasons)}; matches = ${JSON.stringify(L.matches)}; invalidateCache();
     const dl = new Map(simulateEloWithSliders(matches).history.map(h => [h.matchId, h.deltas]));
     matches.forEach(m => { m.deltas = dl.get(m.id) || {}; }); invalidateCache();
+    // Die Testliga speichert keinen Spieler der Saison; der erste aktive
+    // bekommt zwei Titel, damit der Abschnitt Liga-Titel gezeigt wird.
+    const _t0 = players.find(p => ligaAktiv(p.id));
+    seasons.slice(0, 2).forEach(x => { x.player_id = _t0.id; }); invalidateCache();
     try { return JSON.stringify(players.filter(p => ligaAktiv(p.id)).map(p => {
       let h = ''; const echt = openSheet; openSheet = x => { h = x; };
       try { showPlayer(p.id); } finally { openSheet = echt; }
       if(!h) h = (document.getElementById('sheet') || {}).innerHTML || '';
       const i = h.indexOf('pp-elo-trinity'), teil = i < 0 ? '' : h.slice(i, h.indexOf('</header>', i));
-      return {name:p.name, n:+((teil.match(/^pp-elo-trinity n(\\d)/) || [])[1] || 0),
+      // Die Köpfe der Abschnitte: keiner zählt, was darunter steht [§C45].
+      // „Liga Titel · 2 Titel“ über zwei Pokalen, „Liga-Rekorde · 5“ über
+      // zwei Karten und „6 weitere“, „Saisonverlauf (6)“ über sechs Karten,
+      // und die Gesamtbilanz nannte „58:73 Sätze“ unter „131 Sätze“ neben
+      // „44 %“ und „23:25 Matches“ neben „48 % Matchquote“.
+      const kopf = [...h.matchAll(/<div class="pp-sec-title">[\\s\\S]*?<h4>([\\s\\S]*?)<\\/h4>[\\s\\S]*?<\\/div>\\s*(?:<div class="m[^"]*">([\\s\\S]*?)<\\/div>)?/g)]
+        .map(m => ({t:m[1].replace(/<[^>]+>/g, '').trim(), m:(m[2] || '').replace(/<[^>]+>/g, '').trim()}));
+      // Rechts neben dem Saisonverlauf steht nur, wohin die Form zeigt.
+      const k = kopf.filter(x => /\\d/.test(x.t) || (/Titel|Rekord|Schattenseite/.test(x.t) && /\\d/.test(x.m))
+        || (/Saisonverlauf/.test(x.t) && x.m && !/^[↗↘→] (Form steigend|Form fallend|Form stabil|stabil top [35])$/.test(x.m)))
+        .map(x => x.t + ' · ' + x.m);
+      if(/<h4>Liga Titel</.test(h)) k.push('Liga Titel statt Liga-Titel');
+      if(/<div class="l">(Sätze|Matches)<\\/div>/.test(h)) k.push('Gesamtbilanz doppelt');
+      return {name:p.name, n:+((teil.match(/^pp-elo-trinity n(\\d)/) || [])[1] || 0), k, kopf:kopf.length, titel:/<h4>Liga-?\\s?Titel</.test(h),
         v:[...teil.matchAll(/<div class="val">([^<]*)<\\/div>/g)].map(m => m[1].trim())}; }));
     } finally { players = _p; matches = _m; seasons = _s; invalidateCache(); } })()`));
   const triDoppelt = tri.filter(x => !x.v.length || x.n !== x.v.length || new Set(x.v).size !== x.v.length);
+  const kopfZaehlt = tri.filter(x => x.k.length);
+  ok(tri.length > 4 && tri.every(x => x.kopf > 5) && tri.some(x => x.titel) && !kopfZaehlt.length,
+    'Im Profil zählt kein Kopf, was darunter steht (Liga-Titel, Liga-Rekorde, Saisonverlauf), und die Gesamtbilanz nennt Siege und Matchsiege statt der Bilanz neben ihrer Quote: '
+    + (kopfZaehlt.slice(0, 3).map(x => x.name + ' ' + x.k.join(' / ')).join(' · ') || tri.length + ' Profile'));
   ok(tri.length > 4 && !triDoppelt.length && tri.some(x => x.n < 3),
     'Im Profil steht keine Elo-Zahl zweimal nebeneinander, gleiche Werte in einer Kachel: '
     + ((triDoppelt.slice(0, 3).map(x => x.name + ' ' + x.v.join('/') + ' n' + x.n).join(' · ')) || tri.map(x => x.v.join('/')).slice(0, 6).join(' · ')));

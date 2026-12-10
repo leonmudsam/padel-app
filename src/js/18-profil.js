@@ -311,7 +311,10 @@ function showPlayer(id){
     const avg = places.reduce((a,b)=>a+b, 0) / places.length;
     if(avg <= 3) return {arrow:'→', cls:'', text:'stabil top 3'};
     if(avg <= 5) return {arrow:'→', cls:'neutral', text:'stabil top 5'};
-    return {arrow:'→', cls:'neutral', text:'Ø Platz '+Math.round(avg)};
+    // Hier stand „Ø Platz 6“, ein gerechneter Wert neben der Überschrift,
+    // wo jede andere Lage sagt, wohin die Form zeigt [§C45]. Die Plätze
+    // stehen darunter auf den Karten.
+    return {arrow:'→', cls:'neutral', text:'Form stabil'};
   })();
 
   const rInfo = getPlayerRank(id);
@@ -631,14 +634,18 @@ const rankProgHtml = rInfo ? `
         <div class="m">${s.games} ${s.games === 1 ? 'Satz' : 'Sätze'}</div>
       </div>
       <div class="pp-kpi">
-        <div class="pp-k">${kachelZahl(s.wins + ':' + s.losses)}<div class="l">Sätze</div></div>
+        ${/* Über der Zeile steht „131 Sätze“, und hier stand „58:73 Sätze“
+              neben „44 %“: dreimal dieselbe Bilanz. Die Zeile nennt die Siege
+              wie in der Kicker-Liga, die Zahl der Sätze steht oben [§C45]. */''}
+        <div class="pp-k">${kachelZahl(s.wins)}<div class="l">Siege</div></div>
         <div class="pp-k f" style="--q:${(wr / 100).toFixed(2)}">${kachelZahl(`${wr}\u00A0%`)}<div class="l">Siegquote</div></div>
         ${/* Ein Schnitt je Satz, geschrieben wie in der Rangliste und bei
               Plus-Minus [§C27]. Hier stand die Summe („−109"): sie wächst mit
               jeder Partie und sagt über die Stärke nichts, und die Rangliste
               daneben zeigte für dieselbe Sache „Ø −0,4". */''}
         <div class="pp-k ${s.gd>=0?'pos':'neg'}">${kachelZahl(AW_WERT.plusMinus.z({v: s.games ? s.gd / s.games : 0}))}<div class="l">Game-Bilanz je Satz</div></div>
-        <div class="pp-k">${kachelZahl(s.matchW + ':' + s.matchL)}<div class="l">Matches</div></div>
+        ${/* „23:25 Matches“ neben „48 % Matchquote“ sagte dasselbe zweimal. */''}
+        <div class="pp-k">${kachelZahl(s.matchW)}<div class="l">Matchsiege</div></div>
         <div class="pp-k">${kachelZahl(`${s.matchW + s.matchL ? Math.round(100 * s.matchW / (s.matchW + s.matchL)) : 0}&nbsp;%`)}<div class="l">Matchquote</div></div>
         <div class="pp-k">${kachelZahl(s.zuNullW)}<div class="l">Zu Null</div></div>
       </div>
@@ -711,11 +718,12 @@ const rankProgHtml = rInfo ? `
     </div>`;
     })():''}
     
+    ${/* „Liga Titel · 2 Titel“ zählte die Pokale, die darunter stehen, und
+          hieß anders als derselbe Abschnitt im Duo-Blatt („Liga-Titel“) [§C45]. */''}
     ${sa.length?`
     <div class="pp-sec" style="animation-delay:.435s">
       <div class="pp-sec-title">
-        <div class="l">${svgI('trophy')}<h4>Liga Titel</h4></div>
-        <div class="m">${(()=>{let n=0;sa.forEach(s=>{if(s.player_id===id)n++;if(s.team_p1===id||s.team_p2===id)n++;});return n;})()} Titel</div>
+        <div class="l">${svgI('trophy')}<h4>Liga-Titel</h4></div>
       </div>
       ${trophyHtml}
     </div>`:''}
@@ -849,11 +857,14 @@ const rankProgHtml = rInfo ? `
       </div>
     </div>`:''}
 
+    ${/* Neben „Saisonverlauf“ stand „(6)“ und ohne Trend „6 Saisons“: die
+          Zahl der Karten, die darunter nebeneinander stehen [§C45]. Rechts
+          steht nur noch, wohin die Form zeigt. */''}
     ${seasonHistory.length?`
     <div class="pp-sec" style="animation-delay:.7s">
       <div class="pp-sec-title">
-        <div class="l">${svgI('saisonKal')}<h4>Saisonverlauf <span style="color:var(--muted);font-weight:500;letter-spacing:.02em;text-transform:none">(${seasonHistory.length})</span></h4></div>
-        <div class="m">${seasonTrend ? `<span class="trend ${seasonTrend.cls}">${seasonTrend.arrow} ${esc(seasonTrend.text)}</span>` : seasonHistory.length+' Saisons'}</div>
+        <div class="l">${svgI('saisonKal')}<h4>Saisonverlauf</h4></div>
+        ${seasonTrend ? `<div class="m"><span class="trend ${seasonTrend.cls}">${seasonTrend.arrow} ${esc(seasonTrend.text)}</span></div>` : ''}
       </div>
       ${seasonRailHtml}
     </div>`:''}

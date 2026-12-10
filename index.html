@@ -7430,7 +7430,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.10.0308d85c';
+const BUILD_VERSION='2026.12.10.5f68e29c';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -18152,7 +18152,7 @@ function showPlayer(id){
     const avg = places.reduce((a,b)=>a+b, 0) / places.length;
     if(avg <= 3) return {arrow:'→', cls:'', text:'stabil top 3'};
     if(avg <= 5) return {arrow:'→', cls:'neutral', text:'stabil top 5'};
-    return {arrow:'→', cls:'neutral', text:'Ø Platz '+Math.round(avg)};
+    return {arrow:'→', cls:'neutral', text:'Form stabil'};
   })();
 
   const rInfo = getPlayerRank(id);
@@ -18397,12 +18397,15 @@ const rankProgHtml = rInfo ? `
         <div class="m">${s.games} ${s.games === 1 ? 'Satz' : 'Sätze'}</div>
       </div>
       <div class="pp-kpi">
-        <div class="pp-k">${kachelZahl(s.wins + ':' + s.losses)}<div class="l">Sätze</div></div>
+        ${
+''}
+        <div class="pp-k">${kachelZahl(s.wins)}<div class="l">Siege</div></div>
         <div class="pp-k f" style="--q:${(wr / 100).toFixed(2)}">${kachelZahl(`${wr}\u00A0%`)}<div class="l">Siegquote</div></div>
         ${
 ''}
         <div class="pp-k ${s.gd>=0?'pos':'neg'}">${kachelZahl(AW_WERT.plusMinus.z({v: s.games ? s.gd / s.games : 0}))}<div class="l">Game-Bilanz je Satz</div></div>
-        <div class="pp-k">${kachelZahl(s.matchW + ':' + s.matchL)}<div class="l">Matches</div></div>
+        ${''}
+        <div class="pp-k">${kachelZahl(s.matchW)}<div class="l">Matchsiege</div></div>
         <div class="pp-k">${kachelZahl(`${s.matchW + s.matchL ? Math.round(100 * s.matchW / (s.matchW + s.matchL)) : 0}&nbsp;%`)}<div class="l">Matchquote</div></div>
         <div class="pp-k">${kachelZahl(s.zuNullW)}<div class="l">Zu Null</div></div>
       </div>
@@ -18466,11 +18469,12 @@ const rankProgHtml = rInfo ? `
     </div>`;
     })():''}
     
+    ${
+''}
     ${sa.length?`
     <div class="pp-sec" style="animation-delay:.435s">
       <div class="pp-sec-title">
-        <div class="l">${svgI('trophy')}<h4>Liga Titel</h4></div>
-        <div class="m">${(()=>{let n=0;sa.forEach(s=>{if(s.player_id===id)n++;if(s.team_p1===id||s.team_p2===id)n++;});return n;})()} Titel</div>
+        <div class="l">${svgI('trophy')}<h4>Liga-Titel</h4></div>
       </div>
       ${trophyHtml}
     </div>`:''}
@@ -18574,11 +18578,13 @@ const rankProgHtml = rInfo ? `
       </div>
     </div>`:''}
 
+    ${
+''}
     ${seasonHistory.length?`
     <div class="pp-sec" style="animation-delay:.7s">
       <div class="pp-sec-title">
-        <div class="l">${svgI('saisonKal')}<h4>Saisonverlauf <span style="color:var(--muted);font-weight:500;letter-spacing:.02em;text-transform:none">(${seasonHistory.length})</span></h4></div>
-        <div class="m">${seasonTrend ? `<span class="trend ${seasonTrend.cls}">${seasonTrend.arrow} ${esc(seasonTrend.text)}</span>` : seasonHistory.length+' Saisons'}</div>
+        <div class="l">${svgI('saisonKal')}<h4>Saisonverlauf</h4></div>
+        ${seasonTrend ? `<div class="m"><span class="trend ${seasonTrend.cls}">${seasonTrend.arrow} ${esc(seasonTrend.text)}</span></div>` : ''}
       </div>
       ${seasonRailHtml}
     </div>`:''}
@@ -38157,8 +38163,6 @@ function _chronStripHtml(pid, teil){
       <div class="l"><span class="ic svg-ic">${svgI(nurNeg ? 'ghost' : 'trophyStar')}</span>
         <h4>${nurNeg ? (alle.length === 1 ? 'Schattenseite' : 'Schattenseiten')
                      : (zaehlt === 1 ? 'Liga-Rekord' : 'Liga-Rekorde')}</h4></div>
-      ${(nurNeg ? alle.length : zaehlt) > 1
-        ? `<div class="m num">${nurNeg ? alle.length : zaehlt}</div>` : ''}
     </div>
     <div class="chron-alle">${liste.slice(0, 2).map(card).join('')}</div>
     ${_chronRestHtml('chron-alle', rest.map(card).join(''), rest.length)}`;

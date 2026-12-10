@@ -193,6 +193,10 @@ function _chronStripHtml(pid, teil){
     // zehn Rekorden zehn Karten, bevor im Profil irgendetwas anderes kam;
     // hinter „Mehr anzeigen · 4 weitere" nach dem ersten verschwieg es
     // dagegen die meisten.
+    // Neben der Überschrift stand die Zahl der gehaltenen Rekorde, „5“ über
+    // zwei Karten und „6 weitere anzeigen“: die Schattenseiten zählten nicht
+    // mit, die Karten schon, und keine der beiden Zahlen ergab die andere
+    // [§C45]. Wie viele es sind, sagt der Knopf, der sie aufklappt.
     const liste = mine.length ? mine : [c];
     const rest = liste.slice(2);
     chronBlock = `
@@ -200,8 +204,6 @@ function _chronStripHtml(pid, teil){
       <div class="l"><span class="ic svg-ic">${svgI(nurNeg ? 'ghost' : 'trophyStar')}</span>
         <h4>${nurNeg ? (alle.length === 1 ? 'Schattenseite' : 'Schattenseiten')
                      : (zaehlt === 1 ? 'Liga-Rekord' : 'Liga-Rekorde')}</h4></div>
-      ${(nurNeg ? alle.length : zaehlt) > 1
-        ? `<div class="m num">${nurNeg ? alle.length : zaehlt}</div>` : ''}
     </div>
     <div class="chron-alle">${liste.slice(0, 2).map(card).join('')}</div>
     ${_chronRestHtml('chron-alle', rest.map(card).join(''), rest.length)}`;
