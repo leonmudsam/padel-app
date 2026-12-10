@@ -1514,6 +1514,8 @@ const SICHERN = async () => {
       else (h.holders || []).slice(0, 3).forEach(x => { if(ohne(out).indexOf(ohne(x.ev)) < 0) f.push(c.id + ': Beleg fehlt im Blatt'); });
       if(c.neg && /class="rcp-z-v[^"]*">0 P/.test(out)) f.push(c.id + ': 0 P in einer Schattenseite');
       rekordVerlauf(c.id, v => { if(!v) return; const html = belegVerlaufHtml(v);
+        // Eine Grafik ohne Bewegung fällt weg [§C45]; fehlen darf nur sie.
+        if(!html){ if(v.reihen.some(r => new Set(r.werte.filter(x => x != null && isFinite(x))).size > 1)) f.push(c.id + ': Verlauf mit Bewegung fehlt'); return; }
         (html.match(/points="[^"]*"/g) || []).forEach(pl => { const pt = pl.slice(8, -1).split(' ').map(q => q.split(','));
           for(let i = 1; i < pt.length; i++) if(pt[i][0] !== pt[i - 1][0] && pt[i][1] !== pt[i - 1][1]){ f.push(c.id + ': schräge Linie'); break; } });
         v.reihen.forEach(r => { const t = (r.texte || [])[r.werte.length - 1];
@@ -1525,6 +1527,47 @@ const SICHERN = async () => {
     return f; } finally { players = _p; matches = _m; seasons = _s; invalidateCache(); } })()`);
   ok(Array.isArray(f) && !f.length,
     'Das Rekord-Blatt nennt jeden Halter mit ganzem Beleg, Gegner und Tag, und der Verlauf ist eine Treppe mit Werten: ' + (f.slice(0, 4).join(' · ') || 'alle'));
+  // Erst die Antwort, die Regel auf Abruf [§C45]. Ein Rekord-Blatt nannte
+  // Bedingung, Halterkarte, Faktentabelle, Absatz, Punktstreifen „Wo im
+  // Feld", Grafik und „Die Tafel · 11 von 11 in der Wertung", bevor die
+  // Rangliste kam, und den Halter dreimal. Jedes Rekord-, Chronik- und
+  // Award-Blatt wird geöffnet und nachgezählt.
+  const ruhe = JSON.parse(J(`(() => { const _p = players, _m = matches, _s = seasons;
+    players = ${JSON.stringify(L.players)}; seasons = ${JSON.stringify(L.seasons)}; matches = ${JSON.stringify(L.matches)}; invalidateCache();
+    const dl = new Map(simulateEloWithSliders(matches).history.map(h => [h.matchId, h.deltas]));
+    matches.forEach(m => { m.deltas = dl.get(m.id) || {}; }); invalidateCache();
+    try { return (function(){
+  const f = []; let rek = 0, mon = 0, aw = 0;
+  const st = globalThis.setTimeout; globalThis.setTimeout = fn => fn();
+  const fang = fn => { let out = ''; const echt = openSheet; openSheet = x => { out = x; };
+    try { fn(); } catch(e){ out = 'FEHLER ' + e.message; } finally { openSheet = echt; } return out; };
+  const pruef = (art, id, out, regelPflicht) => {
+    const w = art + ' ' + id + ': ';
+    if(/^FEHLER/.test(out)) { f.push(w + out); return; }
+    if(/Wo im Feld|Dahinter: |in der Wertung|So wird gewertet|Monatsenden|insgesamt</.test(out)) f.push(w + 'zweite Rangliste, Zählung oder alter Name');
+    if(/<div class="blatt-abschn">(?:(?!<\\/div>)[\\s\\S])*<em class="num">/.test(out)) f.push(w + 'Zahl neben einer Überschrift');
+    if(/class="(tnote|rek-def|chron-fakten|bl-feld)"/.test(out)) f.push(w + 'Tabelle, Absatz oder Punktstreifen');
+    const n = (out.match(/class="bl-regel"/g) || []).length;
+    if(n > 1 || (regelPflicht && n !== 1)) f.push(w + n + '× „So wird gezählt“');
+    if(n){ const nach = out.slice(out.indexOf('class="bl-regel"'));
+      if(/blatt-abschn|class="bl-box|pod-karte|rek-halt|rek-verfolger|aw-li\\b/.test(nach)) f.push(w + 'Regel nicht am Ende');
+      if(/<details class="bl-regel" open/.test(out)) f.push(w + 'Regel offen'); }
+    const h = out.indexOf('class="rek-halt'), p = out.indexOf('pod-karte');
+    if(h >= 0 && p >= 0 && h < p) f.push(w + 'Halter über dem Podest');
+  };
+  try {
+    const H = chronicleHolders();
+    CHRONICLES.forEach(c => { if(!H[c.id]) return; rek++; pruef('Rekord', c.id, fang(() => showChronicle(c.id)), true); });
+    const sids = (seasons || []).slice().sort((a, b) => String(b.start || b.id).localeCompare(String(a.start || a.id))).slice(0, 3).map(s => s.id);
+    sids.forEach(sid => { let T; try { T = seasonTitles(sid); } catch(e){ return; }
+      [...new Set(((T && T.awarded) || []).map(a => a.titleId))].forEach(tid => { mon++; pruef('Chronik', tid + '@' + sid, fang(() => showDisziplin(tid, sid)), true); }); });
+    Object.keys(AWARD_META).forEach(k => { aw++; pruef('Award', k, fang(() => showAward(k)), false); });
+  } finally { globalThis.setTimeout = st; }
+  return JSON.stringify({rek, mon, aw, f:f.slice(0, 8), n:f.length});
+})(); } finally { players = _p; matches = _m; seasons = _s; invalidateCache(); } })()`));
+  ok(ruhe.rek > 30 && ruhe.mon > 20 && ruhe.aw > 20 && ruhe.n === 0,
+    'Rekord, Chronik und Award antworten zuerst: keine zweite Rangliste, keine Zahl neben einer Überschrift, keine Tabelle, „So wird gezählt“ einmal, zugeklappt am Ende, der Halter unter dem Podest: '
+    + (ruhe.f.slice(0, 4).join(' · ') || ruhe.rek + ' Rekorde, ' + ruhe.mon + ' Chroniken, ' + ruhe.aw + ' Awards'));
   const html = require('fs').readFileSync(require('./ziel.js'), 'utf8');
   // „Spiel" ist in Padel ein Game: „80 % in 10 Startspielen" und
   // „Zitterpartien" waren Wörter der Kicker-Liga.
