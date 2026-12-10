@@ -513,6 +513,81 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
     ok(!!fOben && !!fUnten && fOben.lang && fOben.sicht && fOben.frei && fUnten.sicht && fUnten.frei && fUnten.ueber,
       `Im Profil stehen Abbrechen und Speichern ohne Scrollen frei am unteren Rand, und am Ende bleibt die letzte Reihe darüber (${JSON.stringify({fOben, fUnten})})`);
     await K(`closeSheet(true);0`);
+    // ── Der Fuß schwebt [§C27] ────────────────────────────────────────
+    // „Verstanden", „Schließen" und „Zum Profil" standen unter dem letzten
+    // Abschnitt; wer einen Rückblick nicht zu Ende las, fand keinen Weg
+    // hinaus. Gemessen bei 390 × 844, oben und mitten im Blatt: jeder Knopf
+    // des Fußes liegt frei im sichtbaren Teil, und kein Blatt sagt
+    // „Verstanden\".
+    await page.setViewportSize({width:390, height:844});
+    const FUSS = [['Tagesrückblick', `showPotdRecap({force:true})`, '#sheet'], ['Wochenrückblick', `(()=>{const ws=new Set();for(const x of matches.map(mts).sort((a,b)=>b-a)){const d=new Date(x);d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));const k=_potwKeyOf(d);if(ws.has(k))continue;ws.add(k);showPotwRecap({woche:k});if(document.getElementById('sheet').classList.contains('show'))return;}})()`, '#sheet'],
+      ['Abschied', `zeigeAbschied(players[0].id,{})`, '#sheet'], ['Award', `showAward(Object.keys(AWARD_META)[0])`, '#sheet'],
+      ['Satz', `showMatchDetail(matches[matches.length-1].id)`, '#sheet'],
+      ['Story mit zwei Wegen', `(()=>{const st=getStoriesCache();let s=st.find(x=>{try{return _newsWeiterKnoepfe(x).length===2}catch(e){return false}});if(!s){s={id:'fuss-test',title:'Rückenwind',desc:'',when:new Date().toISOString(),cat:'fun',ic:'chartBar',dataRef:{type:'ambient',bild:{f:'aufwind',p:players[0].id,v:[0,40,90,120],k:0,d:120,vor:20,g:10,w:7,x:['1.12.','14.12.'],nb:null,tg:[['Mo 1.12.',40,3],['Mi 3.12.',50,4],['Fr 5.12.',30,3]]}}};_cache._stories=[s].concat(_cache._stories||[]);}openNewsDetail(s.id)})()`, '#nd'],
+      ['Popover', `showBadgePopover(BADGES[0].id, players[0].id)`, '#bp']];
+    const fussFehler = []; let fussDrei = 0;
+    for(const [n, auf, sc] of FUSS){
+      await K(`closeSheet(true);try{closeNewsDetail()}catch(e){};try{closeBadgePopover()}catch(e){};${auf};0`);
+      await page.waitForTimeout(800);
+      for(const anteil of [0, .5]){
+        const f = await page.evaluate(([sc, anteil]) => {
+          const c = document.querySelector(sc), bg = c && c.closest('.sheet-bg, .nd-bg, .bp-bg');
+            if(!c || !(c.classList.contains('show') || (bg && bg.classList.contains('show')))) return {f:'nicht offen'};
+          c.scrollTop = Math.round((c.scrollHeight - c.clientHeight) * anteil);
+          const fu = c.querySelector(':scope > .blatt-fuss:last-of-type'); if(!fu) return {f:'kein Fuß am Ende'};
+          const r = c.getBoundingClientRect(), k = [...fu.querySelectorAll('.btn')];
+          const aus = k.filter(b => { const x = b.getBoundingClientRect();
+            const o = document.elementFromPoint(x.left + x.width / 2, x.top + x.height / 2);
+            return x.bottom > r.bottom + .5 || x.top < r.top || !o || !b.contains(o); })
+            .map(b => b.textContent.trim() || b.getAttribute('aria-label'));
+          // Neben zwei Wegen und Schließen darf ein langer Weg zweizeilig
+          // stehen; dann stehen alle Knöpfe gleich hoch, und kein Wort ist
+          // abgeschnitten.
+          const hs = k.map(b => b.getBoundingClientRect().height);
+          const hoch = Math.max(...hs) - Math.min(...hs) > 1 || Math.max(...hs) > 64 || k.some(b => b.scrollWidth > b.clientWidth + 1)
+            ? k.map((b, j) => (b.textContent.trim() || 'Kreuz') + ' ' + Math.round(hs[j])) : [];
+          return {drei:k.length === 3, f:[aus.length ? 'verdeckt: ' + aus.join(', ') : '', hoch.length ? 'ungleich oder abgeschnitten: ' + hoch.join(', ') : '',
+            /Verstanden/.test(c.textContent) ? '„Verstanden"' : ''].filter(Boolean).join('; ')};
+        }, [sc, anteil]);
+        if(f.drei) fussDrei++;
+        if(f.f) fussFehler.push(n + (anteil ? ' (Mitte)' : '') + ': ' + f.f);
+      }
+    }
+    ok(!fussFehler.length && fussDrei > 0, `In Rückblicken, Abschied, Award, Satz, Story und Popover schwebt der Fuß frei im sichtbaren Teil, auch mitten im Blatt, kein Knopf heißt „Verstanden", und drei Knöpfe stehen gleich hoch ohne abgeschnittenes Wort${fussFehler.length ? ' — ' + fussFehler.join(' | ') : ''}${fussDrei ? '' : ' — kein Fuß mit drei Knöpfen geprüft'}`);
+    // Der Pfeil einer Prestige-Bilanz hat die Farbe ihrer Beträge: ein
+    // grüner Pfeil vor goldenen Zahlen war eine Farbe zu viel.
+    await K(`(()=>{closeSheet(true);try{closeNewsDetail()}catch(e){};const lb={};lb[players[0].id]={vor:1000,nach:1040};lb[players[1].id]={vor:1000,nach:970};
+      const d=document.createElement('div');d.id='pbTest';d.className='nf-card';d.innerHTML=_newsPrestigeBand({dataRef:{type:'rekord_geholt',laufbahn:lb}});
+      document.body.appendChild(d);return 0;})()`);
+    const pfeil = await page.evaluate(() => {
+      const f = s => { const e = document.querySelector('#pbTest ' + s); return e ? getComputedStyle(e).color : '?'; };
+      const r = {auf:f('.nf-pb-r.auf'), plus:f('.nf-vl.plus em'), ab:f('.nf-pb-r.ab'), minus:f('.nf-vl:not(.plus) em')};
+      document.getElementById('pbTest').remove(); return r;
+    });
+    ok(pfeil.auf !== '?' && pfeil.auf === pfeil.plus && pfeil.ab === pfeil.minus,
+      'Der Pfeil der Prestige-Bilanz trägt die Farbe der Beträge daneben, Gold hinauf, Rot hinab', JSON.stringify(pfeil));
+    // ── Zurück und Titel in der Leiste ─────────────────────────────────
+    // Aus einem Profil, das über einem anderen Blatt lag, führte kein
+    // sichtbarer Weg zurück, und das Kreuz schloss den ganzen Stapel. Und
+    // nach dem ersten Wischen stand in einem langen Blatt nirgends mehr,
+    // wessen Profil man liest.
+    await K(`closeSheet(true);showPlayer(players[0].id);0`); await page.waitForTimeout(700);
+    const lName = await K(`players[0].name`);
+    const leiste = () => page.evaluate(() => { const l = document.querySelector('#sheet .sheet-leiste'), z = document.querySelector('#sheet .sheet-zurueck');
+      return {an:!!l && l.classList.contains('titel-an'), titel:((l && l.querySelector('.sheet-titel')) || {}).textContent || '',
+        zurueck:z ? z.textContent.trim() : null, profil:!!document.querySelector('#sheet .pp-name')}; });
+    const lOben = await leiste();
+    await page.evaluate(() => { document.getElementById('sheet').scrollTop = 900; }); await page.waitForTimeout(400);
+    const lUnten = await leiste();
+    await K(`sheetNav(()=>showPlayerH2HList(players[0].id));0`); await page.waitForTimeout(1500);
+    const lDrauf = await leiste();
+    await page.evaluate(() => { const z = document.querySelector('#sheet .sheet-zurueck'); if(z) z.click(); }); await page.waitForTimeout(1500);
+    const lZurueck = await leiste();
+    ok(!lOben.an && lOben.zurueck === null && lUnten.an && lUnten.titel === lName && lDrauf.zurueck === lName && !lDrauf.profil
+      && lZurueck.profil && lZurueck.zurueck === null,
+      `Der Titel erscheint in der Leiste, sobald der Kopf weggescrollt ist, und über dem Profil führt „‹ ${lName}" eine Ebene zurück`,
+      JSON.stringify({lOben, lUnten, lDrauf, lZurueck}));
+    await K(`closeSheet(true);0`);
     // ── Was zusammengehört, sieht gleich aus ──────────────────────────
     // Auf dem iPhone stand eine Erklärkarte größer als ihre Nachbarin, obwohl
     // beide 12,5 px trugen: iOS vergrößert lange Absätze von selbst. Dazu

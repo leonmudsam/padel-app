@@ -130,8 +130,7 @@ function openNewsDetail(sid){
     ${lead ? `<div class="nd-desc">${_newsBetont(lead)}</div>` : ''}
     ${body}
     ${fadenHtml ? `<div class="nd-faeden">${fadenHtml}</div>` : ''}
-    ${_newsRueckblickKnopf(s)}
-    <button class="nd-close" id="ndCloseBtn">Schließen</button>`;
+    ${blattFussHtml(_newsWeiterKnoepfe(s).concat({label:'Schließen', zu:true, attr:'id="ndCloseBtn"'}))}`;
   bg.classList.add('show');
   _zurueckAbgleichen();
   _fensterLicht(nd, 'story');
@@ -284,11 +283,14 @@ const _ND_FF_WEGE = {
   anzeige:b => [['profil', b.p]],
   haelfte:() => [['reiter', 'positions', 'rollen']]
 };
-function _newsRueckblickKnopf(s){
+// Die Wege aus einer Story, als Knöpfe für ihren Fuß [§C27]: daneben
+// steht nur noch Schließen. Vorher standen sie als eigene Reihe über
+// „Schließen", und keine der beiden blieb beim Scrollen stehen.
+function _newsWeiterKnoepfe(s){
   const d = (s && s.dataRef) || {};
   if(d.type === 'ambient'){
     const b = d.bild || {}, f = _ND_FF_WEGE[b.f], pm = pmap();
-    if(!f) return '';
+    if(!f) return [];
     const knopf = (w, i) => {
       if(!w) return null;
       const prim = i === 0;
@@ -305,18 +307,19 @@ function _newsRueckblickKnopf(s){
         history:['Zum Verlauf', 'verlauf'], awards:['Zu den Awards', 'trophy']}[w[2] || w[1]];
       return ziel ? {label:ziel[0], ic:ziel[1], prim, attr:`data-ff-weg="${esc(['reiter', w[1], w[2] || ''].join('|'))}"`} : null;
     };
-    return blattFussHtml(f(b).map(knopf));
+    return f(b).map(knopf).filter(Boolean);
   }
   // Die Eröffnung führt in den Reiter, der die Rekorde von heute zeigt.
   if(d.type === 'rekorde_eroeffnet')
-    return blattFussHtml([{label:'Zu den Rekorden', ic:'trophyStar', prim:true, attr:'data-ff-weg="reiter|awards|rekorde"'}]);
+    return [{label:'Zu den Rekorden', ic:'trophyStar', prim:true, attr:'data-ff-weg="reiter|awards|rekorde"'}];
   if(d.type === 'karriereende' && d.pid && pmap()[d.pid])
-    return `<button class="btn nd-rueck" type="button" data-rueckblick="${esc('abschied|' + d.pid)}">${svgI('hourglass')}Der ganze Abschied</button>`;
+    return [{label:'Der ganze Abschied', ic:'hourglass', prim:true, attr:`data-rueckblick="${esc('abschied|' + d.pid)}"`}];
   const ziel = d.type === 'potd' && d.dayKey ? 'tag|' + d.dayKey
     : (d.type === 'woche' || d.type === 'potw') && d.woche ? 'woche|' + d.woche : '';
-  if(!ziel) return '';
-  return `<button class="btn nd-rueck" type="button" data-rueckblick="${esc(ziel)}">${svgI(ziel.indexOf('tag|') === 0 ? 'dayKing' : 'weekKing')}`
-    + `${ziel.indexOf('tag|') === 0 ? 'Rückblick auf den Tag' : 'Rückblick auf die Woche'}</button>`;
+  if(!ziel) return [];
+  const tag = ziel.indexOf('tag|') === 0;
+  return [{label:tag ? 'Rückblick auf den Tag' : 'Rückblick auf die Woche', ic:tag ? 'dayKing' : 'weekKing',
+    prim:true, attr:`data-rueckblick="${esc(ziel)}"`}];
 }
 // Wer aus einer Story weitergeht — in ein Profil, eine Partie, eine
 // Chronik —, kommt beim Zurückgehen in dieselbe Story an derselben Stelle
@@ -1851,7 +1854,7 @@ function _ndFaktBlatt(s){
     const b = d.bild || {};
     // Die acht Fragen [§C33] bringen nur ihre Bühne mit; die Zahlen darunter
     // stehen in der Mitte ihres Typs (31a, `ambient`), die Knöpfe im Fuß
-    // (`_newsRueckblickKnopf`).
+    // (`_newsWeiterKnoepfe`).
     if(_ND_FF_WEGE[b.f]) return {kopf:`<div class="nd-buehne nd-ff">${bild}</div>` + erkl, mitte:null};
     let mitte = '';
     if(d.type === 'dry_spell') mitte = ab('Der letzte Satz', d.lastMatchId ? _newsBlattErgebnis(d.lastMatchId) : '');
