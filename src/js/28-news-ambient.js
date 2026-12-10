@@ -129,12 +129,12 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
   // sind.
   const RUBRIK = {form_aufwind:'form', form_erwartung:'form', form_laufbahn:'form',
     form_serie:'form', form_wende:'form', form_gipfel:'form',
-    laufbahn_marke:'laufbahn', gesamt_tafel:'laufbahn', gesamt_wettlauf:'laufbahn', titel_meister:'laufbahn',
+    laufbahn_marke:'laufbahn', gesamt_tafel:'laufbahn', gesamt_wettlauf:'laufbahn', titel_meister:'laufbahn', laufbahn_tempo:'laufbahn',
     chronik_reihe:'chronik', rekord_reichweite:'chronik',
     duo_chemie:'duo', duo_spitze:'duo', duo_neu:'duo', duo_lauf:'duo', duo_saison:'duo',
     rolle_seite:'persoenlich', partner_netz:'persoenlich', spieler_knapp:'persoenlich', seite_spitze:'persoenlich',
     duell_gleichauf:'duell', duell_wende:'duell',
-    gesamt_prestige:'auszeichnung', auszeichnung_monat:'auszeichnung',
+    gesamt_prestige:'auszeichnung', auszeichnung_monat:'auszeichnung', prestige_quellen:'auszeichnung', laufbahn_weg:'auszeichnung',
     saison_stand:'saison', saison_vormonat:'saison',
     liga_marke:'liga', liga_ergebnisse:'liga', liga_tempo:'liga'};
   const rubrikVon = key => {
@@ -498,7 +498,12 @@ const FF_MIN = {
   knappSpitze:.05,    // so nah liegt der Zweite an der Spitze einer Wertung
   knappElo:10,        // so nah auf der Ewigen Tafel
   rolleJung:5,        // Sätze in vierzehn Tagen, damit eine Rolle von jetzt ist
-  knappJung:2         // knappe Sätze gewonnen in vierzehn Tagen
+  knappJung:2,        // knappe Sätze gewonnen in vierzehn Tagen
+  quellen:150,        // Prestige in vierzehn Tagen, damit es eine Geschichte ist
+  tempoSchritt:25,    // die runden Zahlen der Sätze, nach denen verglichen wird
+  tempoMin:50,        // ab so vielen Sätzen
+  tempoVergleich:3,   // so viele andere, die so weit kamen
+  wegFrisch:7         // so viele Tage steht ein runder Tag der Laufbahn zur Wahl
 };
 
 // ── Der Topf der Fun Facts [§C33] ─────────────────────────────────────
@@ -507,7 +512,10 @@ const FF_MIN = {
 // Form gegen Laufbahn, der eigene Höchststand, Marke in Sicht, Chronik einer
 // Laufbahn, die Meistertitel, Duo-Chemie, ein Duo in Serie, das Rennen um
 // das Team der Saison, das Netz der Partner, Rolle und die Gesamtwerte der
-// Liga. Dazu die beiden Rückblicke mit festem Termin.
+// Liga, dazu die Laufbahn selbst: woher das Prestige der letzten vierzehn
+// Tage kam, wer in den ersten Sätzen am schnellsten Siege sammelte und wie
+// weit jemand in hundert Tagen, einem halben oder einem ganzen Jahr auf der
+// Leiter stieg. Dazu die beiden Rückblicke mit festem Termin.
 // Vorher standen hier sechsunddreißig Vorlagen, und die meisten nannten
 // einen Einzeleintrag oder einen Stand: „Aus der Chronik: 29 von 118
 // vergeben", „holte zuletzt Gold", wer bei den Siegen führt, eine zufällige
@@ -526,6 +534,10 @@ function _ambientTemplatePool(now, pm, nameOf){
   const T = [];
   const jetzt = now.getTime(), TAG = 86400000;
   const ab = jetzt - FF_MIN.tage * TAG, ab90 = ab - 90 * TAG;
+  // Der Tag, den ein Satz als Anfang des Fensters nennt: nie vor dem ersten
+  // Satz der Liga. In der ersten Woche stand „Gezählt sind die Sätze seit dem
+  // 22.02." über einer Liga, die am 05.03. begann.
+  const abSatz = Math.max(ab, (matches || []).reduce((t, m) => { const x = mts(m); return x <= jetzt && x < t ? x : t; }, Infinity) || ab);
   const pct = x => Math.round(x * 100);
   const vz = v => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(Math.round(v));
   const wort = (n, eins, viele) => n === 1 ? eins : n + ' ' + viele;
@@ -708,7 +720,7 @@ function _ambientTemplatePool(now, pm, nameOf){
       title:`${N} gewinnt ${x.w14 - Math.round(x.e14)} Sätze mehr als erwartet`,
       // Der Zeitraum als Datum: als „14 Tage" stand er einmal neben „14 von
       // 17" im Bild, und die Zahl der Karte schien sich zu wiederholen.
-      desc:`Gezählt sind die Sätze seit dem ${tagImSatz(ab)} Erwartet ist, was die Elo beider Duos vor jedem Satz voraussagt.`,
+      desc:`Gezählt sind die Sätze seit dem ${tagImSatz(abSatz)} Erwartet ist, was die Elo beider Duos vor jedem Satz voraussagt.`,
       dataRef:{ambientPid:x.pid, anlass:x.letzt, bild:{f:'erwartung', p:x.pid, n:x.n14, s:x.w14, e:+x.e14.toFixed(1),
         g:x.gt14, gf:x.gf14, ge:+x.ge14.toFixed(1),
         l:+(x.perf14 / x.n14 * 100).toFixed(1)}}};
@@ -729,7 +741,7 @@ function _ambientTemplatePool(now, pm, nameOf){
       // „zuletzt" wie die Legende im Bild: „in 14 Tagen" stand dort über
       // einer Zeile „+14" eines anderen Spielers [§C33].
       title:`${N} gewinnt zuletzt ${pct(x.w14 / x.n14)}\u00a0% der Sätze`,
-      desc:`Verglichen werden die Sätze seit dem ${tagImSatz(ab)} mit der Siegquote der ganzen Laufbahn davor. `
+      desc:`Verglichen werden die Sätze seit dem ${datumFmt(abSatz, 'tmx')} mit der Siegquote der ganzen Laufbahn davor. `
         + `Gezählt wird nur, wer zulegt.`,
       dataRef:{ambientPid:x.pid, anlass:x.letzt, bild:{f:'hantel',
         r:l.slice(0, 3).map(z => [z.y.pid, pct(z.y.wVor / z.y.nVor), pct(z.y.w14 / z.y.n14), z.y.n14, z.y.nVor])}}};
@@ -1224,7 +1236,7 @@ function _ambientTemplatePool(now, pm, nameOf){
         // öfter gegeneinander gespielt hatte.
         + (Object.values(basis().geg).every(y => y.k === [o.a, o.b].join('|') || y.n < o.n)
           ? ' Kein anderes Paar stand sich so oft gegenüber.'
-          : ` Zuletzt gewann ${nameOf(letzte.s)} am ${tagImSatz(letzte.m.created_at)} mit ${standFuer(letzte.m)}.`),
+          : ` Zuletzt gewann ${nameOf(letzte.s)} am ${datumFmt(letzte.m.created_at, 'tmx')} mit ${standFuer(letzte.m)}.`),
       dataRef:{ambientPids:[vorn, hinten], pairKind:'duell', anlass:letzte.t, bild:{f:'tau', a:vorn, b:hinten, wa:wv, wb:wh, v:verlauf(o, vorn)}}};
   }});
 
@@ -1694,6 +1706,137 @@ function _ambientTemplatePool(now, pm, nameOf){
       desc:`Team der Saison wird das Duo, das im ${MON} zusammen die meisten Elo holt. Im Rennen ist ein Duo ab ${FF_MIN.duoSaison} gemeinsamen Sätzen im Monat.`,
       dataRef:{ambientPids:[a, b], pairKind:'team', anlass:D[k].t[D[k].t.length - 1], bild:{f:'teamrennen', hl:k, tag:monatsTag,
         z:drei.map(y => [...y.split('|'), E(y), D[y].sg[sidJetzt], verlaufVon(y)])}}};
+  }});
+
+  // Gezogen wird unter den ersten drei, nicht immer der Erste: dieselbe
+  // Frage über dieselbe Person ist einen Monat gesperrt, und sonst nannte
+  // sie nach wenigen Tagen stets denselben Kopf und blieb leer.
+  const ziehe = (l, rng) => l[Math.min(l.length - 1, Math.floor((rng ? rng() : 0) * Math.min(3, l.length)))];
+
+  // ── 31. Woher das Prestige kam: die vierzehn Tage nach Quellen ──────
+  // Die Prestige-Rangliste (19.) erzählt, wer vorn steht; hier zählt, wer
+  // gerade sammelt und woher: Auszeichnungen, Monatschroniken, Rekorde.
+  // Gerechnet wie die Laufbahn des Rückblicks (`rcpLaufbahnDaten`, mit dem
+  // Zeitschnitt des Slots) und gezeichnet mit ihrer Bahn [§C27]: was dazukam
+  // rechts der Null, ein verlorener Rekord links davon. Genannt werden die
+  // ersten drei ab `FF_MIN.quellen`: in der Testliga holte der Beste eines
+  // Fensters 40 bis 540, und darunter war es ein ruhiges Fenster.
+  const QUELLE_WORT = {auszeichnung:'Auszeichnungen', monat:'Monatschroniken', rekord:'Rekorde'};
+  T.push({key:'prestige_quellen', make: rng => {
+    let D = [];
+    try { D = rcpLaufbahnDaten(ab, jetzt); } catch(e){ return null; }
+    // Die Teile gerundet und ihre Summe als Zuwachs: Bahn und Zahl daneben
+    // gehen so nie um einen Punkt auseinander.
+    const r = D.filter(x => aktiv(x.pid)).map(x => { const t = ['auszeichnung', 'monat', 'rekord'].map(k => Math.round(x.teile[k] || 0));
+      return {id:x.pid, t, d:t[0] + t[1] + t[2]}; })
+      .filter(x => x.d > 0).sort((a, b) => b.d - a.d || nameOf(a.id).localeCompare(nameOf(b.id), 'de'));
+    if(r.length < 3) return null;
+    const kand = r.slice(0, 3).filter(x => x.d >= FF_MIN.quellen);
+    if(!kand.length) return null;
+    const c = ziehe(kand, rng), n = nameOf(c.id);
+    const mehr = r.filter(x => x.d > c.d).length, gleich = r.filter(x => x !== c && x.d === c.d).map(x => nameOf(x.id));
+    // Der Titel nennt den Rang, die Bahn die Zahl.
+    const title = !mehr && gleich.length ? `${n} holt in vierzehn Tagen so viel Prestige wie ${_namenListe(gleich)}`
+      : !mehr ? `${n} holt in vierzehn Tagen das meiste Prestige`
+      : `${n} holt in vierzehn Tagen das ${mehr === 1 ? 'zweit' : 'dritt'}meiste Prestige`;
+    // Welche Quelle trug: ab drei Fünfteln dessen, was dazukam.
+    const plus = c.t.map(v => Math.max(0, v)), summe = plus.reduce((a, v) => a + v, 0), k = plus.indexOf(Math.max(...plus));
+    const haupt = summe > 0 && plus[k] / summe >= .6 ? ['auszeichnung', 'monat', 'rekord'][k] : null;
+    // Zwei Sätze, wie jeder Fun Fact im Blatt: was verlorene Rekorde
+    // abziehen, zeigt die Bahn schraffiert.
+    const desc = `Gezählt ist das Prestige aus Auszeichnungen, Monatschroniken und Rekorden seit dem ${datumFmt(new Date(abSatz), 'tmx')}, `
+      + `genannt ab ${FF_MIN.quellen}.` + (haupt ? ` Den größten Teil brachten ${QUELLE_WORT[haupt]}.` : '');
+    return {cat:'personal', ic:'peak', prio:5, title, desc,
+      dataRef:{ambientPid:c.id, prestige:true, anlass:(basis().je[c.id] || {}).letzt,
+        bild:{f:'quellen', hl:c.id, z:r.slice(0, 3).map(x => [x.id, x.d].concat(x.t))}}};
+  }});
+
+  // ── 32. Das Tempo der Laufbahn: Siege nach gleich vielen Sätzen ─────
+  // Wer die meisten Siege der Laufbahn hat, hat meist auch die meisten
+  // Sätze; ob jemand schneller sammelt, sieht man erst nach gleich vielen.
+  // Erzählt wird, wenn jemand in den vierzehn Tagen eine runde Zahl von
+  // Sätzen erreichte (je `FF_MIN.tempoSchritt`, ab `FF_MIN.tempoMin`) und
+  // nach ihr die meisten oder zweitmeisten Siege aller hat, die so weit
+  // kamen, mit mindestens `FF_MIN.tempoVergleich` anderen. Ein Satz ohne
+  // Sieger zählt nicht mit. In der Testliga lagen nach fünfzig Sätzen 16
+  // bis 33 Siege, und vorn stand nicht der mit den meisten Siegen.
+  T.push({key:'laufbahn_tempo', make: rng => {
+    const seq = {};
+    basis().liste.forEach(m => { const p = partie(m); if(p.winner !== 'A' && p.winner !== 'B') return;
+      const aW = p.winner === 'A', t = mts(m);
+      [[m.a1, aW], [m.a2, aW], [m.b1, !aW], [m.b2, !aW]].forEach(([id, w]) => {
+        if(id && aktiv(id)) (seq[id] || (seq[id] = [])).push([t, w ? 1 : 0]); }); });
+    const siegeBis = (s, n) => { let w = 0; for(let i = 0; i < n; i++) w += s[i][1]; return w; };
+    const kand = [];
+    Object.keys(seq).forEach(id => {
+      const s = seq[id], N = Math.floor(s.length / FF_MIN.tempoSchritt) * FF_MIN.tempoSchritt;
+      if(N < FF_MIN.tempoMin || s[N - 1][0] < ab) return;
+      const feld = Object.keys(seq).filter(q => seq[q].length >= N).map(q => ({id:q, w:siegeBis(seq[q], N)}));
+      if(feld.length < FF_MIN.tempoVergleich + 1) return;
+      const mein = feld.find(x => x.id === id), mehr = feld.filter(x => x.w > mein.w).length;
+      if(mehr <= 1) kand.push({id, N, mehr, w:mein.w, feld, t:s[N - 1][0]});
+    });
+    if(!kand.length) return null;
+    kand.sort((a, b) => a.mehr - b.mehr || b.N - a.N || nameOf(a.id).localeCompare(nameOf(b.id), 'de'));
+    const c = ziehe(kand, rng), n = nameOf(c.id), N = tausender(String(c.N));
+    const gleich = c.feld.filter(x => x.id !== c.id && x.w === c.w).map(x => nameOf(x.id));
+    // Kein Wert im Titel: die Siege aller stehen an ihren Linien.
+    const title = c.mehr ? `${n} holte in den ersten ${N} Sätzen die zweitmeisten Siege der Liga`
+      : gleich.length ? `${n} holte in den ersten ${N} Sätzen so viele Siege wie ${_namenListe(gleich)}`
+      : `${n} holte in den ersten ${N} Sätzen mehr Siege als jeder andere`;
+    // Wer insgesamt die meisten Siege hat, steht im Satz, wenn es ein
+    // anderer ist: daran liegt die Überraschung.
+    const meiste = Object.keys(seq).sort((a, b) => siegeBis(seq[b], seq[b].length) - siegeBis(seq[a], seq[a].length)
+      || nameOf(a).localeCompare(nameOf(b), 'de'))[0];
+    const desc = `Verglichen ist jeder, der so viele Sätze gespielt hat, gezählt ab ${FF_MIN.tempoMin} Sätzen in Schritten von ${FF_MIN.tempoSchritt}.`
+      + (meiste && meiste !== c.id ? ` Die meisten Siege der Laufbahn hat ${nameOf(meiste)}.` : '');
+    const andere = c.feld.filter(x => x.id !== c.id).sort((a, b) => b.w - a.w || nameOf(a.id).localeCompare(nameOf(b.id), 'de')).slice(0, 2);
+    // Je Spieler die Kurve der Siege über die ersten N Sätze in zwanzig Schritten.
+    const kurve = id => { const s = seq[id], o = [0]; let w = 0, k = 1;
+      for(let i = 0; i < c.N; i++){ w += s[i][1]; while(k <= 20 && Math.round(k * c.N / 20) === i + 1){ o.push(w); k++; } }
+      return o; };
+    const z = [{id:c.id, w:c.w}].concat(andere).sort((a, b) => b.w - a.w || (a.id === c.id ? -1 : 1)).map(x => [x.id, x.w, kurve(x.id)]);
+    return {cat:'personal', ic:'trendUp', prio:5, title, desc,
+      dataRef:{ambientPid:c.id, anlass:c.t, bild:{f:'tempolauf', n:c.N, art:'saetze', hl:c.id, z}}};
+  }});
+
+  // ── 33. Der Weg durch die Leiter: seit dem ersten Satz ──────────────
+  // An einem runden Tag der Laufbahn — hundert Tage, ein halbes Jahr, jedes
+  // volle Jahr nach dem ersten Satz — der Weg des Prestiges bis heute durch
+  // die Stufen des Insigniums [§C30]. Der Tag steht `FF_MIN.wegFrisch` Tage
+  // zur Wahl, und erst ab dem Schildring: auf dem Reif ist noch kein Weg.
+  // Die Kurve sind zwölf Schnitte des Prestiges (`prestigeOf` mit dem
+  // Zeitschnitt des Slots), gerechnet nur für den, der gezogen ist: jeder
+  // Schnitt kostet eine Tabelle der Liga.
+  T.push({key:'laufbahn_weg', make: rng => {
+    const tagNach = (t0, monate, tage) => { const d = new Date(t0); d.setMonth(d.getMonth() + monate); return d.getTime() + tage * TAG; };
+    const kand = [];
+    feld().forEach(x => {
+      const t0 = x.first; if(t0 == null) return;
+      const marken = [[tagNach(t0, 0, 100), 'hundert Tagen'], [tagNach(t0, 6, 0), 'einem halben Jahr']];
+      for(let j = 1; j <= 12; j++) marken.push([tagNach(t0, 12 * j, 0), j === 1 ? 'einem Jahr' : `${['zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf'][j - 2]} Jahren`]);
+      const mk = marken.find(y => y[0] <= jetzt && jetzt - y[0] < FF_MIN.wegFrisch * TAG);
+      if(!mk) return;
+      let P = null; try { P = prestigeOf(x.pid, jetzt); } catch(e){ P = null; }
+      if(P && P.stufe >= 1) kand.push({id:x.pid, t0, mk, P});
+    });
+    if(!kand.length) return null;
+    kand.sort((a, b) => b.P.punkte - a.P.punkte || nameOf(a.id).localeCompare(nameOf(b.id), 'de'));
+    const c = ziehe(kand, rng), n = nameOf(c.id), P = c.P;
+    const v = [0];
+    for(let k = 1; k <= 12; k++){
+      const t = k === 12 ? jetzt : Math.round(c.t0 + (jetzt - c.t0) * k / 12);
+      let q = 0; try { q = Math.round(prestigeOf(c.id, t).punkte); } catch(e){ q = 0; }
+      v.push(q);
+    }
+    // Was bis zur nächsten Stufe fehlt, steht im Blatt darunter am Zeichen,
+    // mit dem Stand von heute.
+    const desc = `Prestige kommt aus Auszeichnungen, Monatschroniken und Rekorden, und die Leiter des Insigniums teilt es in Stufen. `
+      + `Die Kurve beginnt mit dem ersten Satz am ${tagImSatz(new Date(c.t0))}`;
+    const st = INSIGNIEN.slice(0, Math.min(INSIGNIEN.length, P.stufe + 2)).map(s => [s.key, s.min, s.name]);
+    return {cat:'personal', ic:'leiterAuf', prio:5, title:`${n} steigt in ${c.mk[1]} bis zum ${P.insignie.name} auf`, desc,
+      dataRef:{ambientPid:c.id, prestige:true, anlass:(basis().je[c.id] || {}).letzt,
+        bild:{f:'weg', p:c.id, v, st, ab:datumFmt(new Date(c.t0), 'tmx')}}};
   }});
 
   // Wer wie viele Einträge der laufenden Tafel hält, die drei vorn. Für das

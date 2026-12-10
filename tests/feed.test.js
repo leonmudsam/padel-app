@@ -148,7 +148,7 @@ K(`(()=>{const h=new Map(simulateEloWithSliders(matches).history.map(x=>[x.match
 const FF_FRAGEN = ['form_aufwind','form_erwartung','form_laufbahn','laufbahn_marke','chronik_reihe','duo_chemie','rolle_seite','liga_marke',
   'form_serie','form_wende','spieler_knapp','seite_spitze','duo_spitze','duo_neu','duell_gleichauf','duell_wende','gesamt_tafel',
   'gesamt_wettlauf','gesamt_prestige','saison_stand','saison_vormonat','liga_ergebnisse','liga_tempo','auszeichnung_monat','rekord_reichweite',
-  'titel_meister','form_gipfel','partner_netz','duo_lauf','duo_saison'];
+  'titel_meister','form_gipfel','partner_netz','duo_lauf','duo_saison','prestige_quellen','laufbahn_tempo','laufbahn_weg'];
 const ffs = J(`(()=>{const pm=pmap(), nameOf=pid=>(pm[pid]||{}).name||'?';
   const falsch=[], gesehen=new Set(), pool=new Set(), karte_satz=[], doppelt=[], blatt=[], formen={}; let karten=0;
   // Über die ganze Testliga, März bis August: „Über der Erwartung“ zieht
@@ -208,6 +208,110 @@ ok(!ffs.doppelt.length, `Keine Zahl steht auf der Karte zweimal, in Titel und Gr
 ok(!ffs.geteilt.length && ffs.podest.length <= 1,
   `Keine Bildform gehört zwei Vorlagen, das Podest höchstens einer (${ffs.geteilt.concat(ffs.podest.length > 1 ? ['Podest: ' + ffs.podest.join(', ')] : []).join(' · ') || 'keine'})`);
 ok(!ffs.blatt.length, `Das Blatt trägt den erklärenden Satz unter der Grafik (${ffs.blatt.join(', ') || 'alle'})`);
+
+// ── Laufbahn und Prestige als Fun Fact ──────────────────────────────
+// Drei Fragen erzählen die Laufbahn selbst [§C33]: woher das Prestige der
+// vierzehn Tage kam (`prestige_quellen`), wer in den ersten Sätzen am
+// schnellsten Siege sammelte (`laufbahn_tempo`) und wie weit jemand in
+// hundert Tagen, einem halben oder einem ganzen Jahr stieg (`laufbahn_weg`).
+// Ihre Bilder werden gegen die Quelle nachgerechnet: die Teile gegen die
+// Summe, die Siege nach N gegen die Sätze selbst, das Ende der Kurve gegen
+// das Prestige von heute.
+const lb = J(`(()=>{const pm=pmap(), nameOf=pid=>(pm[pid]||{}).name||'?', f=[], n={};
+  const seq=id=>matches.filter(m=>{const p=partie(m); return (p.winner==='A'||p.winner==='B') && [m.a1,m.a2,m.b1,m.b2].includes(id);}).sort((a,b)=>mts(a)-mts(b));
+  for(let t=new Date(2026,2,20,15,30).getTime(); t<=new Date(2026,7,20,15,30).getTime(); t+=86400000){
+    const now=new Date(t);
+    _ambientTemplatePool(now, pm, nameOf).filter(x=>/^(prestige_quellen|laufbahn_tempo|laufbahn_weg)$/.test(x.key)).forEach(x=>{
+      let r=null; try{ r=x.make(_ambientRng(1), ()=>false); }catch(e){ f.push(x.key+': '+e.message); return; }
+      if(!r) return; n[x.key]=(n[x.key]||0)+1;
+      const b=r.dataRef.bild, tag=x.key+' '+now.toISOString().slice(0,10);
+      const s={id:'ambient_t', cat:r.cat, ic:r.ic, title:r.title, desc:r.desc, when:now, dataRef:Object.assign({type:'ambient', sub:x.key}, r.dataRef)};
+      let html=''; try{ html=_faktBild(s,false)||''; }catch(e){ f.push(tag+' Bild: '+e.message); }
+      if(x.key==='prestige_quellen'){
+        const D={}; rcpLaufbahnDaten(t-FF_MIN.tage*864e5, t).forEach(d=>{ D[d.pid]=d; });
+        if(b.f!=='quellen' || !b.z.some(z=>z[0]===b.hl)) f.push(tag+': der Genannte fehlt im Bild');
+        b.z.forEach(z=>{ const d=D[z[0]];
+          if(z[1]!==z[2]+z[3]+z[4]) f.push(tag+': Teile ergeben nicht die Summe');
+          if(!d || Math.abs(Math.round(d.delta)-z[1])>2) f.push(tag+': '+nameOf(z[0])+' '+z[1]+' statt '+(d&&Math.round(d.delta))); });
+        if(b.z.find(z=>z[0]===b.hl)[1] < FF_MIN.quellen) f.push(tag+': unter der Schwelle');
+        if(!/rcp-lb/.test(html)) f.push(tag+': keine Bahn');
+      }
+      if(x.key==='laufbahn_tempo'){
+        if(b.f!=='tempolauf' || !/ff-tp/.test(html)) f.push(tag+': kein Tempo-Bild');
+        b.z.forEach(z=>{ const k=z[2], w=seq(z[0]).slice(0,b.n).filter(m=>(partie(m).winner==='A')===[m.a1,m.a2].includes(z[0])).length;
+          if(w!==z[1]) f.push(tag+': '+nameOf(z[0])+' '+z[1]+' Siege statt '+w);
+          if(k[0]!==0 || k[k.length-1]!==z[1] || k.some((v,i)=>i && v<k[i-1])) f.push(tag+': Kurve passt nicht '+nameOf(z[0]));
+          if(html.indexOf('data-pid="'+z[0]+'"')<0) f.push(tag+': '+nameOf(z[0])+' fehlt im Bild'); });
+        const w0=b.z.find(z=>z[0]===b.hl)[1];
+        if(b.z.filter(z=>z[1]>w0).length>1) f.push(tag+': der Genannte ist nicht unter den ersten zwei');
+      }
+      if(x.key==='laufbahn_weg'){
+        const P=prestigeOf(b.p, t);
+        if(b.v.length!==13 || b.v[0]!==0 || b.v[12]!==Math.round(P.punkte)) f.push(tag+': Kurve endet nicht beim Prestige von heute');
+        if(r.title.indexOf(P.insignie.name)<0 || !b.st.some(z=>z[0]===P.insignie.key)) f.push(tag+': Stufe im Titel fehlt im Bild');
+        if(!/ff-wg/.test(html) || html.indexOf('data-pid="'+b.p+'"')<0) f.push(tag+': kein Weg-Bild');
+      }
+    });
+  }
+  return {f, n};})()`);
+ok(Array.isArray(lb.f) && !lb.f.length && lb.n.prestige_quellen > 0 && lb.n.laufbahn_tempo > 0 && lb.n.laufbahn_weg > 0,
+  `Laufbahn und Prestige: Teile, Siege nach N und Weg durch die Leiter passen zu ihrer Quelle (${(lb.f || []).slice(0, 3).join(' · ') || JSON.stringify(lb.n || lb)})`);
+
+// Die Liga in ihren ersten Tagen, nur mit vier Spielern und groß mit
+// dreißig: jede Frage läuft ohne Fehler, und kein Satz nennt einen Tag vor
+// dem ersten Satz der Liga. In der ersten Woche stand „Gezählt sind die
+// Sätze seit dem 22.02." über einer Liga, die am 05.03. begann.
+const ligen = J(`(()=>{const alt=matches, altP=players, f=[], n={}, TAG=864e5;
+  const lauf=(art, ms, ps, tage)=>{
+    players=ps; matches=ms.slice().sort((a,b)=>mts(a)-mts(b)); invalidateCache();
+    const h=new Map(simulateEloWithSliders(matches).history.map(x=>[x.matchId,x]));
+    matches.forEach(m=>{const x=h.get(m.id); m.deltas=x?x.deltas:{}; m.exp_a=x?x.expA:.5;}); invalidateCache();
+    const pm=pmap(), nameOf=pid=>(pm[pid]||{}).name||'?', start=mts(matches[0]), z=n[art]={karten:0};
+    const s0=new Date(start); const tag0=new Date(s0.getFullYear(), s0.getMonth(), s0.getDate()).getTime();
+    tage.forEach(d=>{ const now=new Date(start+d*TAG); now.setHours(15,30,0,0);
+      _ambientTemplatePool(now, pm, nameOf).forEach(x=>{
+        let r=null; try{ r=x.make(_ambientRng(1), ()=>false); }catch(e){ f.push(art+' '+x.key+': '+e.message); return; }
+        if(!r) return; z.karten++;
+        const txt=r.title+' '+r.desc;
+        if(/undefined|NaN|\\[object/.test(txt)) f.push(art+' '+x.key+': '+txt);
+        (txt.match(/\\b\\d{2}\\.\\d{2}\\.(?!\\d)/g)||[]).forEach(dm=>{ const [tt,mm]=dm.split('.').map(Number);
+          const ms0=new Date(now.getFullYear(), mm-1, tt).getTime();
+          if(ms0<tag0 && ms0>now.getTime()-200*TAG) f.push(art+' '+x.key+' nennt '+dm+' vor dem ersten Satz'); });
+      });
+    });
+  };
+  try {
+    const tage=[...new Set(alt.map(m=>tagKey(m.created_at)))];
+    lauf('jung', alt.filter(m=>tage.slice(0,4).includes(tagKey(m.created_at))), altP, [1,3,6,9,12]);
+    const vier=altP.slice(0,4).map(p=>p.id), AUF=[[0,1,2,3],[0,2,1,3],[0,3,1,2]];
+    lauf('vier', alt.slice(0,120).map((m,i)=>{ const o=AUF[i%3];
+      return Object.assign({}, m, {id:'v'+i, a1:vier[o[0]], a2:vier[o[1]], b1:vier[o[2]], b2:vier[o[3]]}); }), altP.slice(0,4), [2,10,20,35]);
+    const gid=(id,k)=>k ? String(k)+id.slice(1) : id, gp=[], gm=[];
+    [0,1,2].forEach(k=>altP.forEach(p=>gp.push(Object.assign({}, p, {id:gid(p.id,k), name:k ? p.name+' '+'ABC'[k] : p.name}))));
+    alt.forEach((m,i)=>[0,1,2].forEach(k=>{ const mix=i%3 ? k : (k+1)%3;
+      gm.push(Object.assign({}, m, {id:m.id+'g'+k, a1:gid(m.a1,k), a2:gid(m.a2,mix), b1:gid(m.b1,k), b2:gid(m.b2,mix),
+        created_at:new Date(mts(m)+k*7*60000).toISOString()})); }));
+    lauf('gross', gm, gp, [40,100]);
+  } finally { matches=alt; players=altP; invalidateCache(); }
+  return {f, n};})()`);
+ok(Array.isArray(ligen.f) && !ligen.f.length && ligen.n.jung.karten > 0 && ligen.n.vier.karten > 0 && ligen.n.gross.karten > 0,
+  `Junge Liga, vier Spieler, große Liga: jede Frage läuft, kein Tag vor dem ersten Satz (${(ligen.f || []).slice(0, 3).join(' · ') || JSON.stringify(ligen.n || ligen)})`);
+
+// Ein Tag aus einem anderen Jahr trägt sein Jahr („22.03.26"), und mitten
+// im Satz steht danach kein Punkt: „Zuletzt gewann Ella am 22.03.26. mit
+// 10:6" stand da, sobald die Uhr im nächsten Jahr lief (`tagImSatz` gehört
+// ans Ende eines Satzes, mitten hinein `datumFmt(…, 'tmx')`).
+setNow(ms('2027-06-01', 12, 0));
+const imJahr = J(`(()=>{const pm=pmap(), nameOf=pid=>(pm[pid]||{}).name||'?', falsch=[]; let mitJahr=0;
+  for(let t=new Date(2026,2,20,15,30).getTime(); t<=new Date(2026,7,20,15,30).getTime(); t+=2*86400000)
+    _ambientTemplatePool(new Date(t), pm, nameOf).forEach(x=>{ let r=null; try{ r=x.make(_ambientRng(1), ()=>false); }catch(e){ return; }
+      if(!r) return; const txt=r.title+' | '+r.desc;
+      if(/\\d{2}\\.\\d{2}\\.\\d{2}/.test(txt)) mitJahr++;
+      if(/\\d{2}\\.\\d{2}\\.\\d{2}\\.\\s+[a-zäöü]/.test(txt)) falsch.push(x.key+': '+txt); });
+  return {mitJahr, falsch:[...new Set(falsch)]};})()`);
+setNow(ms('2026-08-26', 21, 0));
+ok(imJahr.mitJahr > 0 && Array.isArray(imJahr.falsch) && !imJahr.falsch.length,
+  `Ein Tag aus einem anderen Jahr steht mitten im Satz ohne Punkt dahinter (${(imJahr.falsch || []).slice(0, 2).join(' · ') || imJahr.mitJahr + ' Sätze mit Jahr'})`);
 
 // ── Keine These über dieselbe Person zweimal in 30 Tagen ────────────
 // Mit acht Fragen kommt dieselbe These eher wieder, und der letzte

@@ -2423,6 +2423,70 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff-az-t.hl b{color:var(--ink)}
   .ff-az-t .ff-bar{align-self:stretch}
   .ff-az-t.hl .ff-bar i{background:rgb(var(--story-rgb));box-shadow:0 0 8px rgba(var(--story-rgb),.45)}
+  /* Das Tempo der Laufbahn: je Spieler eine Kurve der Siege über die
+     ersten N Sätze, rechts die Namen. Linien in einer gedehnten Zeichnung
+     bleiben gleich dick (`vector-effect`); Gesichter, Punkte und Schrift
+     stehen als HTML darüber und werden nicht verzerrt. */
+  .ff-sg{position:relative}
+  .ff-sg svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .ff-sg line{vector-effect:non-scaling-stroke}
+  .ff-sg{height:108px}
+  .ff.gross .ff-sg{height:132px}
+  .ff-sg-a{stroke:var(--line2);stroke-width:1}
+  .ff-sg-h{stroke:var(--line);stroke-width:1;stroke-dasharray:2 3}
+  .ff-sg-l{stroke:var(--muted);stroke-width:1.6;opacity:.7}
+  .ff-sg-l.hl{stroke:rgb(var(--story-rgb));stroke-width:2.6;opacity:1;filter:drop-shadow(0 0 4px rgba(var(--story-rgb),.45))}
+  .ff-sg-v{stroke:var(--line2);stroke-width:1;stroke-dasharray:2 2}
+  .ff-sg-v.hl{stroke:rgba(var(--story-rgb),.6)}
+  .ff-sg-p{position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--muted)}
+  .ff-sg-p.v{background:var(--surface);box-shadow:inset 0 0 0 2px var(--muted)}
+  .ff-sg-p.hl.j{width:10px;height:10px;margin:-5px 0 0 -5px;background:rgb(var(--story-rgb))}
+  .ff-sg-p.hl.v{box-shadow:inset 0 0 0 2px rgb(var(--story-rgb))}
+  .ff-sg-t{position:absolute;left:0;transform:translateY(-50%);font-style:normal;font-family:'Sometype Mono',monospace;
+    font-size:9px;color:var(--faint);white-space:nowrap}
+  .ff-sg-n{position:absolute;left:47%;right:0;transform:translateY(-50%);display:grid;
+    grid-template-columns:20px minmax(0,1fr) auto;gap:6px;align-items:center}
+  .ff-sg-n .av{--av:20px}
+  .ff-sg-n:not(.hl) .ff-nm{color:var(--ink2);font-weight:500}
+  .ff-sg-n b{font-family:'Sometype Mono',monospace;font-size:11.5px;color:var(--ink2);white-space:nowrap}
+  .ff-sg-n.hl b{color:var(--acid);font-weight:700}
+  .ff-sg-x{position:relative;height:13px;margin-top:2px;font-family:'Sometype Mono',monospace;font-size:9px;color:var(--muted)}
+  .ff-sg-x span{position:absolute;transform:translateX(-50%);white-space:nowrap;letter-spacing:.04em}
+  .ff-sg-x span:first-child{left:8%}
+  .ff-sg-x span:last-child{left:40%}
+  .ff-sg-n .ff-nm{font-size:11.5px;white-space:nowrap}
+  .ff-tp-l{fill:none;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+  .ff-tp .ff-sg-h{stroke-dasharray:none}
+
+  /* Woher das Prestige kam: die Bahn der Laufbahn [§C27], in der Karte ohne
+     den Abstand unter der Legende, den der Rückblick vor dem nächsten
+     Abschnitt braucht. */
+  .ff .rcp-lb{margin-bottom:0}
+  .ff .rcp-lb-leg{margin:10px 0 0}
+
+  /* Der Weg durch die Leiter: die Fläche des Prestiges, die Stufen als
+     Linien mit ihrem Zeichen links, die nächste gestrichelt. */
+  .ff-wg{margin-top:2px}
+  .ff-wg-f{position:relative;height:96px}
+  .ff.gross .ff-wg-f{height:124px}
+  .ff-wg-f > svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .ff-wg-f > svg *{vector-effect:non-scaling-stroke}
+  .ff-wg-s{stroke:var(--line2);stroke-width:1}
+  .ff-wg-s.ziel{stroke:var(--ink2);stroke-dasharray:3 3}
+  .ff-wg-fl{fill:rgb(var(--story-rgb));opacity:.16}
+  .ff-wg-l{fill:none;stroke:rgb(var(--story-rgb));stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round;
+    filter:drop-shadow(0 0 4px rgba(var(--story-rgb),.4))}
+  .ff-wg-t{position:absolute;left:0;transform:translateY(calc(-100% - 1px));display:flex;align-items:center;gap:4px;
+    pointer-events:none}
+  .ff-wg-t svg{width:16px;height:16px;display:block}
+  .ff-wg-t small{font-size:9px;color:var(--muted);white-space:nowrap;letter-spacing:.02em}
+  .ff-wg-t.ziel svg{opacity:.45}
+  .ff-wg-p{position:absolute;transform:translate(-50%,-50%);display:flex}
+  .ff-wg-p .av{--av:24px;box-shadow:0 0 0 2px var(--bg2),0 0 0 3.5px rgb(var(--story-rgb))}
+  .ff-wg-x{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:6px;
+    font-family:'Sometype Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:.04em}
+  .ff-wg-x .ff-nm{font-family:inherit;font-size:11.5px;color:var(--ink);text-align:center}
+
   /* Die Zahlen unter einem Fun Fact im Blatt (`nd-ff-z`, 31a): keine
      Aufschrift unter 9 px, umbrochen nur zwischen Wörtern, kein Name mit
      Auslassung. Die Zellen der Rückblicke setzten 8,5 px und brachen jedes

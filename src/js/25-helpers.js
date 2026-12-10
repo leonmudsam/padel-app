@@ -38,6 +38,9 @@ function datumFmt(when, art){
 }
 // Ein Tag am Ende eines Satzes trägt dessen Punkt: „am 15.03." hat ihn
 // schon, „am 15.03.27" nicht. Vorher stand „bis 21.06.." mit zweien da.
+// Nur am Ende: mitten im Satz steht `datumFmt(…, 'tmx')`. Dort stand
+// „Zuletzt gewann Ella am 22.03.26. mit 10:6", sobald der Tag aus einem
+// anderen Jahr kam.
 function tagImSatz(when){
   const t = datumFmt(when, 'tmx');
   return t.endsWith('.') ? t : t + '.';
