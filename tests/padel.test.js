@@ -702,6 +702,32 @@ ok(_partner.every(s => s.d.s / s.d.n * 100 > s.d.allg) && !_partner.some(s => s.
   `Der beste Partner ist besser als der Schnitt mit allen und einer von mindestens zwei (${_partner.map(s => s.title).join(' / ') || 'keiner'})`);
 ok(J(`[_storyWiderrufen({dataRef:{type:'partner_best',s:7,n:16,allg:47}}),_storyWiderrufen({dataRef:{type:'partner_best',s:2,n:8,allg:25}}),_storyWiderrufen({dataRef:{type:'partner_best',s:6,n:8,allg:50}})].join()`) === 'true,true,false',
   'Gespeicherte Karten vom besten Partner ohne Vorsprung treten zurück');
+// Der erste Aufstieg in eine Stufe ist Breaking und steht auf einer eigenen
+// Karte, in jeder Stufe; dieselbe Stufe wieder bleibt still auf der Karte
+// des Tages, ein Grad und ein neuer Tabellenführer sind kein Breaking.
+// Vorher war nur der erste Aufstieg in die oberen zwei Stufen Breaking, und
+// die Tabellenspitze war es jedes Mal.
+const _insErst = J(`(()=>{const original=prestigeOf, bestand=_cache._stories, pid=activePlayers()[0].id;
+  const letzte=mts(matches[matches.length-1]), t0=new Date(letzte); t0.setHours(0,0,0,0);
+  const tag=matches.filter(m=>mts(m)>=t0.getTime()).sort((a,b)=>mts(a)-mts(b));
+  const kreuz=mts(tag[Math.min(1,tag.length-1)]||matches[matches.length-1]);
+  const stand=s=>({pid,punkte:insigniumGradSchwellen(s)[0]+10,stufe:s,grad:0,insignie:INSIGNIEN[s],naechste:INSIGNIEN[s+1]||null,fehlt:100,
+    teile:{auszeichnung:80,monat:40,rekord:20},zahlen:{auszeichnung:1,monat:1,rekord:1},quellen:[],platz:1,von:players.length});
+  const reihe=(vor,nach)=>(id,bisMs)=>id!==pid?original(id,bisMs):(bisMs!=null&&bisMs<kreuz)?stand(vor):stand(nach);
+  const alt=best=>{const b={};b[pid]=best;return [{id:'instag_2026-08-12',when:new Date(2026,7,12,20),dataRef:{type:'insignium_tag',tag:'2026-08-12',best:b,zuege:[]}}];};
+  const lauf=(f,bst)=>{prestigeOf=f;_cache._stories=bst;_cache._buildStoriesKey=null;_cache._buildStoriesResult=null;
+    const l=_buildStories().filter(s=>(s.dataRef||{}).type==='insignium_tag'&&!s.dataRef.schluss&&(s.dataRef.zuege||[]).some(z=>z.pid===pid));
+    return l.map(s=>({id:s.id,brk:_isBreaking(s)}));};
+  try{
+    const k=z=>_isBreaking({dataRef:{type:'insignium_tag',zuege:[z]}});
+    return {erst:lauf(reihe(0,2),[]),wieder:lauf(reihe(0,2),alt(2*INSIGNIUM_GRADE+1)),
+      tief:k({art:'auf',wieder:false,nach:{stufe:1}}),grad:k({art:'grad',nach:{stufe:INSIGNIEN.length-1}}),
+      spitze:_isBreaking({dataRef:{type:'lead_change'}})};
+  } finally { prestigeOf=original;_cache._stories=bestand;_cache._buildStoriesKey=null;_cache._buildStoriesResult=null; }})()`);
+ok(_insErst.erst.length===1 && /^instag_erst_/.test(_insErst.erst[0].id) && _insErst.erst[0].brk
+  && _insErst.wieder.length===1 && /^instag_(?!erst_)/.test(_insErst.wieder[0].id) && !_insErst.wieder[0].brk
+  && _insErst.tief && !_insErst.grad && !_insErst.spitze,
+  `Eine Stufe zum ersten Mal ist Breaking auf eigener Karte, in jeder Stufe; wieder, ein Grad und ein neuer Tabellenführer nicht (${JSON.stringify(_insErst)})`);
 const _ligaSpitze = _ls('lead_change', s => /^2026-11-11/.test(s.d.dayKey || '') || s.id.indexOf('2026-11-11') > 0)[0] || {};
 ok(/^(Q5 und Q6|Q6 und Q5) teilen sich die Tabellenspitze$/.test(_ligaSpitze.title || '') && /^Beide stehen mit \d+ Elo oben\. Vorher stand dort Q\d\./.test(_ligaSpitze.desc || ''),
   `Gleichauf oben ist eine geteilte Spitze (${_ligaSpitze.title} / ${_ligaSpitze.desc})`);

@@ -454,11 +454,6 @@ const rankProgHtml = rInfo ? `
   openSheet(`
    <div class="pp-root pp-player ${_stufe}" style="--ak:${_ton.c};--ak-rgb:${_ton.rgb}">
     <header class="pp-header ${tierClass}">
-      <button class="pp-edit-btn" id="ppEditBtn" title="Profil bearbeiten">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 113 3L7 19l-4 1 1-4L16.5 3.5z"/>
-        </svg>
-      </button>
       ${(()=>{
         // Der Fingerabdruck [§13.11] als Wasserzeichen: dieselbe Form,
         // die im Laufbahn-Sheet groß und beschriftet steht, hier nur als
@@ -630,8 +625,10 @@ const rankProgHtml = rInfo ? `
         ${/* Ein Schnitt je Satz, geschrieben wie in der Rangliste und bei
               Plus-Minus [§C27]. Hier stand die Summe („−109"): sie wächst mit
               jeder Partie und sagt über die Stärke nichts, und die Rangliste
-              daneben zeigte für dieselbe Sache „Ø −0,4". */''}
-        <div class="pp-k ${s.gd>=0?'pos':'neg'}">${kachelZahl(AW_WERT.plusMinus.z({v: s.games ? s.gd / s.games : 0}))}<div class="l">Game-Bilanz je Satz</div></div>
+              daneben zeigte für dieselbe Sache „Ø −0,4". Die Aufschrift
+              sagt nur, was die Zahl ist: das „Ø" davor sagt schon, dass sie je
+              Satz zählt, und „Game-Bilanz je Satz" brach in zwei Zeilen. */''}
+        <div class="pp-k ${s.gd>=0?'pos':'neg'}">${kachelZahl(AW_WERT.plusMinus.z({v: s.games ? s.gd / s.games : 0}))}<div class="l">Game-Bilanz</div></div>
         ${/* „23:25 Matches“ neben „48 % Matchquote“ sagte dasselbe zweimal. */''}
         <div class="pp-k">${kachelZahl(s.matchW)}<div class="l">Matchsiege</div></div>
         <div class="pp-k">${kachelZahl(`${s.matchW + s.matchL ? Math.round(100 * s.matchW / (s.matchW + s.matchL)) : 0}&nbsp;%`)}<div class="l">Matchquote</div></div>
@@ -900,7 +897,7 @@ const rankProgHtml = rInfo ? `
       </button>
     </div>
    </div>
-  `);
+  `, { aktion: `<button type="button" class="sheet-aktion" id="ppEditBtn" aria-label="Profil bearbeiten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 113 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>` });
 
   // Click-Handler
   // Die Pille des Karriereendes öffnet den Abschied [§C40].
