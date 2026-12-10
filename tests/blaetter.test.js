@@ -575,7 +575,12 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
     const lName = await K(`players[0].name`);
     const leiste = () => page.evaluate(() => { const l = document.querySelector('#sheet .sheet-leiste'), z = document.querySelector('#sheet .sheet-zurueck');
       return {an:!!l && l.classList.contains('titel-an'), titel:((l && l.querySelector('.sheet-titel')) || {}).textContent || '',
-        zurueck:z ? z.textContent.trim() : null, profil:!!document.querySelector('#sheet .pp-name')}; });
+        zurueck:z ? z.textContent.trim() : null, profil:!!document.querySelector('#sheet .pp-name'),
+        // Die deckende Fläche reicht bis unter den Titel: die Leiste selbst
+        // ist nur so hoch wie der Griff, und die Linien einer Grafik liefen
+        // durch den Titel.
+        deckt:(() => { if(!l) return false; const b = getComputedStyle(l, '::before'), t = l.querySelector('.sheet-titel').getBoundingClientRect(),
+          o = l.getBoundingClientRect().top + parseFloat(b.top); return parseFloat(b.opacity) > .99 && o <= t.top && o + parseFloat(b.height) >= t.bottom + 4; })()}; });
     const lOben = await leiste();
     await page.evaluate(() => { document.getElementById('sheet').scrollTop = 900; }); await page.waitForTimeout(400);
     const lUnten = await leiste();
@@ -583,11 +588,60 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
     const lDrauf = await leiste();
     await page.evaluate(() => { const z = document.querySelector('#sheet .sheet-zurueck'); if(z) z.click(); }); await page.waitForTimeout(1500);
     const lZurueck = await leiste();
-    ok(!lOben.an && lOben.zurueck === null && lUnten.an && lUnten.titel === lName && lDrauf.zurueck === lName && !lDrauf.profil
+    ok(!lOben.an && lOben.zurueck === null && lUnten.an && lUnten.deckt && lUnten.titel === lName && lDrauf.zurueck === lName && !lDrauf.profil
       && lZurueck.profil && lZurueck.zurueck === null,
-      `Der Titel erscheint in der Leiste, sobald der Kopf weggescrollt ist, und über dem Profil führt „‹ ${lName}" eine Ebene zurück`,
+      `Der Titel erscheint in der Leiste, sobald der Kopf weggescrollt ist, auf deckender Fläche bis unter den Titel, und über dem Profil führt „‹ ${lName}" eine Ebene zurück`,
       JSON.stringify({lOben, lUnten, lDrauf, lZurueck}));
     await K(`closeSheet(true);0`);
+    // ── Die Tafel nach Spielern [§C33] ───────────────────────────────
+    // Das Blatt eines Tafel-Moments stand nach Art geordnet, mit einem Satz
+    // zur Regel je Gruppe, Uhrzeit und Stand jeder Partie als eigenem Kopf,
+    // vier Zahlenkacheln darüber und je Spieler einer Karte mit Balken,
+    // Restweg und drei Quellen darunter. Jetzt steht je Spieler eine Gruppe
+    // mit dem Prestige der Karte, darunter seine Einträge.
+    await page.setViewportSize({width:390, height:844});
+    const tn = await K(`(() => {
+      closeSheet(true); try{ closeNewsDetail(); }catch(e){}
+      // Die gespeicherten Storys der Testliga tragen keinen Tafel-Moment;
+      // der Generator baut ihn aus den Sätzen, danach gilt wieder der alte Stand.
+      const vorher = _cache._stories;
+      const tafel = l => (l || []).filter(s => (s.dataRef||{}).type === 'sammel' && s.dataRef.quelle === 'tafel');
+      if(!tafel(getStoriesCache()).length){ _cache._stories = _buildStories(); _cache._consolFrom = null; _cache._frischVon = null; }
+      const zurueck = () => { _cache._stories = vorher; _cache._consolFrom = null; _cache._frischVon = null; };
+      const st = tafel(getStoriesCache()).sort((a, b) => b.dataRef.teile.length - a.dataRef.teile.length);
+      const s = st[0]; if(!s){ zurueck(); return JSON.stringify({f:'keine Tafel-Karte'}); }
+      openNewsDetail(s.id);
+      const nd = document.getElementById('nd'), box = nd.querySelector('.nd-tsp');
+      const band = document.createElement('div'); band.innerHTML = _newsPrestigeBand(s);
+      const karte = {};
+      band.querySelectorAll('.nf-vl').forEach(b => { karte[b.querySelector('i').textContent] = b.querySelector('em').textContent.replace(/\\s*P$/, ''); });
+      const gruppen = [...nd.querySelectorAll('.nd-tsp-g')].map(g => { const k = g.querySelector('.nd-tsp-k'); const z = [...g.querySelectorAll('.nd-tsp-z')];
+        return {n:k.querySelector('b').textContent, p:((k.querySelector('em') || {}).textContent || '').replace(/\\s*P$/, ''), zeilen:z.length,
+          ziel:z.every(x => x.matches('[data-chron],[data-disz],[data-season-table],[data-laufbahn],[data-pid]')),
+          breit:!!box && Math.abs(g.getBoundingClientRect().width - box.getBoundingClientRect().width) < 1}; });
+      // Wer etwas gewonnen oder verloren hat, hat eine Gruppe.
+      const pm = pmap(), genannt = new Set();
+      s.dataRef.teile.forEach(t => { const neu = t.halter || [], vor = t.vorher || [], ty = String(t.typ || t.type || '');
+        neu.filter(id => ty === 'rekord_gesteigert' || vor.indexOf(id) < 0).concat(vor.filter(id => neu.indexOf(id) < 0))
+          .forEach(id => { if(pm[id]) genannt.add(pm[id].name); }); });
+      const raus = [];
+      nd.querySelectorAll('.nd-tsp-z, .nd-tsp-k').forEach(z => { const zr = z.getBoundingClientRect();
+        z.querySelectorAll('b, small, em').forEach(e => { const r = e.getBoundingClientRect();
+          if(r.right > zr.right + .5 || r.left < zr.left - .5) raus.push(e.textContent.slice(0, 30)); }); });
+      const out = {box:!!box, gruppen, genannt:[...genannt], karte, raus,
+        alt:{zk:nd.querySelectorAll('.nw-zk').length, hinweis:nd.querySelectorAll('.nw-hinweis').length,
+          kacheln:nd.querySelectorAll('.rcp-z-s').length, wirkung:nd.querySelectorAll('.nd-wk').length},
+        satz:[...nd.querySelectorAll('.nd-desc')].map(e => e.textContent).filter(t => /Prestige mehr|ordnet die Ewige Tafel/.test(t))};
+      closeNewsDetail(); zurueck();
+      return JSON.stringify(out);
+    })()`).then(JSON.parse);
+    const tnNamen = (tn.gruppen || []).map(g => g.n);
+    ok(tn.box && tn.gruppen.length >= 2 && tn.genannt.every(n => tnNamen.includes(n))
+      && tn.gruppen.every(g => g.zeilen > 0 && g.ziel && g.breit)
+      && Object.keys(tn.karte).every(n => tnNamen.includes(n) && tn.gruppen.find(g => g.n === n).p === tn.karte[n])
+      && !tn.alt.zk && !tn.alt.hinweis && !tn.alt.kacheln && !tn.alt.wirkung && !tn.satz.length && !tn.raus.length,
+      'Das Blatt der Ewigen Tafel steht nach Spielern: wer etwas gewinnt oder verliert, hat eine Gruppe über die volle Breite mit dem Prestige der Karte im Kopf, jede Zeile führt zu ihrem Eintrag; keine Uhrzeit-Köpfe, keine Hinweissätze, keine Zahlenkacheln, keine Wirkungskarten, kein Satz, der die Bühne wiederholt, und kein Text läuft aus seiner Zeile',
+      JSON.stringify(tn).slice(0, 900));
     // ── Was zusammengehört, sieht gleich aus ──────────────────────────
     // Auf dem iPhone stand eine Erklärkarte größer als ihre Nachbarin, obwohl
     // beide 12,5 px trugen: iOS vergrößert lange Absätze von selbst. Dazu
