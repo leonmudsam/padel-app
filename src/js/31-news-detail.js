@@ -491,15 +491,17 @@ function _ndDuelle(m, nur){
       + `<span class="nd-lf">${f.map((w, j) => `<i class="${w ? 'w' : 'l'}${j === f.length - 1 ? ' dies' : ''}"></i>`).join('')}</span></div>`;
   }).join('')}</div>`;
 }
-// Der Tag als Leiste: jede Partie mit Stand und Uhrzeit, diese gerahmt. Der
-// Stand ist das Ergebnis des Satzes (`_spErgebnis`); aus den Games stand
-// ein Match-Tiebreak als „1:0" da, weil er als ein Game zählt.
+// Der Tag als Leiste: jeder Satz mit seinem Ergebnis, in der Reihenfolge
+// des Tages, dieser gerahmt. Unter jedem Ergebnis stand die Uhrzeit: zehn
+// Sätze, zwanzig Zahlen, und die Reihenfolge sagt dasselbe; die Zeit dieses
+// Satzes steht im Kopf des Blatts [§C45]. Der Stand ist das Ergebnis des
+// Satzes (`_spErgebnis`); aus den Games stand ein Match-Tiebreak als „1:0"
+// da, weil er als ein Game zählt.
 function _ndTagLeiste(m){
   const tag = _spFormBasis().tage.get(tagKey(m.created_at)) || [];
   if(tag.length < 2) return '';
   return `<div class="nd-tl">${tag.map((y, k) => `<span class="nd-tl-z${y === m ? ' dies' : ''}" style="--k:${k}">`
-    + `<b class="num">${esc(_spErgebnis(y))}</b>`
-    + `<small class="num">${esc(datumFmt(y.created_at, 'uhr'))}</small></span>`).join('')}</div>`;
+    + `<b class="num">${esc(_spErgebnis(y))}</b></span>`).join('')}</div>`;
 }
 // Wie oft die Liga bis hier so endete: eine Säule je Ergebnis, dieselben
 // Daten wie der Fuß der Karte (`_spVerteilungDaten`), dieses hell und mit
@@ -2023,17 +2025,32 @@ function _ndPartieAbschnitte(s){
   if(!m) return '';
   let bild = '';
   try { bild = _spBild(s).kopf || ''; } catch(e){ bild = ''; }
-  const zeigt = kl => bild.indexOf('class="' + kl) >= 0 || bild.indexOf('class="sp-fk ' + kl) >= 0;
+  // Eine Klasse zählt an jeder Stelle der Liste: ein Kopf, der die Bühne
+  // hervorhebt, trägt `sp-b` davor, und der Abgleich auf den Anfang übersah
+  // ihn.
+  const zeigt = kl => new RegExp('class="([^"]* )?' + kl + '[ "]').test(bild);
   const beteiligt = _spSieger(m).concat(_spVerlierer(m));
   // Steht das Spielfeld schon auf der Bühne, trägt es Siegchance und Elo
   // je Spieler; die Abschnitte darunter nennen dann nur noch, was es nicht
   // zeigt — wer in der Tabelle den Platz gewechselt hat. Steht es als
   // Abschnitt, zeigt es nur die Aufstellung.
   const buehneFeld = zeigt('sp-feld');
+  // Trägt die Bühne die Elo jedes Spielers, stand dieselbe Wirkung darunter
+  // noch einmal als Abschnitt, vier Zahlen, die eine Handbreit höher schon
+  // standen [§C45]; dann bleibt nur, wer in der Tabelle den Platz gewechselt
+  // hat. Erkannt wird das am Inhalt der Bühne, nicht an einer Liste ihrer
+  // Klassen: die Liste vergaß Köpfe, die die Elo tragen, und jeder neue
+  // Kopf hätte sie wieder vergessen.
+  const steht = t => new RegExp('(^|[^\\d])' + t.replace(/\+/g, '\\+') + '(?!\\d)').test(bild);
+  const eloOben = buehneFeld || beteiligt.every(pid => steht(_spVz(_newsEloDelta(pid, m.id) || 0)));
+  // Die Siegchance steht auf vielen Köpfen als Zahl mit ihrem Wort („Chance
+  // vorher", „Siegchance", „% Chance"), auch beim Münzwurf; die Skala
+  // darunter wiederholte sie.
+  const chanceOben = buehneFeld || zeigt('sp-ta') || zeigt('sp-sd') || zeigt('sp-wp') || /Chance vorher|Siegchance|% Chance/.test(bild);
   const c = d.chance != null ? d.chance : (d.quote != null ? d.quote / 100 : _spChance(m));
-  const skala = buehneFeld || zeigt('sp-ta') || zeigt('sp-sd') || zeigt('sp-wp') ? '' : _ndChanceSkala(c);
-  const mitRang = buehneFeld ? beteiligt.filter(pid => { const r = _newsRankChange(pid, m.id); return r && r.pre !== r.post; }) : beteiligt;
-  const elo = !zeigt('sp-et') && mitRang.length ? _ndEloWirkung(m.id, mitRang) : '';
+  const skala = chanceOben ? '' : _ndChanceSkala(c);
+  const mitRang = eloOben ? beteiligt.filter(pid => { const r = _newsRankChange(pid, m.id); return r && r.pre !== r.post; }) : beteiligt;
+  const elo = mitRang.length ? _ndEloWirkung(m.id, mitRang) : '';
   const ab = (t, html) => html ? `<div class="nd-section">${esc(t)}</div>${html}` : '';
   let feld = '', duelle = '', tag = '', vert = '';
   try { feld = buehneFeld ? '' : `<div class="nd-feld">${_spFeldBild(Object.assign(_spFeldDaten({m, c:null}), {ohneElo:true}))}</div>`; } catch(e){}
@@ -2041,7 +2058,7 @@ function _ndPartieAbschnitte(s){
   try { tag = _ndTagLeiste(m); } catch(e){}
   try { vert = zeigt('sp-mo') || zeigt('sp-vt') ? '' : _ndVerteilung(m); } catch(e){}
   return ab('Wer wo stand', feld) + ab('Wie erwartbar war das', skala)
-    + ab(buehneFeld ? 'In der Tabelle' : 'Was der Satz bewegt hat', elo)
+    + ab(eloOben ? 'In der Tabelle' : 'Was der Satz bewegt hat', elo)
     + ab('Der Direkte Vergleich', duelle) + ab('Der Tag', tag) + ab('Wie oft es so ausgeht', vert);
 }
 

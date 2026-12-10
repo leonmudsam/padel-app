@@ -7,14 +7,15 @@
 - Die Regel steht auf Abruf: Erklärung, Zeitraum, Mindestzahl, Klasse, Art, die Rechnung des Prestiges und der Satz zum Strich einer Ehrung stehen unter „So wird gezählt“ am Ende des Blatts, zugeklappt (`regelFaltHtml`), nie als Tabelle oder Absatz zwischen den Zahlen.
 - Eine Überschrift trennt, sie zählt nicht: neben ihr steht keine Zahl, die das Blatt darunter schon zeigt („11 von 11 in der Wertung“, „49 insgesamt“, „Monatsenden“, „5 erfüllen die Bedingung“).
 - Wer in einem Blatt mehrfach vorkäme, steht einmal: das Insignium-Blatt zeigt je Spieler einen Block aus Weg durch die Stufe und einer Zeile, was der Tag an Prestige brachte und woher; die Ehrung zeigt je Spieler vier Kacheln, der Rest klappt auf („N weitere“, nie „1 weitere“). Dasselbe gilt für eine Zahl: der Kopf des Profils legt gleiche Elo-Werte (Aktuell, Spitze der Saison, Allzeit) in eine Kachel, deren Unterzeile sagt, was die Zahl zugleich ist; ohne Satz in der Saison steht ein Strich mit „noch kein Satz in der Saison“, nicht zwei Striche nebeneinander.
+- Was die Bühne des Blatts eines Satzes trägt, steht darunter nicht noch einmal: trägt ihr Kopf die Elo jedes Spielers, nennt der Abschnitt darunter nur, wer in der Tabelle den Platz gewechselt hat („In der Tabelle“); trägt er die Siegchance als Zahl, fällt die Skala weg. Erkannt wird beides am Inhalt des Kopfs, nicht an einer Liste seiner Klassen. Die Leiste des Tages zeigt die Sätze ohne Uhrzeit; die Zeit des Satzes steht im Kopf des Blatts.
 
 ## Stellen
 
-`regelFaltHtml` (16-sheet-infra.js), `belegHtml` und `belegVerlaufHtml` (05b-recap-teile.js), `showChronicle` und `showDisziplin` (35-chronik-ui.js), `showAward` (14-top5-listen.js), `_ndInsTagBlatt` (30d-news-insignium.js), `_ndEhrungBlatt` und `_ehrungBloeckeHtml` (30e-news-ehrung.js), `.bl-regel` (05-nav-sheet.css), `.rek-halt` (04-awards.css), `.chron-hero` (11-chronik.css), `.ni-bw-q` und `.eh-mehr` (16-spieltag.css), der Elo-Kopf in `showPlayer` (18-profil.js) mit `.pp-elo-trinity.n1` und `.n2` (07-icons-profil.css).
+`regelFaltHtml` (16-sheet-infra.js), `belegHtml` und `belegVerlaufHtml` (05b-recap-teile.js), `showChronicle` und `showDisziplin` (35-chronik-ui.js), `showAward` (14-top5-listen.js), `_ndInsTagBlatt` (30d-news-insignium.js), `_ndEhrungBlatt` und `_ehrungBloeckeHtml` (30e-news-ehrung.js), `.bl-regel` (05-nav-sheet.css), `.rek-halt` (04-awards.css), `.chron-hero` (11-chronik.css), `.ni-bw-q` und `.eh-mehr` (16-spieltag.css), der Elo-Kopf in `showPlayer` (18-profil.js) mit `.pp-elo-trinity.n1` und `.n2` (07-icons-profil.css), `_ndPartieAbschnitte` und `_ndTagLeiste` (31-news-detail.js).
 
 ## Prüfung
 
-`tests/padel` öffnet jedes Rekord-Blatt, jede Monatschronik der letzten drei Saisons und jedes Award-Blatt und zählt nach: kein „Wo im Feld“, keine Zahl neben einer Überschrift, keine Faktentabelle, kein Absatz und kein Punktstreifen, genau ein „So wird gezählt“ in Rekord und Chronik, zugeklappt und als letzter Abschnitt, und der Halter steht unter dem Podest. `tests/blaetter` prüft, dass der Satz zum Strich einer Ehrung zugeklappt am Ende steht und nicht unter „Wer was geholt hat“. `tests/padel` öffnet jedes Profil eines aktiven Spielers und verlangt, dass im Elo-Kopf keine Zahl zweimal steht und die Zahl der Spalten zur Zahl der Kacheln passt.
+`tests/padel` öffnet jedes Rekord-Blatt, jede Monatschronik der letzten drei Saisons und jedes Award-Blatt und zählt nach: kein „Wo im Feld“, keine Zahl neben einer Überschrift, keine Faktentabelle, kein Absatz und kein Punktstreifen, genau ein „So wird gezählt“ in Rekord und Chronik, zugeklappt und als letzter Abschnitt, und der Halter steht unter dem Podest. `tests/blaetter` prüft, dass der Satz zum Strich einer Ehrung zugeklappt am Ende steht und nicht unter „Wer was geholt hat“. `tests/padel` öffnet jedes Profil eines aktiven Spielers und verlangt, dass im Elo-Kopf keine Zahl zweimal steht und die Zahl der Spalten zur Zahl der Kacheln passt. `tests/blaetter` öffnet jedes Blatt eines Satzes und verlangt: trägt der Kopf die Elo jedes Spielers, steht darunter keine Elo-Zeile ohne Platzwechsel, trägt er die Siegchance, keine Skala, und die Tagesleiste trägt keine Uhrzeit.
 
 ## Herleitung
 
@@ -61,3 +62,14 @@ Spitze aller Zeiten gilt nur dann als dieselbe, wenn sie in dieser Saison
 fiel; eine gleich hohe Zahl aus einem früheren Monat ist ein anderer Stand.
 Die Karriere-Elo eines Ruheständlers ist eine andere Größe und wird mit
 keiner Spitze zusammengelegt.
+
+Das Blatt eines Satzes wiederholte seine Bühne. Über den Games-Balken
+standen die vier Beträge der Elo, darunter unter „Was der Satz bewegt hat“
+dieselben vier Zahlen noch einmal; unter „50 : 50 Chance vorher“ stand die
+Skala mit „50 % · Augenhöhe“. Der Code kannte die Köpfe, die Elo oder
+Chance tragen, als Liste ihrer Klassen, und die Liste vergaß den Pegel des
+Satzes und jeden Kopf, der eine weitere Klasse davor trug. Jetzt entscheidet
+der Inhalt: stehen die vier Beträge im Kopf, bleibt darunter nur, wer den
+Platz gewechselt hat. Die Leiste des Tages trug unter jedem Satz die
+Uhrzeit, eine Zahl mehr je Satz für eine Reihenfolge, die die Leiste schon
+zeigt.

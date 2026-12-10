@@ -376,6 +376,33 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
       'showPotdRecap({force:true})', 'showPotwRecap({force:true})', 'showAddPlayer()'].map(x => [x, x]));
     await K(`_cache._stories=_buildStories();_cache._consolFrom=null;_cache._frischVon=null;0`);
     const sids = JSON.parse(await K(`JSON.stringify((_cache._stories||[]).map(s=>s.id))`));
+
+    // ── Das Blatt eines Satzes nennt jede Zahl einmal [§C45] ─────────
+    // Unter Tauziehen, Anzeige oder Games-Balken stand dieselbe Elo je
+    // Spieler noch einmal als Abschnitt, unter „50 : 50 Chance vorher" die
+    // Skala mit „50 % · Augenhöhe", und unter jedem Stand der Tagesleiste
+    // seine Uhrzeit. Was die Bühne zeigt, wird an ihrem Inhalt erkannt, nicht
+    // an einer Liste ihrer Klassen: die Liste spiegelte die des Codes.
+    const satzBlatt = await K(`JSON.stringify((function(){
+      const karten = (_cache._stories||[]).filter(s => (s.dataRef||{}).matchId
+        && ((s.dataRef||{}).type === 'spiel' || ((s.dataRef||{}).type === 'sammel' && _newsSorte(s) === 'spiel')));
+      const f = []; let n = 0, eloOben = 0, chanceOben = 0;
+      const host = document.createElement('div'); host.style.width = '360px'; document.body.appendChild(host);
+      karten.forEach(s => {
+        const m = matches.find(x => x.id === s.dataRef.matchId); if(!m) return;
+        const kopf = _spBild(s).kopf; host.innerHTML = _newsDetailBody(s); n++;
+        const steht = t => new RegExp('(^|[^\\\\d])' + t.replace(/\\+/g, '\\\\+') + '(?!\\\\d)').test(kopf);
+        if(/class="([^"]* )?(sp-feld|sp-ta|sp-sd|sp-wp)[ "]/.test(kopf) || /Chance vorher|Siegchance|% Chance/.test(kopf)){ chanceOben++;
+          if(host.querySelector('.nd-chance')) f.push(s.id + ' Siegchance doppelt'); }
+        if([m.a1, m.a2, m.b1, m.b2].every(id => steht(_spVz(_newsEloDelta(id, m.id) || 0)))){ eloOben++;
+          if([...host.querySelectorAll('.nd-elo')].some(z => !z.querySelector('em'))) f.push(s.id + ' Elo doppelt'); }
+        if(host.querySelector('.nd-tl-z small')) f.push(s.id + ' Uhrzeit je Satz');
+      });
+      host.remove();
+      return {n, eloOben, chanceOben, f};
+    })())`).then(JSON.parse);
+    ok(satzBlatt.n > 0 && satzBlatt.eloOben > 0 && satzBlatt.chanceOben > 0 && !satzBlatt.f.length,
+      `Das Blatt eines Satzes nennt Elo und Siegchance einmal und die Tagesleiste keine Uhrzeiten (${satzBlatt.n} Blätter, ${satzBlatt.eloOben} mit Elo oben, ${satzBlatt.chanceOben} mit Chance oben) ${JSON.stringify(satzBlatt.f.slice(0, 4))}`);
     await gruppe('Feed und jede Story', [['Feed', 'openNewsFeed()'], ...sids.map(s => [s.slice(0, 30), `openNewsDetail(${JSON.stringify(s)})`])]);
 
     // ── Der Kopf eines Rückblicks steht untereinander ────────────────
