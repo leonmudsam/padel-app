@@ -7430,7 +7430,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.10.27883041';
+const BUILD_VERSION='2026.12.10.0308d85c';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -14774,7 +14774,7 @@ const AW_WERT = {
   concreteWall:{l:R=>R.concreteWallList, s:x=>-Math.round(x.v*1000), z:x=>_awPz(x.v), e:()=>'der Games abgegeben', b:x=>'aus '+x.g+' Sätzen zusammen', f:x=>x.v},
   luckyCharm:  {l:R=>R.luckyCharmList, s:x=>Math.round(x.v*1000), z:x=>_awPz(x.v), e:()=>'knappe Sätze gewonnen', b:x=>x.wins+' von '+x.games, f:x=>x.v},
   giantSlayer: {l:R=>R.giantSlayerList, s:x=>Math.round(x.v*1000), z:x=>_awPz(x.v), e:()=>'Siegquote gegen Stärkere', b:x=>x.wins+' von '+x.games+' Sätzen gewonnen', f:x=>x.v},
-  favoritenschreck:{l:R=>R.favoritenschreckList, s:x=>x.v, z:x=>x.v, e:()=>'Elo überwunden', b:x=>standFuer(x.m)+' am '+dateStr(x.m.created_at)},
+  favoritenschreck:{l:R=>R.favoritenschreckList, s:x=>x.v, z:x=>x.v, e:()=>'Elo überwunden', b:x=>standFuer(x.m)+' am '+datumFmt(x.m.created_at, 'tmx')},
   rivalry:     {l:R=>R.rivalryList, ids:x=>[...x.idsA, ...x.idsB], s:x=>Math.round(x.pct*1000), z:x=>_awPz(x.pct), e:()=>'als Gegner', b:x=>x.g+' Sätze gegeneinander', f:x=>x.pct},
   scorer:      {l:R=>R.scorer, s:x=>Math.round(x.avg*1000), z:x=>_awPz(x.avg), e:()=>'Tiebreaks gewonnen', b:x=>x.v+' von '+x.g+' Tiebreaks', f:x=>x.avg},
   wall:        {l:R=>R.wall, s:x=>x.v, z:x=>x.v, e:x=>_awN(x.v,'Satz zu Null','Sätze zu Null'), b:x=>'in '+x.g+' Sätzen', gilt:x=>x.v>=1},
@@ -14784,8 +14784,8 @@ const AW_WERT = {
   clutch:      {l:R=>R.clutchList, s:x=>Math.round(x.wr*100), z:x=>_awPz(x.wr), e:()=>'Siegquote in knappen Sätzen', b:x=>x.w+' von '+x.g+' knappen Sätzen gewonnen', f:x=>x.wr},
   carryKing:   {l:R=>R.carryList, s:x=>x.v, z:x=>x.v, e:x=>_awN(x.v,'Satz mit dem Schwächsten gewonnen','Sätze mit dem Schwächsten gewonnen'), gilt:x=>x.v>=1},
   solo:        {l:R=>R.soloList, s:x=>Math.round(x.wr*100), z:x=>_awPz(x.wr), e:()=>'Siegquote als Stärkster', b:x=>x.w+' von '+x.g+' Sätzen gewonnen', f:x=>x.wr},
-  upset:       {l:R=>R.upsets, ids:_awSieger, s:x=>Math.round(x.sp*100), z:x=>_awPz(1-x.sp), e:()=>'Siegchance', b:x=>standFuer(x.m)+' am '+dateStr(x.m.created_at), einzeln:true},
-  biggest:     {l:R=>R.biggest, ids:_awSieger, s:x=>x.diff, z:x=>standFuer(x.m), e:x=>x.diff+' Games Unterschied', b:x=>'am '+dateStr(x.m.created_at), einzeln:true},
+  upset:       {l:R=>R.upsets, ids:_awSieger, s:x=>Math.round(x.sp*100), z:x=>_awPz(1-x.sp), e:()=>'Siegchance', b:x=>standFuer(x.m)+' am '+datumFmt(x.m.created_at, 'tmx'), einzeln:true},
+  biggest:     {l:R=>R.biggest, ids:_awSieger, s:x=>x.diff, z:x=>standFuer(x.m), e:x=>x.diff+' Games Unterschied', b:x=>'am '+datumFmt(x.m.created_at, 'tmx'), einzeln:true},
   grinder:     {l:R=>R.grinder, s:x=>x.v, z:x=>x.v, e:x=>_awN(x.v,'Satz','Sätze')},
   underdog:    {l:R=>R.underdogList, s:x=>Math.round(x.pct*1000), z:x=>_awPz(x.pct), e:()=>'Siegquote als Außenseiter', b:x=>x.v+' von '+x.g+' Sätzen gewonnen', f:x=>x.pct},
   worstWr:     {l:R=>R.worstWr, s:x=>-Math.round(x.wr*100), z:x=>_awPz(x.wr), e:()=>'Siegquote', b:x=>x.w+' von '+x.g+' Sätzen gewonnen', f:x=>x.wr},
@@ -15006,7 +15006,7 @@ function openTopList(kind){
       rows:_upsetRanking(matchesInPeriod(period)).map(u=>{
         const w=u.m.winner==='A'?[u.m.a1,u.m.a2]:[u.m.b1,u.m.b2];
         return {ids:w, matchId:u.m.id, name:w.map(pname).join(' & '),
-          val:u.winPct+'\u00A0%', detail:standFuer(u.m)+' · '+dateStr(u.m.created_at)};
+          val:u.winPct+'\u00A0%', detail:standFuer(u.m)+' · '+datumFmt(u.m.created_at, 'tmx')};
       }),
       why:'Der Sieg mit der niedrigsten Siegchance vor dem Satz.'});
   }
@@ -15044,8 +15044,8 @@ function showAward(key){
       const m = top.m;
       const winnerSide = m.winner;
       const zeile = key === 'biggest'
-        ? dateStr(m.created_at) + ' · ' + top.diff + ' Games Unterschied'
-        : dateStr(m.created_at) + ' · Siegchance ' + Math.round((1 - top.sp) * 100) + ' %';
+        ? datumFmt(m.created_at, 'tmx') + ' · ' + top.diff + ' Games Unterschied'
+        : datumFmt(m.created_at, 'tmx') + ' · Siegchance ' + Math.round((1 - top.sp) * 100) + ' %';
       bodyHtml = buehneHtml(m, {zeile});
       fuss = blattFussHtml([
         {label:'Zum Satz', ic:'clock', prim:true, attr:`data-li-match="${esc(m.id)}"`},
@@ -15058,7 +15058,7 @@ function showAward(key){
     if(arr && arr.length){
       const top = arr[0];
       const m = top.m;
-      bodyHtml = buehneHtml(m, {zeile: dateStr(m.created_at) + ' · ' + top.v + ' Elo überwunden'});
+      bodyHtml = buehneHtml(m, {zeile: datumFmt(m.created_at, 'tmx') + ' · ' + top.v + ' Elo überwunden'});
       fuss = blattFussHtml([
         {label:'Zum Satz', ic:'clock', prim:true, attr:`data-li-match="${esc(m.id)}"`},
         {label:'Zum Duo', ic:'users', attr:`data-li-team="${esc(top.ids.slice().sort().join('|'))}"`}]);
@@ -20027,7 +20027,6 @@ function showH2H(idA, idB){
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
         <span class="svg-ic" style="color:var(--blue);width:16px;height:16px">${svgI('handshake')}</span>
         <span style="font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:var(--blue);font-weight:700;font-family:'Sometype Mono',monospace">Als Team</span>
-        <span style="margin-left:auto;font-size:11px;color:var(--muted);font-family:'Sometype Mono',monospace">${d.asTeam.g} ${d.asTeam.g === 1 ? 'Satz' : 'Sätze'}</span>
       </div>
       <div style="display:flex;height:7px;border-radius:99px;overflow:hidden;background:var(--line);margin-bottom:6px">
         <div style="width:${teamWr}%;background:var(--acid)"></div>
@@ -20054,24 +20053,20 @@ function showH2H(idA, idB){
       </div>
     </div>` : '';
 
+  const vnA = pA.name.split(' ')[0], vnB = pB.name.split(' ')[0];
   const oppBlock = d.asOppForA.g ? `
     <div style="background:var(--surface);border:1px solid rgba(167,139,250,.22);border-radius:14px;padding:14px;margin-bottom:12px">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
         <span class="svg-ic" style="color:var(--purple);width:16px;height:16px">${svgI('crossedSwords')}</span>
         <span style="font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:var(--purple);font-weight:700;font-family:'Sometype Mono',monospace">Als Gegner</span>
-        <span style="margin-left:auto;font-size:11px;color:var(--muted);font-family:'Sometype Mono',monospace">${d.asOppForA.g} ${d.asOppForA.g === 1 ? 'Satz' : 'Sätze'}</span>
-      </div>
-      <div style="font-size:11px;color:var(--muted);margin-bottom:8px;font-family:'Sometype Mono',monospace">
-        <span style="color:var(--ink)">${esc(pA.name)}</span> vs <span style="color:var(--ink)">${esc(pB.name)}</span>
       </div>
       <div style="display:flex;height:7px;border-radius:99px;overflow:hidden;background:var(--line);margin-bottom:6px">
         <div style="width:${oppWr}%;background:var(--acid)"></div>
         <div style="width:${100-oppWr}%;background:var(--red);opacity:.85"></div>
       </div>
       <div style="display:flex;justify-content:space-between;font-size:11px;font-family:'Sometype Mono',monospace;margin-bottom:11px">
-        <span style="color:var(--acid);font-weight:700">${d.asOppForA.w}× gewonnen</span>
-        <span style="font-weight:700">${oppWr}\u00A0%</span>
-        <span style="color:var(--red);font-weight:700">${d.asOppForA.g-d.asOppForA.w}× verloren</span>
+        <span style="color:var(--acid);font-weight:700">${esc(vnA)} ${d.asOppForA.w}</span>
+        <span style="color:var(--red);font-weight:700">${d.asOppForA.g-d.asOppForA.w} ${esc(vnB)}</span>
       </div>
       <div style="display:flex;gap:7px">
         <div style="flex:1;background:var(--bg2);border-radius:9px;padding:8px;text-align:center">
@@ -20080,7 +20075,7 @@ function showH2H(idA, idB){
         </div>
         <div style="flex:1;background:var(--bg2);border-radius:9px;padding:8px;text-align:center">
           <div class="num" style="font-family:'Archivo Black',sans-serif;font-size:14px;line-height:1;color:${oppEloCol}">${oppEloStr}</div>
-          <div style="font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-top:3px">Elo (für ${esc(pA.name.split(' ')[0])})</div>
+          <div style="font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-top:3px">Elo für ${esc(vnA)}</div>
         </div>
       </div>
     </div>` : '';
@@ -20101,7 +20096,7 @@ function showH2H(idA, idB){
       </div>
       <div style="flex:1;min-width:0;display:flex;align-items:center;gap:7px">
         ${typeChip}
-        <span class="num" style="font-size:10px;color:var(--muted)">${dateStr(m.created_at)}</span>
+        <span class="num" style="font-size:10px;color:var(--muted)">${datumFmt(m.created_at, 'tmx')}</span>
       </div>
       <div class="num" style="font-size:13px;font-weight:600;color:var(--ink);flex-shrink:0">${score}</div>
     </div>`;
@@ -20160,11 +20155,11 @@ function h2hBegegnungenHtml(a, b){
     return `<rect class="${w ? 'w' : 'l'}" style="--i:${i}" x="${x.toFixed(1)}" y="${(w ? mitte - h : mitte).toFixed(1)}" width="${Math.max(1, bw).toFixed(1)}" height="${h.toFixed(1)}" rx="2"/>`;
   }).join('');
   const aw = ms.filter(sieg).length;
-  return `${blattAbschnittHtml('chartBar', alle.length > n ? 'Die letzten ' + n + ' Sätze gegeneinander' : 'Jeder Satz gegeneinander',
-      alle.length > n ? alle.length + ' insgesamt' : '')}<div class="h2h-bg">
-    <div class="h2h-bg-n"><span>${esc(pname(a))}</span><b class="num">${aw}</b></div>
+  const zahl = k => alle.length > n ? `<b class="num">${k}</b>` : '';
+  return `${blattAbschnittHtml('chartBar', alle.length > n ? 'Die letzten ' + n + ' Sätze gegeneinander' : 'Jeder Satz gegeneinander')}<div class="h2h-bg">
+    <div class="h2h-bg-n"><span>${esc(pname(a))}</span>${zahl(aw)}</div>
     <svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><line class="h2h-bg-0" x1="0" x2="${W}" y1="${mitte}" y2="${mitte}"/>${balken}</svg>
-    <div class="h2h-bg-n re"><span>${esc(pname(b))}</span><b class="num">${n - aw}</b></div></div>`;
+    <div class="h2h-bg-n re"><span>${esc(pname(b))}</span>${zahl(n - aw)}</div></div>`;
 }
 function showTeam(p1Id,p2Id){
   const pm=pmap();
@@ -20222,7 +20217,7 @@ function showTeam(p1Id,p2Id){
     const won=kind!=='loss';
     const meta = kind==='upset'
       ? `Erwartung ${Math.round(entry.expected*100)}\u00A0%`
-      : dateStr(m.created_at);
+      : datumFmt(m.created_at, 'tmx');
     const labelMap={
       win:    {l:'Höchster Sieg',     ic:'explosion', col:'var(--acid)'},
       upset:  {l:'Größte Überraschung',     ic:'tornado',   col:'var(--purple)'},
@@ -20433,7 +20428,7 @@ function showTeam(p1Id,p2Id){
       </div>
       <div style="flex:1;min-width:0">
         <div style="font-size:12px;line-height:1.2">vs <span style="color:var(--ink2)">${esc((o1?o1.name:'?')+' & '+(o2?o2.name:'?'))}</span></div>
-        <div class="num" style="font-size:10px;color:var(--muted);margin-top:2px">${dateStr(m.created_at)}</div>
+        <div class="num" style="font-size:10px;color:var(--muted);margin-top:2px">${datumFmt(m.created_at, 'tmx')}</div>
       </div>
       <div class="num" style="font-size:13px;font-weight:600;color:var(--ink);flex-shrink:0">${standFuer(m, won).replace(':', ' : ')}</div>
     </div>`;

@@ -67,6 +67,47 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
     const paare = [];
     for(let i = 0; i < L.p.length; i++) for(let j = i + 1; j < L.p.length; j += 3) paare.push([L.p[i], L.p[j]]);
     await gruppe('Duos und Duelle', paare.flatMap(([a, b]) => [['Duo', `showTeam('${a}','${b}')`], ['Duell', `showH2H('${a}','${b}')`]]));
+    // ── Der Direkte Vergleich sagt jedes einmal ───────────────────────
+    // Die Karte „Als Gegner“ nannte unter dem Kopf noch einmal „David vs
+    // Ella“, neben „Als Team“ und „Als Gegner“ stand die Zahl der Sätze, die
+    // Siege und Niederlagen darunter schon ergeben, und die Zeichnung trug an
+    // ihren Enden dieselben zwei Zahlen wie die Leiste, auch wenn sie jeden
+    // Satz zeigte. Jede Zeile einer Liste — im Vergleich, im Duo, in einem
+    // Award-Blatt — trug Tag und Uhrzeit [§C45].
+    const duell = await page.evaluate(paare => {
+      const E = window.__perfEval;
+      const f = [], uhr = /\d\d\.\d\d\.,? \d\d:\d\d/;
+      let n = 0, mitZahl = 0, ohneZahl = 0;
+      const blatt = () => document.getElementById('sheet');
+      for(const [a, b] of paare){
+        E(`closeSheet(true); showH2H('${a}','${b}')`);
+        const s = blatt();
+        if(!s || !s.querySelector('.rrow')) continue;
+        n++;
+        const t = s.innerText, h = s.innerHTML, wer = E(`pname('${a}') + '/' + pname('${b}')`);
+        if((t.match(/\bvs\b/g) || []).length !== 1) f.push(wer + ': die Namen zweimal');
+        if(/>Als (Team|Gegner)<\/span>\s*<span[^>]*>[^<]*\d/.test(h)) f.push(wer + ': Zahl neben dem Kopf');
+        if(uhr.test(t)) f.push(wer + ': Uhrzeit in der Liste');
+        const g = E(`h2hDetail('${a}','${b}').asOppForA.g`), bg = s.querySelector('.h2h-bg');
+        if(bg){
+          const z = bg.querySelectorAll('.h2h-bg-n b').length;
+          if(g > 40){ mitZahl++; if(z !== 2) f.push(wer + ': die letzten vierzig ohne Zahlen'); }
+          else { ohneZahl++; if(z) f.push(wer + ': die Zeichnung wiederholt die Leiste'); }
+        }
+        E(`closeSheet(true); showTeam('${a}','${b}')`);
+        const d = blatt();
+        if(d && uhr.test(d.innerText)) f.push('Duo ' + wer + ': Uhrzeit in der Liste');
+      }
+      for(const k of E('Object.keys(AWARD_META)')){
+        E(`closeSheet(true); showAward('${k}')`);
+        const s = blatt();
+        if(s && uhr.test(s.innerText)) f.push('Award ' + k + ': Uhrzeit');
+      }
+      E('closeSheet(true)');
+      return {f: f.slice(0, 6), n, mitZahl, ohneZahl};
+    }, paare);
+    ok(!duell.f.length && duell.n > 10 && duell.ohneZahl > 5,
+      `Der Direkte Vergleich nennt die Namen einmal und keine Zahl neben „Als Team“ und „Als Gegner“, die Zeichnung Zahlen nur über die letzten vierzig (${duell.mitZahl} mit, ${duell.ohneZahl} ohne); Vergleich, Duo und Award-Blätter nennen den Tag ohne Uhrzeit ${duell.f.length ? '— ' + duell.f.join(' | ') : '(' + duell.n + ' Vergleiche)'}`);
     const saetze = L.m.filter((_, i) => i % Math.ceil(L.m.length / 25) === 0);
     await gruppe('Sätze mit Elo-Analyse', saetze.map(id => ['Satz ' + id.slice(0, 8), `showMatchDetail('${id}')`,
       `document.getElementById('showBreakdownBtn').click()`]));
