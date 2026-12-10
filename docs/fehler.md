@@ -46,5 +46,9 @@ Rot. Die Liste wird gekürzt, wenn ein Fehler nicht mehr möglich ist.
   alter Name hier meint.
 - Ein Match (mehrere Sätze) als gewonnen gezählt, obwohl die Sätze gleich
   stehen — `begegnungVon`, `tests/padel`.
+- Eine neue Bildform ohne Weg — ihr Blatt endete bei „Schließen“. Ihr Weg
+  gehört nach `_ND_FF_WEGE_MITTE`, wenn `_ndFaktBlatt` ihre Mitte zeichnet:
+  ein Eintrag in `_ND_FF_WEGE` nimmt dem Blatt die Mitte (die Halbzeit
+  verlor so ihre Spitze des Monats). `tests/feed` meldet beides.
 - Eine gespeicherte Story durch Code „repariert“ erwartet — Storys sind
   Snapshots; siehe `docs/auftrag.md`, Datenbank.

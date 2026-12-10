@@ -150,7 +150,7 @@ const FF_FRAGEN = ['form_aufwind','form_erwartung','form_laufbahn','laufbahn_mar
   'gesamt_wettlauf','gesamt_prestige','saison_stand','saison_vormonat','liga_ergebnisse','liga_tempo','auszeichnung_monat','rekord_reichweite',
   'titel_meister','form_gipfel','partner_netz','duo_lauf','duo_saison','prestige_quellen','laufbahn_tempo','laufbahn_weg'];
 const ffs = J(`(()=>{const pm=pmap(), nameOf=pid=>(pm[pid]||{}).name||'?';
-  const falsch=[], gesehen=new Set(), pool=new Set(), karte_satz=[], doppelt=[], blatt=[], formen={}; let karten=0;
+  const falsch=[], gesehen=new Set(), pool=new Set(), karte_satz=[], doppelt=[], blatt=[], ohneWeg=[], formen={}; let karten=0;
   // Über die ganze Testliga, März bis August: „Über der Erwartung“ zieht
   // nur an gut jedem sechsten Tag, die letzten zwei Monate allein trafen keinen.
   // Der Tag nach dem letzten Satz dazu: Prestige und Rekord in Reichweite
@@ -188,10 +188,11 @@ const ffs = J(`(()=>{const pm=pmap(), nameOf=pid=>(pm[pid]||{}).name||'?';
       const bf=(c.dataRef.bild||{}).f; if(bf){ (formen[bf]=formen[bf]||{})[x.key]=1; }
       const bl=_ndFaktBlatt(s)||{}, k=String(bl.kopf||'');
       if(de && !(k.indexOf('nd-buehne')>=0 && k.indexOf('nd-ff-erkl')>k.indexOf('nd-buehne'))) blatt.push(x.key);
+      if(!(_newsWeiterKnoepfe(s)||[]).filter(Boolean).length) ohneWeg.push(x.key);
     });
   }
   return {falsch:[...new Set(falsch)], n:gesehen.size, gesehen:[...gesehen], pool:[...pool],
-    karten, karte_satz:[...new Set(karte_satz)], doppelt:[...new Set(doppelt)], blatt:[...new Set(blatt)],
+    karten, karte_satz:[...new Set(karte_satz)], doppelt:[...new Set(doppelt)], blatt:[...new Set(blatt)], ohneWeg:[...new Set(ohneWeg)],
     geteilt:Object.keys(formen).filter(f=>Object.keys(formen[f]).length>1).map(f=>f+': '+Object.keys(formen[f]).join(', ')),
     podest:[...new Set(Object.keys(formen).filter(f=>((typeof FF_FAMILIE==='object' && FF_FAMILIE[f]) || (/^(ewig|seite|duos|prestige)$/.test(f) ? 'podest' : f))==='podest').flatMap(f=>Object.keys(formen[f])))]};})()`);
 ok(Array.isArray(ffs.pool) && ffs.pool.filter(k => !/^rueckblick_/.test(k)).sort().join() === FF_FRAGEN.slice().sort().join(),
@@ -208,6 +209,11 @@ ok(!ffs.doppelt.length, `Keine Zahl steht auf der Karte zweimal, in Titel und Gr
 ok(!ffs.geteilt.length && ffs.podest.length <= 1,
   `Keine Bildform gehört zwei Vorlagen, das Podest höchstens einer (${ffs.geteilt.concat(ffs.podest.length > 1 ? ['Podest: ' + ffs.podest.join(', ')] : []).join(' · ') || 'keine'})`);
 ok(!ffs.blatt.length, `Das Blatt trägt den erklärenden Satz unter der Grafik (${ffs.blatt.join(', ') || 'alle'})`);
+// Neben „Schließen“ steht in jedem Blatt ein Weg zu dem, wovon der Fun Fact
+// erzählt: Profil, Laufbahn, Tafel, Duo, Rückblick oder Rangliste. Zehn
+// Bildformen hatten keinen Eintrag in `_ND_FF_WEGE` und endeten vorher in
+// einer Sackgasse.
+ok(!ffs.ohneWeg.length, `Jedes Blatt eines Fun Facts führt neben „Schließen“ weiter (${ffs.ohneWeg.join(', ') || 'alle'})`);
 
 // ── Laufbahn und Prestige als Fun Fact ──────────────────────────────
 // Drei Fragen erzählen die Laufbahn selbst [§C33]: woher das Prestige der

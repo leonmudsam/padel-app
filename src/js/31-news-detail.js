@@ -283,14 +283,38 @@ const _ND_FF_WEGE = {
   anzeige:b => [['profil', b.p]],
   haelfte:() => [['reiter', 'positions', 'rollen']]
 };
+// Die Wege der Formen, deren Blatt seine Mitte selbst zeichnet
+// (`_ndFaktBlatt`: die Halbzeit ihre Spitze und Chroniken, die übrigen die
+// letzten zehn Sätze oder den Stand am Zeichen). Sie standen nirgends, und
+// ihr Blatt endete bei „Schließen“: der Monatsberg, das Netz der Partner,
+// das Duo in Serie, das Rennen um das Team der Saison, die Meistertitel,
+// die Halbzeit und die drei Fragen der Laufbahn. Eine eigene Tafel, weil
+// ein Eintrag oben dem Blatt die Mitte nimmt — die Halbzeit verlor so ihre
+// Spitze des Monats. Was nirgends steht, fängt der Rückfall unten.
+const _ND_FF_WEGE_MITTE = {
+  berge:b => [['profil', b.p], ['reiter', 'ranking']],
+  partnernetz:b => [['profil', b.p], ['reiter', 'teams']],
+  kette:b => [['duo', b.a + '|' + b.b]],
+  teamrennen:b => [['duo', b.hl], ['reiter', 'teams']],
+  meister:b => [['recap', ((b.m || []).slice(-1)[0] || [])[0]]],
+  halbzeit:() => [['reiter', 'ranking']],
+  quellen:b => [['laufbahn', b.hl], ['profil', b.hl]],
+  tempolauf:b => [['profil', b.hl]],
+  weg:b => [['laufbahn', b.p], ['profil', b.p]]
+};
 // Die Wege aus einer Story, als Knöpfe für ihren Fuß [§C27]: daneben
 // steht nur noch Schließen. Vorher standen sie als eigene Reihe über
 // „Schließen", und keine der beiden blieb beim Scrollen stehen.
 function _newsWeiterKnoepfe(s){
   const d = (s && s.dataRef) || {};
   if(d.type === 'ambient'){
-    const b = d.bild || {}, f = _ND_FF_WEGE[b.f], pm = pmap();
-    if(!f) return [];
+    const b = d.bild || {}, pm = pmap();
+    // Ohne eigene Form (der Jahresrückblick, gespeicherte Karten älterer
+    // Formen) führt der Fun Fact ins Profil dessen, von dem er spricht, bei
+    // Prestige in die Laufbahn, sonst in die Rangliste: ein Blatt nur mit
+    // „Schließen“ ist eine Sackgasse.
+    const wer = d.ambientPid || (d.ambientPids || [])[0];
+    const f = _ND_FF_WEGE[b.f] || _ND_FF_WEGE_MITTE[b.f] || (() => wer ? [d.prestige ? ['laufbahn', wer] : ['profil', wer], d.prestige ? ['profil', wer] : null] : [['reiter', 'ranking']]);
     const knopf = (w, i) => {
       if(!w) return null;
       const prim = i === 0;
@@ -307,7 +331,8 @@ function _newsWeiterKnoepfe(s){
         history:['Zum Verlauf', 'verlauf'], awards:['Zu den Awards', 'trophy']}[w[2] || w[1]];
       return ziel ? {label:ziel[0], ic:ziel[1], prim, attr:`data-ff-weg="${esc(['reiter', w[1], w[2] || ''].join('|'))}"`} : null;
     };
-    return f(b).map(knopf).filter(Boolean);
+    const k = f(b).map(knopf).filter(Boolean);
+    return k.length ? k : [knopf(wer ? ['profil', wer] : ['reiter', 'ranking'], 0)].filter(Boolean);
   }
   // Die Eröffnung führt in den Reiter, der die Rekorde von heute zeigt.
   if(d.type === 'rekorde_eroeffnet')
