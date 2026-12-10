@@ -760,14 +760,14 @@ ok(_schlussHoch.zeilen[0]==='nf-sam-insignium hoch|Q auf' && _schlussHoch.zeilen
     return sids.map(sid=>{const ms=seasonEnd(sid).getTime(), l=_ehrungSchlussLegendaer('monat',ms);
       const m={id:'ehrung_des_monats_'+sid,when:new Date(ms+1),title:'M',desc:'',dataRef:{type:'ehrung',periode:'monat',sid,breaking:false,spieler:[]}};
       const h=_ehrungSchlussHtml(_ehrungSchlussZeilen(m),{max:3,kopf:EH_ENDE.monat});
-      return {sid,ids:l.map(q=>q.id),kopf:h.indexOf('Am Ende des Monats')>=0,hoch:h.split('nf-sam-legendaer hoch').length-1};});})()`);
+      return {sid,ids:l.map(q=>q.id),kopf:h.indexOf('Am Ende des Monats')>=0,hoch:h.split('nf-sam-legendaer hoch').length-1,grp:new Set(l.map(q=>q.id+'|'+q.bis)).size};});})()`);
   } finally {
     K(`players=window.__alt2.p;matches=window.__alt2.m;seasons=window.__alt2.s;invalidateCache();_cache._stories=[];0`);
     setNow(new Date(2026, 7, 26, 18, 40).getTime());
   }
   ok(monat.length>0 && monat.some(m=>m.ids.length>0)
-    && monat.every(m=>!m.ids.some(id=>['champion','vice_champion','team_of_season'].includes(id)) && m.kopf===(m.ids.length>0) && m.hoch===Math.min(3,m.ids.length)),
-    `Die Ehrung des Monats hebt unter „Am Ende des Monats" ihre legendären hervor, nicht die Titel der Schlagzeile (${JSON.stringify(monat)})`);
+    && monat.every(m=>!m.ids.some(id=>['champion','vice_champion','team_of_season'].includes(id)) && m.kopf===(m.ids.length>0) && m.hoch===Math.min(3,m.grp)),
+    `Die Ehrung des Monats hebt unter „Am Ende des Monats" ihre legendären hervor, nicht die Titel der Schlagzeile, dieselbe zum selben Mal in einer Zeile (${JSON.stringify(monat)})`);
 }
 const _ligaSpitze = _ls('lead_change', s => /^2026-11-11/.test(s.d.dayKey || '') || s.id.indexOf('2026-11-11') > 0)[0] || {};
 ok(/^(Q5 und Q6|Q6 und Q5) teilen sich die Tabellenspitze$/.test(_ligaSpitze.title || '') && /^Beide stehen mit \d+ Elo oben\. Vorher stand dort Q\d\./.test(_ligaSpitze.desc || ''),
