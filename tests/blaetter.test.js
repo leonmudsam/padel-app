@@ -335,13 +335,22 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
       const r = {kacheln:sh.querySelectorAll('.lb-teil').length
           + [...sh.querySelectorAll('.pp-sec-title h4')].filter(h => /Woher es kommt/.test(h.textContent)).length,
         radar:[...sh.querySelectorAll('.fa-radar text')].map(t => t.textContent.trim()), feld:sh.querySelectorAll('.fa-feld .fa-v').length};
+      // Kein Kopf zählt, was darunter steht („10 im Feld“, „Posten für Posten
+      // · 17“), kein Posten trägt seine Rechnung, und die Regel steht nach
+      // der Summe statt als erste Zeile im Buch [§C45].
+      r.kopfZahl = [...sh.querySelectorAll('.pp-sec-title')].filter(t => /\\d/.test((t.querySelector('.m') || {}).textContent || '')).map(t => t.textContent.replace(/\\s+/g, ' ').trim());
+      r.posten = sh.querySelectorAll('.lb-q:not(.leer) em').length;
+      r.rechnung = [...sh.querySelectorAll('.lb-q em')].map(e => e.textContent).filter(t => /Grundwert|Startwert|zuletzt|Bonus|geteilt durch| P\\b|zählt \\d/.test(t)).slice(0, 3);
+      const _sum = sh.querySelector('.lb-summe'), _reg = sh.querySelector('[data-prestige-regeln]');
+      r.regelNachSumme = !!(_sum && _reg && (_sum.compareDocumentPosition(_reg) & 4) && !_reg.closest('.lb-buch'));
       showPrestigeRegeln(prestigeTabelle().rang[0]);
       r.karten = [...document.querySelectorAll('#sheet .lb-regeln span')].map(e => e.textContent.replace(/\\s+/g, ' ').trim());
       r.intro = (document.querySelector('#sheet .lb-regel-intro') || {}).textContent || '';
       closeSheet(true); return JSON.stringify(r); })()`).then(JSON.parse);
     ok(einmal.kacheln === 0 && einmal.radar.length === 6 && einmal.radar.every(t => !/\d/.test(t)) && einmal.feld === 6
-       && einmal.karten.length === 3 && einmal.karten.every(t => /%/.test(t) && !/voll|nie 0/.test(t)) && /nie auf null/.test(einmal.intro),
-      `Laufbahn und Regel-Blatt nennen jede Zahl und jede Regel einmal ${JSON.stringify({k:einmal.kacheln, r:einmal.radar, kt:einmal.karten})}`);
+       && einmal.karten.length === 3 && einmal.karten.every(t => /%/.test(t) && !/voll|nie 0/.test(t)) && /nie auf null/.test(einmal.intro)
+       && !einmal.kopfZahl.length && einmal.posten > 3 && !einmal.rechnung.length && einmal.regelNachSumme,
+      `Laufbahn und Regel-Blatt nennen jede Zahl und jede Regel einmal, kein Kopf zählt, kein Posten trägt seine Rechnung, die Regel steht nach der Summe ${JSON.stringify({k:einmal.kacheln, r:einmal.radar, kt:einmal.karten, kz:einmal.kopfZahl, re:einmal.rechnung, n:einmal.regelNachSumme})}`);
     // ── Alle Stufen und die Aura klappen auf ───────────────────────────
     // Beide standen offen unter der Vitrine, einundzwanzig Felder und zehn
     // Auren, und die Vitrine darüber zeigt die Leiter schon. Frisch geöffnet
