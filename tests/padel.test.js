@@ -728,6 +728,47 @@ ok(_insErst.erst.length===1 && /^instag_erst_/.test(_insErst.erst[0].id) && _ins
   && _insErst.wieder.length===1 && /^instag_(?!erst_)/.test(_insErst.wieder[0].id) && !_insErst.wieder[0].brk
   && _insErst.tief && !_insErst.grad && !_insErst.spitze,
   `Eine Stufe zum ersten Mal ist Breaking auf eigener Karte, in jeder Stufe; wieder, ein Grad und ein neuer Tabellenführer nicht (${JSON.stringify(_insErst)})`);
+// Was am Ende eines Zeitraums hervorsticht, steht in seiner Zeile statt als
+// Breaking über der ganzen Ehrung: die erste volle Stufe am Ende des Tages
+// vorn und hervorgehoben (ein Grad und ein Wiedererreichen nicht), und die
+// Karte zählt unter „Zeichen" mit; der Monat hebt seine legendären hervor,
+// die keine Schlagzeile sind.
+const _schlussHoch = J(`(()=>{const pid=activePlayers()[0].id;
+  const z=(fall,wieder)=>Object.assign({art:'insignium',id:'ins_'+pid,name:'',ic:'award',kammer:'',fall,wer:[pid],namen:'Q',
+    text:'Q '+fall+(wieder?' wieder':''),nach:{stufe:4,grad:1,punkte:0}},wieder?{wieder:true}:{});
+  const ts=[{art:'rekord',id:'r',name:'R',ic:'award',kammer:'',fall:'gesteigert',wer:[pid],namen:'Q',text:'Q baut R aus'},z('grad'),z('auf',true),z('auf')];
+  const e={id:'tagesehrung_x',when:new Date(2026,7,20,23,59),title:'T',desc:'',cat:'badge',
+    dataRef:{type:'ehrung',periode:'tag',tag:'2026-08-20',breaking:false,spieler:[],tagesschluss:ts}};
+  const html=_ehrungSchlussHtml(_ehrungSchlussZeilen(e),{max:3,kopf:true});
+  const zeilen=html.split('<div class="nf-sam-z ').slice(1).map(x=>x.split('"')[0]+'|'+(x.split('<span>')[1]||'').split('</span>')[0].replace(/<[^>]+>/g,''));
+  const ohne=Object.assign({},e,{dataRef:Object.assign({},e.dataRef,{tagesschluss:[z('grad'),z('auf',true)]})});
+  return {zeilen,brk:_isBreaking(e),zeichen:_newsZeichenAuch(e),seite:_newsSeite(e),ohne:_newsZeichenAuch(ohne)};})()`);
+ok(_schlussHoch.zeilen[0]==='nf-sam-insignium hoch|Q auf' && _schlussHoch.zeilen.filter(x=>x.indexOf(' hoch|')>=0).length===1 && !_schlussHoch.brk
+  && _schlussHoch.zeichen && _schlussHoch.seite==='ehrung' && !_schlussHoch.ohne,
+  `Die erste volle Stufe am Ende des Tages steht vorn und hervorgehoben, ein Grad und ein Wiedererreichen nicht; die Ehrung ist nicht Breaking und steht auch unter „Zeichen" (${JSON.stringify(_schlussHoch.zeilen)})`);
+{
+  // Der Monat an der Testliga: ihre Monate sind vorbei, wenn die Uhr nach
+  // der letzten Partie steht.
+  const L = require('./fixture.js').ladeLiga();
+  K(`window.__alt2={m:matches,p:players,s:seasons};players=${JSON.stringify(L.players)};seasons=${JSON.stringify(L.seasons)};
+    matches=${JSON.stringify(L.matches)};invalidateCache();_cache._stories=[];0`);
+  setNow(Math.max(...L.matches.map(m => new Date(m.created_at).getTime())) + 864e5);
+  let monat = [];
+  try {
+    monat = J(`(()=>{const sids=[...new Set(matches.map(m=>(seasonOf(m.created_at)||{}).id))].filter(Boolean)
+      .filter(sid=>seasonEnd(sid).getTime()<Date.now());
+    return sids.map(sid=>{const ms=seasonEnd(sid).getTime(), l=_ehrungSchlussLegendaer('monat',ms);
+      const m={id:'ehrung_des_monats_'+sid,when:new Date(ms+1),title:'M',desc:'',dataRef:{type:'ehrung',periode:'monat',sid,breaking:false,spieler:[]}};
+      const h=_ehrungSchlussHtml(_ehrungSchlussZeilen(m),{max:3,kopf:EH_ENDE.monat});
+      return {sid,ids:l.map(q=>q.id),kopf:h.indexOf('Am Ende des Monats')>=0,hoch:h.split('nf-sam-legendaer hoch').length-1};});})()`);
+  } finally {
+    K(`players=window.__alt2.p;matches=window.__alt2.m;seasons=window.__alt2.s;invalidateCache();_cache._stories=[];0`);
+    setNow(new Date(2026, 7, 26, 18, 40).getTime());
+  }
+  ok(monat.length>0 && monat.some(m=>m.ids.length>0)
+    && monat.every(m=>!m.ids.some(id=>['champion','vice_champion','team_of_season'].includes(id)) && m.kopf===(m.ids.length>0) && m.hoch===Math.min(3,m.ids.length)),
+    `Die Ehrung des Monats hebt unter „Am Ende des Monats" ihre legendären hervor, nicht die Titel der Schlagzeile (${JSON.stringify(monat)})`);
+}
 const _ligaSpitze = _ls('lead_change', s => /^2026-11-11/.test(s.d.dayKey || '') || s.id.indexOf('2026-11-11') > 0)[0] || {};
 ok(/^(Q5 und Q6|Q6 und Q5) teilen sich die Tabellenspitze$/.test(_ligaSpitze.title || '') && /^Beide stehen mit \d+ Elo oben\. Vorher stand dort Q\d\./.test(_ligaSpitze.desc || ''),
   `Gleichauf oben ist eine geteilte Spitze (${_ligaSpitze.title} / ${_ligaSpitze.desc})`);
@@ -1056,7 +1097,7 @@ ok(bogen[0].sterne === 3 && bogen[0].zahl === null && bogen.slice(1).every(b => 
     try{const liste=_prestigeRegelListe(), zeile=(liste.split('data-id="wins200"')[1]||'').split('</div>')[0];
       const med=_spMedailleBild({id:'wins200',name:'Siegermaschine',ic:'trophy',klasse:'rare',ids:['e1'],traeger:['e1'],alle:[{pid:'e1',rang:1}]})||'';
       const abs=_newsAbschlussHtml([{id:'wins200',name:'Siegermaschine',ic:'trophy',klasse:'rare',spieler:[{pid:'e1',mal:1}]}])||'';
-      const ehr=_ehrungBrkSatz([{pid:'e1',id:'wins200',name:'Siegermaschine',bis:1}],'tag')||'';
+      const ehr=_ehrungLegText({pid:'e1',id:'wins200',name:'Siegermaschine',bis:1})||'';
       return {fn:typeof badgeEinmalig==='function' && badgeEinmalig('wins200') && !badgeEinmalig('champion'),
         prestige:/einmalig/.test(zeile) && !/Mal −/.test(zeile), medaille:/freigeschaltet/.test(med) && !/ersten/.test(med),
         abschluss:/frei/.test(abs) && !/ersten/.test(abs), ehrung:!/ersten Mal/.test(ehr)};}

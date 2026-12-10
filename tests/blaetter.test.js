@@ -1506,6 +1506,40 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
          'Breaking einer Insignium-Karte trägt Lila in Band, Rahmen, Punkt und Schein, kein Rot: ' + JSON.stringify(r.ins));
       ok(r.rot.brk && f().every(k => rot(r.rot[k])), 'jedes andere Breaking bleibt rot: ' + JSON.stringify(r.rot));
     }
+    {
+    // Was am Ende eines Zeitraums hervorsticht, trägt die Zeile selbst: ein
+    // Licht läuft über sie, die Kante in Gold (legendär) oder Violett (erste
+    // volle Stufe) [§C25]; die übrigen Zeilen stehen still und die Ehrung
+    // trägt keinen Balken. Gemessen auf der Karte und im Blatt.
+    const hochZeile = await page.evaluate(() => {
+      const E = window.__perfEval;
+      const basis = E('_buildStories()')[0];
+      const pid = (basis.dataRef && (basis.dataRef.pid || basis.dataRef.playerId)) || E('players[0].id');
+      const zeile = (art, fall, extra) => Object.assign({art, id:'x_' + art + fall, name:'N', ic:'award', kammer:'', fall,
+        wer:[pid], namen:'', text:'Zeile ' + art + ' ' + fall}, extra || {});
+      const s = {id:'tagesehrung_hoch', cat:'badge', ic:'medal', when:new Date(), title:'Ehrung', desc:'',
+        dataRef:{type:'ehrung', periode:'tag', tag:'2026-08-20', breaking:false, spieler:[{pid, summe:5, posten:[{id:'potd', name:'P', ic:'award', klasse:'common', mal:1, bis:1, p:5}]}],
+          tagesschluss:[zeile('auszeichnung', 'legendaer', {hoch:true, bis:1}), zeile('insignium', 'auf', {nach:{stufe:2, grad:0}}), zeile('insignium', 'grad', {nach:{stufe:2, grad:1}})]}};
+      const platz = document.createElement('div');
+      platz.className = 'nf-liste';
+      document.getElementById('main').appendChild(platz);
+      platz.innerHTML = E('_newsCardHtmlM2')(s, false, false);
+      const karte = platz.querySelector('.nf-card');
+      const z = [...platz.querySelectorAll('.eh-ts .nf-sam-z')].map(el => ({k:el.className,
+        licht:getComputedStyle(el, '::after').animationName, kante:getComputedStyle(el).borderLeftColor}));
+      platz.innerHTML = '<div class="nd">' + (E('_ndEhrungBlatt')(s) || {}).mitte + '</div>';
+      const b = [...platz.querySelectorAll('.eh-ts-b .nw-tz')].map(el => ({k:el.className,
+        licht:getComputedStyle(el, '::after').animationName, kante:getComputedStyle(el).boxShadow}));
+      platz.remove();
+      return {brk:!!(karte && karte.classList.contains('nf-brk')), z, b};
+    });
+      const [g, v, r] = hochZeile.z, [bg, bv, br] = hochZeile.b;
+      ok(!hochZeile.brk && hochZeile.z.length === 3 && /hoch/.test(g.k) && g.licht === 'nfSweep' && /247, 207, 74/.test(g.kante)
+         && /hoch/.test(v.k) && v.licht === 'nfSweep' && /164, 138, 196/.test(v.kante) && !/hoch/.test(r.k) && r.licht === 'none',
+         'Auf der Ehrung trägt die legendäre Zeile Gold und Licht, die erste volle Stufe Violett und Licht, ein Grad nichts, und die Karte keinen Balken: ' + JSON.stringify(hochZeile.z));
+      ok(hochZeile.b.length === 3 && bg.licht === 'nfSweep' && /247, 207, 74/.test(bg.kante) && bv.licht === 'nfSweep' && /164, 138, 196/.test(bv.kante)
+         && br.licht === 'none', 'Im Blatt der Ehrung dieselben Zeilen hervorgehoben: ' + JSON.stringify(hochZeile.b));
+    }
   } finally { await browser.close(); }
   console.log(fails ? `\n${fails} von ${checks} CHECKS FEHLGESCHLAGEN` : `\nALLE ${checks} CHECKS BESTANDEN`);
   process.exit(fails ? 1 : 0);
