@@ -1537,7 +1537,7 @@ const SICHERN = async () => {
     const dl = new Map(simulateEloWithSliders(matches).history.map(h => [h.matchId, h.deltas]));
     matches.forEach(m => { m.deltas = dl.get(m.id) || {}; }); invalidateCache();
     try { return (function(){
-  const f = []; let rek = 0, mon = 0, aw = 0, team = 0, tafel = 0;
+  const f = []; let rek = 0, mon = 0, aw = 0, team = 0, tafel = 0, plaketten = 0;
   const st = globalThis.setTimeout; globalThis.setTimeout = fn => fn();
   const fang = fn => { let out = ''; const echt = openSheet; openSheet = x => { out = x; };
     try { fn(); } catch(e){ out = 'FEHLER ' + e.message; } finally { openSheet = echt; } return out; };
@@ -1570,7 +1570,10 @@ const SICHERN = async () => {
       [...new Set(((T && T.awarded) || []).map(a => a.titleId))].forEach(tid => { mon++; pruef('Chronik', tid + '@' + sid, fang(() => showDisziplin(tid, sid)), true); }); });
     Object.keys(AWARD_META).forEach(k => { aw++; pruef('Award', k, fang(() => showAward(k)), false); });
     const paare = new Set(); matches.forEach(m => [[m.a1, m.a2], [m.b1, m.b2]].forEach(p => { if(p[0] && p[1]) paare.add(p.slice().sort().join('|')); }));
-    paare.forEach(k => { const [x, y] = k.split('|'); team++; kopfZahl('Duo', k, fang(() => showTeam(x, y))); });
+    paare.forEach(k => { const [x, y] = k.split('|'); team++; const o = fang(() => showTeam(x, y)); kopfZahl('Duo', k, o);
+      // „15 Siege · 15 Niederlagen“ an der Siegquote und darunter eine
+      // Kachel „15:15 Sätze“: jeder Satz ist ein Sieg oder eine Niederlage.
+      if(/>Sätze<\\/div>/.test(o)) f.push('Duo ' + k + ': die Bilanz zweimal'); });
     // Ein Duo mit Liga-Titel: die Testliga speichert keinen Sieger des
     // Teams der Saison, also bekommt ein Duo für die Dauer der Prüfung einen.
     { const s0 = seasons[0], alt = [s0.team_p1, s0.team_p2], [x, y] = [...paare][0].split('|');
@@ -1579,13 +1582,21 @@ const SICHERN = async () => {
         if(!/Liga-Titel/.test(o)) f.push('Duo mit Titel: ohne Abschnitt Liga-Titel'); kopfZahl('Duo mit Titel', x + '|' + y, o); }
       finally { s0.team_p1 = alt[0]; s0.team_p2 = alt[1]; invalidateCache(); } }
     // Die laufende Saison zuerst: nur dort steht „Nicht vergeben“.
-    [...new Set([currentSeason().id].concat(sids))].forEach(sid => { tafel++; kopfZahl('Chronik der Saison', sid, fang(() => showSeasonTable(sid))); });
+    [...new Set([currentSeason().id].concat(sids))].forEach(sid => { tafel++;
+      const o = fang(() => showSeasonTable(sid)); kopfZahl('Chronik der Saison', sid, o);
+      // Wo viele Einträge untereinander stehen, steht der Kern des Belegs;
+      // den ganzen Satz mit „gewertet …“ nennt das Blatt dahinter [§C45].
+      const evs = [...o.matchAll(/<div class="tplate-e num">([^<]*)<\\/div>/g)].map(x => x[1]); plaketten += evs.length;
+      evs.filter(x => / · |gewertet/.test(x)).forEach(x => f.push('Plakette ' + sid + ': ' + x.slice(0, 70)));
+      if(/Am nächsten dran: <b>[^<]*<\\/b> · [^<]* · /.test(o)) f.push('Am nächsten dran ' + sid + ': ganzer Beleg');
+      const bn = rcpBeinamenHtml(seasonTitles(sid)).html;
+      if(/<small><b>[^<]*<\\/b> · [^<]* · /.test(bn) || /gewertet/.test(bn)) f.push('Beinamen im Rückblick ' + sid + ': ganzer Beleg'); });
   } finally { globalThis.setTimeout = st; }
-  return JSON.stringify({rek, mon, aw, team, tafel, f:f.slice(0, 8), n:f.length});
+  return JSON.stringify({rek, mon, aw, team, tafel, plaketten, f:f.slice(0, 8), n:f.length});
 })(); } finally { players = _p; matches = _m; seasons = _s; invalidateCache(); } })()`));
-  ok(ruhe.rek > 30 && ruhe.mon > 20 && ruhe.aw > 20 && ruhe.team > 10 && ruhe.tafel >= 3 && ruhe.n === 0,
-    'Rekord, Chronik und Award antworten zuerst: keine zweite Rangliste, keine Zahl neben einer Überschrift (auch nicht im Duo-Blatt und in der Chronik der Saison), keine Tabelle, „So wird gezählt“ einmal, zugeklappt am Ende, der Halter unter dem Podest: '
-    + (ruhe.f.slice(0, 4).join(' · ') || ruhe.rek + ' Rekorde, ' + ruhe.mon + ' Chroniken, ' + ruhe.aw + ' Awards, ' + ruhe.team + ' Duos, ' + ruhe.tafel + ' Saisons'));
+  ok(ruhe.rek > 30 && ruhe.mon > 20 && ruhe.aw > 20 && ruhe.team > 10 && ruhe.tafel >= 3 && ruhe.plaketten > 20 && ruhe.n === 0,
+    'Rekord, Chronik und Award antworten zuerst: keine zweite Rangliste, keine Zahl neben einer Überschrift (auch nicht im Duo-Blatt und in der Chronik der Saison), die Bilanz eines Duos einmal, keine Tabelle, in der Chronik der Saison und im Rückblick nur der Kern des Belegs, „So wird gezählt“ einmal, zugeklappt am Ende, der Halter unter dem Podest: '
+    + (ruhe.f.slice(0, 4).join(' · ') || ruhe.rek + ' Rekorde, ' + ruhe.mon + ' Chroniken, ' + ruhe.aw + ' Awards, ' + ruhe.team + ' Duos, ' + ruhe.tafel + ' Saisons, ' + ruhe.plaketten + ' Plaketten'));
   // Aktuell, Spitze der Saison, Spitze aller Zeiten: wer auf seinem
   // Höchststand steht, las dreimal dieselbe Zahl nebeneinander [§C45].
   // Gleiche Werte stehen in einer Kachel, und die Zahl der Spalten passt.

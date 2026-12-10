@@ -282,14 +282,18 @@ function showTeam(p1Id,p2Id){
   // zwei davon) und das häufigste Satzergebnis — bewusst
   // kompakt, höchstens vier Karten in einer Reihe.
   let funFactsHtml = '';
+  // Eine Kachel „Sätze“ stand hier mit „15:15“, eine Handbreit unter „15
+  // Siege · 15 Niederlagen“ an der Siegquote: jeder Satz ist ein Sieg oder
+  // eine Niederlage [§C45]. Ohne Tiebreak, Zu Null und Doppel-Bagel bleibt
+  // der Abschnitt weg.
+  const facts = [];
   if(d.games >= 2){
-    const facts = [
-      { label:'Sätze', value:d.sf+':'+d.sa, color:'var(--acid)' },
-    ];
     if(d.tbW + d.tbL > 0) facts.push({ label:'Tiebreaks', value:d.tbW+':'+d.tbL, color:'var(--blue)' });
     if(d.shutouts > 0) facts.push({ label:'Zu Null', value:d.shutouts+'×', color:'var(--blue)' });
     if(d.perfectWins > 0) facts.push({ label:'Doppel-Bagel', value:d.perfectWins+'×', color:'var(--gold)' });
     if(d.topScore && facts.length < 4) facts.push({ label:'Häufigster Satz', value:d.topScore, color:'var(--purple)', sub:d.topScoreCount+'×' });
+  }
+  if(facts.length){
     const cols = facts.length >= 4 ? 'repeat(4,1fr)' : 'repeat('+facts.length+',1fr)';
     funFactsHtml = `
       <div style="margin-bottom:18px">
