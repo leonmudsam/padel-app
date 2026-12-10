@@ -634,8 +634,12 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
           const dicht = k.filter(b => /ghost|gefahr/.test(b.className)).filter(b => { const bs = getComputedStyle(b);
             return alpha(bs.backgroundColor) > .7 || !/blur/.test(bs.backdropFilter || bs.webkitBackdropFilter || ''); })
             .map(b => b.textContent.trim() || 'Kreuz');
+          // Das Randlicht eines Fensters läuft über dem Fuß: darunter brach es dort ab.
+          let unter = '';
+          if(c.matches('.nd, .bp')){ const kl = document.createElement('span'); kl.className = 'kl kl-innen'; c.appendChild(kl);
+            if((+getComputedStyle(kl).zIndex || 0) <= (+getComputedStyle(fu).zIndex || 0)) unter = 'Randlicht unter dem Fuß'; kl.remove(); }
           return {drei:k.length === 3, f:[aus.length ? 'verdeckt: ' + aus.join(', ') : '', hoch.length ? 'ungleich oder abgeschnitten: ' + hoch.join(', ') : '',
-            band, dicht.length ? 'deckender Knopf: ' + dicht.join(', ') : '',
+            band, unter, dicht.length ? 'deckender Knopf: ' + dicht.join(', ') : '',
             // Trägt der Fuß den Weg hinaus, steht oben kein zweites Kreuz.
             fu.querySelector('[data-zu]') && [...c.querySelectorAll('.sheet-zu, .nd-x')].some(x => x.getClientRects().length) ? 'Kreuz oben und Schließen unten' : '',
             !fu.querySelector('[data-zu]') && /Schließen/.test(fu.textContent + [...fu.querySelectorAll('[aria-label]')].map(x => x.getAttribute('aria-label')).join(' ')) ? 'Schließen ohne Marke' : '',
@@ -710,6 +714,9 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
       const gruppen = [...nd.querySelectorAll('.nd-tsp-g')].map(g => { const k = g.querySelector('.nd-tsp-k'); const z = [...g.querySelectorAll('.nd-tsp-z')];
         return {n:k.querySelector('b').textContent, p:((k.querySelector('em') || {}).textContent || '').replace(/\\s*P$/, ''), zeilen:z.length,
           ziel:z.every(x => x.matches('[data-chron],[data-disz],[data-season-table],[data-laufbahn],[data-pid]')),
+          // Jedes Zeichen in der Farbe seiner Art, wie die Punkte der Bühne.
+          art:z.every(x => /\\bta-(rek|chr|aus|ins)\\b/.test((x.querySelector('.nw-ic') || {}).className || '')),
+          weg:!!g.querySelector('.nd-tsp-w .nd-is-g'),
           breit:!!box && Math.abs(g.getBoundingClientRect().width - box.getBoundingClientRect().width) < 1}; });
       // Wer etwas gewonnen oder verloren hat, hat eine Gruppe.
       const pm = pmap(), genannt = new Set();
@@ -729,10 +736,10 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
     })()`).then(JSON.parse);
     const tnNamen = (tn.gruppen || []).map(g => g.n);
     ok(tn.box && tn.gruppen.length >= 2 && tn.genannt.every(n => tnNamen.includes(n))
-      && tn.gruppen.every(g => g.zeilen > 0 && g.ziel && g.breit)
+      && tn.gruppen.every(g => g.zeilen > 0 && g.ziel && g.breit && g.art) && tn.gruppen.some(g => g.weg)
       && Object.keys(tn.karte).every(n => tnNamen.includes(n) && tn.gruppen.find(g => g.n === n).p === tn.karte[n])
       && !tn.alt.zk && !tn.alt.hinweis && !tn.alt.kacheln && !tn.alt.wirkung && !tn.satz.length && !tn.raus.length,
-      'Das Blatt der Ewigen Tafel steht nach Spielern: wer etwas gewinnt oder verliert, hat eine Gruppe über die volle Breite mit dem Prestige der Karte im Kopf, jede Zeile führt zu ihrem Eintrag; keine Uhrzeit-Köpfe, keine Hinweissätze, keine Zahlenkacheln, keine Wirkungskarten, kein Satz, der die Bühne wiederholt, und kein Text läuft aus seiner Zeile',
+      'Das Blatt der Ewigen Tafel steht nach Spielern: wer etwas gewinnt oder verliert, hat eine Gruppe über die volle Breite mit dem Prestige der Karte im Kopf und dem Weg durch die Stufe, jede Zeile führt zu ihrem Eintrag und trägt die Farbe ihrer Art; keine Uhrzeit-Köpfe, keine Hinweissätze, keine Zahlenkacheln, keine Wirkungskarten, kein Satz, der die Bühne wiederholt, und kein Text läuft aus seiner Zeile',
       JSON.stringify(tn).slice(0, 900));
     // ── Das Insignium-Blatt nennt jeden einmal [§C45] ─────────────────
     // Jeder Spieler stand dreimal da: im Kopf, unter „Die Bewegungen“ und
