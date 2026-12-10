@@ -1626,13 +1626,24 @@ const SICHERN = async () => {
         .map(x => x.t + ' · ' + x.m);
       if(/<h4>Liga Titel</.test(h)) k.push('Liga Titel statt Liga-Titel');
       if(/<div class="l">(Sätze|Matches)<\\/div>/.test(h)) k.push('Gesamtbilanz doppelt');
+      // Das Blatt der Auszeichnungen zeigt zuerst, was einer hat: nach
+      // Seltenheit allein öffnete es für einen Spieler ohne legendäre auf
+      // zwei Bildschirme voller Schlösser [§C45].
+      let bh = ''; openSheet = x => { bh = x; };
+      try { showPlayerBadges(p.id); } finally { openSheet = echt; }
+      const teile = bh.split('bsh-neg-divider');
+      const reihe = t => [...t.matchAll(/bsh-card (locked|unlocked)/g)].map(m => m[1]);
+      teile.forEach((t, j) => { const r = reihe(t), z = r.indexOf('locked');
+        if(z >= 0 && r.indexOf('unlocked', z) >= 0) k.push((j ? 'Schande' : 'Auszeichnungen') + ': ein Schloss vor dem Geholten'); });
+      const r0 = reihe(teile[0]);
+      if(r0.includes('locked') && r0.includes('unlocked') && !/Noch nicht geholt/.test(teile[0])) k.push('Auszeichnungen: ohne „Noch nicht geholt“');
       return {name:p.name, n:+((teil.match(/^pp-elo-trinity n(\\d)/) || [])[1] || 0), k, kopf:kopf.length, titel:/<h4>Liga-?\\s?Titel</.test(h),
         v:[...teil.matchAll(/<div class="val">([^<]*)<\\/div>/g)].map(m => m[1].trim())}; }));
     } finally { players = _p; matches = _m; seasons = _s; invalidateCache(); } })()`));
   const triDoppelt = tri.filter(x => !x.v.length || x.n !== x.v.length || new Set(x.v).size !== x.v.length);
   const kopfZaehlt = tri.filter(x => x.k.length);
   ok(tri.length > 4 && tri.every(x => x.kopf > 5) && tri.some(x => x.titel) && !kopfZaehlt.length,
-    'Im Profil zählt kein Kopf, was darunter steht (Liga-Titel, Liga-Rekorde, Saisonverlauf), und die Gesamtbilanz nennt Siege und Matchsiege statt der Bilanz neben ihrer Quote: '
+    'Im Profil zählt kein Kopf, was darunter steht (Liga-Titel, Liga-Rekorde, Saisonverlauf), die Gesamtbilanz nennt Siege und Matchsiege statt der Bilanz neben ihrer Quote, und das Blatt der Auszeichnungen zeigt zuerst das Geholte, darunter „Noch nicht geholt“: '
     + (kopfZaehlt.slice(0, 3).map(x => x.name + ' ' + x.k.join(' / ')).join(' · ') || tri.length + ' Profile'));
   ok(tri.length > 4 && !triDoppelt.length && tri.some(x => x.n < 3),
     'Im Profil steht keine Elo-Zahl zweimal nebeneinander, gleiche Werte in einer Kachel: '
