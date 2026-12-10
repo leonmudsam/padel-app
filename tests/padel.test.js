@@ -1637,17 +1637,23 @@ const SICHERN = async () => {
         if(z >= 0 && r.indexOf('unlocked', z) >= 0) k.push((j ? 'Schande' : 'Auszeichnungen') + ': ein Schloss vor dem Geholten'); });
       const r0 = reihe(teile[0]);
       if(r0.includes('locked') && r0.includes('unlocked') && !/Noch nicht geholt/.test(teile[0])) k.push('Auszeichnungen: ohne „Noch nicht geholt“');
-      return {name:p.name, n:+((teil.match(/^pp-elo-trinity n(\\d)/) || [])[1] || 0), k, kopf:kopf.length, titel:/<h4>Liga-?\\s?Titel</.test(h),
+      return {name:p.name, n:+((teil.match(/^pp-elo-trinity n(\\d)/) || [])[1] || 0), k,
+        sub:[...teil.matchAll(/<div class="sub">([^<]*)<\\/div>/g)].map(m => m[1].trim()), kopf:kopf.length, titel:/<h4>Liga-?\\s?Titel</.test(h),
         v:[...teil.matchAll(/<div class="val">([^<]*)<\\/div>/g)].map(m => m[1].trim())}; }));
     } finally { players = _p; matches = _m; seasons = _s; invalidateCache(); } })()`));
-  const triDoppelt = tri.filter(x => !x.v.length || x.n !== x.v.length || new Set(x.v).size !== x.v.length);
+  // Der Kopf des Profils zeigt immer drei Kacheln: Aktuell, Spitze, Allzeit.
+  // Gleiche Werte lagen eine Zeit lang in einer Kachel, ohne Satz in der
+  // Saison stand eine einzige mit „noch kein Satz in der Saison“ — das
+  // Profil sah je nach Stand anders aus, und die Unterzeile sagte, was die
+  // Striche zeigen.
+  const triDoppelt = tri.filter(x => x.n || x.v.length !== 3 || x.sub.some(t => /noch kein/.test(t)));
   const kopfZaehlt = tri.filter(x => x.k.length);
   ok(tri.length > 4 && tri.every(x => x.kopf > 5) && tri.some(x => x.titel) && !kopfZaehlt.length,
     'Im Profil zählt kein Kopf, was darunter steht (Liga-Titel, Liga-Rekorde, Saisonverlauf), die Gesamtbilanz nennt Siege und Matchsiege statt der Bilanz neben ihrer Quote, und das Blatt der Auszeichnungen zeigt zuerst das Geholte, darunter „Noch nicht geholt“: '
     + (kopfZaehlt.slice(0, 3).map(x => x.name + ' ' + x.k.join(' / ')).join(' · ') || tri.length + ' Profile'));
-  ok(tri.length > 4 && !triDoppelt.length && tri.some(x => x.n < 3),
-    'Im Profil steht keine Elo-Zahl zweimal nebeneinander, gleiche Werte in einer Kachel: '
-    + ((triDoppelt.slice(0, 3).map(x => x.name + ' ' + x.v.join('/') + ' n' + x.n).join(' · ')) || tri.map(x => x.v.join('/')).slice(0, 6).join(' · ')));
+  ok(tri.length > 4 && !triDoppelt.length && tri.some(x => new Set(x.v).size < 3),
+    'Im Profil stehen immer drei Elo-Kacheln, auch bei gleichen Werten, und keine erklärt, dass noch kein Satz gespielt ist: '
+    + ((triDoppelt.slice(0, 3).map(x => x.name + ' ' + x.v.join('/') + ' ' + x.sub.join('/')).join(' · ')) || tri.map(x => x.v.join('/')).slice(0, 6).join(' · ')));
   const html = require('fs').readFileSync(require('./ziel.js'), 'utf8');
   // „Spiel" ist in Padel ein Game: „80 % in 10 Startspielen" und
   // „Zitterpartien" waren Wörter der Kicker-Liga.
