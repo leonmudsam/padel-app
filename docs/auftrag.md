@@ -36,6 +36,15 @@ Ein neuer dauerhafter Wunsch kommt im selben Commit hierher wie die erste
 - Laufbahn und Prestige sind das spannende System der Liga und sollen im
   Feed vorkommen.
 - Linien in Grafiken sind glatt, nie eckig oder als Treppe [§C27].
+- Ein Fun Fact zählt nie auf einen Anlass hin, den eine Story des Spieltags
+  selbst feiert („noch 2 Siege bis zum 200. Sieg“): Marken, Stufen und
+  Rekorde feiert der Satz, der sie erreicht [§C33].
+- Der Stand des Monats als Fun Fact zeigt den Verlauf der Plätze (die
+  Vorschau des Positionsverlaufs), nicht die Tabelle, die man beim Öffnen
+  der App ohnehin sieht.
+- Fun Facts wechseln langfristig: jede Frage kommt irgendwann, keine
+  dominiert, und jeder Anlass wächst mit der Liga (10, 25, 50, 100 … ohne
+  Ende), damit eine junge wie eine sehr große Liga Anlässe hat.
 - Jedes Blatt eines Fun Facts hat neben „Schließen“ einen zweiten Knopf,
   der aufruft, wovon der Fun Fact erzählt: Profil, Laufbahn, Duo,
   Rückblick, Rekord, Tafel oder Rangliste [§C33].

@@ -199,6 +199,7 @@ function openNewsDetail(sid){
       const [art, x, y] = String(el.dataset.ffWeg).split('|');
       if(art === 'duo'){ _ndWeiter(() => showTeam(x, y)); return; }
       if(art === 'h2h'){ _ndWeiter(() => showH2H(x, y)); return; }
+      if(art === 'posv'){ _ndWeiter(() => showPositionHistory(x || undefined)); return; }
       if(art === 'recap'){
         const se = (seasons || []).find(z => z.id === x);
         if(se) _ndWeiter(() => showSeasonRecap(se)); else closeNewsDetail();
@@ -264,6 +265,9 @@ const _ND_FF_WEGE = {
   wettlauf:() => [['reiter', 'ranking', 'gesamt']],
   prestige:b => [['laufbahn', ((b.r || [])[0] || [])[0]]],
   monat:() => [['reiter', 'ranking']],
+  // Der Stand des Monats als Verlauf: der Knopf öffnet den ganzen Verlauf
+  // des Monats, wie die Vorschau unter der Rangliste.
+  posv:b => [['posv', b.sid], ['profil', (b.hl || [])[0]]],
   vormonat:b => [['recap', b.v]],
   ergebnisse:() => [['reiter', 'history']],
   tempo:() => [['reiter', 'history']],
@@ -324,6 +328,7 @@ function _newsWeiterKnoepfe(s){
       if(w[0] === 'h2h') return w[1].split('|').every(id => pm[id]) ? {label:'Zum Vergleich', ic:'swords', prim, attr:`data-ff-weg="${esc('h2h|' + w[1])}"`} : null;
       if(w[0] === 'recap') return (seasons || []).some(z => z.id === w[1])
         ? {label:'Zum Rückblick', ic:'calendar', prim, attr:`data-ff-weg="${esc('recap|' + w[1])}"`} : null;
+      if(w[0] === 'posv') return {label:'Zum Positionsverlauf', ic:'chartBar', prim, attr:`data-ff-weg="${esc('posv|' + (w[1] || ''))}"`};
       if(w[0] === 'chron') return CHRONICLE_BY_ID[w[1]] ? {label:'Zum Rekord', ic:'trophy', prim, attr:`data-chron="${esc(w[1])}"`} : null;
       const ziel = {ranking:['Zur Rangliste', 'chartBar'], chronik:['Zur Chronik', 'scroll'],
         rollen:['Zur Seiten-Landkarte', 'sideSwap'], gesamt:['Zur Ewigen Tafel', 'crown'],

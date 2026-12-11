@@ -529,6 +529,13 @@ function _ndMitteRoh(s){
         // Zeichen darunter zeigte den Stand des Lesers neben den Punkten des
         // Tages, an dem die Karte stand; die Laufbahn ist einen Knopf weiter.
         if(ff.f === 'monat' || ff.f === 'vormonat' || ff.f === 'prestige') return '';
+        // Der Verlauf zeigt die Plätze, nicht die Elo: darunter steht, was
+        // der Führende in den sieben Tagen davor holte.
+        if(ff.f === 'posv'){
+          const p = Array.isArray(ff.pl) ? ff.pl[0] : null, d = Array.isArray(ff.pl) ? Math.round(ff.pl[1]) : 0;
+          return p && pm[p] ? zone(`<div class="nd-section">In sieben Tagen</div>` + rcpZeileHtml({ic:d < 0 ? 'trendDown' : 'trendUp',
+            name:nameOf(p), rechts:(d > 0 ? '+' : d < 0 ? '−' : '±') + Math.abs(d) + ' Elo', attr:`data-pid="${esc(p)}"`})) : '';
+        }
         // Die Leiter zeigt Stufen und Gesichter; hier stehen die Punkte jedes
         // Spielers und was ihm am Tag der Karte zum nächsten Grad fehlte. Der
         // Name der Stufe als Spalte trug die Tabelle auf 288 px über den Rand.

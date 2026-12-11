@@ -145,12 +145,12 @@ ok(voll != null && rand === voll,
 stand(Infinity, ms('2026-08-26', 21, 0));
 K(`(()=>{const h=new Map(simulateEloWithSliders(matches).history.map(x=>[x.matchId,x]));
   matches.forEach(m=>{const x=h.get(m.id);m.deltas=x?x.deltas:{};m.exp_a=x?x.expA:.5;});invalidateCache();})();0`);
-const FF_FRAGEN = ['form_aufwind','form_erwartung','form_laufbahn','laufbahn_marke','chronik_reihe','duo_chemie','rolle_seite','liga_marke',
+const FF_FRAGEN = ['form_aufwind','form_erwartung','form_laufbahn','chronik_reihe','duo_chemie','rolle_seite','liga_marke',
   'form_serie','form_wende','spieler_knapp','seite_spitze','duo_spitze','duo_neu','duell_gleichauf','duell_wende','gesamt_tafel',
-  'gesamt_wettlauf','gesamt_prestige','saison_stand','saison_vormonat','liga_ergebnisse','liga_tempo','auszeichnung_monat','rekord_reichweite',
+  'gesamt_wettlauf','gesamt_prestige','saison_stand','saison_vormonat','liga_ergebnisse','liga_tempo','auszeichnung_monat',
   'titel_meister','form_gipfel','partner_netz','duo_lauf','duo_saison','prestige_quellen','laufbahn_tempo','laufbahn_weg'];
 const ffs = J(`(()=>{const pm=pmap(), nameOf=pid=>(pm[pid]||{}).name||'?';
-  const falsch=[], gesehen=new Set(), pool=new Set(), karte_satz=[], doppelt=[], blatt=[], ohneWeg=[], ecken=[], formen={}; let karten=0;
+  const falsch=[], countdown=[], gesehen=new Set(), pool=new Set(), karte_satz=[], doppelt=[], blatt=[], ohneWeg=[], ecken=[], formen={}; let karten=0;
   // Eine Linie durch drei und mehr Punkte aus lauter Strecken ist eckig.
   // Gezählt werden Pfade mit Klasse: die Wappen der Leiter sind gezeichnete
   // Gegenstände mit Kanten [§C30], keine Linien durch Werte.
@@ -158,8 +158,8 @@ const ffs = J(`(()=>{const pm=pmap(), nameOf=pid=>(pm[pid]||{}).name||'?';
     || [...h.matchAll(/<path\\b([^>]*)>/g)].some(m=>/ class="/.test(m[1]) && /^M[\\d. -]+(L[\\d. -]+){2,}Z?$/.test(((m[1].match(/ d="([^"]*)"/)||[])[1]||'').trim()));
   // Über die ganze Testliga, März bis August: „Über der Erwartung“ zieht
   // nur an gut jedem sechsten Tag, die letzten zwei Monate allein trafen keinen.
-  // Der Tag nach dem letzten Satz dazu: Prestige und Rekord in Reichweite
-  // stehen nur, wenn nach dem Slot noch kein Satz gespielt ist.
+  // Der Tag nach dem letzten Satz dazu: die Prestige-Spitze steht nur,
+  // wenn nach dem Slot noch kein Satz gespielt ist.
   for(let t=0;t<=90;t++){
     const now=new Date(t ? ${ms('2026-08-15', 15, 30)} - t*1.7*86400000 : ${ms('2026-08-26', 15, 30)}); now.setHours(15,30,0,0);
     _ambientTemplatePool(now, pm, nameOf).forEach(x=>{ pool.add(x.key); let c=null; try{ c=x.make(_ambientRng(t)); }catch(e){ c=null; }
@@ -167,6 +167,10 @@ const ffs = J(`(()=>{const pm=pmap(), nameOf=pid=>(pm[pid]||{}).name||'?';
       const ti=String(c.title||''), de=String(c.desc||'');
       if(/^[^„"]*: /.test(ti)) falsch.push(x.key+' Titel mit Etikett: '+ti);
       if(/^[^„".]*: [+\\-−]?\\d/.test(de)) falsch.push(x.key+' Text mit Etikett: '+de);
+      // Kein Countdown auf einen Anlass, den die Karte eines Satzes selbst
+      // feiert: „steht vor dem 200. Sieg" stand zwei Sätze vor der Karte,
+      // die den 200. Sieg feierte.
+      if(/\\b(fehl(t|en)|steht (kurz )?vor (dem|der|einem))\\b/.test(ti)) countdown.push(x.key+': '+ti);
       if(/ vs\\.? /i.test(ti+' '+de)) falsch.push(x.key+' mit vs: '+ti);
       if(/\\bmit \\d+ (Siege|Niederlagen)\\b/.test(de)) falsch.push(x.key+' Dativ: '+de);
       if(de && !/[.)“]$/.test(de.trim())) falsch.push(x.key+' ohne Punkt: '+de);
@@ -197,7 +201,7 @@ const ffs = J(`(()=>{const pm=pmap(), nameOf=pid=>(pm[pid]||{}).name||'?';
       if(eckig((_faktBild(s,false)||'')+(bl.mitte||''))) ecken.push(x.key);
     });
   }
-  return {falsch:[...new Set(falsch)], n:gesehen.size, gesehen:[...gesehen], pool:[...pool],
+  return {falsch:[...new Set(falsch)], countdown:[...new Set(countdown)], n:gesehen.size, gesehen:[...gesehen], pool:[...pool],
     karten, karte_satz:[...new Set(karte_satz)], doppelt:[...new Set(doppelt)], blatt:[...new Set(blatt)], ohneWeg:[...new Set(ohneWeg)], ecken:[...new Set(ecken)],
     geteilt:Object.keys(formen).filter(f=>Object.keys(formen[f]).length>1).map(f=>f+': '+Object.keys(formen[f]).join(', ')),
     podest:[...new Set(Object.keys(formen).filter(f=>((typeof FF_FAMILIE==='object' && FF_FAMILIE[f]) || (/^(ewig|seite|duos|prestige)$/.test(f) ? 'podest' : f))==='podest').flatMap(f=>Object.keys(formen[f])))]};})()`);
@@ -207,6 +211,8 @@ ok(FF_FRAGEN.every(k => (ffs.gesehen || []).includes(k)),
   `Jede der ${FF_FRAGEN.length} Fragen zieht an der Testliga (${FF_FRAGEN.filter(k => !(ffs.gesehen || []).includes(k)).join(', ') || 'alle'})`);
 ok(ffs.n >= FF_FRAGEN.length && Array.isArray(ffs.falsch) && !ffs.falsch.length,
   `Jeder Fun Fact spricht in ganzen, einfachen Sätzen (Hauptsatz als Titel, höchstens zwei Sätze, keine Rechenwörter) und nennt einen Platz nur auf dem Podest: ${(ffs.falsch || []).slice(0, 3).join(' · ') || ffs.fehler || ffs.n + ' Vorlagen'}`);
+ok(Array.isArray(ffs.countdown) && !ffs.countdown.length,
+  `Kein Fun Fact zählt auf eine Marke oder einen Rekord hin, die ein Satz selbst feiert (${(ffs.countdown || []).slice(0, 3).join(' · ') || 'keiner'})`);
 
 ok(ffs.karten > 100 && !ffs.karte_satz.length,
   `Die Karte eines Fun Facts trägt Titel und Grafik ohne Satz darunter (${ffs.karte_satz.join(', ') || ffs.karten + ' Karten'})`);
@@ -255,6 +261,31 @@ const glatt = J(`(()=>{
 ok(Array.isArray(ffs.ecken) && !ffs.ecken.length && Array.isArray(glatt.aus) && !glatt.aus.length,
   `Jede Linie ist eine glatte Kurve, keine Ecken und keine Treppe (${(ffs.ecken || []).concat(glatt.aus || [glatt.fehler]).join(' ') || 'alle'})`);
 ok(Array.isArray(glatt.ueber) && !glatt.ueber.length, `Die Kurve schwingt zwischen zwei Punkten nicht über sie hinaus (${(glatt.ueber || [glatt.fehler]).join(' ') || 'keine'})`);
+
+// ── Der Stand des Monats als Verlauf der Plätze ─────────────────────
+// Die Karte zeigt die Vorschau des Positionsverlaufs, nicht die Tabelle,
+// die man beim Öffnen der App ohnehin sieht. Jede Linie reicht über die
+// Tage des Monats bis zur Karte, die erste endet bei dem, den der Titel
+// nennt, auf Platz 1, und wer genannt ist, hat eine Linie und einen Namen.
+const stv = J(`(()=>{const pm=pmap(), nameOf=pid=>(pm[pid]||{}).name||'?', f=[]; let n=0;
+  for(let t=new Date(2026,2,8,15,30).getTime(); t<=new Date(2026,7,26,15,30).getTime(); t+=86400000){
+    const now=new Date(t);
+    _ambientTemplatePool(now, pm, nameOf).filter(x=>x.key==='saison_stand').forEach(x=>{
+      const r=x.make(_ambientRng(1)); if(!r) return; n++;
+      const b=r.dataRef.bild, tag=now.toISOString().slice(0,10);
+      const s={id:'ambient_t', cat:r.cat, ic:r.ic, title:r.title, desc:r.desc, when:now, dataRef:Object.assign({type:'ambient', sub:x.key}, r.dataRef)};
+      const html=_faktBild(s,false)||'';
+      if(b.f!=='posv' || !/posv-mini/.test(html)) { f.push(tag+': kein Verlauf'); return; }
+      if(b.D!==now.getDate() || b.r.some(z=>z[1].length!==b.D)) f.push(tag+': Linie nicht über den Monat');
+      const ende=b.r.map(z=>z[1][b.D-1]);
+      if(ende[0]!==1 || ende.some((p,i)=>i && p<=ende[i-1])) f.push(tag+': Plätze am Ende nicht 1, 2, 3');
+      if(b.r[0][0]!==r.dataRef.ambientPid) f.push(tag+': vorn steht nicht '+nameOf(r.dataRef.ambientPid));
+      (b.hl||[]).forEach(id=>{ if(!b.r.some(z=>z[0]===id) || html.indexOf('>'+nameOf(id)+'<')<0) f.push(tag+': '+nameOf(id)+' ohne Linie oder Namen'); });
+    });
+  }
+  return {f, n};})()`);
+ok(Array.isArray(stv.f) && !stv.f.length && stv.n > 0,
+  `Der Stand des Monats zeigt den Verlauf der Plätze bis zum Tag der Karte, vorn den Genannten (${stv.n} Karten${(stv.f || []).length ? ' — ' + stv.f.slice(0, 3).join(' · ') : ''})`);
 
 // ── Laufbahn und Prestige als Fun Fact ──────────────────────────────
 // Drei Fragen erzählen die Laufbahn selbst [§C33]: woher das Prestige der

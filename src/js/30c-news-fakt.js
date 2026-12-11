@@ -824,6 +824,16 @@ const _FF_FORM = {
         + `<small class="num">${i + 1}</small>${_ffChip(x[0])}${_ffNm(x[0])}<b class="num">${x[1] | 0}</b>${pfeil(x[2])}</div>`).join('') + `</div>`;
   },
 
+  // ── 20. Die Spitze des Monats: der Verlauf der Plätze ───────────────
+  // Dieselbe Vorschau wie unter der Rangliste (`posvMiniSvg`), ohne
+  // Nummern: die Karte nennt die Genannten selbst. Gespeicherte Karten mit
+  // der Tabelle (`monat`) behalten ihr Bild.
+  posv(b){
+    const r = (b.r || []).filter(x => pmap()[x[0]] && Array.isArray(x[1]));
+    if(r.length < 2 || !(b.D > 0)) return '';
+    return posvMiniSvg({N:b.N, D:b.D, st:b.st, r, hl:b.hl, nummern:false});
+  },
+
   // ── 21. Gegen den Vormonat: die Plätze beider Monate als Linien ─────
   // Links der Vormonat, rechts der laufende; die Linie des Spielers in der
   // Farbe der Karte, die übrigen in Metall, das Podest rechts getönt.
@@ -1221,7 +1231,7 @@ const FF_FAMILIE = {
   ligaband:'saeulen', ligaleiste:'leiste', ergebnisse:'saeulen', verteilung:'saeulen', saeulen:'saeulen', duoneu:'saeulen', tempo:'saeulen',
   serie:'felder', awmonat:'felder', sammlung:'felder', tafel:'felder', duo:'felder', lauf:'felder', vitrine:'felder',
   ewig:'podest', podest:'podest', seite:'podest', duos:'podest', prestige:'podest',
-  monat:'tabelle', halbzeit:'seiten', vormonat:'plaetze', platz:'plaetze',
+  monat:'tabelle', posv:'plaetze', halbzeit:'seiten', vormonat:'plaetze', platz:'plaetze',
   wende:'saetze', tau:'tau', duell:'tau', perlen:'perlen', treppe:'treppe', tacho:'tacho', anzeige:'anzeige',
   bogen:'bogen', duonetz:'netz', landkarte:'landkarte', haelfte:'haelfte', court:'court', insleiter:'leiter',
   zaehler:'zahl', zahl:'zahl', sterne:'zeichen', medaille:'zeichen',
