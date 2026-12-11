@@ -1675,6 +1675,16 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
     background:rgba(var(--story-rgb),.05);border:1px solid rgba(var(--story-rgb),.14)}
   .ff.gross{padding:14px 14px 12px;margin:0 0 6px}
   .ff .av{--av:22px;flex-shrink:0}
+  /* Wer gemeint ist [§C33]: der Genannte eines Bilds (`.hl`) trägt einen
+     hellen Ring und seinen Namen voll, die übrigen Gesichter treten einen
+     Schritt zurück. Hell, weil die Fun Facts nur einen schwachen Farbschnitt
+     tragen [§C25]: ein Ring in ihrem Grau war neben dem größeren Gesicht des
+     Ersten kaum zu sehen, und eine Karte über den neuen Dritten zeigte den
+     Ersten am deutlichsten. */
+  .ff .hl .av{box-shadow:0 0 0 2px var(--bg2),0 0 0 3.5px rgba(255,255,255,.88),0 0 12px rgba(255,255,255,.2)}
+  .ff .hl .ff-nm{color:var(--ink);font-weight:700}
+  .ff:has(.hl .av) .av{opacity:.68}
+  .ff:has(.hl .av) .hl .av{opacity:1}
   .ff-nm{font-size:12px;font-weight:600;color:var(--ink);overflow-wrap:anywhere;line-height:1.2}
   .ff-bar{display:block;height:5px;border-radius:3px;background:var(--surface3);overflow:hidden}
   .ff-bar i{display:block;height:100%;border-radius:3px;background:var(--muted)}

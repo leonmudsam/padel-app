@@ -2710,8 +2710,15 @@ const ok = (c, msg, det) => {
       rand:[Math.round(links), Math.round(innerWidth - links - t.offsetWidth)],
       licht:t.querySelectorAll(':scope > .kl.kl-hinweis').length, ruf:getComputedStyle(btn, '::after').animationName,
       zahl:x.querySelector('.nh-ic') ? getComputedStyle(x.querySelector('.nh-ic')).animationName : '',
-      zeichen:!!x.querySelector('.nh-ic svg') && !!x.querySelector('.nh-funke') && !x.querySelector('.nh-zahl')
-        && getComputedStyle(x.querySelector('.nh-funke')).animationName === 'nhFunke',
+      zeichen:!!x.querySelector('.nh-ic svg') && !x.querySelector('.nh-funke') && !x.querySelector('.nh-zahl')
+        && getComputedStyle(x.querySelector('.nh-ic svg')).animationName === 'none',
+      // Ruhig: eine leise Runde Licht, ein einzelner Ring, die Zahl der
+      // Pille über Licht und Ring.
+      leise:t.querySelectorAll(':scope > .kl.kl-leise').length === 1,
+      rufEinmal:getComputedStyle(btn, '::after').animationIterationCount === '1',
+      zahlOben:(() => { const z = document.getElementById('newsBtnBadge'), kl = btn.querySelector(':scope > .kl');
+        const zz = Number(getComputedStyle(z).zIndex) || 0;
+        return zz > (Number(getComputedStyle(btn, '::after').zIndex) || 0) && (!kl || zz > (Number(getComputedStyle(kl).zIndex) || 0)); })(),
       endlos:t.getAnimations({subtree:true}).filter(a => a.effect.getTiming().iterations === Infinity).length,
       zeitStart:zeiten.includes(K('NEWS_TOAST_START_MS'))};
     zeiten.length = 0;
@@ -2729,10 +2736,12 @@ const ok = (c, msg, det) => {
   });
   const ntLebt = await toastLauf();
   ok(ntLebt.n === '59' && ntLebt.wort === '59 neue Stories' && ntLebt.zeichen && ntLebt.zeile && ntLebt.wichtigste && ntLebt.ton && ntLebt.punkt,
-     'der Hinweis auf neue Stories trägt ein bewegtes Zeichen statt der Zahl, sagt „59 neue Stories" und darunter die wichtigste ungelesene Story mit dem Punkt in ihrer Farbe', JSON.stringify(ntLebt));
+     'der Hinweis auf neue Stories trägt ein ruhiges Zeichen statt der Zahl, ohne Funken, sagt „59 neue Stories" und darunter die wichtigste ungelesene Story mit dem Punkt in ihrer Farbe', JSON.stringify(ntLebt));
+  ok(ntLebt.leise && ntLebt.rufEinmal && ntLebt.zahlOben,
+     'der Hinweis eskaliert nicht: eine leise Runde Licht, ein Ring der Pille, und ihre Zahl liegt über Licht und Ring', JSON.stringify(ntLebt));
   ok(ntLebt.rand[0] >= 12 && ntLebt.rand[1] >= 8, 'der Hinweis hält bei 320 px Abstand zu beiden Rändern', JSON.stringify(ntLebt.rand));
   ok(ntLebt.licht === 1 && ntLebt.lichtDann === 1 && ntLebt.ruf === 'hinweisRuf' && ntLebt.zahl === 'nhPop' && ntLebt.endlos === 0 && ntLebt.pille,
-     'beim Erscheinen fährt Licht um den Hinweis und ein Ring von der Pille, nichts läuft endlos, und aus dem Gerüst der Pille gleitet ihr Inhalt herein', JSON.stringify(ntLebt));
+     'beim Erscheinen fährt einmal Licht um den Hinweis und ein Ring von der Pille, nichts läuft endlos, und aus dem Gerüst der Pille gleitet ihr Inhalt herein', JSON.stringify(ntLebt));
   ok(ntLebt.zeitStart && ntLebt.zeitDann, 'der erste Hinweis nach dem Öffnen steht länger als die folgenden', JSON.stringify([ntLebt.zeitStart, ntLebt.zeitDann]));
   await page.emulateMedia({reducedMotion: 'reduce'});
   const ntRuhig = await toastLauf();

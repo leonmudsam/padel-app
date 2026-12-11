@@ -260,6 +260,32 @@ const ok=(c,msg)=>{checks++;if(!c)fails++;console.log((c?'  ok  ':'  ✗   ')+ms
     });
     ok(bedienflaeche.geste==='manipulation'&&bedienflaeche.seite==='auto','Doppeltipp-Geste ist nur auf Knöpfen ausgenommen, Seitenzoom bleibt frei');
     ok(bedienflaeche.fokus,'Tastaturfokus ist an Bedienflächen deutlich sichtbar');
+    // Der Genannte eines Fun-Fact-Bilds ist hell [§C33]: ein Ring im Grau
+    // der Karte war neben den anderen Gesichtern kaum zu sehen.
+    const wer=await K(`(()=>{const ids=Object.keys(pmap()).slice(0,3),kurve=n=>[0,Math.round(n/2),n];
+      const html=_faktBild({id:'wer',dataRef:{type:'ambient',sub:'laufbahn_tempo',bild:{f:'tempolauf',hl:ids[1],
+        z:[[ids[0],60,kurve(60)],[ids[1],50,kurve(50)],[ids[2],40,kurve(40)]]}}},false)||'';
+      const h=document.createElement('div');h.className='nf-card nf-s-fakt';h.style.width='360px';h.innerHTML=html;
+      document.body.appendChild(h);
+      const r=[...h.querySelectorAll('.ff-sg-n')].map(n=>{const st=getComputedStyle(n.querySelector('.av'));
+        return {hl:n.classList.contains('hl'),op:Number(st.opacity),ring:/rgba\\(255, 255, 255, 0\\.8/.test(st.boxShadow),
+          gewicht:Number(getComputedStyle(n.querySelector('.ff-nm')).fontWeight)};});
+      h.remove();return JSON.stringify(r);})()`).then(JSON.parse);
+    const werHl=wer.filter(z=>z.hl),werRest=wer.filter(z=>!z.hl);
+    ok(wer.length===3&&werHl.length===1&&werHl[0].op===1&&werHl[0].ring&&werHl[0].gewicht>=700&&werRest.every(z=>z.op<.8&&!z.ring),
+      'Im Bild trägt der Genannte einen hellen Ring und den vollen Namen, die übrigen Gesichter treten zurück '+JSON.stringify(wer));
+    // Der Hinweis „x neue Stories" holt den Blick und eskaliert nicht: eine
+    // leise Runde Licht, ein Ring der Pille, kein Funke, und die Zahl der
+    // Pille liegt über Licht und Ring — die Linie lief quer durch sie.
+    const hinweis=await K(`(()=>{const t=document.getElementById('newsToast'),btn=document.getElementById('newsBtn'),z=document.getElementById('newsBtnBadge');
+      _newsToastSchonDa=false;_newsToastZeigen(3);
+      const kl=btn.querySelector(':scope > .kl'),zz=Number(getComputedStyle(z).zIndex)||0;
+      const r={leise:t.querySelectorAll(':scope > .kl.kl-leise').length===1&&t.querySelectorAll(':scope > .kl').length===1,
+        funke:!!t.querySelector('.nh-funke'),ruf:getComputedStyle(btn,'::after').animationIterationCount,
+        oben:zz>(Number(getComputedStyle(btn,'::after').zIndex)||0)&&zz>3};
+      _hideNewsToast();return JSON.stringify(r);})()`).then(JSON.parse);
+    ok(hinweis.leise&&!hinweis.funke&&hinweis.ruf==='1'&&hinweis.oben,
+      'Der Hinweis auf neue Stories trägt eine leise Runde Licht, einen Ring und keinen Funken, die Zahl liegt über dem Licht '+JSON.stringify(hinweis));
     ok(errors.length===0,'Keine Browserfehler beim Zeichentakt und bei Eingaben');
   }finally{await browser.close();}
   console.log(fails?`${fails} von ${checks} CHECKS FEHLGESCHLAGEN`:`ALLE ${checks} CHECKS BESTANDEN`);
