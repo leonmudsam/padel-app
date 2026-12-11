@@ -445,6 +445,7 @@ const FF_MIN = {
   laufbahn:30,        // Sätze der Laufbahn davor, damit sie ein Maßstab ist
   abweichung:.20,     // Siegquote der vierzehn Tage über der Laufbahn
   markePrestige:50,   // so nah liegen die ersten zwei der Prestige-Tafel
+  vergleich:3,        // so viele andere braucht ein „die meisten“ oder „die längste“
   chronikMonate:3,    // Monate in der Chronik für eine Reihe
   duoSaetze:15,       // gemeinsame Sätze für die Chemie, zwei Spieltage zusammen
   duoUeber:.05,       // Leistung über der Erwartung, 5 Prozentpunkte
@@ -634,7 +635,7 @@ function _ambientTemplatePool(now, pm, nameOf){
           // Die Serie des Duos über alle Spieltage (`duo_lauf`) und je Monat
           // die Elo, die beide zusammen holten, wie das Team der Saison sie
           // zählt (`seasonTeamElo`, `duo_saison`).
-          if(w){ if(!z.lauf) z.laufAb = t; z.lauf++; if(z.lauf > z.best) z.best = z.lauf; } else z.lauf = 0;
+          if(w){ if(!z.lauf) z.laufAb = t; z.lauf++; if(z.lauf > z.best) z.best = z.lauf; } else { z.vorBest = Math.max(z.vorBest || 0, z.lauf); z.lauf = 0; }
           const dd = (Number(d[x]) || 0) + (Number(d[y]) || 0);
           z.se[sid] = (z.se[sid] || 0) + dd; z.sg[sid] = (z.sg[sid] || 0) + 1; z.l.push([t, dd, sid]);
           z.s += ((w ? 1 : 0) - exp + posGameLeistung(gf || 0, ga || 0, exp)) / 2;
@@ -663,10 +664,14 @@ function _ambientTemplatePool(now, pm, nameOf){
   // hätte sonst einen Absturz gezeigt, wo nur der Monat endete. Die Linie
   // ist dieselbe Summe Satz für Satz, die Wochen davor leise, die vierzehn
   // Tage hell.
+  // Der Titel vergleicht, statt eine Zahl zu nennen: „holt in 14 Tagen 287
+  // Elo" sagte nicht, ob das viel ist. Verglichen wird mit jedem, der in
+  // den vierzehn Tagen so viele Sätze spielte, und erst ab FF_MIN.vergleich
+  // anderen: „die meiste Elo der Liga" gegen einen einzigen hieße nichts.
   T.push({key:'form_aufwind', make: () => {
-    const x = feld().filter(y => y.n14 >= FF_MIN.saetze14 && y.nVor >= FF_MIN.saetze14 && y.d14 >= FF_MIN.aufwind)
-      .sort((a, b) => b.d14 - a.d14 || (a.pid < b.pid ? -1 : 1))[0];
-    if(!x) return null;
+    const feldN = feld().filter(y => y.n14 >= FF_MIN.saetze14).sort((a, b) => b.d14 - a.d14 || (a.pid < b.pid ? -1 : 1));
+    const x = feldN[0];
+    if(!x || feldN.length < FF_MIN.vergleich + 1 || x.nVor < FF_MIN.saetze14 || x.d14 < FF_MIN.aufwind) return null;
     const ver = x.verlauf, i14 = ver.findIndex(v => v.t > ab);
     // Höchstens dreißig Punkte davor und vierzig im Fenster: mehr sind auf
     // 250 Pixeln Breite nur Rauschen. Gekürzt wird gleichmäßig, die Summe
@@ -680,7 +685,7 @@ function _ambientTemplatePool(now, pm, nameOf){
     auswahl(fenVals, 40).forEach(k => v.push(fenVals[k]));
     const N = nameOf(x.pid), seitErst = x.first > ab90;
     return {cat:'personal', ic:'trendUp', prio:5,
-      title:`${N} holt in 14 Tagen ${Math.round(x.d14)} Elo`,
+      title:`${N} holt in 14 Tagen die meiste Elo der Liga`,
       // Die Karte trägt Schlagzeile und Bild, das Blatt diesen Satz [§C33]:
       // er sagt, was gezählt ist, nicht noch einmal, wie viel. Unter der
       // Karte standen Siege, Sätze und die Elo davor, und dieselben Zahlen
@@ -1062,8 +1067,10 @@ function _ambientTemplatePool(now, pm, nameOf){
     const x = l[0];
     if(!x || (l[1] && l[1].wenden.length === x.wenden.length)) return null;
     const N = nameOf(x.pid), k = x.wenden.length;
+    // Verglichen, nicht gezählt: „dreht 2 Matches" sagte nicht, ob das viel
+    // ist; die Zahl zeigt das Bild.
     return {cat:'personal', ic:'comeback', prio:5,
-      title:`${N} dreht ${k} Matches nach verlorenem ersten Satz`,
+      title:`${N} dreht die meisten Matches nach verlorenem ersten Satz`,
       desc:`Gedreht heißt, der erste Satz eines Matches ging verloren und das Match wurde trotzdem gewonnen. `
         + `Gezählt sind die letzten 30 Tage, und kein anderer Spieler drehte so viele.`,
       dataRef:{ambientPid:x.pid, anlass:x.wenden[x.wenden.length - 1].t, bild:{f:'wende', p:x.pid, k, beg:x.beg, begW:x.begW,
@@ -1457,7 +1464,9 @@ function _ambientTemplatePool(now, pm, nameOf){
         const z = n[e.playerId] || (n[e.playerId] = {pid:e.playerId, n:0, l:0, r:0});
         z.n++; if(kl === 'legendary') z.l++; else if(kl === 'rare') z.r++; }); });
     const r = Object.values(n).sort((a, b) => b.n - a.n || b.l - a.l || (a.pid < b.pid ? -1 : 1));
-    if(r.length < 2 || r[0].n < FF_MIN.awMonat || r[1].n === r[0].n) return null;
+    // „Die meisten" erst gegen FF_MIN.vergleich andere: gegen einen einzigen
+    // stand der Satz am neunten Tag der Liga.
+    if(r.length < FF_MIN.vergleich + 1 || r[0].n < FF_MIN.awMonat || r[1].n === r[0].n) return null;
     const N = nameOf(r[0].pid);
     return {cat:'personal', ic:'medal', prio:5, title:`${N} holt im ${MON} die meisten Auszeichnungen`,
       desc:`Gezählt wird jede Auszeichnung des Monats bis zum Tag der Karte. `
@@ -1603,9 +1612,15 @@ function _ambientTemplatePool(now, pm, nameOf){
       .sort((a, b) => D[b].lauf - D[a].lauf || D[b].g - D[a].g || (a < b ? -1 : 1));
     if(!ks.length) return null;
     const k = ks[0], d = D[k], [a, b] = k.split('|'), nn = `${nameOf(a)} und ${nameOf(b)}`;
-    const liga = Math.max(...Object.keys(D).filter(q => q !== k && q.split('|').every(aktiv)).map(q => D[q].best), 0);
-    const title = d.lauf > liga ? `${nn} halten mit ${d.lauf} Siegen die längste Serie der Duos`
-      : `${nn} gewinnen zusammen ${d.lauf} Sätze in Folge`;
+    // Verglichen wird mit der eigenen besten Serie und der längsten der
+    // anderen Duos, diese erst ab FF_MIN.vergleich Duos mit einer Serie.
+    // „gewinnen zusammen 6 Sätze in Folge" ohne Vergleich meldete die Karte
+    // des Satzes schon selbst, an ihrer Marke [§C33].
+    const andere = Object.keys(D).filter(q => q !== k && q.split('|').every(aktiv) && D[q].best > 0);
+    const liga = Math.max(...andere.map(q => D[q].best), 0);
+    const title = d.lauf > liga && andere.length >= FF_MIN.vergleich ? `${nn} halten mit ${d.lauf} Siegen die längste Serie der Duos`
+      : d.vorBest > 0 && d.lauf > d.vorBest ? `${nn} gewinnen zusammen so viele Sätze in Folge wie nie` : null;
+    if(!title) return null;
     return {cat:'team', ic:'duo', prio:5, title,
       desc:`Gezählt sind die gemeinsamen Siege in Folge, über alle Spieltage hinweg. Verglichen wird mit der besten Serie der beiden und der längsten eines anderen Duos.`,
       dataRef:{ambientPids:[a, b], pairKind:'team', anlass:d.t[d.t.length - 1], bild:{f:'kette', a, b, n:d.lauf, best:d.best, liga, seit:d.laufAb}}};

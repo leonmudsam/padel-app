@@ -7526,7 +7526,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.11.481eaf33';
+const BUILD_VERSION='2026.12.11.44704efd';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -24312,6 +24312,7 @@ const FF_MIN = {
   laufbahn:30,
   abweichung:.20,
   markePrestige:50,
+  vergleich:3,
   chronikMonate:3,
   duoSaetze:15,
   duoUeber:.05,
@@ -24447,7 +24448,7 @@ function _ambientTemplatePool(now, pm, nameOf){
           if(!x || !y) return;
           const k = paarKey(x, y), z = duo[k] || (duo[k] = {g:0, w:0, e:0, s:0, n14:0, w14:0, nVor:0, t:[], lauf:0, best:0, laufAb:null, se:{}, sg:{}, l:[]});
           z.g++; if(w) z.w++; z.e += exp;
-          if(w){ if(!z.lauf) z.laufAb = t; z.lauf++; if(z.lauf > z.best) z.best = z.lauf; } else z.lauf = 0;
+          if(w){ if(!z.lauf) z.laufAb = t; z.lauf++; if(z.lauf > z.best) z.best = z.lauf; } else { z.vorBest = Math.max(z.vorBest || 0, z.lauf); z.lauf = 0; }
           const dd = (Number(d[x]) || 0) + (Number(d[y]) || 0);
           z.se[sid] = (z.se[sid] || 0) + dd; z.sg[sid] = (z.sg[sid] || 0) + 1; z.l.push([t, dd, sid]);
           z.s += ((w ? 1 : 0) - exp + posGameLeistung(gf || 0, ga || 0, exp)) / 2;
@@ -24468,9 +24469,9 @@ function _ambientTemplatePool(now, pm, nameOf){
   const ligaLetzt = () => { const l = basis().liste; return l.length ? mts(l[l.length - 1]) : null; };
 
   T.push({key:'form_aufwind', make: () => {
-    const x = feld().filter(y => y.n14 >= FF_MIN.saetze14 && y.nVor >= FF_MIN.saetze14 && y.d14 >= FF_MIN.aufwind)
-      .sort((a, b) => b.d14 - a.d14 || (a.pid < b.pid ? -1 : 1))[0];
-    if(!x) return null;
+    const feldN = feld().filter(y => y.n14 >= FF_MIN.saetze14).sort((a, b) => b.d14 - a.d14 || (a.pid < b.pid ? -1 : 1));
+    const x = feldN[0];
+    if(!x || feldN.length < FF_MIN.vergleich + 1 || x.nVor < FF_MIN.saetze14 || x.d14 < FF_MIN.aufwind) return null;
     const ver = x.verlauf, i14 = ver.findIndex(v => v.t > ab);
     const davor = ver.slice(Math.max(0, i14 - Math.max(FF_MIN.saetze14, x.n14 * 2)), i14);
     const auswahl = (l, n) => l.length <= n ? l.map((_, i) => i) : Array.from({length:n}, (_, k) => Math.round((k + 1) * l.length / n) - 1);
@@ -24481,7 +24482,7 @@ function _ambientTemplatePool(now, pm, nameOf){
     auswahl(fenVals, 40).forEach(k => v.push(fenVals[k]));
     const N = nameOf(x.pid), seitErst = x.first > ab90;
     return {cat:'personal', ic:'trendUp', prio:5,
-      title:`${N} holt in 14 Tagen ${Math.round(x.d14)} Elo`,
+      title:`${N} holt in 14 Tagen die meiste Elo der Liga`,
       desc:`Gezählt ist die Elo, die jeder Satz gebracht hat, nicht der Stand der Rangliste. `
         + `So zählt auch ein Zeitraum über den Monatswechsel ganz, obwohl die Elo jeden Monat neu beginnt.`,
       dataRef:{ambientPid:x.pid, anlass:x.letzt, bild:{f:'aufwind', p:x.pid, v:v.map(y => Math.round(y)), ab:abIdx,
@@ -24716,7 +24717,7 @@ function _ambientTemplatePool(now, pm, nameOf){
     if(!x || (l[1] && l[1].wenden.length === x.wenden.length)) return null;
     const N = nameOf(x.pid), k = x.wenden.length;
     return {cat:'personal', ic:'comeback', prio:5,
-      title:`${N} dreht ${k} Matches nach verlorenem ersten Satz`,
+      title:`${N} dreht die meisten Matches nach verlorenem ersten Satz`,
       desc:`Gedreht heißt, der erste Satz eines Matches ging verloren und das Match wurde trotzdem gewonnen. `
         + `Gezählt sind die letzten 30 Tage, und kein anderer Spieler drehte so viele.`,
       dataRef:{ambientPid:x.pid, anlass:x.wenden[x.wenden.length - 1].t, bild:{f:'wende', p:x.pid, k, beg:x.beg, begW:x.begW,
@@ -25000,7 +25001,7 @@ function _ambientTemplatePool(now, pm, nameOf){
         const z = n[e.playerId] || (n[e.playerId] = {pid:e.playerId, n:0, l:0, r:0});
         z.n++; if(kl === 'legendary') z.l++; else if(kl === 'rare') z.r++; }); });
     const r = Object.values(n).sort((a, b) => b.n - a.n || b.l - a.l || (a.pid < b.pid ? -1 : 1));
-    if(r.length < 2 || r[0].n < FF_MIN.awMonat || r[1].n === r[0].n) return null;
+    if(r.length < FF_MIN.vergleich + 1 || r[0].n < FF_MIN.awMonat || r[1].n === r[0].n) return null;
     const N = nameOf(r[0].pid);
     return {cat:'personal', ic:'medal', prio:5, title:`${N} holt im ${MON} die meisten Auszeichnungen`,
       desc:`Gezählt wird jede Auszeichnung des Monats bis zum Tag der Karte. `
@@ -25104,9 +25105,11 @@ function _ambientTemplatePool(now, pm, nameOf){
       .sort((a, b) => D[b].lauf - D[a].lauf || D[b].g - D[a].g || (a < b ? -1 : 1));
     if(!ks.length) return null;
     const k = ks[0], d = D[k], [a, b] = k.split('|'), nn = `${nameOf(a)} und ${nameOf(b)}`;
-    const liga = Math.max(...Object.keys(D).filter(q => q !== k && q.split('|').every(aktiv)).map(q => D[q].best), 0);
-    const title = d.lauf > liga ? `${nn} halten mit ${d.lauf} Siegen die längste Serie der Duos`
-      : `${nn} gewinnen zusammen ${d.lauf} Sätze in Folge`;
+    const andere = Object.keys(D).filter(q => q !== k && q.split('|').every(aktiv) && D[q].best > 0);
+    const liga = Math.max(...andere.map(q => D[q].best), 0);
+    const title = d.lauf > liga && andere.length >= FF_MIN.vergleich ? `${nn} halten mit ${d.lauf} Siegen die längste Serie der Duos`
+      : d.vorBest > 0 && d.lauf > d.vorBest ? `${nn} gewinnen zusammen so viele Sätze in Folge wie nie` : null;
+    if(!title) return null;
     return {cat:'team', ic:'duo', prio:5, title,
       desc:`Gezählt sind die gemeinsamen Siege in Folge, über alle Spieltage hinweg. Verglichen wird mit der besten Serie der beiden und der längsten eines anderen Duos.`,
       dataRef:{ambientPids:[a, b], pairKind:'team', anlass:d.t[d.t.length - 1], bild:{f:'kette', a, b, n:d.lauf, best:d.best, liga, seit:d.laufAb}}};

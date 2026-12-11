@@ -150,7 +150,7 @@ const FF_FRAGEN = ['form_aufwind','form_erwartung','form_laufbahn','chronik_reih
   'gesamt_wettlauf','gesamt_prestige','saison_stand','saison_vormonat','liga_ergebnisse','liga_tempo','auszeichnung_monat',
   'titel_meister','form_gipfel','partner_netz','duo_lauf','duo_saison','prestige_quellen','laufbahn_tempo','laufbahn_weg'];
 const ffs = J(`(()=>{const pm=pmap(), nameOf=pid=>(pm[pid]||{}).name||'?';
-  const falsch=[], countdown=[], gesehen=new Set(), pool=new Set(), karte_satz=[], doppelt=[], blatt=[], ohneWeg=[], ecken=[], formen={}; let karten=0;
+  const falsch=[], countdown=[], absolut=[], gesehen=new Set(), pool=new Set(), karte_satz=[], doppelt=[], blatt=[], ohneWeg=[], ecken=[], formen={}; let karten=0;
   // Eine Linie durch drei und mehr Punkte aus lauter Strecken ist eckig.
   // Gezählt werden Pfade mit Klasse: die Wappen der Leiter sind gezeichnete
   // Gegenstände mit Kanten [§C30], keine Linien durch Werte.
@@ -172,6 +172,10 @@ const ffs = J(`(()=>{const pm=pmap(), nameOf=pid=>(pm[pid]||{}).name||'?';
       // die den 200. Sieg feierte; „braucht noch zwei Siege zur eigenen
       // Bestmarke" zwei Sätze vor der Karte der Serie.
       if(/\\b(fehl(t|en)|steht (kurz )?vor (dem|der|einem)|braucht noch)\\b/.test(ti)) countdown.push(x.key+': '+ti);
+      // Eine Form vergleicht, statt zu zählen: „holt in 14 Tagen 287 Elo",
+      // „dreht 2 Matches" und „gewinnen zusammen 6 Sätze in Folge" sagten
+      // nicht, ob das viel ist; die Zahl steht im Bild.
+      if(/\\b(holt in 14 Tagen \\d+ Elo|dreht \\d+ Matches|gewinnen zusammen \\d+ Sätze in Folge)\\b/.test(ti)) absolut.push(x.key+': '+ti);
       if(/ vs\\.? /i.test(ti+' '+de)) falsch.push(x.key+' mit vs: '+ti);
       if(/\\bmit \\d+ (Siege|Niederlagen)\\b/.test(de)) falsch.push(x.key+' Dativ: '+de);
       if(de && !/[.)“]$/.test(de.trim())) falsch.push(x.key+' ohne Punkt: '+de);
@@ -202,7 +206,7 @@ const ffs = J(`(()=>{const pm=pmap(), nameOf=pid=>(pm[pid]||{}).name||'?';
       if(eckig((_faktBild(s,false)||'')+(bl.mitte||''))) ecken.push(x.key);
     });
   }
-  return {falsch:[...new Set(falsch)], countdown:[...new Set(countdown)], n:gesehen.size, gesehen:[...gesehen], pool:[...pool],
+  return {falsch:[...new Set(falsch)], countdown:[...new Set(countdown)], absolut:[...new Set(absolut)], n:gesehen.size, gesehen:[...gesehen], pool:[...pool],
     karten, karte_satz:[...new Set(karte_satz)], doppelt:[...new Set(doppelt)], blatt:[...new Set(blatt)], ohneWeg:[...new Set(ohneWeg)], ecken:[...new Set(ecken)],
     geteilt:Object.keys(formen).filter(f=>Object.keys(formen[f]).length>1).map(f=>f+': '+Object.keys(formen[f]).join(', ')),
     podest:[...new Set(Object.keys(formen).filter(f=>((typeof FF_FAMILIE==='object' && FF_FAMILIE[f]) || (/^(ewig|seite|duos|prestige)$/.test(f) ? 'podest' : f))==='podest').flatMap(f=>Object.keys(formen[f])))]};})()`);
@@ -212,6 +216,8 @@ ok(FF_FRAGEN.every(k => (ffs.gesehen || []).includes(k)),
   `Jede der ${FF_FRAGEN.length} Fragen zieht an der Testliga (${FF_FRAGEN.filter(k => !(ffs.gesehen || []).includes(k)).join(', ') || 'alle'})`);
 ok(ffs.n >= FF_FRAGEN.length && Array.isArray(ffs.falsch) && !ffs.falsch.length,
   `Jeder Fun Fact spricht in ganzen, einfachen Sätzen (Hauptsatz als Titel, höchstens zwei Sätze, keine Rechenwörter) und nennt einen Platz nur auf dem Podest: ${(ffs.falsch || []).slice(0, 3).join(' · ') || ffs.fehler || ffs.n + ' Vorlagen'}`);
+ok(Array.isArray(ffs.absolut) && !ffs.absolut.length,
+  `Eine Form vergleicht, statt eine bloße Zahl zu nennen (${(ffs.absolut || []).slice(0, 3).join(' · ') || 'keine'})`);
 ok(Array.isArray(ffs.countdown) && !ffs.countdown.length,
   `Kein Fun Fact zählt auf eine Marke oder einen Rekord hin, die ein Satz selbst feiert (${(ffs.countdown || []).slice(0, 3).join(' · ') || 'keiner'})`);
 
