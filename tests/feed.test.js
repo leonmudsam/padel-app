@@ -449,6 +449,39 @@ ok(thesen.karten >= 55 && Array.isArray(thesen.falsch) && !thesen.falsch.length,
 ok(Array.isArray(thesen.wieder) && !thesen.wieder.length && thesen.folge === 0,
   `Jede Frage höchstens einmal in 30 Tagen, nie dieselbe Bildfamilie hintereinander (${(thesen.wieder || []).slice(0, 3).join(' · ') || 'keine Wiederholung'}, ${thesen.folge} Folgen)`);
 
+// ── Derselbe Stand kommt nicht wieder ─────────────────────────────────
+// Eine Karte, die zeigt, wer vorn steht (`stand`), steht erst wieder, wenn
+// die letzte Karte derselben Frage einen anderen vorn zeigte. Über neun
+// Jahre stand „Clara holte 39 der 107, 108, 109, 110 Meistertitel" jeden
+// Monat, nur mit einer Zahl mehr. Geprüft mit einem Topf aus einer Frage:
+// derselbe Stand wie zuletzt bleibt leer, ein anderer wird gezogen.
+const standSperre = J(`(()=>{const pm=pmap(), nameOf=id=>(pm[id]||{}).name||'?', pid=Object.keys(pm)[0], alt=_ambientTemplatePool;
+  const letzt=new Date(Math.max(...matches.map(m=>new Date(m.created_at).getTime())));
+  const tag=new Date(letzt.getFullYear(), letzt.getMonth(), letzt.getDate()+1, 15, 30), vor=new Date(tag.getTime()-60*86400000);
+  const vk='ambient_'+tagKey(vor)+'_15';
+  const karte=()=>({cat:'history', ic:'trophy', prio:4, title:'Probe', desc:'Probe.',
+    dataRef:{ambientPids:[pid], stand:'titel#'+pid, bild:{f:'meister', hl:pid, m:[]}}});
+  const lauf=wer=>{ _cache._stories=[{id:vk, when:vor, title:'Probe', desc:'', prio:20, cat:'history', ic:'trophy',
+      dataRef:{type:'ambient', sub:'titel_meister', ambientRubrik:'liga', ambientPids:[wer], stand:'titel#'+wer}}];
+    let neu=[]; try{ neu=_buildAmbientStories(tag, pm, nameOf)||[]; }catch(e){ return String(e); }
+    return neu.filter(x=>(x.dataRef||{}).sub==='titel_meister').length; };
+  let gleich=null, anders=null;
+  try{ _ambientTemplatePool=()=>[{key:'titel_meister', make:karte}]; gleich=lauf(pid); anders=lauf('niemand'); }
+  finally{ _ambientTemplatePool=alt; _cache._stories=[]; }
+  return {gleich, anders};})()`);
+ok(standSperre.gleich === 0 && standSperre.anders > 0,
+  `Derselbe Stand wie auf der letzten Karte der Frage kommt nicht wieder, ein anderer schon (${JSON.stringify(standSperre)})`);
+// Die Meistertitel und die Reihe der Chronik tragen ihren Stand: ohne ihn
+// fand die Sperre darüber nichts, und beide standen jeden Monat wieder.
+const standTraeger = J(`(()=>{const pm=pmap(), nameOf=id=>(pm[id]||{}).name||'?', l={titel_meister:[], chronik_reihe:[]};
+  for(let t=new Date(2026,5,1,15,30).getTime(); t<=new Date(2026,7,14,15,30).getTime(); t+=86400000)
+    _ambientTemplatePool(new Date(t), pm, nameOf).filter(x=>l[x.key]).forEach(x=>{ let r=null; try{ r=x.make(_ambientRng(t), ()=>false); }catch(e){ r={fehler:String(e)}; }
+      if(r) l[x.key].push(r.fehler || (r.dataRef||{}).stand || 'ohne'); });
+  return l;})()`);
+ok(standTraeger.titel_meister && standTraeger.titel_meister.length && standTraeger.chronik_reihe.length
+    && standTraeger.titel_meister.every(x => /^titel#/.test(x)) && standTraeger.chronik_reihe.every(x => /^(serie|neu|meiste)#/.test(x)),
+  `Meistertitel und Reihe der Chronik tragen ihren Stand (${[...new Set([].concat(standTraeger.titel_meister || [], standTraeger.chronik_reihe || []))].slice(0, 4).join(' · ')})`);
+
 // ── Die Halbzeit zeigt die beiden Seiten ────────────────────────────
 // Sie zeigte nur die Tafel der Monatschroniken, und ihr Blatt die letzten
 // Sätze des Tabellenführers, als wären es die der Liga.

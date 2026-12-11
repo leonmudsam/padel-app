@@ -7526,7 +7526,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.11.44704efd';
+const BUILD_VERSION='2026.12.11.94f9ee9e';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -24517,7 +24517,7 @@ function _ambientTemplatePool(now, pm, nameOf){
   }});
 
 
-  T.push({key:'chronik_reihe', make: rng => {
+  T.push({key:'chronik_reihe', make: (rng, gezeigt) => {
     if(typeof seasonTitles !== 'function' || typeof allPastSeasons !== 'function') return null;
     let sids = [];
     try { sids = allPastSeasons().filter(sid => seasonEnd(sid).getTime() <= jetzt).sort(); } catch(e){ return null; }
@@ -24545,7 +24545,8 @@ function _ambientTemplatePool(now, pm, nameOf){
     });
     const meiste = kand.filter(c => c.art === 'meiste').sort((a, b) => b.k - a.k);
     const top = meiste[0] && (!meiste[1] || meiste[1].k < meiste[0].k) ? meiste[0] : null;
-    const l = kand.filter(c => c.art !== 'meiste').concat(top ? [top] : []);
+    const l = kand.filter(c => c.art !== 'meiste').concat(top && meiste[1] ? [top] : [])
+      .filter(c => !gezeigt || !gezeigt(c.art, c.pid));
     if(!l.length) return null;
     l.sort((a, b) => (a.pid + a.art < b.pid + b.art ? -1 : 1));
     const c = l[Math.floor(rng() * l.length)] || l[0], N = nameOf(c.pid);
@@ -24557,11 +24558,11 @@ function _ambientTemplatePool(now, pm, nameOf){
       neu:[`${N} steht zum ersten Mal in der Chronik`,
         `${zaehlt} ` + (c.vorher ? `${N} spielte schon ${wort(c.vorher, 'einen Monat', 'Monate')} davor ohne Eintrag.`
           : `Im ${monatWort(c.letzte[0])} kam „${c.letzte[3]}“ dazu.`)],
-      meiste:[`${N} steht in ${c.k} Monaten in der Chronik`,
-        `${zaehlt} ` + (zweiter ? `Das sind die meisten der Liga, ${nameOf(zweiter.pid)} folgt mit ${zweiter.k}.` : 'Das sind die meisten der Liga.')]
+      meiste:[`${N} steht in mehr Monaten in der Chronik als jeder andere`,
+        zweiter ? `${zaehlt} ${N} steht in ${c.k} davon, ${nameOf(zweiter.pid)} folgt mit ${zweiter.k}.` : '']
     }[c.art];
     return {cat:'history', ic:'scroll', prio:5, title:text[0], desc:text[1],
-      dataRef:{ambientPid:c.pid, anlass:seasonEnd(sids[sids.length - 1]).getTime(), bild:{f:'reihe', p:c.pid, art:c.art, n:c.k,
+      dataRef:{ambientPid:c.pid, stand:c.art + '#' + c.pid, anlass:seasonEnd(sids[sids.length - 1]).getTime(), bild:{f:'reihe', p:c.pid, art:c.art, n:c.k,
         z:c.z.slice(-Math.min(36, Math.max(12, Math.ceil(((c.art === 'serie' ? c.k : c.z.length) + 1) / 12) * 12)))}}};
   }});
 
@@ -25032,7 +25033,7 @@ function _ambientTemplatePool(now, pm, nameOf){
       : `${nameOf(eins)} holte ${zahlWort(k)} der ${zahlWort(N)} Meistertitel der Liga`;
     return {cat:'history', ic:'trophy', prio:4, title,
       desc:`Meister ist, wer einen abgeschlossenen Monat an der Spitze der Elo beendet. Der Vorsprung ist der Abstand zum Zweiten am letzten Tag des Monats.`,
-      dataRef:{ambientPids:alleVerschieden ? [] : [eins], anlass:schluss, bild:{f:'meister', hl:alleVerschieden ? null : eins, m:monate,
+      dataRef:{ambientPids:alleVerschieden ? [] : [eins], stand:'titel#' + (alleVerschieden ? 'alle' : eins), anlass:schluss, bild:{f:'meister', hl:alleVerschieden ? null : eins, m:monate,
         alt:N > monate.length ? [N - monate.length, alleVerschieden ? 0 : meister.slice(0, -monate.length).filter(x => x[1] === eins).length] : null}}};
   }});
 

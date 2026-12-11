@@ -759,7 +759,7 @@ function _ambientTemplatePool(now, pm, nameOf){
   // die Schattenseite meldet der Feed nicht [§C35]. Die Reihe zeigt jeden
   // Monat in der Farbe seiner Stufe wie die Chronik-Tabelle [§C25]; ein
   // Strich heißt gewertet ohne Eintrag, ein leeres Feld nicht gewertet.
-  T.push({key:'chronik_reihe', make: rng => {
+  T.push({key:'chronik_reihe', make: (rng, gezeigt) => {
     if(typeof seasonTitles !== 'function' || typeof allPastSeasons !== 'function') return null;
     let sids = [];
     try { sids = allPastSeasons().filter(sid => seasonEnd(sid).getTime() <= jetzt).sort(); } catch(e){ return null; }
@@ -791,7 +791,14 @@ function _ambientTemplatePool(now, pm, nameOf){
     // „Die meisten" nur für den einen, der vorn liegt.
     const meiste = kand.filter(c => c.art === 'meiste').sort((a, b) => b.k - a.k);
     const top = meiste[0] && (!meiste[1] || meiste[1].k < meiste[0].k) ? meiste[0] : null;
-    const l = kand.filter(c => c.art !== 'meiste').concat(top ? [top] : []);
+    // „Die meisten" nur, wenn es einen gibt, der folgt: allein in der
+    // Chronik zu stehen, ist kein Vergleich. Und eine Reihe derselben
+    // Person wächst jeden Monat um einen: sie steht erst wieder, wenn die
+    // Karte dazwischen eine andere zeigte (`stand`). Gemessen über neun
+    // Jahre stand „Ella steht in 86, 87, 88 Monaten in der Chronik" in drei
+    // Monaten hintereinander.
+    const l = kand.filter(c => c.art !== 'meiste').concat(top && meiste[1] ? [top] : [])
+      .filter(c => !gezeigt || !gezeigt(c.art, c.pid));
     if(!l.length) return null;
     l.sort((a, b) => (a.pid + a.art < b.pid + b.art ? -1 : 1));
     const c = l[Math.floor(rng() * l.length)] || l[0], N = nameOf(c.pid);
@@ -805,11 +812,11 @@ function _ambientTemplatePool(now, pm, nameOf){
       neu:[`${N} steht zum ersten Mal in der Chronik`,
         `${zaehlt} ` + (c.vorher ? `${N} spielte schon ${wort(c.vorher, 'einen Monat', 'Monate')} davor ohne Eintrag.`
           : `Im ${monatWort(c.letzte[0])} kam „${c.letzte[3]}“ dazu.`)],
-      meiste:[`${N} steht in ${c.k} Monaten in der Chronik`,
-        `${zaehlt} ` + (zweiter ? `Das sind die meisten der Liga, ${nameOf(zweiter.pid)} folgt mit ${zweiter.k}.` : 'Das sind die meisten der Liga.')]
+      meiste:[`${N} steht in mehr Monaten in der Chronik als jeder andere`,
+        zweiter ? `${zaehlt} ${N} steht in ${c.k} davon, ${nameOf(zweiter.pid)} folgt mit ${zweiter.k}.` : '']
     }[c.art];
     return {cat:'history', ic:'scroll', prio:5, title:text[0], desc:text[1],
-      dataRef:{ambientPid:c.pid, anlass:seasonEnd(sids[sids.length - 1]).getTime(), bild:{f:'reihe', p:c.pid, art:c.art, n:c.k,
+      dataRef:{ambientPid:c.pid, stand:c.art + '#' + c.pid, anlass:seasonEnd(sids[sids.length - 1]).getTime(), bild:{f:'reihe', p:c.pid, art:c.art, n:c.k,
         // So viele Zeilen zu zwölf Monaten, dass der Anfang der Serie und
         // der Monat davor im Bild sind, höchstens drei: mit zwölf Zellen
         // stand „seit 22 Monaten ohne Pause" über einem Streifen, der nur
@@ -1512,7 +1519,10 @@ function _ambientTemplatePool(now, pm, nameOf){
       // zusammen (Monate davor, davon Titel des Genannten). Nach vierzig
       // Monaten nannte der Titel „fünf der vierzig“, und das Bild zeigte
       // sechs Monate ohne ein Wort über die übrigen vierunddreißig.
-      dataRef:{ambientPids:alleVerschieden ? [] : [eins], anlass:schluss, bild:{f:'meister', hl:alleVerschieden ? null : eins, m:monate,
+      // Der Stand ist, wer die meisten Titel hält: hält ihn noch derselbe,
+      // kommt die Karte nicht wieder, auch nicht mit einem Titel mehr. Über
+      // neun Jahre stand „Clara holte 39 der 107, 108, 109, 110" jeden Monat.
+      dataRef:{ambientPids:alleVerschieden ? [] : [eins], stand:'titel#' + (alleVerschieden ? 'alle' : eins), anlass:schluss, bild:{f:'meister', hl:alleVerschieden ? null : eins, m:monate,
         alt:N > monate.length ? [N - monate.length, alleVerschieden ? 0 : meister.slice(0, -monate.length).filter(x => x[1] === eins).length] : null}}};
   }});
 
