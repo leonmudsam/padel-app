@@ -349,7 +349,11 @@ const _FF_FORM = {
     // Der Fuß eines Bergs am Rand endet am Rand: darüber hinaus lief die
     // Zeichnung aus der Karte.
     const rand = v => f(Math.max(0, Math.min(W, v)));
-    const berge = mp.map((x, i) => `<path class="ff-gp-m${i === n - 1 ? ' jetzt' : ''}" d="M${rand(cx(i) - hw)} ${H}L${f(cx(i))} ${f(Y(x[1]))}L${rand(cx(i) + hw)} ${H}Z"/>`).join('');
+    // Ein Hügel mit runder Kuppe statt eines Dreiecks: die Spitze ist der
+    // höchste Stand, die Flanken laufen weich aus [`glattPfad`].
+    const berge = mp.map((x, i) => { const c = cx(i), y = f(Y(x[1]));
+      return `<path class="ff-gp-m${i === n - 1 ? ' jetzt' : ''}" d="M${rand(c - hw)} ${H}C${rand(c - hw * .45)} ${H} ${rand(c - hw * .4)} ${y} ${f(c)} ${y}`
+        + `C${rand(c + hw * .4)} ${y} ${rand(c + hw * .45)} ${H} ${rand(c + hw)} ${H}Z"/>`; }).join('');
     const vorher = b.peak != null ? Y(b.peak) : null;
     return `<div class="ff-kopf">${_ffNm(b.p)}${vorher != null ? `<small class="ff-gp-leg">${b.neu ? 'bester Monat davor' : 'eigener Höchststand'}</small>` : ''}</div>`
       + `<div class="ff-gp"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${berge}`
@@ -398,7 +402,7 @@ const _FF_FORM = {
 
   // ── Das Rennen um das Team der Saison: der Verlauf des Monats ──────
   // Je Duo seine Elo zusammen nach jedem Spieltag, an dem es spielte, als
-  // Treppe über die Tage des Monats; das gemeinte in der Farbe der Karte,
+  // Kurve über die Tage des Monats; das gemeinte in der Farbe der Karte,
   // die übrigen in Metall, das dritte gestrichelt. Darunter die Duos mit
   // dem Stand von heute.
   teamrennen(b){
@@ -410,9 +414,15 @@ const _FF_FORM = {
     const X = d => 4 + (d - 1) / (tage - 1) * (W - 8), Y = e => H - 6 - (e - lo) / Math.max(1, hi - lo) * (H - 14);
     const andere = z.filter(x => paarKey(x[0], x[1]) !== b.hl);
     const art = x => paarKey(x[0], x[1]) === b.hl ? 'hl' : andere.indexOf(x) ? 'm2' : 'm1';
-    const linie = x => { let d = `M${f(X(1))} ${f(Y(0))}`, y0 = Y(0);
-      (x[4] || []).forEach(e => { const xx = f(X(e[0])); d += `L${xx} ${f(y0)}L${xx} ${f(Y(e[1]))}`; y0 = Y(e[1]); });
-      return `<path class="ff-trn-l ${art(x)}" d="${d}L${f(X(tage))} ${f(y0)}"/>`; };
+    // Glatt von Spieltag zu Spieltag [`glattPfad`], vom ersten Tag des
+    // Monats bis heute. Als Treppe las sich jeder Spieltag als Sprung und
+    // jede Pause als Kante. Spielte das Duo am ersten, beginnt die Linie
+    // dort mit seinem Stand statt senkrecht von null.
+    const linie = x => { const l = x[4] || [];
+      const pts = (l.length && l[0][0] <= 1 ? [] : [[X(1), Y(0)]]).concat(l.map(e => [X(e[0]), Y(e[1])]));
+      const z = l.length ? l[l.length - 1][1] : 0;
+      if(!l.length || l[l.length - 1][0] < tage) pts.push([X(tage), Y(z)]);
+      return `<path class="ff-trn-l ${art(x)}" d="${glattPfad(pts)}"/>`; };
     return `<div class="ff-trn"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="ff-trn-0" d="M0 ${f(Y(0))}H${W}"/>`
       + andere.concat(z.filter(x => andere.indexOf(x) < 0)).map(linie).join('') + `</svg></div>`
       + z.map((x, i) => `<div class="ff-trn-z ${art(x)}" style="--k:${i}"><i></i><span class="sp-chips">${_ffChip(x[0])}${_ffChip(x[1])}</span>`
@@ -433,7 +443,10 @@ const _FF_FORM = {
     const ab = Math.max(1, Math.min(n - 1, b.ab | 0));
     let lo = Math.min(...v), hi = Math.max(...v); if(hi === lo){ hi += 1; lo -= 1; }
     const X = i => L + i * (W - L - R) / n, Y = y => O + (hi - y) * (H - O - U) / (hi - lo);
-    const f = x => x.toFixed(1), pfad = (i0, i1) => v.slice(i0, i1 + 1).map((y, k) => (k ? 'L' : 'M') + f(X(i0 + k)) + ' ' + f(Y(y))).join('');
+    // Eine Kurve [`glattPfad`], in Stücke geteilt: davor und das Fenster
+    // sind Abschnitte derselben Linie und stoßen ohne Knick aneinander.
+    const f = x => x.toFixed(1), stk = glattPfad(v.map((y, i) => [X(i), Y(y)])).split(/(?=[CL])/);
+    const pfad = (i0, i1) => 'M' + f(X(i0)) + ' ' + f(Y(v[i0])) + stk.slice(i0 + 1, i1 + 1).join('');
     const id = 'ffa' + _spVisualHash(v.join() + '|' + b.p);
     const flaeche = pfad(ab, n) + `L${f(X(n))} ${H}L${f(X(ab))} ${H}Z`;
     const pc = (x, w) => (x / w * 100).toFixed(2) + '%';
@@ -738,7 +751,8 @@ const _FF_FORM = {
     if(v.length > 2){
       const W = 260, H = 54, n = v.length - 1, m = Math.max(2, ...v.map(Math.abs));
       const X = i => 4 + i * (W - 8) / n, Y = y => H / 2 - y / m * (H / 2 - 5), f = x => x.toFixed(1);
-      const pfad = (i0, i1) => v.slice(i0, i1 + 1).map((y, k) => (k ? 'L' : 'M') + f(X(i0 + k)) + ' ' + f(Y(y))).join('');
+      const stk = glattPfad(v.map((y, i) => [X(i), Y(y)])).split(/(?=[CL])/);
+      const pfad = (i0, i1) => 'M' + f(X(i0)) + ' ' + f(Y(v[i0])) + stk.slice(i0 + 1, i1 + 1).join('');
       const ab = b.art === 'wende' ? Math.max(0, n - Math.round((b.l | 0) * n / Math.max(1, (b.wa | 0) + (b.wb | 0)))) : n;
       linie = `<div class="ff-rv"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">`
         + `<rect class="ff-rv-o" x="0" y="0" width="${W}" height="${H / 2}"/>`
@@ -785,7 +799,7 @@ const _FF_FORM = {
       + `<div class="ff-rv"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">`
       + `<rect class="ff-rv-o" x="0" y="0" width="${W}" height="${H / 2}"/>`
       + `<line class="ff-rv-m" x1="0" x2="${W}" y1="${H / 2}" y2="${H / 2}"/>`
-      + `<path class="ff-rv-l" d="${v.map((y, i) => (i ? 'L' : 'M') + f(X(i)) + ' ' + f(Y(y))).join('')}"/>`
+      + `<path class="ff-rv-l" d="${glattPfad(v.map((y, i) => [X(i), Y(y)]))}"/>`
       + `<circle class="ff-rv-p" cx="${f(X(n))}" cy="${f(Y(v[n]))}" r="3"/></svg>`
       + `<div class="ff-wl-x num" style="grid-template-columns:repeat(${mon.length},1fr)">${mon.map(x => `<span>${MON[Number(String(x).slice(5, 7)) - 1] || ''}</span>`).join('')}</div></div>`;
   },
@@ -1151,7 +1165,7 @@ const _FF_FORM = {
     const pc = v => (Math.round(v * 100) / 100).toFixed(2) + '%';
     const hi = Math.max(1, ...r.map(x => x[1]));
     const XL = 8, XR = 40, Y = w => 10 + (1 - w / hi) * 80;
-    const pfad = v => v.map((w, k) => `${k ? 'L' : 'M'}${(XL + k / (v.length - 1) * (XR - XL)).toFixed(2)} ${Y(w).toFixed(1)}`).join('');
+    const pfad = v => glattPfad(v.map((w, k) => [XL + k / (v.length - 1) * (XR - XL), Y(w)]));
     const folge = r.slice().sort((a, c) => c[1] - a[1] || (a[0] === b.hl ? -1 : 1));
     const slot = i => 14 + i * 72 / Math.max(1, folge.length - 1);
     const hl = x => x[0] === b.hl ? ' hl' : '';
@@ -1179,7 +1193,7 @@ const _FF_FORM = {
     const n = v.length - 1, ende = v[n];
     const top = Math.max(1, ...v, st[st.length - 1][1]) * 1.06;
     const X = i => 2 + i / n * 90, Y = p => 94 - p / top * 86;
-    const d = v.map((p, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(p).toFixed(1)}`).join('');
+    const d = glattPfad(v.map((p, i) => [X(i), Y(p)]));
     const zeichen = s => { try { return insigniumStufeSvg(s[0], INS_BILD_RANG, 0, {bild:true}) || ''; } catch(e){ return ''; } };
     const stufen = st.filter(s => s[1] > 0), ziel = s => s[1] > ende;
     return `<div class="ff-wg"><div class="ff-wg-f"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">`

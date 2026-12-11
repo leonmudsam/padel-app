@@ -150,7 +150,12 @@ const FF_FRAGEN = ['form_aufwind','form_erwartung','form_laufbahn','laufbahn_mar
   'gesamt_wettlauf','gesamt_prestige','saison_stand','saison_vormonat','liga_ergebnisse','liga_tempo','auszeichnung_monat','rekord_reichweite',
   'titel_meister','form_gipfel','partner_netz','duo_lauf','duo_saison','prestige_quellen','laufbahn_tempo','laufbahn_weg'];
 const ffs = J(`(()=>{const pm=pmap(), nameOf=pid=>(pm[pid]||{}).name||'?';
-  const falsch=[], gesehen=new Set(), pool=new Set(), karte_satz=[], doppelt=[], blatt=[], ohneWeg=[], formen={}; let karten=0;
+  const falsch=[], gesehen=new Set(), pool=new Set(), karte_satz=[], doppelt=[], blatt=[], ohneWeg=[], ecken=[], formen={}; let karten=0;
+  // Eine Linie durch drei und mehr Punkte aus lauter Strecken ist eckig.
+  // Gezählt werden Pfade mit Klasse: die Wappen der Leiter sind gezeichnete
+  // Gegenstände mit Kanten [§C30], keine Linien durch Werte.
+  const eckig=h=>/<polyline[^>]*points="[^"]*\\d[ ,]\\S+ \\S+ \\S/.test(h)
+    || [...h.matchAll(/<path\\b([^>]*)>/g)].some(m=>/ class="/.test(m[1]) && /^M[\\d. -]+(L[\\d. -]+){2,}Z?$/.test(((m[1].match(/ d="([^"]*)"/)||[])[1]||'').trim()));
   // Über die ganze Testliga, März bis August: „Über der Erwartung“ zieht
   // nur an gut jedem sechsten Tag, die letzten zwei Monate allein trafen keinen.
   // Der Tag nach dem letzten Satz dazu: Prestige und Rekord in Reichweite
@@ -189,10 +194,11 @@ const ffs = J(`(()=>{const pm=pmap(), nameOf=pid=>(pm[pid]||{}).name||'?';
       const bl=_ndFaktBlatt(s)||{}, k=String(bl.kopf||'');
       if(de && !(k.indexOf('nd-buehne')>=0 && k.indexOf('nd-ff-erkl')>k.indexOf('nd-buehne'))) blatt.push(x.key);
       if(!(_newsWeiterKnoepfe(s)||[]).filter(Boolean).length) ohneWeg.push(x.key);
+      if(eckig((_faktBild(s,false)||'')+(bl.mitte||''))) ecken.push(x.key);
     });
   }
   return {falsch:[...new Set(falsch)], n:gesehen.size, gesehen:[...gesehen], pool:[...pool],
-    karten, karte_satz:[...new Set(karte_satz)], doppelt:[...new Set(doppelt)], blatt:[...new Set(blatt)], ohneWeg:[...new Set(ohneWeg)],
+    karten, karte_satz:[...new Set(karte_satz)], doppelt:[...new Set(doppelt)], blatt:[...new Set(blatt)], ohneWeg:[...new Set(ohneWeg)], ecken:[...new Set(ecken)],
     geteilt:Object.keys(formen).filter(f=>Object.keys(formen[f]).length>1).map(f=>f+': '+Object.keys(formen[f]).join(', ')),
     podest:[...new Set(Object.keys(formen).filter(f=>((typeof FF_FAMILIE==='object' && FF_FAMILIE[f]) || (/^(ewig|seite|duos|prestige)$/.test(f) ? 'podest' : f))==='podest').flatMap(f=>Object.keys(formen[f])))]};})()`);
 ok(Array.isArray(ffs.pool) && ffs.pool.filter(k => !/^rueckblick_/.test(k)).sort().join() === FF_FRAGEN.slice().sort().join(),
@@ -214,6 +220,41 @@ ok(!ffs.blatt.length, `Das Blatt trägt den erklärenden Satz unter der Grafik (
 // Bildformen hatten keinen Eintrag in `_ND_FF_WEGE` und endeten vorher in
 // einer Sackgasse.
 ok(!ffs.ohneWeg.length, `Jedes Blatt eines Fun Facts führt neben „Schließen“ weiter (${ffs.ohneWeg.join(', ') || 'alle'})`);
+// Jede Linie ist eine glatte Kurve [`glattPfad`], keine Folge von Ecken
+// und keine Treppe: das Rennen um das Team der Saison stieg in Stufen, jede
+// Elo-Kurve knickte an jedem Satz. Die Kurve bleibt monoton zwischen zwei
+// Punkten — sie erfindet keinen Gipfel über dem Höchststand und kein Tal
+// unter dem Tiefstand. Geprüft an jedem Fun Fact des Pools und an den
+// Linien von Profil, Duo, Rückblick, Spieltag-Karten und Positionsverlauf.
+const glatt = J(`(()=>{
+  const eckig=h=>/<polyline[^>]*points="[^"]*\\d[ ,]\\S+ \\S+ \\S/.test(h)
+    || [...h.matchAll(/<path\\b([^>]*)>/g)].some(m=>/ class="/.test(m[1]) && /^M[\\d. -]+(L[\\d. -]+){2,}Z?$/.test(((m[1].match(/ d="([^"]*)"/)||[])[1]||'').trim()));
+  const pid=Object.keys(pmap())[0], ms=(matches||[]).filter(m=>[m.a1,m.a2,m.b1,m.b2].includes(pid)).slice(-30), aus=[];
+  const proben={
+    linie:()=>_spLinie([0,12,8,30,22,41],{ref:0,letzt:true,x:['a','b']}),
+    ab:()=>_spLinie([0,5,3,20,35],{ref:5,ab:{k:1,kl:'ff-af'}}),
+    bahn:()=>rcpEloBahnHtml(ms,pid),
+    posv:()=>'<path class="posv" d="'+_posvPfad([{x:0,y:5},{x:10,y:2},{x:20,y:8},{x:30,y:3}])+'"/>',
+    beleg:()=>belegVerlaufHtml({labels:['Mai','Jun','Jul','Aug'],reihen:[{name:'a',werte:[3,5,5,9]},{name:'b',werte:[1,4,6,7]}]}),
+    tag:()=>_spTagBild({pid,partien:[{w:1,e:8},{w:0,e:-3},{w:1,e:9},{w:1,e:20}]}),
+    kurve:()=>_spKurveBild({pid,werte:[{v:-5,w:0},{v:-12,w:0},{v:-4,w:1},{v:6,w:1,jetzt:true}],n:3,d:10}),
+    hoch:()=>_spHochBild({pid,kurve:[100,120,115,140,150],elo:150,alt:130,seit:2,monat:''})
+  };
+  Object.keys(proben).forEach(k=>{ let h=''; try{ h=proben[k]()||''; }catch(e){ aus.push(k+' Fehler '+e.message); return; }
+    if(!h) aus.push(k+' leer'); else if(eckig(h)) aus.push(k+' eckig'); });
+  // Kein Überschwingen: jeder Stützpunkt einer Kurve liegt zwischen den
+  // Werten ihrer beiden Enden.
+  const ueber=[];
+  [[0,10,10,10,50,51,51,20],[5,4,30,2,2,60,0],[1,1,1,9]].forEach((v,j)=>{
+    const d=glattPfad(v.map((y,i)=>[i*10,y]));
+    let y0=v[0]; d.split('C').slice(1).forEach((c,i)=>{ const z=c.trim().split(/[ ,]+/).map(Number), y1=v[i+1];
+      const lo=Math.min(y0,y1)-1e-6, hi=Math.max(y0,y1)+1e-6;
+      if(z[1]<lo||z[1]>hi||z[3]<lo||z[3]>hi) ueber.push(j+':'+i); y0=y1; });
+  });
+  return {aus,ueber};})()`);
+ok(Array.isArray(ffs.ecken) && !ffs.ecken.length && Array.isArray(glatt.aus) && !glatt.aus.length,
+  `Jede Linie ist eine glatte Kurve, keine Ecken und keine Treppe (${(ffs.ecken || []).concat(glatt.aus || [glatt.fehler]).join(' ') || 'alle'})`);
+ok(Array.isArray(glatt.ueber) && !glatt.ueber.length, `Die Kurve schwingt zwischen zwei Punkten nicht über sie hinaus (${(glatt.ueber || [glatt.fehler]).join(' ') || 'keine'})`);
 
 // ── Laufbahn und Prestige als Fun Fact ──────────────────────────────
 // Drei Fragen erzählen die Laufbahn selbst [§C33]: woher das Prestige der
