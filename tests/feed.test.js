@@ -482,6 +482,53 @@ ok(standTraeger.titel_meister && standTraeger.titel_meister.length && standTraeg
     && standTraeger.titel_meister.every(x => /^titel#/.test(x)) && standTraeger.chronik_reihe.every(x => /^(serie|neu|meiste)#/.test(x)),
   `Meistertitel und Reihe der Chronik tragen ihren Stand (${[...new Set([].concat(standTraeger.titel_meister || [], standTraeger.chronik_reihe || []))].slice(0, 4).join(' · ')})`);
 
+// ── Fun Facts nach unten [§C33] ──────────────────────────────────────
+// Sieben Fragen tragen beide Richtungen mit demselben Bild (`zweiseitig`).
+// Vorher zeigte der Feed nur, wer zulegt: wer die meiste Elo verlor, stand
+// nie da. Geprüft an jedem Tag der Testliga mit einem Los, das die Richtung
+// nach unten nimmt, wo es sie gibt: jede der sieben zieht, rot (Karte, Bild,
+// `_newsIstNegativ`) und mit einem Titel nach unten; mit `ohneNeg` nie.
+const NEG_FRAGEN = ['form_aufwind','form_erwartung','form_laufbahn','duo_chemie','form_wende','spieler_knapp','saison_vormonat'];
+const negR = J(`(()=>{const pm=pmap(), nameOf=id=>(pm[id]||{}).name||'?', gesehen={}, falsch=[], gesperrt=[], beispiele=[];
+  for(let t=new Date(2026,2,10,15,30).getTime(); t<=new Date(2026,7,26,15,30).getTime(); t+=86400000)
+    _ambientTemplatePool(new Date(t), pm, nameOf).forEach(x=>{ let r=null, z=null;
+      try{ r=x.make(()=>0, ()=>false, false); z=x.make(()=>0, ()=>false, true); }catch(e){ falsch.push(x.key+' '+e); return; }
+      if(z && (z.dataRef||{}).neg) gesperrt.push(x.key);
+      if(!r || !(r.dataRef||{}).neg) return;
+      gesehen[x.key]=(gesehen[x.key]||0)+1;
+      const s={id:'ambient_n', cat:r.cat, ic:r.ic, title:r.title, desc:r.desc, when:new Date(t), dataRef:Object.assign({type:'ambient', sub:x.key}, r.dataRef)};
+      if(!_newsIstNegativ(s)) falsch.push(x.key+' nicht negativ');
+      if(!/class="ff [^"]*\\bneg\\b/.test(_faktBild(s,false)||'')) falsch.push(x.key+' Bild ohne neg');
+      if(!/nf-neg/.test(_newsCardHtmlM2(s,false,false,'')||'')) falsch.push(x.key+' Karte ohne nf-neg');
+      if(/mehr als erwartet|\\bholt\\b|\\bdreht\\b|gewinnt die knappen|verbessert/.test(r.title)) falsch.push(x.key+' Titel nach oben: '+r.title);
+      if(gesehen[x.key]===1) beispiele.push(r.title);
+    });
+  return {gesehen, falsch:[...new Set(falsch)].slice(0,5), gesperrt:[...new Set(gesperrt)], beispiele};})()`);
+ok(NEG_FRAGEN.every(k => (negR.gesehen || {})[k] > 0) && Object.keys(negR.gesehen || {}).every(k => NEG_FRAGEN.includes(k)),
+  `Sieben Fragen ziehen auch nach unten, sonst keine (${JSON.stringify(negR.gesehen)})`);
+ok(negR.falsch && !negR.falsch.length && negR.gesperrt && !negR.gesperrt.length,
+  `Ein Fun Fact nach unten ist rot, sagt es im Titel und bleibt aus, wenn die Richtung gesperrt ist (${(negR.falsch || []).concat(negR.gesperrt || []).join(' · ') || (negR.beispiele || []).slice(0, 2).join(' · ')})`);
+// Nie zwei nach unten hintereinander: ohne die Sperre standen an zwei
+// stillen Tagen zwei Formtiefs untereinander. Geprüft mit einem Topf aus
+// einer Frage, die nur nach unten zeigt: nach einer Karte nach unten bleibt
+// der Slot leer, nach einer anderen wird gezogen.
+const negFolge = J(`(()=>{const pm=pmap(), nameOf=id=>(pm[id]||{}).name||'?', pid=Object.keys(pm)[0], alt=_ambientTemplatePool;
+  const letzt=new Date(Math.max(...matches.map(m=>new Date(m.created_at).getTime())));
+  const tag=new Date(letzt.getFullYear(), letzt.getMonth(), letzt.getDate()+1, 15, 30), vor=new Date(tag.getTime()-86400000);
+  const vk='ambient_'+tagKey(vor)+'_15';
+  const karte=()=>({cat:'personal', ic:'trendDown', prio:5, title:'Probe', desc:'Probe.',
+    dataRef:{ambientPid:pid, neg:1, bild:{f:'aufwind', p:pid, v:[0,-10,-120], ab:1}}});
+  const lauf=neg=>{ _cache._stories=[{id:vk, when:vor, title:'Probe', desc:'', prio:20, cat:'league', ic:'chartBar',
+      dataRef:Object.assign({type:'ambient', sub:'liga_tempo', ambientRubrik:'liga'}, neg ? {neg:1} : {})}];
+    let neu=[]; try{ neu=_buildAmbientStories(tag, pm, nameOf)||[]; }catch(e){ return String(e); }
+    return neu.filter(x=>(x.dataRef||{}).sub==='form_aufwind').length; };
+  let nachNeg=null, nachPos=null;
+  try{ _ambientTemplatePool=()=>[{key:'form_aufwind', make:karte}]; nachNeg=lauf(true); nachPos=lauf(false); }
+  finally{ _ambientTemplatePool=alt; _cache._stories=[]; }
+  return {nachNeg, nachPos};})()`);
+ok(negFolge.nachNeg === 0 && negFolge.nachPos > 0,
+  `Nach einem Fun Fact nach unten folgt keiner nach unten, nach einem anderen schon (${JSON.stringify(negFolge)})`);
+
 // ── Die Halbzeit zeigt die beiden Seiten ────────────────────────────
 // Sie zeigte nur die Tafel der Monatschroniken, und ihr Blatt die letzten
 // Sätze des Tabellenführers, als wären es die der Liga.

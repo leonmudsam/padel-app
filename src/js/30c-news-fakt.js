@@ -45,7 +45,9 @@ function _faktBild(s, gross){
     return v => z.has(String(v)); })();
   let h = '';
   try { h = f(b, d, imTitel) || ''; } catch(e){ h = ''; }
-  return h ? `<div class="ff ff-${esc(b.f)}${gross ? ' gross' : ''}">${h}</div>` : '';
+  // Nach unten (`neg`) zeichnet dasselbe Bild in Rot [§C25]: die Klasse
+  // gilt auch im Blatt und in der Übersicht, wo keine Karte darum liegt.
+  return h ? `<div class="ff ff-${esc(b.f)}${d.neg ? ' neg' : ''}${gross ? ' gross' : ''}">${h}</div>` : '';
 }
 
 // ── Das Rennen: die ersten drei als Balken ──────────────────────────────
@@ -1004,6 +1006,8 @@ const _FF_FORM = {
       + `<path class="ff-bg-h" d="${bog(0, 1)}"/>`
       + (tw > 0 ? `<path class="ff-bg-w" d="${bog(0, Math.min(tw, te))}"/>` : '')
       + (tw > te ? `<path class="ff-bg-m" d="${bog(te, tw)}"/>` : '')
+      // Weniger als erwartet: das fehlende Stück bis zur Marke, gestrichelt.
+      + (tw < te ? `<path class="ff-bg-n" d="${bog(tw, te)}"/>` : '')
       + `<path class="ff-bg-e" d="M${f(ex0)} ${f(ey0)}L${f(ex1)} ${f(ey1)}"/></svg>`
       + `<span class="ff-bg-l num" style="${pc(lx, ly)}">erwartet ${_ffZl(e)}</span>`
       + `<span class="ff-bg-z" style="${pc(CX, CY - 16)}"><b class="num">${_ffZl(w)}</b><small class="num">von ${_ffZl(g)}</small></span>`

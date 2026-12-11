@@ -2425,6 +2425,25 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff-az-t.hl b{color:var(--ink)}
   .ff-az-t .ff-bar{align-self:stretch}
   .ff-az-t.hl .ff-bar i{background:rgb(var(--story-rgb));box-shadow:0 0 8px rgba(var(--story-rgb),.45)}
+  /* Ein Fun Fact nach unten (`neg`) [§C25]: dasselbe Bild, die Richtung
+     rot. Gezeichnet waren die Linien und Punkte der Form in Grün (`--acid`),
+     und eine Kurve, die fällt, stand grün unter einer roten Kante. Wo das
+     Bild die Farbe der Karte nimmt (`--story-rgb`), genügt der Ton am
+     Rahmen; im Blatt und in der Übersicht steht er ebenso. */
+  .ff.neg{--story:var(--red);--story-rgb:240,86,106}
+  .ff.neg .ff-aw-l{stroke:var(--red)}
+  .ff.neg .ff-aw-f stop{stop-color:var(--red)}
+  .ff.neg .ff-aw-p .rcp-av{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px var(--red)}
+  .ff.neg .ff-ew-b i.weniger{background:rgba(240,86,106,.22)}
+  .ff.neg .ff-ht-r.eins .ff-ht-b i.steg.tief{background:var(--red)}
+  .ff.neg .ff-ht-r.eins .ff-ht-b i.j.tief{background:var(--red);box-shadow:0 0 8px rgba(240,86,106,.5)}
+  .ff.neg .ff-ht-r.eins>b{color:var(--red)}
+  .ff.neg .ff-bg-w{stroke:var(--ink2);opacity:.55}
+  .ff-bg-n{fill:none;stroke:rgba(240,86,106,.75);stroke-width:8;stroke-linecap:round;stroke-dasharray:2 4}
+  /* Nach dem gewonnenen ersten Satz ist der Verlust die Nachricht: die
+     verlorenen Sätze rot, der gewonnene hell ohne Farbe. */
+  .ff.neg .ff-wd-s i.w{background:var(--surface3);color:var(--ink);box-shadow:none}
+  .ff.neg .ff-wd-s i:not(.w){background:rgba(240,86,106,.18);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(240,86,106,.5)}
   /* Das Tempo der Laufbahn: je Spieler eine Kurve der Siege über die
      ersten N Sätze, rechts die Namen. Linien in einer gedehnten Zeichnung
      bleiben gleich dick (`vector-effect`); Gesichter, Punkte und Schrift
