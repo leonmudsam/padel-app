@@ -456,7 +456,6 @@ const FF_MIN = {
   ligaSaetze:100,     // die runde Zahl der Sätze der Liga (ab 1.000 je 500, ab 10.000 je 1.000)
   ligaGames:1000,     // die runde Zahl der Games (ab 10.000 je 5.000, ab 100.000 je 10.000)
   serie:4,            // Siege in Folge, mindestens zwei Spieltage
-  serieRest:2,        // so viele Siege vor der eigenen Bestmarke
   wenden:2,           // gedrehte Matches in dreißig Tagen
   knapp:10,           // knappe und übrige Sätze, je gut ein Monat
   knappPlus:.15,      // so viel höher die Quote in den knappen Sätzen
@@ -1026,15 +1025,17 @@ function _ambientTemplatePool(now, pm, nameOf){
   const monatWort = sid => sid.slice(0, 4) === String(now.getFullYear()) ? seasonLabel(sid).replace(/\s*\d{4}$/, '') : seasonLabel(sid);
   const MON = monatWort(sidJetzt);
 
-  // ── 9. Die Serie: wer der eigenen Bestmarke nahekommt ──────────────
+  // ── 9. Die Serie: wer die eigene Bestmarke erreicht ────────────────
   // Eine laufende Serie meldet die Karte des Satzes, mit dem sie wächst.
-  // Der Fun Fact fragt etwas anderes: wie weit es bis zur längsten eigenen
-  // ist — ein Ziel für den nächsten Spieltag.
+  // Der Fun Fact fragt etwas anderes: ob sie so lang ist wie die längste
+  // eigene. Gezählt wird nicht auf sie hin: „braucht noch zwei Siege zur
+  // eigenen Bestmarke" stand im Feed, und zwei Sätze später meldete die
+  // Karte des Satzes die Serie selbst [§C33].
   T.push({key:'form_serie', make: () => {
     const alle = Object.values(basis().je);
     // Mit einer Laufbahn davor: am dritten Tag der Liga ist jede Serie die
     // längste, und „die längste Serie davor waren 0" sagt nichts.
-    const l = feld().filter(x => x.lauf >= FF_MIN.serie && x.bestVor - x.lauf <= FF_MIN.serieRest && x.n - x.lauf >= FF_MIN.laufbahn)
+    const l = feld().filter(x => x.lauf >= FF_MIN.serie && x.lauf >= x.bestVor && x.n - x.lauf >= FF_MIN.laufbahn)
       .sort((a, b) => (a.bestVor - a.lauf) - (b.bestVor - b.lauf) || b.lauf - a.lauf || (a.pid < b.pid ? -1 : 1));
     const x = l[0];
     if(!x) return null;
@@ -1046,9 +1047,7 @@ function _ambientTemplatePool(now, pm, nameOf){
     const serieIst = 'Eine Serie sind gewonnene Sätze in Folge, über alle Spieltage hinweg.';
     const text = rest < 0
       ? [`${N} gewinnt ${k} Sätze in Folge, so viele wie nie`, `${serieIst} Jeder weitere Sieg verlängert den Bestwert.`]
-      : rest === 0
-        ? [`${N} gewinnt ${k} Sätze in Folge und erreicht die eigene Bestmarke`, `${serieIst} Der nächste Sieg wäre ein neuer Bestwert.`]
-        : [`${N} braucht noch ${rest === 1 ? 'einen Sieg' : rest + ' Siege'} zur eigenen Bestmarke`, `${serieIst} Die Bestmarke ist die längste Serie der eigenen Laufbahn.`];
+      : [`${N} gewinnt ${k} Sätze in Folge und erreicht die eigene Bestmarke`, `${serieIst} Der nächste Sieg wäre ein neuer Bestwert.`];
     return {cat:'personal', ic:'flame', prio:5, title:text[0], desc:text[1],
       dataRef:{ambientPid:x.pid, anlass:x.letzt, bild:{f:'treppe', p:x.pid, k, best:x.bestVor, liga, ab:x.laufAb, n:x.n, w:x.w}}};
   }});
@@ -1500,7 +1499,12 @@ function _ambientTemplatePool(now, pm, nameOf){
       : `${nameOf(eins)} holte ${zahlWort(k)} der ${zahlWort(N)} Meistertitel der Liga`;
     return {cat:'history', ic:'trophy', prio:4, title,
       desc:`Meister ist, wer einen abgeschlossenen Monat an der Spitze der Elo beendet. Der Vorsprung ist der Abstand zum Zweiten am letzten Tag des Monats.`,
-      dataRef:{ambientPids:alleVerschieden ? [] : [eins], anlass:schluss, bild:{f:'meister', hl:alleVerschieden ? null : eins, m:monate}}};
+      // Gezeigt sind die letzten sechs Monate; was davor liegt, fasst `alt`
+      // zusammen (Monate davor, davon Titel des Genannten). Nach vierzig
+      // Monaten nannte der Titel „fünf der vierzig“, und das Bild zeigte
+      // sechs Monate ohne ein Wort über die übrigen vierunddreißig.
+      dataRef:{ambientPids:alleVerschieden ? [] : [eins], anlass:schluss, bild:{f:'meister', hl:alleVerschieden ? null : eins, m:monate,
+        alt:N > monate.length ? [N - monate.length, alleVerschieden ? 0 : meister.slice(0, -monate.length).filter(x => x[1] === eins).length] : null}}};
   }});
 
   // ── 27. So hoch wie nie: die Elo des Monats gegen den eigenen Gipfel ─

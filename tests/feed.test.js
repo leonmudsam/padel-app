@@ -169,8 +169,9 @@ const ffs = J(`(()=>{const pm=pmap(), nameOf=pid=>(pm[pid]||{}).name||'?';
       if(/^[^„".]*: [+\\-−]?\\d/.test(de)) falsch.push(x.key+' Text mit Etikett: '+de);
       // Kein Countdown auf einen Anlass, den die Karte eines Satzes selbst
       // feiert: „steht vor dem 200. Sieg" stand zwei Sätze vor der Karte,
-      // die den 200. Sieg feierte.
-      if(/\\b(fehl(t|en)|steht (kurz )?vor (dem|der|einem))\\b/.test(ti)) countdown.push(x.key+': '+ti);
+      // die den 200. Sieg feierte; „braucht noch zwei Siege zur eigenen
+      // Bestmarke" zwei Sätze vor der Karte der Serie.
+      if(/\\b(fehl(t|en)|steht (kurz )?vor (dem|der|einem)|braucht noch)\\b/.test(ti)) countdown.push(x.key+': '+ti);
       if(/ vs\\.? /i.test(ti+' '+de)) falsch.push(x.key+' mit vs: '+ti);
       if(/\\bmit \\d+ (Siege|Niederlagen)\\b/.test(de)) falsch.push(x.key+' Dativ: '+de);
       if(de && !/[.)“]$/.test(de.trim())) falsch.push(x.key+' ohne Punkt: '+de);
@@ -286,6 +287,19 @@ const stv = J(`(()=>{const pm=pmap(), nameOf=pid=>(pm[pid]||{}).name||'?', f=[];
   return {f, n};})()`);
 ok(Array.isArray(stv.f) && !stv.f.length && stv.n > 0,
   `Der Stand des Monats zeigt den Verlauf der Plätze bis zum Tag der Karte, vorn den Genannten (${stv.n} Karten${(stv.f || []).length ? ' — ' + stv.f.slice(0, 3).join(' · ') : ''})`);
+
+// ── Die Meister nach Jahren der Liga ────────────────────────────────
+// Das Bild zeigt die letzten sechs Monate und fasst die davor in einem
+// Satz zusammen. Nach vierzig Monaten stand „holte fünf der vierzig
+// Meistertitel“ über sechs Monaten, von den übrigen war nichts zu sehen.
+const msAlt = J(`(()=>{const ps=players.filter(p=>!p.hidden).slice(0,3), sids=['2026-03','2026-04','2026-05','2026-06','2026-07','2026-08'];
+  const m=sids.map((sid,i)=>[sid, ps[i%3].id, 1100, ps[(i+1)%3].id, 1080]);
+  const mit=_faktBild({id:'a', dataRef:{type:'ambient', sub:'titel_meister', bild:{f:'meister', hl:ps[0].id, m, alt:[34,3]}}},false)||'';
+  const ohne=_faktBild({id:'b', dataRef:{type:'ambient', sub:'titel_meister', bild:{f:'meister', hl:null, m, alt:[1,0]}}},false)||'';
+  const kurz=_faktBild({id:'c', dataRef:{type:'ambient', sub:'titel_meister', bild:{f:'meister', hl:ps[0].id, m, alt:null}}},false)||'';
+  return {mit:mit.indexOf('Davor 34 Monate, 3 Titel für '+esc(ps[0].name))>=0, ohne:ohne.indexOf('Davor ein Monat<')>=0, kurz:kurz.indexOf('Davor')<0};})()`);
+ok(msAlt.mit && msAlt.ohne && msAlt.kurz,
+  `Die Meister zeigen sechs Monate und fassen die davor in einem Satz zusammen (${JSON.stringify(msAlt)})`);
 
 // ── Laufbahn und Prestige als Fun Fact ──────────────────────────────
 // Drei Fragen erzählen die Laufbahn selbst [§C33]: woher das Prestige der

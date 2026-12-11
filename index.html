@@ -6926,6 +6926,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff-ms-c .ff-nm{font-size:10.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;overflow-wrap:normal}
   .ff-ms-c>b{font-family:'Sometype Mono',monospace;font-size:11px;color:var(--ink)}
   .ff-ms-c>i{font-style:normal;font-family:'Sometype Mono',monospace;font-size:9px;color:var(--muted)}
+  .ff-ms+.ff-se-l{flex-wrap:wrap;row-gap:2px}
   .ff-gp{position:relative;height:80px;margin-top:20px}
   .ff-gp svg{position:absolute;inset:0;width:100%;height:100%}
   .ff-gp-m{fill:var(--surface3);stroke:var(--line2);stroke-width:1;vector-effect:non-scaling-stroke;opacity:.9}
@@ -7525,7 +7526,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.11.9f001355';
+const BUILD_VERSION='2026.12.11.481eaf33';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -24322,7 +24323,6 @@ const FF_MIN = {
   ligaSaetze:100,
   ligaGames:1000,
   serie:4,
-  serieRest:2,
   wenden:2,
   knapp:10,
   knappPlus:.15,
@@ -24695,7 +24695,7 @@ function _ambientTemplatePool(now, pm, nameOf){
 
   T.push({key:'form_serie', make: () => {
     const alle = Object.values(basis().je);
-    const l = feld().filter(x => x.lauf >= FF_MIN.serie && x.bestVor - x.lauf <= FF_MIN.serieRest && x.n - x.lauf >= FF_MIN.laufbahn)
+    const l = feld().filter(x => x.lauf >= FF_MIN.serie && x.lauf >= x.bestVor && x.n - x.lauf >= FF_MIN.laufbahn)
       .sort((a, b) => (a.bestVor - a.lauf) - (b.bestVor - b.lauf) || b.lauf - a.lauf || (a.pid < b.pid ? -1 : 1));
     const x = l[0];
     if(!x) return null;
@@ -24704,9 +24704,7 @@ function _ambientTemplatePool(now, pm, nameOf){
     const serieIst = 'Eine Serie sind gewonnene Sätze in Folge, über alle Spieltage hinweg.';
     const text = rest < 0
       ? [`${N} gewinnt ${k} Sätze in Folge, so viele wie nie`, `${serieIst} Jeder weitere Sieg verlängert den Bestwert.`]
-      : rest === 0
-        ? [`${N} gewinnt ${k} Sätze in Folge und erreicht die eigene Bestmarke`, `${serieIst} Der nächste Sieg wäre ein neuer Bestwert.`]
-        : [`${N} braucht noch ${rest === 1 ? 'einen Sieg' : rest + ' Siege'} zur eigenen Bestmarke`, `${serieIst} Die Bestmarke ist die längste Serie der eigenen Laufbahn.`];
+      : [`${N} gewinnt ${k} Sätze in Folge und erreicht die eigene Bestmarke`, `${serieIst} Der nächste Sieg wäre ein neuer Bestwert.`];
     return {cat:'personal', ic:'flame', prio:5, title:text[0], desc:text[1],
       dataRef:{ambientPid:x.pid, anlass:x.letzt, bild:{f:'treppe', p:x.pid, k, best:x.bestVor, liga, ab:x.laufAb, n:x.n, w:x.w}}};
   }});
@@ -25033,7 +25031,8 @@ function _ambientTemplatePool(now, pm, nameOf){
       : `${nameOf(eins)} holte ${zahlWort(k)} der ${zahlWort(N)} Meistertitel der Liga`;
     return {cat:'history', ic:'trophy', prio:4, title,
       desc:`Meister ist, wer einen abgeschlossenen Monat an der Spitze der Elo beendet. Der Vorsprung ist der Abstand zum Zweiten am letzten Tag des Monats.`,
-      dataRef:{ambientPids:alleVerschieden ? [] : [eins], anlass:schluss, bild:{f:'meister', hl:alleVerschieden ? null : eins, m:monate}}};
+      dataRef:{ambientPids:alleVerschieden ? [] : [eins], anlass:schluss, bild:{f:'meister', hl:alleVerschieden ? null : eins, m:monate,
+        alt:N > monate.length ? [N - monate.length, alleVerschieden ? 0 : meister.slice(0, -monate.length).filter(x => x[1] === eins).length] : null}}};
   }});
 
   T.push({key:'form_gipfel', make: () => {
@@ -30468,11 +30467,14 @@ const _FF_FORM = {
     const pm = pmap(), m = (b.m || []).filter(x => pm[x[1]]);
     if(m.length < 2) return '';
     const stern = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.7l-5.6 3.1 1.3-6.2L3 9.3l6.3-.7z"/></svg>';
+    const a = b.alt, wer = b.hl && pm[b.hl] ? pm[b.hl].name : null;
+    const davor = a && a[0] > 0 ? `<span>Davor ${a[0] === 1 ? 'ein Monat' : a[0] + ' Monate'}`
+      + (wer ? `, ${a[1] ? (a[1] === 1 ? 'ein Titel' : a[1] + ' Titel') : 'kein Titel'} für ${esc(wer)}` : '') + `</span>` : '';
     return `<div class="ff-ms" style="--n:${m.length}">` + m.map((x, i) => `<span class="ff-ms-c${!b.hl || x[1] === b.hl ? ' hl' : ''}" style="--k:${i}">`
       + `<small>${esc(String(seasonLabel(x[0])).split(' ')[0].slice(0, 3))}</small>${stern}${rcpAvHtml(x[1], 28, {})}${_ffNm(x[1])}`
       + (x[2] != null ? `<b class="num">${mitMinus(x[2])}</b>` : '')
       + (x[2] != null && x[4] != null ? `<i class="num">+${x[2] - x[4]}</i>` : '') + `</span>`).join('') + `</div>`
-      + `<div class="ff-se-l num"><span>Elo zum Monatsende und Vorsprung</span></div>`;
+      + `<div class="ff-se-l num"><span>Elo zum Monatsende und Vorsprung</span>${davor}</div>`;
   },
 
   berge(b){
