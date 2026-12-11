@@ -262,18 +262,31 @@ const ok=(c,msg)=>{checks++;if(!c)fails++;console.log((c?'  ok  ':'  ✗   ')+ms
     ok(bedienflaeche.fokus,'Tastaturfokus ist an Bedienflächen deutlich sichtbar');
     // Der Genannte eines Fun-Fact-Bilds ist hell [§C33]: ein Ring im Grau
     // der Karte war neben den anderen Gesichtern kaum zu sehen.
-    const wer=await K(`(()=>{const ids=Object.keys(pmap()).slice(0,3),kurve=n=>[0,Math.round(n/2),n];
+    let wer=await K(`(()=>{const ids=Object.keys(pmap()).slice(0,3),kurve=n=>[0,Math.round(n/2),n];
       const html=_faktBild({id:'wer',dataRef:{type:'ambient',sub:'laufbahn_tempo',bild:{f:'tempolauf',hl:ids[1],
         z:[[ids[0],60,kurve(60)],[ids[1],50,kurve(50)],[ids[2],40,kurve(40)]]}}},false)||'';
       const h=document.createElement('div');h.className='nf-card nf-s-fakt';h.style.width='360px';h.innerHTML=html;
       document.body.appendChild(h);
       const r=[...h.querySelectorAll('.ff-sg-n')].map(n=>{const st=getComputedStyle(n.querySelector('.av'));
         return {hl:n.classList.contains('hl'),op:Number(st.opacity),ring:/rgba\\(255, 255, 255, 0\\.8/.test(st.boxShadow),
-          gewicht:Number(getComputedStyle(n.querySelector('.ff-nm')).fontWeight)};});
-      h.remove();return JSON.stringify(r);})()`).then(JSON.parse);
+          gewicht:Number(getComputedStyle(n.querySelector('.ff-nm')).fontWeight),
+          anim:st.animationName,mal:st.animationIterationCount,filter:st.filter};});
+      const hell=s=>{const m=String(s).match(/\\d+(\\.\\d+)?/g)||[0,0,0];return (+m[0]+ +m[1]+ +m[2])/3;};
+      const l=[...h.querySelectorAll('.ff-sg-l')].map(x=>{const st=getComputedStyle(x);
+        return {hl:x.classList.contains('hl'),hell:hell(st.stroke),op:Number(st.opacity)};});
+      h.remove();return JSON.stringify({r,l});})()`).then(JSON.parse);
+    const werL=wer.l;wer=wer.r;
     const werHl=wer.filter(z=>z.hl),werRest=wer.filter(z=>!z.hl);
     ok(wer.length===3&&werHl.length===1&&werHl[0].op===1&&werHl[0].ring&&werHl[0].gewicht>=700&&werRest.every(z=>z.op<.8&&!z.ring),
       'Im Bild trägt der Genannte einen hellen Ring und den vollen Namen, die übrigen Gesichter treten zurück '+JSON.stringify(wer));
+    // Auch seine Linie ist hell: im Grau der Fun-Fact-Karte war sie kaum
+    // heller als die übrigen. Ein Impuls zeigt einmal auf ihn und endet von
+    // selbst [§C43]; die übrigen Gesichter sind auch in der Farbe blasser.
+    const lHl=werL.filter(z=>z.hl),lRest=werL.filter(z=>!z.hl);
+    ok(lHl.length===1&&lHl[0].hell>225&&lRest.length===2&&lRest.every(z=>z.op<=.5),
+      'Die Linie des Genannten ist hell, die übrigen treten zurück '+JSON.stringify(werL));
+    ok(werHl.length===1&&werHl[0].anim==='ffGemeint'&&werHl[0].mal==='1'&&werRest.every(z=>z.anim==='none'&&/saturate/.test(z.filter)),
+      'Ein einziger Impuls zeigt auf den Genannten und endet von selbst, die übrigen Gesichter sind blasser '+JSON.stringify(wer));
     // Der Hinweis „x neue Stories" holt den Blick und eskaliert nicht: eine
     // leise Runde Licht, ein Ring der Pille, kein Funke, und die Zahl der
     // Pille liegt über Licht und Ring — die Linie lief quer durch sie.

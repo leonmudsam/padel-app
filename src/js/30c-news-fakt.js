@@ -1157,6 +1157,22 @@ const _FF_FORM = {
       + `<div class="ff-az">${tafel('knapp', b.kw, b.kn, true)}${tafel('übrige', b.ow, b.on, false)}</div>`;
   },
 
+  // ── Die knappen der dreißig Tage: Balken und Kacheln ────────────────
+  // Oben der Anteil der knappen an allen Siegen der dreißig Tage (nach
+  // unten an allen Niederlagen), der Strich der Anteil knapper Sätze in der
+  // Liga: so vergleicht das Bild selbst. Darunter die knappen Sätze als
+  // Kacheln mit ihrem Tag. Dasselbe Bild wie in der Kicker-Liga [§C27];
+  // eine Reihe mit einem Feld je Sieg trüge bei vielen Sätzen nicht.
+  knappreihe(b){
+    const n = b.n | 0, k = b.k | 0;
+    if(!pmap()[b.p] || !(n > 0)) return '';
+    const q = Math.min(100, k / n * 100), liga = Math.min(100, Math.max(0, b.liga | 0));
+    return `<div class="ff-kopf"><span class="ff-kopf-p" data-pid="${esc(b.p)}">${rcpAvHtml(b.p, 24, {})}${_ffNm(b.p)}</span></div>`
+      + `<div class="ff-kr-bar"><i style="width:${q.toFixed(1)}%"></i><b style="left:${liga}%"></b></div>`
+      + `<div class="ff-kr">${(b.kn || []).map((x, i) => `<span style="--k:${i}"><b class="num">${esc(x[1] || '')}</b><small class="num">${esc(x[0] || '')}</small></span>`).join('')}</div>`
+      + `<div class="ff-kr-leg"><span class="g">${b.neg ? 'knappe Niederlagen' : 'knappe Siege'}</span><span class="l">Anteil in der Liga</span></div>`;
+  },
+
   // ── Woher das Prestige kam: die Bahn der Laufbahn ──────────────────
   // Dieselbe Bahn wie in der Laufbahn eines Rückblicks [§C27]: je Spieler
   // die Stücke aus Auszeichnungen, Monatschroniken und Rekorden in ihren
@@ -1242,7 +1258,7 @@ const FF_FAMILIE = {
   serie:'felder', awmonat:'felder', sammlung:'felder', tafel:'felder', duo:'felder', lauf:'felder', vitrine:'felder',
   ewig:'podest', podest:'podest', seite:'podest', duos:'podest', prestige:'podest',
   monat:'tabelle', posv:'plaetze', halbzeit:'seiten', vormonat:'plaetze', platz:'plaetze',
-  wende:'saetze', tau:'tau', duell:'tau', perlen:'perlen', treppe:'treppe', tacho:'tacho', anzeige:'anzeige',
+  wende:'saetze', tau:'tau', duell:'tau', perlen:'perlen', treppe:'treppe', tacho:'tacho', anzeige:'anzeige', knappreihe:'kacheln',
   bogen:'bogen', duonetz:'netz', landkarte:'landkarte', haelfte:'haelfte', court:'court', insleiter:'leiter',
   zaehler:'zahl', zahl:'zahl', sterne:'zeichen', medaille:'zeichen',
   meister:'meister', berge:'berge', partnernetz:'netz', kette:'kette', teamrennen:'kurve',

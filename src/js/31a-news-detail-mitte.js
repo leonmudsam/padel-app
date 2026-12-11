@@ -469,6 +469,10 @@ function _ndMitteRoh(s){
           wende:b => ['Die letzten 30 Tage', [{v:`${b.begW | 0} von ${b.beg | 0}`, l:'Matches gewonnen'}, {v:pz(b.begW, b.beg), l:'Siegquote in Matches'}]],
           knapp:b => ['Die Sätze dahinter', [{v:String(b.kn | 0), l:'knappe Sätze'}, {v:String(b.on | 0), l:'übrige Sätze'},
             {v:pz((b.kw | 0) + (b.ow | 0), (b.kn | 0) + (b.on | 0)), l:'Siegquote insgesamt'}]],
+          // Die knappen der dreißig Tage: wie viele der Siege (nach unten der
+          // Niederlagen) knapp waren, gegen den Anteil der Liga.
+          knappreihe:b => ['Die 30 Tage', [{v:String(b.n | 0), l:b.neg ? 'Niederlagen' : 'Siege'}, {v:String(b.k | 0), l:'davon knapp'},
+            {v:pz(b.k | 0, b.n | 0), l:'Anteil knapp'}, {v:(b.liga | 0) + '\u00a0%', l:'Anteil knapp in der Liga'}]],
           duoneu:b => ['Die 14 Tage', [{v:String(b.n | 0), l:'Sätze zusammen'}, {v:pz(b.w, b.n), l:'Siegquote zusammen'}]],
           ergebnisse:b => { const n = (b.je || []).reduce((a, x) => a + (x | 0), 0), i = b.hl | 0;
             return ['Der Monat', [{v:String((b.je || [])[i] | 0), l:`Sätze ${FF_SAETZE[i] || ''}`}, {v:String(n), l:'Sätze im Monat'},

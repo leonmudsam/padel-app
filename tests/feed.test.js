@@ -148,7 +148,7 @@ K(`(()=>{const h=new Map(simulateEloWithSliders(matches).history.map(x=>[x.match
 const FF_FRAGEN = ['form_aufwind','form_erwartung','form_laufbahn','chronik_reihe','duo_chemie','rolle_seite','liga_marke',
   'form_serie','form_wende','spieler_knapp','seite_spitze','duo_spitze','duo_neu','duell_gleichauf','duell_wende','gesamt_tafel',
   'gesamt_wettlauf','gesamt_prestige','saison_stand','saison_vormonat','liga_ergebnisse','liga_tempo','auszeichnung_monat',
-  'titel_meister','form_gipfel','partner_netz','duo_lauf','duo_saison','prestige_quellen','laufbahn_tempo','laufbahn_weg'];
+  'titel_meister','form_gipfel','partner_netz','duo_lauf','duo_saison','prestige_quellen','laufbahn_tempo','laufbahn_weg','knapp_monat'];
 const ffs = J(`(()=>{const pm=pmap(), nameOf=pid=>(pm[pid]||{}).name||'?';
   const falsch=[], countdown=[], absolut=[], gesehen=new Set(), pool=new Set(), karte_satz=[], doppelt=[], blatt=[], ohneWeg=[], ecken=[], formen={}; let karten=0;
   // Eine Linie durch drei und mehr Punkte aus lauter Strecken ist eckig.
@@ -483,12 +483,12 @@ ok(standTraeger.titel_meister && standTraeger.titel_meister.length && standTraeg
   `Meistertitel und Reihe der Chronik tragen ihren Stand (${[...new Set([].concat(standTraeger.titel_meister || [], standTraeger.chronik_reihe || []))].slice(0, 4).join(' · ')})`);
 
 // ── Fun Facts nach unten [§C33] ──────────────────────────────────────
-// Sieben Fragen tragen beide Richtungen mit demselben Bild (`zweiseitig`).
+// Acht Fragen tragen beide Richtungen mit demselben Bild (`zweiseitig`).
 // Vorher zeigte der Feed nur, wer zulegt: wer die meiste Elo verlor, stand
 // nie da. Geprüft an jedem Tag der Testliga mit einem Los, das die Richtung
-// nach unten nimmt, wo es sie gibt: jede der sieben zieht, rot (Karte, Bild,
+// nach unten nimmt, wo es sie gibt: jede der acht zieht, rot (Karte, Bild,
 // `_newsIstNegativ`) und mit einem Titel nach unten; mit `ohneNeg` nie.
-const NEG_FRAGEN = ['form_aufwind','form_erwartung','form_laufbahn','duo_chemie','form_wende','spieler_knapp','saison_vormonat'];
+const NEG_FRAGEN = ['form_aufwind','form_erwartung','form_laufbahn','duo_chemie','form_wende','spieler_knapp','saison_vormonat','knapp_monat'];
 const negR = J(`(()=>{const pm=pmap(), nameOf=id=>(pm[id]||{}).name||'?', gesehen={}, falsch=[], gesperrt=[], beispiele=[];
   for(let t=new Date(2026,2,10,15,30).getTime(); t<=new Date(2026,7,26,15,30).getTime(); t+=86400000)
     _ambientTemplatePool(new Date(t), pm, nameOf).forEach(x=>{ let r=null, z=null;
@@ -505,9 +505,36 @@ const negR = J(`(()=>{const pm=pmap(), nameOf=id=>(pm[id]||{}).name||'?', gesehe
     });
   return {gesehen, falsch:[...new Set(falsch)].slice(0,5), gesperrt:[...new Set(gesperrt)], beispiele};})()`);
 ok(NEG_FRAGEN.every(k => (negR.gesehen || {})[k] > 0) && Object.keys(negR.gesehen || {}).every(k => NEG_FRAGEN.includes(k)),
-  `Sieben Fragen ziehen auch nach unten, sonst keine (${JSON.stringify(negR.gesehen)})`);
+  `Acht Fragen ziehen auch nach unten, sonst keine (${JSON.stringify(negR.gesehen)})`);
 ok(negR.falsch && !negR.falsch.length && negR.gesperrt && !negR.gesperrt.length,
   `Ein Fun Fact nach unten ist rot, sagt es im Titel und bleibt aus, wenn die Richtung gesperrt ist (${(negR.falsch || []).concat(negR.gesperrt || []).join(' · ') || (negR.beispiele || []).slice(0, 2).join(' · ')})`);
+// ── Die knappen der dreißig Tage, nachgezählt ────────────────────────
+// `knapp_monat` zählt, wie viele der Siege (nach unten der Niederlagen)
+// in dreißig Tagen knapp waren, gegen den Anteil knapper Sätze der Liga.
+// Nachgezählt an der Testliga, unabhängig von `basis`, mit `partie(m)`:
+// die Zahlen im Titel und im Bild, die Kacheln nur knappe Sätze aus Sicht
+// des Genannten, und die Schwelle (acht, drei, 15 Punkte über der Liga).
+const k30 = J(`(()=>{const pm=pmap(), nameOf=id=>(pm[id]||{}).name||'?', TAG=864e5, falsch=[], gesehen={hoch:0, tief:0};
+  for(let t=new Date(2026,3,10,15,30).getTime(); t<=new Date(2026,7,26,15,30).getTime(); t+=2*TAG){
+    const x=_ambientTemplatePool(new Date(t), pm, nameOf).find(q=>q.key==='knapp_monat');
+    [false, true].forEach(neg=>{ const r=x.make(()=>neg ? 0 : .99, ()=>false, !neg); if(!r || !!(r.dataRef||{}).neg !== neg) return;
+      const b=r.dataRef.bild; gesehen[neg ? 'tief' : 'hoch']++;
+      const bis=matches.filter(m=>mts(m)<=t).map(m=>({m, p:partie(m)})).filter(z=>z.p.winner==='A'||z.p.winner==='B');
+      const ligaQ=bis.filter(z=>z.p.knapp).length/bis.length;
+      const mein=bis.filter(z=>mts(z.m)>t-30*TAG && [z.m.a1,z.m.a2,z.m.b1,z.m.b2].includes(b.p)).filter(z=>{
+        const aufA=z.m.a1===b.p||z.m.a2===b.p, w=(z.p.winner==='A')===aufA; return neg ? !w : w; });
+      const kn=mein.filter(z=>z.p.knapp), wort=String(r.title).toLowerCase();
+      if(b.n!==mein.length || b.k!==kn.length) falsch.push(nameOf(b.p)+' zählt '+b.k+'/'+b.n+' statt '+kn.length+'/'+mein.length);
+      if(!(mein.length>=8 && kn.length>=3 && kn.length/mein.length>=ligaQ+.15)) falsch.push(r.title+' unter der Schwelle');
+      if(!wort.includes(neg ? 'niederlagen' : 'siege') || !wort.includes(nameOf(b.p).toLowerCase())) falsch.push(r.title);
+      if((b.kn||[]).some(z=>{ const [a,c]=String(z[1]).split(':').map(Number); return neg ? a>c : a<c; })) falsch.push('Kacheln '+JSON.stringify(b.kn));
+      if(b.liga!==Math.round(ligaQ*100)) falsch.push('Liga '+b.liga+' statt '+Math.round(ligaQ*100));
+      const h=_faktBild({id:'k', cat:r.cat, title:r.title, when:new Date(t), dataRef:Object.assign({type:'ambient', sub:'knapp_monat'}, r.dataRef)}, false)||'';
+      if(((h.match(/class="ff-kr"[\\s\\S]*?<\\/div>/)||[''])[0].split('<span').length-1)!==(b.kn||[]).length) falsch.push('Bild ohne Kacheln');
+    }); }
+  return {falsch:[...new Set(falsch)].slice(0,4), gesehen};})()`);
+ok(k30.falsch && !k30.falsch.length && k30.gesehen && k30.gesehen.hoch > 0 && k30.gesehen.tief > 0,
+  `Die knappen der dreißig Tage stimmen nachgezählt in beiden Richtungen: Titel, Bild, Kacheln, Schwelle (${(k30.falsch || []).join(' · ') || JSON.stringify(k30.gesehen)})`);
 // Nie zwei nach unten hintereinander: ohne die Sperre standen an zwei
 // stillen Tagen zwei Formtiefs untereinander. Geprüft mit einem Topf aus
 // einer Frage, die nur nach unten zeigt: nach einer Karte nach unten bleibt

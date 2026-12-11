@@ -132,7 +132,7 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
     gesamt_tafel:'laufbahn', gesamt_wettlauf:'laufbahn', titel_meister:'laufbahn', laufbahn_tempo:'laufbahn',
     chronik_reihe:'chronik',
     duo_chemie:'duo', duo_spitze:'duo', duo_neu:'duo', duo_lauf:'duo', duo_saison:'duo',
-    rolle_seite:'persoenlich', partner_netz:'persoenlich', spieler_knapp:'persoenlich', seite_spitze:'persoenlich',
+    rolle_seite:'persoenlich', partner_netz:'persoenlich', spieler_knapp:'persoenlich', knapp_monat:'persoenlich', seite_spitze:'persoenlich',
     duell_gleichauf:'duell', duell_wende:'duell',
     gesamt_prestige:'auszeichnung', auszeichnung_monat:'auszeichnung', prestige_quellen:'auszeichnung', laufbahn_weg:'auszeichnung',
     saison_stand:'saison', saison_vormonat:'saison',
@@ -509,6 +509,9 @@ const FF_MIN = {
   knappElo:10,        // so nah auf der Ewigen Tafel
   rolleJung:5,        // Sätze in vierzehn Tagen, damit eine Rolle von jetzt ist
   knappJung:2,        // knappe Sätze gewonnen in vierzehn Tagen
+  knapp30:8,          // Siege (nach unten Niederlagen) in dreißig Tagen für einen Anteil
+  knapp30K:3,         // davon knapp
+  knapp30Plus:.15,    // so weit über dem Anteil knapper Sätze der Liga
   quellen:150,        // Prestige in vierzehn Tagen, damit es eine Geschichte ist
   tempoSchritt:25,    // die runden Zahlen der Sätze, nach denen verglichen wird
   tempoMin:50,        // ab so vielen Sätzen
@@ -577,7 +580,8 @@ function _ambientTemplatePool(now, pm, nameOf){
     if(_basis) return _basis;
     const liste = (matches || []).filter(m => mts(m) <= jetzt).sort((a, b) => mts(a) - mts(b));
     const je = {}, pos = {}, duo = {}, geg = {};
-    const liga = {n:0, games:0, saetze:[], monate:{}, tage:{}, erg:{}, je:{}};
+    // `kn`: knappe Sätze der Liga, der Maßstab der dreißig Tage (`knapp_monat`).
+    const liga = {n:0, kn:0, games:0, saetze:[], monate:{}, tage:{}, erg:{}, je:{}};
     const leer = pid => ({pid, n:0, w:0, gf:0, first:null, verlauf:[],
       n14:0, w14:0, e14:0, gf14:0, ge14:0, gt14:0, perf14:0, d14:0, dr14:0,
       nVor:0, wVor:0, drVor:0, n90:0, d90:0,
@@ -591,7 +595,10 @@ function _ambientTemplatePool(now, pm, nameOf){
       // Wann der letzte Satz war und der letzte knappe Sieg: der Anlass
       // einer Karte, nach dem die Ziehung das Jüngere vorzieht.
       // Dasselbe nach unten: knappe Niederlagen und gekippte Matches.
-      letzt:null, kw14:0, knLetzt:null, kl14:0, klLetzt:null});
+      letzt:null, kw14:0, knLetzt:null, kl14:0, klLetzt:null,
+      // Die Sätze der dreißig Tage: Zeit, gewonnen, knapp, Ergebnis aus
+      // eigener Sicht (`knapp_monat`).
+      l30:[]});
     const sidVon = {}, sidOf = m => { const k = String(m.created_at).slice(0, 10);
       return sidVon[k] || (sidVon[k] = seasonOf(m.created_at).id); };
     const woche = jetzt - 7 * TAG, monat30 = jetzt - 30 * TAG;
@@ -600,7 +607,7 @@ function _ambientTemplatePool(now, pm, nameOf){
       if(p.winner !== 'A' && p.winner !== 'B') continue;
       const t = mts(m), e = m.exp_a != null ? m.exp_a : .5, d = m.deltas || {};
       const g = (p.gamesA || 0) + (p.gamesB || 0);
-      liga.n++; liga.games += g;
+      liga.n++; liga.games += g; if(p.knapp) liga.kn++;
       liga.saetze.push({m, t, n:liga.n, games:liga.games});
       const mk = String(m.created_at).slice(0, 7), sid = sidOf(m);
       liga.monate[mk] = {n:liga.n, games:liga.games};
@@ -638,6 +645,7 @@ function _ambientTemplatePool(now, pm, nameOf){
         else { x.bestVor = Math.max(x.bestVor, x.lauf); x.lauf = 0; }
         // Knapp wie überall [§1.3]: höchstens zwei Games Abstand oder im
         // Tiebreak entschieden (`partie(m).knapp`).
+        if(t > monat30) x.l30.push([t, won, !!p.knapp, s0 ? (onA ? `${s0.a}:${s0.b}` : `${s0.b}:${s0.a}`) : `${gf | 0}:${ga | 0}`]);
         if(p.knapp){ x.kn++; if(won){ x.kw++; x.knLetzt = t; if(t > ab) x.kw14++; } else { x.klLetzt = t; if(t > ab) x.kl14++; } } else { x.on++; if(won) x.ow++; }
         x.mon[mk] = {n:x.n, w:x.w, g:x.gf};
         if(bgOk){
@@ -1165,6 +1173,38 @@ function _ambientTemplatePool(now, pm, nameOf){
         desc:`Knapp ist ein Satz mit höchstens zwei Games Abstand oder einer aus dem Tiebreak. `
           + `Verglichen wird mit allen übrigen Sätzen der Laufbahn.`,
         dataRef:{ambientPid:x.pid, anlass:neg ? x.klLetzt : x.knLetzt, bild:{f:'anzeige', p:x.pid, kn:x.kn, kw:x.kw, on:x.on, ow:x.ow}}};
+    };
+    return zweiseitig(rng, ohneNeg, () => karte(false), () => karte(true));
+  }});
+
+  // ── 11b. Die knappen Siege und Niederlagen der dreißig Tage ─────────
+  // Eine andere Frage als die davor: nicht, ob jemand die knappen Sätze
+  // gewinnt, sondern wie viele der eigenen Siege (nach unten: Niederlagen)
+  // in dreißig Tagen knapp waren, gemessen am Anteil knapper Sätze der
+  // ganzen Liga. Der Abstand ist ein Zuschlag und kein Vielfaches: knapp
+  // ist hier etwa jeder zweite Satz, das Doppelte wäre unerreichbar, und
+  // die Kicker-Liga zählt dieselbe Regel. In der Testliga stand die Karte
+  // so an gut der Hälfte der Spieltage, nach unten an jedem vierten.
+  const ZAHLWORT = ['null', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf'];
+  const jederTe = ['', 'jeder', 'jeder zweite', 'jeder dritte', 'jeder vierte', 'jeder fünfte', 'jeder sechste', 'jeder siebte',
+    'jeder achte', 'jeder neunte', 'jeder zehnte'];
+  T.push({key:'knapp_monat', make: (rng, gezeigt, ohneNeg) => {
+    const B = basis(), ligaQ = B.liga.n ? B.liga.kn / B.liga.n : 0;
+    if(!(ligaQ > 0)) return null;
+    const karte = neg => {
+      const l = feld().map(x => { const s = x.l30.filter(z => z[1] !== neg), k = s.filter(z => z[2]);
+          return {x, s, k, q:s.length ? k.length / s.length : 0}; })
+        .filter(z => z.s.length >= FF_MIN.knapp30 && z.k.length >= FF_MIN.knapp30K && z.q >= ligaQ + FF_MIN.knapp30Plus)
+        .sort((a, b) => b.q - a.q || b.s.length - a.s.length || (a.x.pid < b.x.pid ? -1 : 1));
+      if(!l.length) return null;
+      const {x, s, k} = l[0], N = nameOf(x.pid), zw = n => ZAHLWORT[n] || String(n);
+      const W = neg ? 'Niederlagen' : 'Siege', K0 = zw(k.length);
+      return {cat:'personal', ic:neg ? 'sollMinus' : 'target', prio:4,
+        title:`${K0[0].toUpperCase() + K0.slice(1)} der ${zw(s.length)} ${W} von ${N} in 30 Tagen waren knapp`,
+        desc:`Knapp ist ein Satz mit höchstens zwei Games Abstand oder einer aus dem Tiebreak. `
+          + `In der ganzen Liga ist es etwa ${jederTe[Math.round(1 / ligaQ)] || 'jeder ' + Math.round(1 / ligaQ) + '.'} Satz.`,
+        dataRef:{ambientPid:x.pid, anlass:k[k.length - 1][0], bild:{f:'knappreihe', p:x.pid, neg:neg ? 1 : 0, n:s.length, k:k.length,
+          liga:pct(ligaQ), kn:k.slice(-12).map(z => [datumFmt(new Date(z[0]), 'tm'), z[3]])}}};
     };
     return zweiseitig(rng, ohneNeg, () => karte(false), () => karte(true));
   }});

@@ -1680,11 +1680,31 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
      Schritt zurück. Hell, weil die Fun Facts nur einen schwachen Farbschnitt
      tragen [§C25]: ein Ring in ihrem Grau war neben dem größeren Gesicht des
      Ersten kaum zu sehen, und eine Karte über den neuen Dritten zeigte den
-     Ersten am deutlichsten. */
+     Ersten am deutlichsten.
+     Was im Bild zu ihm gehört — Linie, Punkt, Balken, Bogen — trägt
+     dasselbe Hell (`--hl-rgb`), nach unten Rot. In der Farbe der Karte war
+     die Linie des Gemeinten in der Formkurve nur einen Hauch heller als die
+     übrigen: das Grau der Fun Facts liegt zu nah am Metall der anderen.
+     Die übrigen Gesichter treten weiter zurück, auch in der Farbe, weil
+     die bunten Gesichter sonst gegen den Ring arbeiten.
+     Ein einziger Impuls zeigt hin: kommt das Bild herein, läuft einmal ein
+     Ring vom Gesicht nach außen und vergeht in den Schein, der bleibt. Nur
+     ein Schatten bewegt sich, nur einmal, und im Feed erst, wenn die Karte
+     im Bild steht (`.im-bild`, 17-bewegung.css). */
+  .ff{--hl-rgb:238,243,239}
+  .ff.neg{--hl-rgb:240,86,106}
   .ff .hl .av{box-shadow:0 0 0 2px var(--bg2),0 0 0 3.5px rgba(255,255,255,.88),0 0 12px rgba(255,255,255,.2)}
   .ff .hl .ff-nm{color:var(--ink);font-weight:700}
-  .ff:has(.hl .av) .av{opacity:.68}
-  .ff:has(.hl .av) .hl .av{opacity:1}
+  .ff:has(.hl .av) .av{opacity:.55;filter:saturate(.45)}
+  .ff:has(.hl .av) .hl .av{opacity:1;filter:none}
+  @media (prefers-reduced-motion:no-preference){
+    .ff .hl .av{animation:ffGemeint 1.5s .55s ease-out both}
+  }
+  @keyframes ffGemeint{
+    0%{box-shadow:0 0 0 2px var(--bg2),0 0 0 3.5px rgba(255,255,255,.88),0 0 0 3.5px rgba(255,255,255,.55)}
+    55%{box-shadow:0 0 0 2px var(--bg2),0 0 0 3.5px rgba(255,255,255,.88),0 0 4px 11px rgba(255,255,255,0)}
+    100%{box-shadow:0 0 0 2px var(--bg2),0 0 0 3.5px rgba(255,255,255,.88),0 0 12px 0 rgba(255,255,255,.2)}
+  }
   .ff-nm{font-size:12px;font-weight:600;color:var(--ink);overflow-wrap:anywhere;line-height:1.2}
   .ff-bar{display:block;height:5px;border-radius:3px;background:var(--surface3);overflow:hidden}
   .ff-bar i{display:block;height:100%;border-radius:3px;background:var(--muted)}
@@ -1790,7 +1810,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff-vs>span{display:flex;flex-direction:column;align-items:center;min-width:0}
   .ff-vs em{flex:1;display:flex;align-items:flex-end;width:100%}
   .ff-vs em i{display:block;width:100%;border-radius:3px 3px 0 0;background:var(--surface3)}
-  .ff-vs .hl em i{background:rgb(var(--story-rgb));box-shadow:0 0 8px rgba(var(--story-rgb),.4)}
+  .ff-vs .hl em i{background:rgb(var(--hl-rgb));box-shadow:0 0 8px rgba(var(--hl-rgb),.4)}
   .ff-vs b{font-family:'Sometype Mono',monospace;font-size:9px;font-weight:400;color:var(--muted);margin-bottom:2px}
   .ff-vs .hl b{color:var(--ink);font-weight:700}
   .ff-vs small{font-size:9px;margin-top:3px}
@@ -1798,7 +1818,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 
   .ff-sa{display:flex;align-items:flex-end;gap:2px;height:46px}
   .ff-sa i{flex:1;min-width:2px;border-radius:2px 2px 0 0;background:var(--surface3)}
-  .ff-sa i.hl{background:rgb(var(--story-rgb));box-shadow:0 0 8px rgba(var(--story-rgb),.4)}
+  .ff-sa i.hl{background:rgb(var(--hl-rgb));box-shadow:0 0 8px rgba(var(--hl-rgb),.4)}
   .ff-sa-l{display:flex;justify-content:space-between;gap:8px;font-family:'Sometype Mono',monospace;
     font-size:10px;color:var(--muted);margin-top:5px}
 
@@ -2053,7 +2073,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff-lb-c{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0;position:relative}
   .ff-lb-c i{width:100%;border-radius:3px 3px 0 0;background:var(--surface3)}
   .ff-lb-c.drueber i{background:rgba(var(--story-rgb),.45)}
-  .ff-lb-c.hl i{background:rgb(var(--story-rgb));box-shadow:0 0 8px rgba(var(--story-rgb),.45)}
+  .ff-lb-c.hl i{background:rgb(var(--hl-rgb));box-shadow:0 0 8px rgba(var(--hl-rgb),.45)}
   .ff-lb-c small{position:absolute;top:100%;margin-top:2px;font-size:9px;line-height:1}
   .ff-lb-c.hl small{color:var(--ink)}
   .ff.gross .ff-lb{height:84px}
@@ -2116,7 +2136,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff-kn{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px 8px;align-items:center}
   .ff-kn-b{position:relative;height:9px;border-radius:5px;background:var(--surface3)}
   .ff-kn-b i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--muted);opacity:.7}
-  .ff-kn-b.hl i{background:rgb(var(--story-rgb));opacity:1;box-shadow:0 0 8px rgba(var(--story-rgb),.4)}
+  .ff-kn-b.hl i{background:rgb(var(--hl-rgb));opacity:1;box-shadow:0 0 8px rgba(var(--hl-rgb),.4)}
   .ff-kn-b u{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--ink2);opacity:.6}
   .ff-kn>b{font-family:'Sometype Mono',monospace;font-size:12px;color:var(--ink);white-space:nowrap}
   .ff-kn>b small{font-size:9.5px}
@@ -2377,11 +2397,11 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff-trn-l{fill:none;stroke-width:1.6;stroke-linejoin:round}
   .ff-trn-l.m1{stroke:var(--muted)}
   .ff-trn-l.m2{stroke:var(--muted);stroke-dasharray:4 3;opacity:.75}
-  .ff-trn-l.hl{stroke:rgb(var(--story-rgb));stroke-width:2.6}
+  .ff-trn-l.hl{stroke:rgb(var(--hl-rgb));stroke-width:2.6}
   .ff-trn-z{display:grid;grid-template-columns:14px auto minmax(0,1fr) auto;gap:7px;align-items:center;padding:2px 0}
   .ff-trn-z>i{display:block;height:0;border-top:2px solid var(--muted)}
   .ff-trn-z.m2>i{border-top-style:dashed}
-  .ff-trn-z.hl>i{border-top-color:rgb(var(--story-rgb))}
+  .ff-trn-z.hl>i{border-top-color:rgb(var(--hl-rgb))}
   .ff-trn-n{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 4px;min-width:0}
   .ff-trn-n em{font-style:normal;font-size:11px;color:var(--muted)}
   .ff-trn-z:not(.hl) .ff-nm{color:var(--muted);font-weight:500}
@@ -2425,16 +2445,31 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff-hf-lg u{width:14px;border-top:1.5px dashed var(--ink);opacity:.75}
   .ff.gross .ff-hf{height:136px}
   /* Knappe Sätze: zwei Anzeigetafeln. */
+  /* Die knappen der dreißig Tage (`knappreihe`): der Balken trägt den
+     Anteil, der Strich den der Liga; die Kacheln die knappen Sätze. */
+  .ff-kr-bar{position:relative;height:8px;border-radius:4px;background:var(--surface3);margin:8px 0 10px}
+  .ff-kr-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:rgb(var(--story-rgb))}
+  .ff-kr-bar b{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:1px;background:var(--ink)}
+  .ff-kr{display:flex;flex-wrap:wrap;gap:5px}
+  .ff-kr span{display:inline-flex;flex-direction:column;align-items:center;gap:1px;min-width:40px;padding:4px 6px;border-radius:7px;
+    background:rgba(var(--story-rgb),.12);box-shadow:inset 0 0 0 1px rgba(var(--story-rgb),.4)}
+  .ff-kr span b{font-size:13px;line-height:1.1;color:var(--ink)}
+  .ff-kr span small{font-size:9px;line-height:1.1;color:var(--muted)}
+  .ff-kr-leg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:7px;font-family:'Sometype Mono',monospace;font-size:10px;color:var(--muted)}
+  .ff-kr-leg span{display:inline-flex;align-items:center;gap:6px}
+  .ff-kr-leg span::before{content:'';flex-shrink:0}
+  .ff-kr-leg .g::before{width:14px;height:5px;border-radius:3px;background:rgb(var(--story-rgb))}
+  .ff-kr-leg .l::before{width:2px;height:11px;border-radius:1px;background:var(--ink)}
   .ff-az{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
   .ff-az-t{display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 8px 9px;border-radius:9px;
     background:var(--surface2);border:1px solid var(--line);min-width:0}
-  .ff-az-t.hl{background:rgba(var(--story-rgb),.1);border-color:rgba(var(--story-rgb),.45)}
+  .ff-az-t.hl{background:rgba(var(--hl-rgb),.07);border-color:rgba(var(--hl-rgb),.45)}
   .ff-az-t small{letter-spacing:.12em;text-transform:uppercase;font-size:9px}
   .ff-az-t b{font-family:'Archivo Black',sans-serif;font-size:22px;line-height:1;color:var(--muted);white-space:nowrap}
   .ff-az-t b em{font-style:normal;opacity:.5;margin:0 1px}
   .ff-az-t.hl b{color:var(--ink)}
   .ff-az-t .ff-bar{align-self:stretch}
-  .ff-az-t.hl .ff-bar i{background:rgb(var(--story-rgb));box-shadow:0 0 8px rgba(var(--story-rgb),.45)}
+  .ff-az-t.hl .ff-bar i{background:rgb(var(--hl-rgb));box-shadow:0 0 8px rgba(var(--hl-rgb),.45)}
   /* Ein Fun Fact nach unten (`neg`) [§C25]: dasselbe Bild, die Richtung
      rot. Gezeichnet waren die Linien und Punkte der Form in Grün (`--acid`),
      und eine Kurve, die fällt, stand grün unter einer roten Kante. Wo das
@@ -2465,14 +2500,14 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff.gross .ff-sg{height:132px}
   .ff-sg-a{stroke:var(--line2);stroke-width:1}
   .ff-sg-h{stroke:var(--line);stroke-width:1;stroke-dasharray:2 3}
-  .ff-sg-l{stroke:var(--muted);stroke-width:1.6;opacity:.7}
-  .ff-sg-l.hl{stroke:rgb(var(--story-rgb));stroke-width:2.6;opacity:1;filter:drop-shadow(0 0 4px rgba(var(--story-rgb),.45))}
+  .ff-sg-l{stroke:var(--muted);stroke-width:1.6;opacity:.5}
+  .ff-sg-l.hl{stroke:rgb(var(--hl-rgb));stroke-width:2.6;opacity:1;filter:drop-shadow(0 0 4px rgba(var(--hl-rgb),.45))}
   .ff-sg-v{stroke:var(--line2);stroke-width:1;stroke-dasharray:2 2}
-  .ff-sg-v.hl{stroke:rgba(var(--story-rgb),.6)}
+  .ff-sg-v.hl{stroke:rgba(var(--hl-rgb),.6)}
   .ff-sg-p{position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--muted)}
   .ff-sg-p.v{background:var(--surface);box-shadow:inset 0 0 0 2px var(--muted)}
-  .ff-sg-p.hl.j{width:10px;height:10px;margin:-5px 0 0 -5px;background:rgb(var(--story-rgb))}
-  .ff-sg-p.hl.v{box-shadow:inset 0 0 0 2px rgb(var(--story-rgb))}
+  .ff-sg-p.hl.j{width:10px;height:10px;margin:-5px 0 0 -5px;background:rgb(var(--hl-rgb))}
+  .ff-sg-p.hl.v{box-shadow:inset 0 0 0 2px rgb(var(--hl-rgb))}
   .ff-sg-t{position:absolute;left:0;transform:translateY(-50%);font-style:normal;font-family:'Sometype Mono',monospace;
     font-size:9px;color:var(--faint);white-space:nowrap}
   .ff-sg-n{position:absolute;left:47%;right:0;transform:translateY(-50%);display:grid;

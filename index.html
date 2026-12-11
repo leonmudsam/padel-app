@@ -6347,10 +6347,20 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
     background:rgba(var(--story-rgb),.05);border:1px solid rgba(var(--story-rgb),.14)}
   .ff.gross{padding:14px 14px 12px;margin:0 0 6px}
   .ff .av{--av:22px;flex-shrink:0}
+  .ff{--hl-rgb:238,243,239}
+  .ff.neg{--hl-rgb:240,86,106}
   .ff .hl .av{box-shadow:0 0 0 2px var(--bg2),0 0 0 3.5px rgba(255,255,255,.88),0 0 12px rgba(255,255,255,.2)}
   .ff .hl .ff-nm{color:var(--ink);font-weight:700}
-  .ff:has(.hl .av) .av{opacity:.68}
-  .ff:has(.hl .av) .hl .av{opacity:1}
+  .ff:has(.hl .av) .av{opacity:.55;filter:saturate(.45)}
+  .ff:has(.hl .av) .hl .av{opacity:1;filter:none}
+  @media (prefers-reduced-motion:no-preference){
+    .ff .hl .av{animation:ffGemeint 1.5s .55s ease-out both}
+  }
+  @keyframes ffGemeint{
+    0%{box-shadow:0 0 0 2px var(--bg2),0 0 0 3.5px rgba(255,255,255,.88),0 0 0 3.5px rgba(255,255,255,.55)}
+    55%{box-shadow:0 0 0 2px var(--bg2),0 0 0 3.5px rgba(255,255,255,.88),0 0 4px 11px rgba(255,255,255,0)}
+    100%{box-shadow:0 0 0 2px var(--bg2),0 0 0 3.5px rgba(255,255,255,.88),0 0 12px 0 rgba(255,255,255,.2)}
+  }
   .ff-nm{font-size:12px;font-weight:600;color:var(--ink);overflow-wrap:anywhere;line-height:1.2}
   .ff-bar{display:block;height:5px;border-radius:3px;background:var(--surface3);overflow:hidden}
   .ff-bar i{display:block;height:100%;border-radius:3px;background:var(--muted)}
@@ -6456,7 +6466,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff-vs>span{display:flex;flex-direction:column;align-items:center;min-width:0}
   .ff-vs em{flex:1;display:flex;align-items:flex-end;width:100%}
   .ff-vs em i{display:block;width:100%;border-radius:3px 3px 0 0;background:var(--surface3)}
-  .ff-vs .hl em i{background:rgb(var(--story-rgb));box-shadow:0 0 8px rgba(var(--story-rgb),.4)}
+  .ff-vs .hl em i{background:rgb(var(--hl-rgb));box-shadow:0 0 8px rgba(var(--hl-rgb),.4)}
   .ff-vs b{font-family:'Sometype Mono',monospace;font-size:9px;font-weight:400;color:var(--muted);margin-bottom:2px}
   .ff-vs .hl b{color:var(--ink);font-weight:700}
   .ff-vs small{font-size:9px;margin-top:3px}
@@ -6464,7 +6474,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 
   .ff-sa{display:flex;align-items:flex-end;gap:2px;height:46px}
   .ff-sa i{flex:1;min-width:2px;border-radius:2px 2px 0 0;background:var(--surface3)}
-  .ff-sa i.hl{background:rgb(var(--story-rgb));box-shadow:0 0 8px rgba(var(--story-rgb),.4)}
+  .ff-sa i.hl{background:rgb(var(--hl-rgb));box-shadow:0 0 8px rgba(var(--hl-rgb),.4)}
   .ff-sa-l{display:flex;justify-content:space-between;gap:8px;font-family:'Sometype Mono',monospace;
     font-size:10px;color:var(--muted);margin-top:5px}
 
@@ -6686,7 +6696,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff-lb-c{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0;position:relative}
   .ff-lb-c i{width:100%;border-radius:3px 3px 0 0;background:var(--surface3)}
   .ff-lb-c.drueber i{background:rgba(var(--story-rgb),.45)}
-  .ff-lb-c.hl i{background:rgb(var(--story-rgb));box-shadow:0 0 8px rgba(var(--story-rgb),.45)}
+  .ff-lb-c.hl i{background:rgb(var(--hl-rgb));box-shadow:0 0 8px rgba(var(--hl-rgb),.45)}
   .ff-lb-c small{position:absolute;top:100%;margin-top:2px;font-size:9px;line-height:1}
   .ff-lb-c.hl small{color:var(--ink)}
   .ff.gross .ff-lb{height:84px}
@@ -6733,7 +6743,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff-kn{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px 8px;align-items:center}
   .ff-kn-b{position:relative;height:9px;border-radius:5px;background:var(--surface3)}
   .ff-kn-b i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--muted);opacity:.7}
-  .ff-kn-b.hl i{background:rgb(var(--story-rgb));opacity:1;box-shadow:0 0 8px rgba(var(--story-rgb),.4)}
+  .ff-kn-b.hl i{background:rgb(var(--hl-rgb));opacity:1;box-shadow:0 0 8px rgba(var(--hl-rgb),.4)}
   .ff-kn-b u{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--ink2);opacity:.6}
   .ff-kn>b{font-family:'Sometype Mono',monospace;font-size:12px;color:var(--ink);white-space:nowrap}
   .ff-kn>b small{font-size:9.5px}
@@ -6966,11 +6976,11 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff-trn-l{fill:none;stroke-width:1.6;stroke-linejoin:round}
   .ff-trn-l.m1{stroke:var(--muted)}
   .ff-trn-l.m2{stroke:var(--muted);stroke-dasharray:4 3;opacity:.75}
-  .ff-trn-l.hl{stroke:rgb(var(--story-rgb));stroke-width:2.6}
+  .ff-trn-l.hl{stroke:rgb(var(--hl-rgb));stroke-width:2.6}
   .ff-trn-z{display:grid;grid-template-columns:14px auto minmax(0,1fr) auto;gap:7px;align-items:center;padding:2px 0}
   .ff-trn-z>i{display:block;height:0;border-top:2px solid var(--muted)}
   .ff-trn-z.m2>i{border-top-style:dashed}
-  .ff-trn-z.hl>i{border-top-color:rgb(var(--story-rgb))}
+  .ff-trn-z.hl>i{border-top-color:rgb(var(--hl-rgb))}
   .ff-trn-n{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 4px;min-width:0}
   .ff-trn-n em{font-style:normal;font-size:11px;color:var(--muted)}
   .ff-trn-z:not(.hl) .ff-nm{color:var(--muted);font-weight:500}
@@ -7010,16 +7020,29 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff-hf-lg{display:flex;align-items:center;gap:5px;white-space:nowrap}
   .ff-hf-lg u{width:14px;border-top:1.5px dashed var(--ink);opacity:.75}
   .ff.gross .ff-hf{height:136px}
+  .ff-kr-bar{position:relative;height:8px;border-radius:4px;background:var(--surface3);margin:8px 0 10px}
+  .ff-kr-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:rgb(var(--story-rgb))}
+  .ff-kr-bar b{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:1px;background:var(--ink)}
+  .ff-kr{display:flex;flex-wrap:wrap;gap:5px}
+  .ff-kr span{display:inline-flex;flex-direction:column;align-items:center;gap:1px;min-width:40px;padding:4px 6px;border-radius:7px;
+    background:rgba(var(--story-rgb),.12);box-shadow:inset 0 0 0 1px rgba(var(--story-rgb),.4)}
+  .ff-kr span b{font-size:13px;line-height:1.1;color:var(--ink)}
+  .ff-kr span small{font-size:9px;line-height:1.1;color:var(--muted)}
+  .ff-kr-leg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:7px;font-family:'Sometype Mono',monospace;font-size:10px;color:var(--muted)}
+  .ff-kr-leg span{display:inline-flex;align-items:center;gap:6px}
+  .ff-kr-leg span::before{content:'';flex-shrink:0}
+  .ff-kr-leg .g::before{width:14px;height:5px;border-radius:3px;background:rgb(var(--story-rgb))}
+  .ff-kr-leg .l::before{width:2px;height:11px;border-radius:1px;background:var(--ink)}
   .ff-az{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
   .ff-az-t{display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 8px 9px;border-radius:9px;
     background:var(--surface2);border:1px solid var(--line);min-width:0}
-  .ff-az-t.hl{background:rgba(var(--story-rgb),.1);border-color:rgba(var(--story-rgb),.45)}
+  .ff-az-t.hl{background:rgba(var(--hl-rgb),.07);border-color:rgba(var(--hl-rgb),.45)}
   .ff-az-t small{letter-spacing:.12em;text-transform:uppercase;font-size:9px}
   .ff-az-t b{font-family:'Archivo Black',sans-serif;font-size:22px;line-height:1;color:var(--muted);white-space:nowrap}
   .ff-az-t b em{font-style:normal;opacity:.5;margin:0 1px}
   .ff-az-t.hl b{color:var(--ink)}
   .ff-az-t .ff-bar{align-self:stretch}
-  .ff-az-t.hl .ff-bar i{background:rgb(var(--story-rgb));box-shadow:0 0 8px rgba(var(--story-rgb),.45)}
+  .ff-az-t.hl .ff-bar i{background:rgb(var(--hl-rgb));box-shadow:0 0 8px rgba(var(--hl-rgb),.45)}
   .ff.neg{--story:var(--red);--story-rgb:240,86,106}
   .ff.neg .ff-aw-l{stroke:var(--red)}
   .ff.neg .ff-aw-f stop{stop-color:var(--red)}
@@ -7039,14 +7062,14 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff.gross .ff-sg{height:132px}
   .ff-sg-a{stroke:var(--line2);stroke-width:1}
   .ff-sg-h{stroke:var(--line);stroke-width:1;stroke-dasharray:2 3}
-  .ff-sg-l{stroke:var(--muted);stroke-width:1.6;opacity:.7}
-  .ff-sg-l.hl{stroke:rgb(var(--story-rgb));stroke-width:2.6;opacity:1;filter:drop-shadow(0 0 4px rgba(var(--story-rgb),.45))}
+  .ff-sg-l{stroke:var(--muted);stroke-width:1.6;opacity:.5}
+  .ff-sg-l.hl{stroke:rgb(var(--hl-rgb));stroke-width:2.6;opacity:1;filter:drop-shadow(0 0 4px rgba(var(--hl-rgb),.45))}
   .ff-sg-v{stroke:var(--line2);stroke-width:1;stroke-dasharray:2 2}
-  .ff-sg-v.hl{stroke:rgba(var(--story-rgb),.6)}
+  .ff-sg-v.hl{stroke:rgba(var(--hl-rgb),.6)}
   .ff-sg-p{position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--muted)}
   .ff-sg-p.v{background:var(--surface);box-shadow:inset 0 0 0 2px var(--muted)}
-  .ff-sg-p.hl.j{width:10px;height:10px;margin:-5px 0 0 -5px;background:rgb(var(--story-rgb))}
-  .ff-sg-p.hl.v{box-shadow:inset 0 0 0 2px rgb(var(--story-rgb))}
+  .ff-sg-p.hl.j{width:10px;height:10px;margin:-5px 0 0 -5px;background:rgb(var(--hl-rgb))}
+  .ff-sg-p.hl.v{box-shadow:inset 0 0 0 2px rgb(var(--hl-rgb))}
   .ff-sg-t{position:absolute;left:0;transform:translateY(-50%);font-style:normal;font-family:'Sometype Mono',monospace;
     font-size:9px;color:var(--faint);white-space:nowrap}
   .ff-sg-n{position:absolute;left:47%;right:0;transform:translateY(-50%);display:grid;
@@ -7535,7 +7558,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.11.f81c314c';
+const BUILD_VERSION='2026.12.11.1422903b';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -24117,7 +24140,7 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
     gesamt_tafel:'laufbahn', gesamt_wettlauf:'laufbahn', titel_meister:'laufbahn', laufbahn_tempo:'laufbahn',
     chronik_reihe:'chronik',
     duo_chemie:'duo', duo_spitze:'duo', duo_neu:'duo', duo_lauf:'duo', duo_saison:'duo',
-    rolle_seite:'persoenlich', partner_netz:'persoenlich', spieler_knapp:'persoenlich', seite_spitze:'persoenlich',
+    rolle_seite:'persoenlich', partner_netz:'persoenlich', spieler_knapp:'persoenlich', knapp_monat:'persoenlich', seite_spitze:'persoenlich',
     duell_gleichauf:'duell', duell_wende:'duell',
     gesamt_prestige:'auszeichnung', auszeichnung_monat:'auszeichnung', prestige_quellen:'auszeichnung', laufbahn_weg:'auszeichnung',
     saison_stand:'saison', saison_vormonat:'saison',
@@ -24374,6 +24397,9 @@ const FF_MIN = {
   knappElo:10,
   rolleJung:5,
   knappJung:2,
+  knapp30:8,
+  knapp30K:3,
+  knapp30Plus:.15,
   quellen:150,
   tempoSchritt:25,
   tempoMin:50,
@@ -24403,12 +24429,13 @@ function _ambientTemplatePool(now, pm, nameOf){
     if(_basis) return _basis;
     const liste = (matches || []).filter(m => mts(m) <= jetzt).sort((a, b) => mts(a) - mts(b));
     const je = {}, pos = {}, duo = {}, geg = {};
-    const liga = {n:0, games:0, saetze:[], monate:{}, tage:{}, erg:{}, je:{}};
+    const liga = {n:0, kn:0, games:0, saetze:[], monate:{}, tage:{}, erg:{}, je:{}};
     const leer = pid => ({pid, n:0, w:0, gf:0, first:null, verlauf:[],
       n14:0, w14:0, e14:0, gf14:0, ge14:0, gt14:0, perf14:0, d14:0, dr14:0,
       nVor:0, wVor:0, drVor:0, n90:0, d90:0,
       sz:{}, lauf:0, laufAb:null, bestVor:0, kn:0, kw:0, on:0, ow:0, mon:{}, beg:0, begW:0, wenden:[], kipp:[],
-      letzt:null, kw14:0, knLetzt:null, kl14:0, klLetzt:null});
+      letzt:null, kw14:0, knLetzt:null, kl14:0, klLetzt:null,
+      l30:[]});
     const sidVon = {}, sidOf = m => { const k = String(m.created_at).slice(0, 10);
       return sidVon[k] || (sidVon[k] = seasonOf(m.created_at).id); };
     const woche = jetzt - 7 * TAG, monat30 = jetzt - 30 * TAG;
@@ -24417,7 +24444,7 @@ function _ambientTemplatePool(now, pm, nameOf){
       if(p.winner !== 'A' && p.winner !== 'B') continue;
       const t = mts(m), e = m.exp_a != null ? m.exp_a : .5, d = m.deltas || {};
       const g = (p.gamesA || 0) + (p.gamesB || 0);
-      liga.n++; liga.games += g;
+      liga.n++; liga.games += g; if(p.knapp) liga.kn++;
       liga.saetze.push({m, t, n:liga.n, games:liga.games});
       const mk = String(m.created_at).slice(0, 7), sid = sidOf(m);
       liga.monate[mk] = {n:liga.n, games:liga.games};
@@ -24448,6 +24475,7 @@ function _ambientTemplatePool(now, pm, nameOf){
         if(t <= woche){ sz.nW++; sz.dW += delta; }
         if(won){ if(!x.lauf) x.laufAb = t; x.lauf++; }
         else { x.bestVor = Math.max(x.bestVor, x.lauf); x.lauf = 0; }
+        if(t > monat30) x.l30.push([t, won, !!p.knapp, s0 ? (onA ? `${s0.a}:${s0.b}` : `${s0.b}:${s0.a}`) : `${gf | 0}:${ga | 0}`]);
         if(p.knapp){ x.kn++; if(won){ x.kw++; x.knLetzt = t; if(t > ab) x.kw14++; } else { x.klLetzt = t; if(t > ab) x.kl14++; } } else { x.on++; if(won) x.ow++; }
         x.mon[mk] = {n:x.n, w:x.w, g:x.gf};
         if(bgOk){
@@ -24783,6 +24811,30 @@ function _ambientTemplatePool(now, pm, nameOf){
         desc:`Knapp ist ein Satz mit höchstens zwei Games Abstand oder einer aus dem Tiebreak. `
           + `Verglichen wird mit allen übrigen Sätzen der Laufbahn.`,
         dataRef:{ambientPid:x.pid, anlass:neg ? x.klLetzt : x.knLetzt, bild:{f:'anzeige', p:x.pid, kn:x.kn, kw:x.kw, on:x.on, ow:x.ow}}};
+    };
+    return zweiseitig(rng, ohneNeg, () => karte(false), () => karte(true));
+  }});
+
+  const ZAHLWORT = ['null', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf'];
+  const jederTe = ['', 'jeder', 'jeder zweite', 'jeder dritte', 'jeder vierte', 'jeder fünfte', 'jeder sechste', 'jeder siebte',
+    'jeder achte', 'jeder neunte', 'jeder zehnte'];
+  T.push({key:'knapp_monat', make: (rng, gezeigt, ohneNeg) => {
+    const B = basis(), ligaQ = B.liga.n ? B.liga.kn / B.liga.n : 0;
+    if(!(ligaQ > 0)) return null;
+    const karte = neg => {
+      const l = feld().map(x => { const s = x.l30.filter(z => z[1] !== neg), k = s.filter(z => z[2]);
+          return {x, s, k, q:s.length ? k.length / s.length : 0}; })
+        .filter(z => z.s.length >= FF_MIN.knapp30 && z.k.length >= FF_MIN.knapp30K && z.q >= ligaQ + FF_MIN.knapp30Plus)
+        .sort((a, b) => b.q - a.q || b.s.length - a.s.length || (a.x.pid < b.x.pid ? -1 : 1));
+      if(!l.length) return null;
+      const {x, s, k} = l[0], N = nameOf(x.pid), zw = n => ZAHLWORT[n] || String(n);
+      const W = neg ? 'Niederlagen' : 'Siege', K0 = zw(k.length);
+      return {cat:'personal', ic:neg ? 'sollMinus' : 'target', prio:4,
+        title:`${K0[0].toUpperCase() + K0.slice(1)} der ${zw(s.length)} ${W} von ${N} in 30 Tagen waren knapp`,
+        desc:`Knapp ist ein Satz mit höchstens zwei Games Abstand oder einer aus dem Tiebreak. `
+          + `In der ganzen Liga ist es etwa ${jederTe[Math.round(1 / ligaQ)] || 'jeder ' + Math.round(1 / ligaQ) + '.'} Satz.`,
+        dataRef:{ambientPid:x.pid, anlass:k[k.length - 1][0], bild:{f:'knappreihe', p:x.pid, neg:neg ? 1 : 0, n:s.length, k:k.length,
+          liga:pct(ligaQ), kn:k.slice(-12).map(z => [datumFmt(new Date(z[0]), 'tm'), z[3]])}}};
     };
     return zweiseitig(rng, ohneNeg, () => karte(false), () => karte(true));
   }});
@@ -31129,6 +31181,16 @@ const _FF_FORM = {
       + `<div class="ff-az">${tafel('knapp', b.kw, b.kn, true)}${tafel('übrige', b.ow, b.on, false)}</div>`;
   },
 
+  knappreihe(b){
+    const n = b.n | 0, k = b.k | 0;
+    if(!pmap()[b.p] || !(n > 0)) return '';
+    const q = Math.min(100, k / n * 100), liga = Math.min(100, Math.max(0, b.liga | 0));
+    return `<div class="ff-kopf"><span class="ff-kopf-p" data-pid="${esc(b.p)}">${rcpAvHtml(b.p, 24, {})}${_ffNm(b.p)}</span></div>`
+      + `<div class="ff-kr-bar"><i style="width:${q.toFixed(1)}%"></i><b style="left:${liga}%"></b></div>`
+      + `<div class="ff-kr">${(b.kn || []).map((x, i) => `<span style="--k:${i}"><b class="num">${esc(x[1] || '')}</b><small class="num">${esc(x[0] || '')}</small></span>`).join('')}</div>`
+      + `<div class="ff-kr-leg"><span class="g">${b.neg ? 'knappe Niederlagen' : 'knappe Siege'}</span><span class="l">Anteil in der Liga</span></div>`;
+  },
+
   quellen(b){
     const z = (b.z || []).filter(x => pmap()[x[0]]);
     if(!z.length) return '';
@@ -31187,7 +31249,7 @@ const FF_FAMILIE = {
   serie:'felder', awmonat:'felder', sammlung:'felder', tafel:'felder', duo:'felder', lauf:'felder', vitrine:'felder',
   ewig:'podest', podest:'podest', seite:'podest', duos:'podest', prestige:'podest',
   monat:'tabelle', posv:'plaetze', halbzeit:'seiten', vormonat:'plaetze', platz:'plaetze',
-  wende:'saetze', tau:'tau', duell:'tau', perlen:'perlen', treppe:'treppe', tacho:'tacho', anzeige:'anzeige',
+  wende:'saetze', tau:'tau', duell:'tau', perlen:'perlen', treppe:'treppe', tacho:'tacho', anzeige:'anzeige', knappreihe:'kacheln',
   bogen:'bogen', duonetz:'netz', landkarte:'landkarte', haelfte:'haelfte', court:'court', insleiter:'leiter',
   zaehler:'zahl', zahl:'zahl', sterne:'zeichen', medaille:'zeichen',
   meister:'meister', berge:'berge', partnernetz:'netz', kette:'kette', teamrennen:'kurve',
@@ -32018,6 +32080,7 @@ const _ND_FF_WEGE = {
   treppe:b => [['profil', b.p]],
   tacho:() => [['reiter', 'history']],
   anzeige:b => [['profil', b.p]],
+  knappreihe:b => [['profil', b.p]],
   haelfte:() => [['reiter', 'positions', 'rollen']]
 };
 const _ND_FF_WEGE_MITTE = {
@@ -33616,6 +33679,8 @@ function _ndMitteRoh(s){
           wende:b => ['Die letzten 30 Tage', [{v:`${b.begW | 0} von ${b.beg | 0}`, l:'Matches gewonnen'}, {v:pz(b.begW, b.beg), l:'Siegquote in Matches'}]],
           knapp:b => ['Die Sätze dahinter', [{v:String(b.kn | 0), l:'knappe Sätze'}, {v:String(b.on | 0), l:'übrige Sätze'},
             {v:pz((b.kw | 0) + (b.ow | 0), (b.kn | 0) + (b.on | 0)), l:'Siegquote insgesamt'}]],
+          knappreihe:b => ['Die 30 Tage', [{v:String(b.n | 0), l:b.neg ? 'Niederlagen' : 'Siege'}, {v:String(b.k | 0), l:'davon knapp'},
+            {v:pz(b.k | 0, b.n | 0), l:'Anteil knapp'}, {v:(b.liga | 0) + '\u00a0%', l:'Anteil knapp in der Liga'}]],
           duoneu:b => ['Die 14 Tage', [{v:String(b.n | 0), l:'Sätze zusammen'}, {v:pz(b.w, b.n), l:'Siegquote zusammen'}]],
           ergebnisse:b => { const n = (b.je || []).reduce((a, x) => a + (x | 0), 0), i = b.hl | 0;
             return ['Der Monat', [{v:String((b.je || [])[i] | 0), l:`Sätze ${FF_SAETZE[i] || ''}`}, {v:String(n), l:'Sätze im Monat'},

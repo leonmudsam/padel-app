@@ -285,6 +285,7 @@ const _ND_FF_WEGE = {
   treppe:b => [['profil', b.p]],
   tacho:() => [['reiter', 'history']],
   anzeige:b => [['profil', b.p]],
+  knappreihe:b => [['profil', b.p]],
   haelfte:() => [['reiter', 'positions', 'rollen']]
 };
 // Die Wege der Formen, deren Blatt seine Mitte selbst zeichnet
