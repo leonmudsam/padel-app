@@ -133,6 +133,38 @@ ok(J(`insigniumGradSchwellen(4).join(',')`) === '1700,1900,2200' && J(`insignium
 ok(J('insigniumStufeVon(399)') === 0 && J('insigniumStufeVon(400)') === 1 && J('insigniumStufeVon(3199)') === 5,
   'Die Grenzen liegen genau auf den Schwellen');
 
+// ── Das Blatt der Auszeichnungen: Paare, die einmaligen oben ─────────
+// Jede Reihe des Blatts ist ein Paar derselben Klasse, das zusammengehört
+// (Drive neben Revés, Player of the Day neben Comeback-Tag), und oben in
+// jeder Klasse stehen die einmaligen. Vorher folgte das Blatt der
+// Reihenfolge, in der eine Auszeichnung in BADGES ergänzt wurde: Allwetter
+// stand ganz unten bei den seltenen, Einmaliges zwischen Mehrfachem. Jede
+// Klasse hat ihr eigenes Raster, sonst verschöbe eine ungerade Klasse alle
+// Paare darunter.
+const _folge = J(`(()=>{
+  const alle = BADGES.map(b => b.id), flach = BADGE_FOLGE.flat(), f = [];
+  alle.forEach(id => { const n = flach.filter(x => x === id).length; if(n !== 1) f.push(id + ' steht ' + n + '×'); });
+  flach.forEach(id => { if(alle.indexOf(id) < 0) f.push(id + ' gibt es nicht'); });
+  BADGE_FOLGE.forEach(p => { if(p.length !== 2 || rarityOf(p[0]) !== rarityOf(p[1])) f.push(p.join('/') + ' ist kein Paar einer Klasse'); });
+  RARITY_ORDER.forEach(r => {
+    const reihen = BADGE_FOLGE.filter(p => rarityOf(p[0]) === r);
+    const e = reihen.map(p => p.filter(id => badgeEinmalig(id)).length);
+    e.forEach((n, i) => { if(n && e.slice(0, i).some(m => m < 2)) f.push(r + ': ' + reihen[i].join('/') + ' steht unter Mehrfachem'); });
+    reihen.forEach(p => { if(badgeEinmalig(p[1]) && !badgeEinmalig(p[0])) f.push(p.join('/') + ': die einmalige rechts'); });
+  });
+  const _p = players, _m = matches, _s = seasons;
+  players = [{id:'b1', name:'Leon', hidden:false, elo:0, drive:.5}]; matches = []; seasons = []; invalidateCache();
+  let h = ''; const _os = openSheet; openSheet = x => { h = String(x); };
+  try { showPlayerBadges('b1'); } finally { openSheet = _os; players = _p; matches = _m; seasons = _s; invalidateCache(); }
+  const ids = [...h.matchAll(/data-bid="([^"]*)"/g)].map(m => m[1]);
+  if(ids.join() !== flach.join()) f.push('Blatt: ' + ids.slice(0, 6).join());
+  const gitter = (h.match(/class="bsh-grid"/g) || []).length;
+  if(gitter !== RARITY_ORDER.length) f.push('Blatt: ' + gitter + ' Raster statt ' + RARITY_ORDER.length);
+  return f;
+})()`);
+ok(_folge.length === 0, 'Im Blatt der Auszeichnungen je Klasse ein Raster, jede Reihe ein Paar derselben Klasse, die einmaligen oben, keine fehlt: '
+  + (_folge.join(' · ') || 'alle'));
+
 // ── Der erste Tag: keine Woche, keine leere Ansicht ──────────────────
 // Eine Liga mit einem Spieler und ohne Partie, wie nach dem Anlegen. Jede
 // Ansicht trägt dann eine Vorschau statt „noch keine Daten".
@@ -1693,7 +1725,7 @@ const SICHERN = async () => {
         .map(x => x.t + ' · ' + x.m);
       if(/<h4>Liga Titel</.test(h)) k.push('Liga Titel statt Liga-Titel');
       if(/<div class="l">(Sätze|Matches)<\\/div>/.test(h)) k.push('Gesamtbilanz doppelt');
-      // Die Auszeichnungen stehen in der Reihenfolge des Katalogs, für jeden
+      // Die Auszeichnungen stehen in der Ordnung des Blatts (BADGE_FOLGE), für jeden
       // Spieler gleich; „Noch nicht geholt“ trennte eine Zeit lang das Geholte
       // vom Rest, und jede Karte stand in jedem Profil woanders.
       let bh = ''; openSheet = x => { bh = x; };
@@ -1712,7 +1744,7 @@ const SICHERN = async () => {
   const triDoppelt = tri.filter(x => x.n || x.v.length !== 3 || x.sub.some(t => /noch kein/.test(t)));
   const kopfZaehlt = tri.filter(x => x.k.length);
   ok(tri.length > 4 && tri.every(x => x.kopf > 5) && tri.some(x => x.titel) && !kopfZaehlt.length && new Set(tri.map(x => x.ids)).size === 1 && tri[0].ids.length > 0,
-    'Im Profil zählt kein Kopf, was darunter steht (Liga-Titel, Liga-Rekorde, Saisonverlauf), die Gesamtbilanz nennt Siege und Matchsiege statt der Bilanz neben ihrer Quote, und das Blatt der Auszeichnungen zeigt jede Karte in jedem Profil an derselben Stelle, in der Reihenfolge des Katalogs: '
+    'Im Profil zählt kein Kopf, was darunter steht (Liga-Titel, Liga-Rekorde, Saisonverlauf), die Gesamtbilanz nennt Siege und Matchsiege statt der Bilanz neben ihrer Quote, und das Blatt der Auszeichnungen zeigt jede Karte in jedem Profil an derselben Stelle: '
     + (kopfZaehlt.slice(0, 3).map(x => x.name + ' ' + x.k.join(' / ')).join(' · ') || tri.length + ' Profile'));
   ok(tri.length > 4 && !triDoppelt.length && tri.some(x => new Set(x.v).size < 3),
     'Im Profil stehen immer drei Elo-Kacheln, auch bei gleichen Werten, und keine erklärt, dass noch kein Satz gespielt ist: '
