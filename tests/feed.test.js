@@ -794,9 +794,13 @@ const wz = J(`(()=>{const e=__roh.find(x=>x.id==='ehrung_der_woche_2026-03-02'),
   const l=(d.wochenschluss||[])[0]||{};
   return {karte:__roh.some(x=>/^instag_woche/.test(x.id)||(x.dataRef||{}).schluss==='woche'), zeile:l.art+':'+l.fall, text:l.text||'',
     html:e?/Am Ende der Woche[\\s\\S]*nf-sam-insignium/.test(_newsCardHtmlM2(e,false,false,'')):false,
+    weg:e?/eh-ins"><span class="rcp-av[\\s\\S]*?Clara<\\/b> steigt auf[\\s\\S]*?ni-z-z alt[\\s\\S]*?ni-z-pf[\\s\\S]*?class="ni-z-z"/.test(_newsCardHtmlM2(e,false,false,'')):false,
     blatt:e?/Am Ende der Woche[\\s\\S]*Reif II/.test(String((_ndEhrungBlatt(e)||{}).mitte||'')):false, desc:e?e.desc:''};})()`);
 ok(!wz.karte && wz.zeile === 'insignium:grad' && /^Clara steigt auf Reif II/.test(wz.text) && wz.html && wz.blatt,
   `Der neue Grad aus dem Schluss der Woche steht in Karte und Blatt ihrer Ehrung, ohne eigene Zeichen-Karte (${wz.fehler || wz.text || JSON.stringify(wz)})`);
+// Wie im Rückblick des Monats: links das Gesicht, rechts das alte und das
+// neue Zeichen. Vorher trug die Zeile das Symbol einer Auszeichnung.
+ok(wz.weg, `Auf der Karte steht die Zeile mit Gesicht und dem Weg vom alten zum neuen Zeichen (${wz.fehler || JSON.stringify(wz)})`);
 
 // ── Der Satz einer Ehrung sagt nichts zum zweiten Mal ───────────────
 // Woche und Monat nannten den Spieler der Woche oder das Podest, das die

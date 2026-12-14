@@ -772,7 +772,8 @@ const _schlussHoch = J(`(()=>{const pid=activePlayers()[0].id;
   const e={id:'tagesehrung_x',when:new Date(2026,7,20,23,59),title:'T',desc:'',cat:'badge',
     dataRef:{type:'ehrung',periode:'tag',tag:'2026-08-20',breaking:false,spieler:[],tagesschluss:ts}};
   const html=_ehrungSchlussHtml(_ehrungSchlussZeilen(e),{max:3,kopf:true});
-  const zeilen=html.split('<div class="nf-sam-z ').slice(1).map(x=>x.split('"')[0]+'|'+(x.split('<span>')[1]||'').split('</span>')[0].replace(/<[^>]+>/g,''));
+  // eh-ins sagt nur, dass die Zeile ein Gesicht statt eines Symbols trägt; hier zählen Art und Hervorhebung.
+  const zeilen=html.split('<div class="nf-sam-z ').slice(1).map(x=>x.split('"')[0].replace(' eh-ins','')+'|'+(x.split('<span>')[1]||'').split('</span>')[0].replace(/<[^>]+>/g,''));
   const ohne=Object.assign({},e,{dataRef:Object.assign({},e.dataRef,{tagesschluss:[z('grad'),z('auf',true)]})});
   return {zeilen,brk:_isBreaking(e),zeichen:_newsZeichenAuch(e),seite:_newsSeite(e),ohne:_newsZeichenAuch(ohne)};})()`);
 ok(_schlussHoch.zeilen[0]==='nf-sam-insignium hoch|Q auf' && _schlussHoch.zeilen.filter(x=>x.indexOf(' hoch|')>=0).length===1 && !_schlussHoch.brk
