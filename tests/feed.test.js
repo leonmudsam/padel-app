@@ -784,5 +784,75 @@ ok(ruhe.a24 && ruhe.a25 && ruhe.a26 && ruhe.a27 === false,
     `Die Tabelle der Woche steht erst ab zwei über der Schwelle und zeigt höchstens die besten drei (${r.fehler || JSON.stringify(r).slice(0, 200)})`);
 }
 
+// ── Der Schluss der Woche: das Zeichen in ihrer Ehrung ──────────────
+// Am Montag um 00:00 stand eine eigene Zeichen-Karte („Clara steigt auf
+// Reif II"), eine Minute über der Ehrung der Woche, und nannte als Grund den
+// Spieler der Woche, den die Karte davor als Schlagzeile trug. Die Zeile
+// steht jetzt in der Ehrung unter „Am Ende der Woche".
+stand(ms('2026-03-08', 23, 59, 59) + 999, ms('2026-03-09', 8, 0));
+const wz = J(`(()=>{const e=__roh.find(x=>x.id==='ehrung_der_woche_2026-03-02'), d=(e&&e.dataRef)||{};
+  const l=(d.wochenschluss||[])[0]||{};
+  return {karte:__roh.some(x=>/^instag_woche/.test(x.id)||(x.dataRef||{}).schluss==='woche'), zeile:l.art+':'+l.fall, text:l.text||'',
+    html:e?/Am Ende der Woche[\\s\\S]*nf-sam-insignium/.test(_newsCardHtmlM2(e,false,false,'')):false,
+    blatt:e?/Am Ende der Woche[\\s\\S]*Reif II/.test(String((_ndEhrungBlatt(e)||{}).mitte||'')):false, desc:e?e.desc:''};})()`);
+ok(!wz.karte && wz.zeile === 'insignium:grad' && /^Clara steigt auf Reif II/.test(wz.text) && wz.html && wz.blatt,
+  `Der neue Grad aus dem Schluss der Woche steht in Karte und Blatt ihrer Ehrung, ohne eigene Zeichen-Karte (${wz.fehler || wz.text || JSON.stringify(wz)})`);
+
+// ── Der Satz einer Ehrung sagt nichts zum zweiten Mal ───────────────
+// Woche und Monat nannten den Spieler der Woche oder das Podest, das die
+// Karte darüber trägt, und danach dieselbe Auszeichnung wie die Ehrung
+// eines ihrer Tage. Über die ganze Testliga: kein Satz nennt eine
+// Auszeichnung der Schlagzeile darüber, und keiner wiederholt den Satz
+// einer kleineren Ehrung seines Zeitraums.
+{
+  stand(Infinity, ms('2026-09-30', 12, 0));
+  const r = J(`(()=>{const saetze=[], kopf=[], doppelt=[];
+    [...new Set(matches.map(m=>tagKey(mts(m))))].forEach(tg=>{const t=new Date(tg+'T23:59:00').getTime();
+      if(_ehrungGroessere(t)) return;
+      const k=_ehrungKarte(_ehrungDesTages(t),'tagesehrung_'+tg,t,{periode:'tag',tag:tg});
+      if(k) saetze.push({ms:t, art:'tag', desc:k.desc});});
+    const zr=new Map();
+    for(let t=Date.parse('2026-03-01');t<Date.parse('2026-10-01');t+=NEWS_FENSTER_TAGE*864e5*0.9)
+      _newsZeitraumEhrungen(t).forEach(s=>zr.set(s.id,s));
+    zr.forEach(s=>{const d=s.dataRef, von=d.periode==='woche'?d.von:rcpMonatGrenzen(d.sid).von, bis=d.periode==='woche'?d.bis:rcpMonatGrenzen(d.sid).bis;
+      if([...EHRUNG_KOPF].some(id=>{const b=BADGES.find(x=>x.id===id);return b&&s.desc.indexOf('„'+b.name+'“')>=0;})) kopf.push(s.id);
+      const klein=saetze.filter(x=>x.ms>=von&&x.ms<=bis&&(d.periode==='monat'||x.art==='tag'));
+      if(klein.some(x=>x.desc===s.desc)) doppelt.push(s.id+': '+s.desc);
+      if(d.periode==='woche') saetze.push({ms:d.bis, art:'woche', desc:s.desc});});
+    return {n:zr.size, kopf, doppelt};})()`);
+  ok(r.n > 5 && r.kopf && !r.kopf.length && r.doppelt && !r.doppelt.length,
+    `Der Satz von Woche und Monat nennt weder die Schlagzeile darüber noch, was eine Ehrung ihres Zeitraums schon nannte (${r.fehler || (r.kopf.concat(r.doppelt).slice(0, 3).join(' | ') || r.n + ' Ehrungen')})`);
+}
+
+// ── Der Bonus einer Monatschronik nach den eigenen Spieltagen ───────
+// Über einen oder zwei Spieltage liegt ein Wert leichter weit draußen: zehn
+// Sätze an einem Nachmittag brachten denselben Bonus wie ein Monat über vier
+// Spieltage. Er zählt voll ab drei eigenen Spieltagen, darunter nach der
+// Wurzel ihres Anteils [§C39].
+{
+  stand(Infinity, ms('2026-09-30', 12, 0));
+  const r = J(`(()=>{
+    const sids = seasons.map(s => s.id).reverse();
+    const a = sids.map(sid => seasonTitles(sid).awarded.find(x => chronikBonus(x.titleId, x.wert) >= 10)).find(Boolean);
+    const roh = t => chronikBonus(a.titleId, a.wert, t), m = _chronikMonat(a.titleId);
+    const sid = sids.find(id => seasonTitles(id).awarded.length), T = seasonTitles(sid);
+    const eigen = pid => new Set(matches.filter(x => seasonOf(x.created_at).id === sid
+      && [x.a1, x.a2, x.b1, x.b2].includes(pid)).map(x => tagKey(mts(x)))).size;
+    const frei = {v:SEASON_TITLES_FREEZE_V, days:T.days, matches:T.matches, champ:T.champ,
+      awarded:T.awarded.map(x => { const y = Object.assign({}, x); delete y.tage; return y; }), empty:T.empty, zuWenig:T.zuWenig};
+    const s0 = seasons; let eingefroren = null;
+    try { seasons = [{id:sid, titles:frei}]; _cache._seasonTitles = {}; eingefroren = seasonTitles(sid).awarded; }
+    finally { seasons = s0; _cache._seasonTitles = {}; }
+    return {voll:roh(undefined), drei:roh(3), sieben:roh(7), zwei:roh(2), eins:roh(1),
+      soll2:Math.max(1, Math.round(Math.sqrt(2 / 3) * 10 * chronikHalbierungenJeSigma(m.aus) * chronikUeber(a.titleId, a.wert))),
+      punkte:chronikPunkte(a.titleId, a.wert, 1) === CHRONIK_GRUNDWERT + roh(1),
+      tafel:T.awarded.every(x => x.tage === eigen(x.pid)),
+      frost:!!eingefroren && eingefroren.every(x => x.tage === eigen(x.pid))};})()`);
+  ok(r.voll === r.drei && r.drei === r.sieben && r.zwei === r.soll2 && r.eins < r.zwei && r.zwei < r.voll && r.punkte,
+    `Der Bonus einer Monatschronik zählt ab drei eigenen Spieltagen voll, darunter nach der Wurzel ihres Anteils (${r.fehler || JSON.stringify(r)})`);
+  ok(r.tafel && r.frost,
+    `Jeder Eintrag der Tafel trägt die eigenen Spieltage seines Halters, auch aus einer Tafel, die ohne sie eingefroren wurde (${r.fehler || JSON.stringify(r)})`);
+}
+
 console.log(fails ? `\n${fails} von ${checks} CHECKS FEHLGESCHLAGEN` : `\nALLE ${checks} CHECKS BESTANDEN`);
 process.exit(fails ? 1 : 0);

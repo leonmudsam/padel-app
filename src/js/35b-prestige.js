@@ -313,6 +313,19 @@ function _chronikMonat(titleId){
 // Insignium soll länger halten.
 const CHRONIK_GRUNDWERT = 30;
 const CHRONIK_BONUS_JE_HALBIERUNG = 10;
+// Der Bonus zählt voll ab drei eigenen Spieltagen im Monat, darunter nach
+// der Wurzel ihres Anteils: zwei Tage 82 %, einer 58 %. Über wenige
+// Spieltage liegt ein Wert leichter weit draußen: zehn Sätze an einem
+// Nachmittag sind ein Ausschnitt, kein Monat, und brachten denselben Bonus
+// wie ein Monat, der über vier Spieltage so weit draußen lag. Die Wurzel,
+// weil die Streuung eines Anteils mit der Wurzel der Menge schrumpft —
+// dieselbe Rechnung wie das gleiche Maß der Chroniken (`_stGleichesMass`);
+// linear verlöre ein Monat mit einem Spieltag zwei Drittel. Die zehn Sätze
+// bleiben das Tor (`CHRONIK_MIN_SPIELE`); hier geht es nur um den Bonus
+// darüber. Die Liga spielt drei bis sieben Spieltage im Monat, ein Halter
+// kommt auf einen bis fünf: drei sind ein halber Monat. Die Kicker-Liga
+// setzt fünf, bei zehn bis neunzehn Spieltagen.
+const CHRONIK_VOLL_TAGE = 3;
 // Die komplementäre Fehlerfunktion (Numerical Recipes, `erfcc`, relativ
 // genauer als 1,2·10⁻⁷) und daraus die Halbierungen je σ an einem Ausschlag.
 function _erfc(x){
@@ -340,12 +353,16 @@ function chronikUeber(titleId, wert){
   return z > 1e-9 ? z : 0;
 }
 // Wer die Schwelle überhaupt überbietet, bekommt mindestens 1: eine Null
-// neben „über der Schwelle" läse sich als Fehler.
-function chronikBonus(titleId, wert){
+// neben „über der Schwelle" läse sich als Fehler. `tage` sind die eigenen
+// Spieltage des Halters in diesem Monat (`tage` am Eintrag der Tafel); ohne
+// sie zählt der Bonus voll — so fragt, wer eine Chronik ohne Halter
+// beschreibt.
+function chronikBonus(titleId, wert, tage){
   const z = chronikUeber(titleId, wert);
   if(!(z > 0)) return 0;
   const m = _chronikMonat(titleId);
-  return Math.max(1, Math.round(CHRONIK_BONUS_JE_HALBIERUNG * chronikHalbierungenJeSigma(m.aus) * z));
+  const t = Number(tage), anteil = t > 0 ? Math.min(1, Math.sqrt(t / CHRONIK_VOLL_TAGE)) : 1;
+  return Math.max(1, Math.round(anteil * CHRONIK_BONUS_JE_HALBIERUNG * chronikHalbierungenJeSigma(m.aus) * z));
 }
 // Wie schwer eine Schattenseite wiegt: wie weit sie über ihre Schwelle
 // hinausgeht, in σ ihrer eigenen Streuung. Dieselbe Rechnung wie der Bonus
@@ -389,10 +406,10 @@ function chronikUeberschattet(T, a){
 }
 // Ohne `wert` der Grundwert allein — für eine Chronik, die noch niemand
 // hält, und für einen Monat, dessen Halterwert nicht bekannt ist.
-function chronikPunkte(titleId, wert){
+function chronikPunkte(titleId, wert, tage){
   const m = _chronikMonat(titleId);
   if(!m || m.art === 'schatten') return 0;   // Schattenseiten geben nichts
-  return CHRONIK_GRUNDWERT + chronikBonus(titleId, wert);
+  return CHRONIK_GRUNDWERT + chronikBonus(titleId, wert, tage);
 }
 
 // EIN Durchlauf für die ganze Liga. Seltenheit lässt sich nicht für einen
@@ -442,7 +459,7 @@ function prestigeTabelle(bisMs){
   alle.forEach(p => {
     (seasonTitleHistory(p.id, bisMs) || []).forEach(r => {
       if(r.title) roh[p.id].monat.push(
-        {id:r.title.titleId, name:r.title.name, label:r.label, sid:r.sid, wert:r.title.wert});
+        {id:r.title.titleId, name:r.title.name, label:r.label, sid:r.sid, wert:r.title.wert, tage:r.title.tage});
     });
   });
 
@@ -498,7 +515,7 @@ function prestigeTabelle(bisMs){
     // eine Laufbahn noch sichtbar prägen; die Reihenfolge des Katalogs oder
     // der Monate beeinflusst die Punkte nicht.
     r.monat.forEach(m => {
-      const voll = chronikPunkte(m.id, m.wert);
+      const voll = chronikPunkte(m.id, m.wert, m.tage);
       if(voll <= 0) return;
       // Die Art der CHRONIK, nicht die der Disziplin: seit §C39 traegt
       // `monat.art` den Wert (Koennen, Konstanz, Fuegung), waehrend `art` der
