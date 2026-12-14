@@ -795,12 +795,25 @@ const wz = J(`(()=>{const e=__roh.find(x=>x.id==='ehrung_der_woche_2026-03-02'),
   return {karte:__roh.some(x=>/^instag_woche/.test(x.id)||(x.dataRef||{}).schluss==='woche'), zeile:l.art+':'+l.fall, text:l.text||'',
     html:e?/Am Ende der Woche[\\s\\S]*nf-sam-insignium/.test(_newsCardHtmlM2(e,false,false,'')):false,
     weg:e?/eh-ins"><span class="rcp-av[\\s\\S]*?Clara<\\/b> steigt auf[\\s\\S]*?ni-z-z alt[\\s\\S]*?ni-z-pf[\\s\\S]*?class="ni-z-z"/.test(_newsCardHtmlM2(e,false,false,'')):false,
-    blatt:e?/Am Ende der Woche[\\s\\S]*Reif II/.test(String((_ndEhrungBlatt(e)||{}).mitte||'')):false, desc:e?e.desc:''};})()`);
+    blatt:e?/Am Ende der Woche[\\s\\S]*Reif II/.test(String((_ndEhrungBlatt(e)||{}).mitte||'')):false, desc:e?e.desc:'',
+    gross:e?(b=>/Am Ende der Woche<\\/div><div class="eh-zb"><div class="ni-b ni-grad"[\\s\\S]*?ni-sz[\\s\\S]*?ni-spur[\\s\\S]*?Clara steigt auf Reif II[\\s\\S]*?Prestige<\\/span><\\/div><div class="nd-is-g"/.test(b)
+      && !/BREAKING/.test(b) && b.indexOf('Am Ende der Woche')>b.indexOf('Wer was geholt hat'))(String((_ndEhrungBlatt(e)||{}).mitte||'')):false,
+    brk:e?(()=>{const e2=Object.assign({},e,{dataRef:JSON.parse(JSON.stringify(d))}), q=e2.dataRef.wochenschluss[0];
+      q.fall='auf'; delete q.wieder; q.nach.stufe+=1; q.nach.grad=0; q.text='Clara erreicht den '+INSIGNIEN[q.nach.stufe].name;
+      const b=String((_ndEhrungBlatt(e2)||{}).mitte||'');
+      return /^<div class="nd-section">Am Ende der Woche<\\/div><div class="eh-zb brk"><div class="nf-brk-band">[\\s\\S]*?BREAKING[\\s\\S]*?ni-b ni-auf/.test(b)
+        && b.indexOf('Wer was geholt hat')>b.indexOf('eh-zb brk') && !_isBreaking(e2) && !/nf-brk/.test(_newsCardHtmlM2(e2,false,false,''));})():false};})()`);
 ok(!wz.karte && wz.zeile === 'insignium:grad' && /^Clara steigt auf Reif II/.test(wz.text) && wz.html && wz.blatt,
   `Der neue Grad aus dem Schluss der Woche steht in Karte und Blatt ihrer Ehrung, ohne eigene Zeichen-Karte (${wz.fehler || wz.text || JSON.stringify(wz)})`);
 // Wie im Rückblick des Monats: links das Gesicht, rechts das alte und das
 // neue Zeichen. Vorher trug die Zeile das Symbol einer Auszeichnung.
 ok(wz.weg, `Auf der Karte steht die Zeile mit Gesicht und dem Weg vom alten zum neuen Zeichen (${wz.fehler || JSON.stringify(wz)})`);
+// Im Blatt steht das Zeichen groß wie auf der Insignium-Karte, mit Satz,
+// Prestige und Weg durch die Stufe; vorher eine Zeile wie ein Rekord. Eine
+// erste volle Stufe trägt dort Band und Rahmen des Breaking in Violett und
+// steht zuoberst, die Karte im Feed bleibt ruhig.
+ok(wz.gross, `Im Blatt steht der neue Grad groß: Bühne mit Verwandlung und Spur, Satz, Prestige und Weg durch die Stufe, ohne Breaking, unter den Auszeichnungen (${wz.fehler || JSON.stringify(wz)})`);
+ok(wz.brk, `Eine erste volle Stufe am Ende der Woche steht im Blatt zuoberst mit violettem Breaking-Band, die Ehrung selbst ist nicht Breaking (${wz.fehler || JSON.stringify(wz)})`);
 
 // ── Der Satz einer Ehrung sagt nichts zum zweiten Mal ───────────────
 // Woche und Monat nannten den Spieler der Woche oder das Podest, das die
