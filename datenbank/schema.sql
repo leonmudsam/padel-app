@@ -18,6 +18,7 @@ create extension if not exists pgcrypto;
 --                Seite bei der Eingabe vor; 0.5 heißt: noch keine Gewohnheit.
 -- retired_at     Karriereende, NULL solange aktiv.
 -- retired_stand  der eingefrorene Stand des Profils beim Karriereende.
+--                Nach einer Rückkehr bleibt darin die Liste der Pausen.
 create table if not exists public.players (
   id            uuid primary key default gen_random_uuid(),
   name          text not null,
