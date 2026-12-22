@@ -74,8 +74,9 @@ const PERIODE_SAMMLER = {tag:3, woche:1};
 // Karten für einen Nachmittag. Gezählt werden Kalendertage (`tagKey`) über
 // alle Sätze der Woche, nicht die eines Spielers.
 const WOCHE_MIN_SPIELTAGE = 2;
+const _spieltageIn = ms => new Set(ms.map(m => tagKey(mts(m)))).size;
 function _wocheHatSpieltage(ms){
-  return new Set(ms.map(m => tagKey(mts(m)))).size >= WOCHE_MIN_SPIELTAGE;
+  return _spieltageIn(ms) >= WOCHE_MIN_SPIELTAGE;
 }
 // Was ein Satz für einen Spieler war, an einer Stelle für Katalog und
 // Auslöser [§C27]. Die Begriffe stehen in §1.3.
