@@ -10,7 +10,7 @@ function showTeam(p1Id,p2Id){
   if(!d.games){
     openSheet(`
       <div style="text-align:center;margin-bottom:18px">
-        <div style="font-size:10px;text-transform:uppercase;letter-spacing:.2em;color:var(--muted);font-weight:700;font-family:'Sometype Mono',monospace">Team</div>
+        <div style="font-size:10px;text-transform:uppercase;letter-spacing:.2em;color:var(--muted);font-weight:700;font-family:'Sometype Mono',monospace">Duo</div>
         <h3 style="margin-top:8px">${esc(pA.name)} &amp; ${esc(pB.name)}</h3>
       </div>
       ${emptyState('handshake','Noch kein gemeinsamer Satz.')}
@@ -303,9 +303,9 @@ function showTeam(p1Id,p2Id){
         <div style="display:grid;grid-template-columns:${cols};gap:8px">
           ${facts.map(f => `<div style="background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center">
             <div class="num" style="font-family:'Archivo Black',sans-serif;font-size:15px;color:${f.color};line-height:1">${f.value}</div>
-            ${/* Die Beschriftung einer Zahlenkachel steht wie im Profil in 9,5 px
-                 und fett (`.pp-k .l`); in 8 px dünn war sie eine andere Kachel. */''}<div style="font-size:9.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-top:4px">${f.label}</div>
-            ${f.sub?`<div style="font-size:8px;color:var(--muted);margin-top:2px;font-family:'Sometype Mono',monospace">${f.sub}</div>`:''}
+            ${/* Die Beschriftung einer Zahlenkachel steht wie im Profil in 9 px
+                 und fett (`.pp-k .l`); in 8 px dünn war sie eine andere Kachel. */''}<div style="font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-top:4px">${f.label}</div>
+            ${f.sub?`<div style="font-size:9px;color:var(--muted);margin-top:2px;font-family:'Sometype Mono',monospace">${f.sub}</div>`:''}
           </div>`).join('')}
         </div>
       </div>`;
@@ -339,7 +339,7 @@ function showTeam(p1Id,p2Id){
 
   openSheet(`
     <div style="text-align:center;margin-bottom:18px">
-      <div style="font-size:10px;text-transform:uppercase;letter-spacing:.2em;color:var(--muted);font-weight:700;font-family:'Sometype Mono',monospace">Team</div>
+      <div style="font-size:10px;text-transform:uppercase;letter-spacing:.2em;color:var(--muted);font-weight:700;font-family:'Sometype Mono',monospace">Duo</div>
       <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px">
         <div data-detail="${esc(pA.id)}" style="cursor:pointer">${avBig(pA)}</div>
         <div style="font-family:'Archivo Black',sans-serif;font-size:18px;color:var(--muted)">&amp;</div>
@@ -402,7 +402,7 @@ function showMatchDetail(mid){
   // Der Abschnitt ist der jedes Blatts [§C27]; als `.mini-label` stand er
   // in anderer Schrift, Größe und Laufweite als die Abschnitte daneben.
   const earnedHtml=earned.length?`
-    ${blattAbschnittHtml('medal', 'Auszeichnungen in diesem Satz')}
+    ${blattAbschnittHtml('abzeichen', 'Auszeichnungen in diesem Satz')}
     <div style="display:flex;flex-direction:column;gap:5px">
       ${(()=>{
         // Eine Zeile je Spieler, nicht je Auszeichnung: fünf Marken zweier
@@ -462,7 +462,7 @@ function showMatchDetail(mid){
     document.getElementById('showBreakdownBtn').onclick=()=>{
     const bd=matchBreakdown(mid);
     const slot=document.getElementById('breakdownSlot');
-    if(!bd||!Object.keys(bd).length){slot.innerHTML='<p style="font-size:12px;color:var(--muted);text-align:center">Für diesen Satz gibt es keine Aufschlüsselung.</p>';return;}
+    if(!bd||!Object.keys(bd).length){slot.innerHTML='<div class="leerstand">Für diesen Satz gibt es keine Aufschlüsselung</div>';return;}
     // DB-First-Werte (was tatsächlich in der DB steht & oben angezeigt wird).
     // Die Aufschlüsselungs-Faktoren stammen aus simulateEloWithSliders und können
     // abweichen, wenn Slider oder Code-Logik seit dem Match geändert wurden.
@@ -582,7 +582,7 @@ function showMatchDetail(mid){
     const banner=anyDiverged?`<div style="background:rgba(247,207,74,.08);border:1px solid rgba(247,207,74,.3);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:11.5px;color:var(--gold);line-height:1.5">
       Verbucht wurde, was am Tag des Satzes galt; die Zeilen darunter rechnen mit den heutigen Einstellungen. <b>Alle Sätze neu berechnen</b> in den Einstellungen bringt beides zusammen.
     </div>`:'';
-    slot.innerHTML=`<div class="mini-label" style="margin-top:14px">Elo-Analyse</div>${banner}${rows}`;
+    slot.innerHTML=`${blattAbschnittHtml('chartBar', 'Elo-Analyse')}${banner}${rows}`;
     document.getElementById('showBreakdownBtn').style.display='none';
   };
 

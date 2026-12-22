@@ -63,7 +63,7 @@ function positionsBlockHtml(arr, pos, ohneRang){
         </div>
         <div class="rmeta rmeta-tore">${Math.round(x.anteil*100)} % der Games geholt</div>
       </div>
-      <div class="rval"><div class="big num">${wert}</div><div class="small">Wert</div></div>
+      <div class="rval"><div class="big num">${mitMinus(wert)}</div><div class="small">Wert</div></div>
     </div>`;}).join('')}</div>`;
 }
 
@@ -89,7 +89,7 @@ function vPositions(){
       <button data-postoggle="reves" class="${which==='reves'?'on':''}"><span class="pos-chip reves">${svgI('posReves')}${SEITE_LANG.reves}</span></button>
       <button data-postoggle="drive" class="${which==='drive'?'on':''}"><span class="pos-chip drive">${svgI('posDrive')}${SEITE_LANG.drive}</span></button>
     </div>
-    <div class="mini-label">▲ über · ▼ unter der Erwartung</div>
+    <div class="mini-label legende">▲ über · ▼ unter der Erwartung</div>
     ${positionsBlockHtml(arr, which)}
     ${ruhe ? `<div class="ruhe-ende">${einblickHtml('ruhe_pos', ruhe === 1 ? 'ein Spieler' : ruhe + ' Spieler')}</div>` : ''}`;
 }

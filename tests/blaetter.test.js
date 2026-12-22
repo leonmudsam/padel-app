@@ -714,7 +714,10 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
           o = l.getBoundingClientRect().top + parseFloat(b.top); return parseFloat(b.opacity) > .99 && o <= t.top && o + parseFloat(b.height) >= t.bottom + 4; })()}; });
     const kreuz = async () => { await page.evaluate(() => { const z = document.querySelector('#sheet .sheet-zu'); if(z) z.click(); }); await page.waitForTimeout(1500); };
     const lOben = await leiste();
-    await page.evaluate(() => { document.getElementById('sheet').scrollTop = 900; }); await page.waitForTimeout(400);
+    await page.evaluate(() => { document.getElementById('sheet').scrollTop = 900; });
+    // Die Fläche blendet ein: gemessen wird, wenn sie steht, nicht nach einer
+    // festen Zeit, die auf einem vollen Rechner nicht reicht.
+    await page.waitForFunction(() => { const l = document.querySelector('#sheet .sheet-leiste'); return l && parseFloat(getComputedStyle(l, '::before').opacity) > .99; }, null, {timeout:5000}).catch(() => {});
     const lUnten = await leiste();
     await K(`sheetNav(()=>showPlayerH2HList(players[0].id));0`); await page.waitForTimeout(1500);
     const lDrauf = await leiste();

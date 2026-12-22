@@ -144,10 +144,21 @@ alter table public.stories enable row level security;
 do $$
 declare t text;
 begin
-  foreach t in array array['players','matches','seasons','stories'] loop
+  foreach t in array array['players','matches','seasons'] loop
     execute format('drop policy if exists %I on public.%I', t || '_alles', t);
     execute format('create policy %I on public.%I for all to anon, authenticated using (true) with check (true)', t || '_alles', t);
   end loop;
+  -- Stories sind Schnappschüsse: lesen, einfügen und Abgelaufenes aufräumen.
+  -- Ändern und Löschen einer gültigen Story ist niemandem erlaubt; die App
+  -- tut beides nie, und mit einer Regel für alles hätte es jeder gekonnt,
+  -- der die Adresse der Liga kennt.
+  drop policy if exists stories_alles on public.stories;
+  drop policy if exists stories_lesen on public.stories;
+  create policy stories_lesen on public.stories for select to anon, authenticated using (true);
+  drop policy if exists stories_einfuegen on public.stories;
+  create policy stories_einfuegen on public.stories for insert to anon, authenticated with check (true);
+  drop policy if exists stories_aufraeumen on public.stories;
+  create policy stories_aufraeumen on public.stories for delete to anon, authenticated using (expires_at < now());
   -- Die Einstellungen darf man lesen und ändern, aber nicht löschen oder
   -- eine zweite Zeile anlegen.
   drop policy if exists config_lesen on public.config;

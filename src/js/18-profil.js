@@ -527,10 +527,10 @@ const rankProgHtml = rInfo ? `
         const games=gSim.playedSeason[id]||0;
         // Ein Ruheständler hat keine laufende Saison [§C40]: vorn steht die
         // Karriere-Elo, mit der er aufgehört hat.
-        const curElo = _ruhe ? Math.round(gSim.careerElo[id] ?? cfg.start_elo)
-          : games>0 ? Math.round(gSim.elo[id]) : '—';
-        const ps = peakSeason !== null ? peakSeason : '—';
-        const pa = peakAlltime !== null ? peakAlltime : '—';
+        const curElo = _ruhe ? mitMinus(Math.round(gSim.careerElo[id] ?? cfg.start_elo))
+          : games>0 ? mitMinus(Math.round(gSim.elo[id])) : '—';
+        const ps = peakSeason !== null ? mitMinus(peakSeason) : '—';
+        const pa = peakAlltime !== null ? mitMinus(peakAlltime) : '—';
         const paSub = peakAlltimeSeason ? esc(peakAlltimeSeason) : 'saison-übergreifend';
         const icSpitze = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icPfad('peak')}</svg>`;
         const icAllzeit = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icPfad('rekord')}</svg>`;
@@ -694,7 +694,7 @@ const rankProgHtml = rInfo ? `
     <div class="pp-sec" style="animation-delay:.425s">
       <div class="pp-sec-title">
         <div class="l">${svgI('abzeichen')}<h4>Auszeichnungen</h4></div>
-        <div class="m">${_have} / ${_kat.length}</div>
+        <div class="m">${_have} von ${_kat.length}</div>
       </div>
       <div class="pp-bcard" id="ppBadgesBtn">
         <div class="pp-bcard-row">
@@ -1203,10 +1203,7 @@ function showPlayerAwards(playerId, awards){
 
   const body = awards.length
     ? `<div style="margin-top:16px">${awVitrineHtml(awards.map(trophy))}</div>`
-    : `<div class="leerstand" style="margin-top:24px;text-align:center;color:var(--muted)">
-        <div class="ee svg-ic" style="color:var(--faint);margin-bottom:6px">${svgI('trophy')}</div>
-        Noch kein Award auf Platz 1
-       </div>`;
+    : emptyState('trophy', 'Noch kein Award auf Platz 1');
 
   openSheet(`
     ${blattKopfHtml({ic:'trophy', ton:'gold', titel:'Awards',

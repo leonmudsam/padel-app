@@ -56,3 +56,8 @@ Rot. Die Liste wird gekürzt, wenn ein Fehler nicht mehr möglich ist.
   verlor so ihre Spitze des Monats). `tests/feed` meldet beides.
 - Eine gespeicherte Story durch Code „repariert“ erwartet — Storys sind
   Snapshots; siehe `docs/auftrag.md`, Datenbank.
+- Eine Abfrage ohne Seiten: die Datenbank schneidet bei 1000 Zeilen ab, ohne
+  Fehler. Erst fehlten so alte Stories im Bestand, dann hätte ab dem
+  tausendundersten Eintrag ein gespeicherter Satz auf keinem Gerät gestanden.
+  Jede Tabelle, die mit der Liga wächst, wird mit `.range` geholt
+  (`tests/padel`, „2345 Sätzen“).

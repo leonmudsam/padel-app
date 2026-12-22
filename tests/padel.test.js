@@ -1012,6 +1012,48 @@ const GERAET = ANSCHLUSS.then(async () => {
   ok(a.u === 'p9:wolf' && a.p9 !== null && a.p8 === null && b.u === 'p9:wolf' && b.p9 === null,
     'Ein lokales Profilbild wird in die Liga nachgetragen und erst danach vergessen; hat die Liga schon eines, gewinnt die Liga');
   K(`players=__vorher.p;matches=__vorher.m;cfg=__vorher.c;seasons=__vorher.se;sb.from=__vorher.f;invalidateCache();0`);
+
+// ── Alle Sätze, auch über der tausendsten ───────────────────────────
+// Die Datenbank gibt höchstens 1000 Zeilen je Anfrage zurück. Die Attrappe
+// tut dasselbe: ohne Seiten kämen von 2345 Sätzen die ältesten 1000 an.
+{
+  const lauf = (zahl, bekannt) => K(`(async()=>{
+    const _f=sb.from,_m=matches;let auf=0,offen=0,max=0;const folge=[];
+    const zeilen=Array.from({length:${zahl}},(_,i)=>({id:'s'+String(i).padStart(6,'0'),created_at:new Date(1.75e12+Math.floor(i/3)*60000).toISOString()}));
+    sb.from=()=>{let von=0,bis=1e9;const q={select:()=>q,order:k=>{folge.push(k);return q;},range:(a,b)=>{von=a;bis=b;return q;},
+      then:ja=>{auf++;offen++;max=Math.max(max,offen);Promise.resolve().then(()=>{offen--;ja({data:zeilen.slice(von,Math.min(bis+1,von+1000)),error:null});});}};return q;};
+    matches=zeilen.slice(0,${bekannt});
+    try{const r=await _partienLaden();return JSON.stringify({n:r.data.length,letzte:r.data[r.data.length-1]?.id||'',ids:new Set(r.data.map(m=>m.id)).size,auf,max,id:folge.includes('id')});}
+    finally{sb.from=_f;matches=_m;}})()`).then(JSON.parse);
+  const viele = await lauf(2345, 0), warm = await lauf(2345, 2344), voll = await lauf(1000, 0), wenig = await lauf(708, 700);
+  ok(viele.n === 2345 && viele.ids === 2345 && viele.letzte === 's002344' && viele.id,
+    'Eine Liga mit 2345 Sätzen kommt ganz an, bis zur neuesten: ' + JSON.stringify(viele));
+  ok(warm.n === 2345 && warm.auf === 3 && warm.max === 3 && voll.n === 1000 && voll.auf === 2 && wenig.n === 708 && wenig.auf === 1,
+    'Bekannte Seiten laden gleichzeitig, und unter tausend Sätzen bleibt es eine Abfrage: ' + JSON.stringify([warm, voll, wenig]));
+  const fehler = await K(`(async()=>{const _f=sb.from;sb.from=()=>{const q={select:()=>q,order:()=>q,range:()=>q,then:ja=>ja({data:null,error:{message:'weg'}})};return q;};
+    try{return (await _partienLaden()).error?.message||'';}finally{sb.from=_f;}})()`);
+  ok(fehler === 'weg', 'Scheitert eine Seite, gilt der ganze Abruf als gescheitert');
+}
+
+// ── Ein Regler gilt für die ganze Liga oder gar nicht ─────────────────
+{
+  const e = JSON.parse(await K(`(async()=>{
+    const _f=sb.from,_t=toast,_r=render,_tab=tab,_g=document.getElementById,_k=cfg.k_factor;const sl={value:'77'},an={textContent:''},m=[];
+    document.getElementById=id=>id==='probe'?sl:id==='probev'?an:_g.call(document,id);
+    toast=(t,a,o)=>m.push(t+'|'+((o||{}).sub||''));render=()=>m.push('gezeichnet');tab='settings';
+    let fehler=true;sb.from=()=>({update:()=>({eq:async()=>({error:fehler?{message:'weg'}:null})})});
+    localStorage.removeItem(REG_LS);
+    bindSlider('probe','k_factor',v=>v,v=>v);
+    await sl.onchange();const nein={k:cfg.k_factor===_k,ls:localStorage.getItem(REG_LS)};
+    fehler=false;await sl.onchange();const ja=cfg.k_factor===77;
+    sb.from=_f;toast=_t;render=_r;tab=_tab;document.getElementById=_g;cfg.k_factor=_k;invalidateCache();
+    return JSON.stringify({nein,ja,m});})()`.replace(/REG_LS/g, "'padel_cfg_overrides'")));
+  ok(e.nein.k && e.nein.ls === null && e.ja && e.m[0] === 'gezeichnet' && /^Nicht gespeichert\|/.test(e.m[1]) && /^Gespeichert\|/.test(e.m[2]),
+    'Lehnt die Datenbank einen Regler ab, gilt er nirgends und die Meldung sagt es; gespeichert gilt er sofort: ' + JSON.stringify(e));
+}
+  const topf = J(`(()=>{const n=_monatsDeckel();_cache._awards={};for(let i=0;i<n;i++)_cache._awards['x'+i]=1;
+    getCachedAwardRankings('season');const r=Object.keys(_cache._awards).length;invalidateCache();return {n,r};})()`);
+  ok(topf.r === topf.n + 1, 'Der Topf der Awards hat Platz für jeden Monat der Liga: ' + JSON.stringify(topf));
 });
 
 // ── Das Titelband [§C26] ─────────────────────────────────────────────
@@ -1480,7 +1522,7 @@ const abrufLauf = (aendern, tag = '_standTag()') => K(`(async () => {
   ${aendern}
   const vorP = players, vorM = matches, vorV = _cache.version, fr = sb.from;
   sb.from = t => ({select: () => { const r = Promise.resolve({data: roh[t] || [], error: null});
-    r.order = () => r; r.eq = () => ({single: () => r}); r.limit = () => r; return r; }});
+    r.order = () => r; r.range = () => r; r.eq = () => ({single: () => r}); r.limit = () => r; return r; }});
   _lastLoadFingerprint = 'vorher'; _lastLoadDay = ${tag}; _standGezeigt = null; _standOffen = false;
   try {
     _loadAllDurchlauf();

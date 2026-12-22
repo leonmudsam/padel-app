@@ -133,8 +133,15 @@
     .nf-card.nf-glanz::after,.nf-card.nf-s-held:not(.read)::after,.nf-card.nf-s-woche:not(.read)::after,
     .glanz-bahn::after{animation:none!important;background:none!important}}
 
-  .mini-label{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);
-    margin:0 2px 8px;font-weight:600}
+  /* Die Überschrift einer Karte trägt die Schrift jeder Überschrift eines
+     Reiters (.cfg-section-title, .aw-sect): in Space Grotesk, 600 und
+     enger gesperrt stand „Feintuning" unter „Grundwerte" wie
+     eine andere Art Überschrift. Die Legende der Seiten ist ein Satz
+     und keine Überschrift (`.legende`): in Mono und weit gesperrt bräche
+     sie bei 360 px in zwei Zeilen. */
+  .mini-label{font-family:'Sometype Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.18em;
+    color:var(--muted);margin:0 2px 8px;font-weight:700}
+  .mini-label.legende{font-family:'Space Grotesk',system-ui,sans-serif;letter-spacing:.12em;font-weight:600}
 
   .slider-wrap{margin:14px 0}
   .slider-wrap .sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}

@@ -4,8 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#080b10">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Padel Liga</title>
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
@@ -772,7 +770,7 @@
     gap:8px;margin-bottom:9px}
   .rek-bk .l{font-family:'Sometype Mono',monospace;font-size:10px;font-weight:700;
     letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
-  .rek-bk .r{font-size:9.5px;color:var(--muted)}
+  .rek-bk .r{font-size:10.5px;color:var(--muted)}
   .rek-saeulen{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;
     align-items:end;height:84px}
   .rek-sl{display:flex;flex-direction:column;align-items:center;gap:4px;
@@ -842,7 +840,7 @@
   .rek-g-ic svg{width:13px;height:13px;fill:none;stroke:currentColor;
     stroke-linecap:round;stroke-linejoin:round}
   .rek-g-line{flex:1;height:1px;background:linear-gradient(to right,var(--line),transparent)}
-  .rek-g-z{font-size:11px;color:var(--muted)}
+  .rek-g-z{font-size:10.5px;color:var(--muted)}
   .rek-g-sub{display:flex;align-items:center;justify-content:space-between;gap:10px;
     margin:-4px 4px 10px;font-size:11px;color:var(--muted)}
   .rek-g-satz{min-width:0}
@@ -1256,8 +1254,9 @@
     .nf-card.nf-glanz::after,.nf-card.nf-s-held:not(.read)::after,.nf-card.nf-s-woche:not(.read)::after,
     .glanz-bahn::after{animation:none!important;background:none!important}}
 
-  .mini-label{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);
-    margin:0 2px 8px;font-weight:600}
+  .mini-label{font-family:'Sometype Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.18em;
+    color:var(--muted);margin:0 2px 8px;font-weight:700}
+  .mini-label.legende{font-family:'Space Grotesk',system-ui,sans-serif;letter-spacing:.12em;font-weight:600}
 
   .slider-wrap{margin:14px 0}
   .slider-wrap .sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
@@ -2084,7 +2083,7 @@
   .news-pill .news-btn-badge{background:var(--red);color:#fff;box-shadow:0 0 0 2px var(--bg)}
 
   .seasontools{margin-top:16px}
-  .st-sec{font-family:'Sometype Mono',monospace;font-size:9.5px;letter-spacing:.16em;
+  .st-sec{font-family:'Sometype Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.18em;
     text-transform:uppercase;color:var(--muted);margin:2px 2px 9px;display:flex;align-items:center;gap:9px}
   .st-sec::after{content:"";flex:1;height:1px;background:var(--line)}
   .st-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -3172,10 +3171,10 @@
   .wk-hl-kopf{display:flex;align-items:center;gap:4px;min-width:0}
   .wk-hl-ic{flex:0 0 auto;display:flex;color:var(--faint);opacity:.65}
   .wk-hl-ic svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
-  .wk-hl-label{font-size:7.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);
+  .wk-hl-label{font-size:9px;text-transform:uppercase;letter-spacing:-.01em;color:var(--muted);
     font-family:'Sometype Mono',monospace;font-weight:700;
     min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  @media (max-width:340px){ .wk-hl-label{letter-spacing:.02em} }
+  @media (max-width:340px){ .wk-hl-label{font-size:8px;letter-spacing:-.02em} }
   .wk-hl-val{font-family:'Archivo Black',sans-serif;font-size:12.5px;margin-top:5px;
     letter-spacing:-.015em;line-height:1.16;height:2.32em;
     overflow:hidden;text-overflow:ellipsis;
@@ -7575,7 +7574,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.22.66bb82a3';
+const BUILD_VERSION='2026.12.22.88038466';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -8913,7 +8912,7 @@ function getCachedAwardRankings(period, sid){
   const key=period+'_'+cacheSuffix+'_'+matches.length+'_'+_cache.version;
   if(!_cache._awards) _cache._awards={};
   if(_cache._awards[key]) return _cache._awards[key];
-  _topfDeckel(_cache._awards, 40);
+  _topfDeckel(_cache._awards, _monatsDeckel());
   const r=_awardRankingsUncached(period, sid);
   _cache._awards[key]=r;
   return r;
@@ -10084,6 +10083,24 @@ function _overridesVerwerfen(){
   try{ localStorage.removeItem('padel_cfg_overrides'); }catch(e){}
 }
 
+const PARTIEN_SEITE = 1000;
+async function _partienLaden(){
+  const holen = n => sb.from('matches').select('*')
+    .order('created_at',{ascending:true}).order('id',{ascending:true})
+    .range(n * PARTIEN_SEITE, (n + 1) * PARTIEN_SEITE - 1);
+  const seiten = await Promise.all(
+    Array.from({length:Math.floor((matches || []).length / PARTIEN_SEITE) + 1}, (_, n) => holen(n)));
+  while(true){
+    const fehler = seiten.find(s => s.error);
+    if(fehler) return fehler;
+    if((seiten[seiten.length - 1].data || []).length !== PARTIEN_SEITE) break;
+    seiten.push(await holen(seiten.length));
+  }
+  if(seiten.length === 1) return seiten[0];
+  const da = new Set();
+  return {data:seiten.flatMap(s => s.data || []).filter(m => !da.has(m.id) && da.add(m.id))};
+}
+
 async function _loadAllDurchlauf(){
   if(!_loadAllLeise) setConn('verbinde…','load');
   let ausStand = false;
@@ -10093,7 +10110,7 @@ async function _loadAllDurchlauf(){
     const abrufBeginn = Date.now();
     const abruf=Promise.allSettled([
       sb.from('players').select('*').order('elo',{ascending:false}),
-      sb.from('matches').select('*').order('created_at',{ascending:true}),
+      _partienLaden(),
       sb.from('config').select('*').eq('id',1).single(),
       sb.from('seasons').select('*').order('start_date',{ascending:false})
     ]).then(a=>{ abrufFertig=true; return a; });
@@ -14186,7 +14203,7 @@ function positionsBlockHtml(arr, pos, ohneRang){
         </div>
         <div class="rmeta rmeta-tore">${Math.round(x.anteil*100)} % der Games geholt</div>
       </div>
-      <div class="rval"><div class="big num">${wert}</div><div class="small">Wert</div></div>
+      <div class="rval"><div class="big num">${mitMinus(wert)}</div><div class="small">Wert</div></div>
     </div>`;}).join('')}</div>`;
 }
 
@@ -14208,7 +14225,7 @@ function vPositions(){
       <button data-postoggle="reves" class="${which==='reves'?'on':''}"><span class="pos-chip reves">${svgI('posReves')}${SEITE_LANG.reves}</span></button>
       <button data-postoggle="drive" class="${which==='drive'?'on':''}"><span class="pos-chip drive">${svgI('posDrive')}${SEITE_LANG.drive}</span></button>
     </div>
-    <div class="mini-label">▲ über · ▼ unter der Erwartung</div>
+    <div class="mini-label legende">▲ über · ▼ unter der Erwartung</div>
     ${positionsBlockHtml(arr, which)}
     ${ruhe ? `<div class="ruhe-ende">${einblickHtml('ruhe_pos', ruhe === 1 ? 'ein Spieler' : ruhe + ' Spieler')}</div>` : ''}`;
 }
@@ -18673,10 +18690,10 @@ const rankProgHtml = rInfo ? `
 
       ${(()=>{
         const games=gSim.playedSeason[id]||0;
-        const curElo = _ruhe ? Math.round(gSim.careerElo[id] ?? cfg.start_elo)
-          : games>0 ? Math.round(gSim.elo[id]) : '—';
-        const ps = peakSeason !== null ? peakSeason : '—';
-        const pa = peakAlltime !== null ? peakAlltime : '—';
+        const curElo = _ruhe ? mitMinus(Math.round(gSim.careerElo[id] ?? cfg.start_elo))
+          : games>0 ? mitMinus(Math.round(gSim.elo[id])) : '—';
+        const ps = peakSeason !== null ? mitMinus(peakSeason) : '—';
+        const pa = peakAlltime !== null ? mitMinus(peakAlltime) : '—';
         const paSub = peakAlltimeSeason ? esc(peakAlltimeSeason) : 'saison-übergreifend';
         const icSpitze = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icPfad('peak')}</svg>`;
         const icAllzeit = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icPfad('rekord')}</svg>`;
@@ -18809,7 +18826,7 @@ const rankProgHtml = rInfo ? `
     <div class="pp-sec" style="animation-delay:.425s">
       <div class="pp-sec-title">
         <div class="l">${svgI('abzeichen')}<h4>Auszeichnungen</h4></div>
-        <div class="m">${_have} / ${_kat.length}</div>
+        <div class="m">${_have} von ${_kat.length}</div>
       </div>
       <div class="pp-bcard" id="ppBadgesBtn">
         <div class="pp-bcard-row">
@@ -19247,10 +19264,7 @@ function showPlayerAwards(playerId, awards){
 
   const body = awards.length
     ? `<div style="margin-top:16px">${awVitrineHtml(awards.map(trophy))}</div>`
-    : `<div class="leerstand" style="margin-top:24px;text-align:center;color:var(--muted)">
-        <div class="ee svg-ic" style="color:var(--faint);margin-bottom:6px">${svgI('trophy')}</div>
-        Noch kein Award auf Platz 1
-       </div>`;
+    : emptyState('trophy', 'Noch kein Award auf Platz 1');
 
   openSheet(`
     ${blattKopfHtml({ic:'trophy', ton:'gold', titel:'Awards',
@@ -20027,7 +20041,7 @@ function showPlayerH2HList(playerId){
 
   openSheet(`
     ${blattKopfHtml({ic:'users', titel:'Bilanzen', unter:p.name + ' · ' + h2hList.length + ' Partner'})}
-    <div style="font-size:10px;color:var(--muted);font-family:'Sometype Mono',monospace;letter-spacing:.04em;margin-top:14px;margin-bottom:10px">
+    <div style="font-size:12px;line-height:1.5;color:var(--muted);font-family:'Sometype Mono',monospace;letter-spacing:.02em;margin-top:14px;margin-bottom:10px">
       Siege und Niederlagen <span style="color:var(--blue);font-weight:700">mit</span> und <span style="color:var(--purple);font-weight:700">gegen</span> jeden. Ein Tippen öffnet den Direkten Vergleich.
     </div>
     ${h2hList.length ? `<div class="rlist">${rows}</div>` : emptyState('crossedSwords','Noch kein Partner ab 3 Sätzen.')}
@@ -20433,7 +20447,7 @@ function showH2H(idA, idB){
   const teamBlock = d.asTeam.g ? `
     <div style="background:var(--surface);border:1px solid rgba(86,180,232,.22);border-radius:14px;padding:14px;margin-bottom:12px">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
-        <span class="svg-ic" style="color:var(--blue);width:16px;height:16px">${svgI('handshake')}</span>
+        <span class="svg-ic" style="display:inline-grid;place-items:center;color:var(--blue);width:16px;height:16px">${svgI('handshake')}</span>
         <span style="font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:var(--blue);font-weight:700;font-family:'Sometype Mono',monospace">Als Team</span>
       </div>
       <div style="display:flex;height:7px;border-radius:99px;overflow:hidden;background:var(--line);margin-bottom:6px">
@@ -20448,11 +20462,11 @@ function showH2H(idA, idB){
       <div style="display:flex;gap:7px">
         <div style="flex:1;background:var(--bg2);border-radius:9px;padding:8px;text-align:center">
           <div class="num" style="font-family:'Archivo Black',sans-serif;font-size:14px;line-height:1">${teamGd}</div>
-          <div style="font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-top:3px">Game-Bilanz</div>
+          <div style="font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:3px">Game-Bilanz</div>
         </div>
         <div style="flex:1;background:var(--bg2);border-radius:9px;padding:8px;text-align:center">
           <div class="num" style="font-family:'Archivo Black',sans-serif;font-size:14px;line-height:1;color:${teamEloCol}">${teamEloStr}</div>
-          <div style="font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-top:3px">Elo zusammen</div>
+          <div style="font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:3px">Elo zusammen</div>
         </div>
         <button data-team="${esc(paarKey(idA, idB))}" style="flex:1.2;background:rgba(86,180,232,.1);border:1px solid rgba(86,180,232,.3);border-radius:9px;padding:8px;color:var(--blue);font-family:'Sometype Mono',monospace;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px">
           Zum Duo
@@ -20465,7 +20479,7 @@ function showH2H(idA, idB){
   const oppBlock = d.asOppForA.g ? `
     <div style="background:var(--surface);border:1px solid rgba(167,139,250,.22);border-radius:14px;padding:14px;margin-bottom:12px">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
-        <span class="svg-ic" style="color:var(--purple);width:16px;height:16px">${svgI('crossedSwords')}</span>
+        <span class="svg-ic" style="display:inline-grid;place-items:center;color:var(--purple);width:16px;height:16px">${svgI('crossedSwords')}</span>
         <span style="font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:var(--purple);font-weight:700;font-family:'Sometype Mono',monospace">Als Gegner</span>
       </div>
       <div style="display:flex;height:7px;border-radius:99px;overflow:hidden;background:var(--line);margin-bottom:6px">
@@ -20479,11 +20493,11 @@ function showH2H(idA, idB){
       <div style="display:flex;gap:7px">
         <div style="flex:1;background:var(--bg2);border-radius:9px;padding:8px;text-align:center">
           <div class="num" style="font-family:'Archivo Black',sans-serif;font-size:14px;line-height:1">${oppGd}</div>
-          <div style="font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-top:3px">Game-Bilanz</div>
+          <div style="font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:3px">Game-Bilanz</div>
         </div>
         <div style="flex:1;background:var(--bg2);border-radius:9px;padding:8px;text-align:center">
           <div class="num" style="font-family:'Archivo Black',sans-serif;font-size:14px;line-height:1;color:${oppEloCol}">${oppEloStr}</div>
-          <div style="font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-top:3px">Elo für ${esc(vnA)}</div>
+          <div style="font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:3px">Elo für ${esc(vnA)}</div>
         </div>
       </div>
     </div>` : '';
@@ -20578,7 +20592,7 @@ function showTeam(p1Id,p2Id){
   if(!d.games){
     openSheet(`
       <div style="text-align:center;margin-bottom:18px">
-        <div style="font-size:10px;text-transform:uppercase;letter-spacing:.2em;color:var(--muted);font-weight:700;font-family:'Sometype Mono',monospace">Team</div>
+        <div style="font-size:10px;text-transform:uppercase;letter-spacing:.2em;color:var(--muted);font-weight:700;font-family:'Sometype Mono',monospace">Duo</div>
         <h3 style="margin-top:8px">${esc(pA.name)} &amp; ${esc(pB.name)}</h3>
       </div>
       ${emptyState('handshake','Noch kein gemeinsamer Satz.')}
@@ -20810,8 +20824,8 @@ function showTeam(p1Id,p2Id){
           ${facts.map(f => `<div style="background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center">
             <div class="num" style="font-family:'Archivo Black',sans-serif;font-size:15px;color:${f.color};line-height:1">${f.value}</div>
             ${
-''}<div style="font-size:9.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-top:4px">${f.label}</div>
-            ${f.sub?`<div style="font-size:8px;color:var(--muted);margin-top:2px;font-family:'Sometype Mono',monospace">${f.sub}</div>`:''}
+''}<div style="font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-top:4px">${f.label}</div>
+            ${f.sub?`<div style="font-size:9px;color:var(--muted);margin-top:2px;font-family:'Sometype Mono',monospace">${f.sub}</div>`:''}
           </div>`).join('')}
         </div>
       </div>`;
@@ -20844,7 +20858,7 @@ function showTeam(p1Id,p2Id){
 
   openSheet(`
     <div style="text-align:center;margin-bottom:18px">
-      <div style="font-size:10px;text-transform:uppercase;letter-spacing:.2em;color:var(--muted);font-weight:700;font-family:'Sometype Mono',monospace">Team</div>
+      <div style="font-size:10px;text-transform:uppercase;letter-spacing:.2em;color:var(--muted);font-weight:700;font-family:'Sometype Mono',monospace">Duo</div>
       <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px">
         <div data-detail="${esc(pA.id)}" style="cursor:pointer">${avBig(pA)}</div>
         <div style="font-family:'Archivo Black',sans-serif;font-size:18px;color:var(--muted)">&amp;</div>
@@ -20899,7 +20913,7 @@ function showMatchDetail(mid){
   };
   const earned=badgesEarnedInMatch(mid);
   const earnedHtml=earned.length?`
-    ${blattAbschnittHtml('medal', 'Auszeichnungen in diesem Satz')}
+    ${blattAbschnittHtml('abzeichen', 'Auszeichnungen in diesem Satz')}
     <div style="display:flex;flex-direction:column;gap:5px">
       ${(()=>{
         const jeSpieler = new Map();
@@ -20943,7 +20957,7 @@ function showMatchDetail(mid){
     document.getElementById('showBreakdownBtn').onclick=()=>{
     const bd=matchBreakdown(mid);
     const slot=document.getElementById('breakdownSlot');
-    if(!bd||!Object.keys(bd).length){slot.innerHTML='<p style="font-size:12px;color:var(--muted);text-align:center">Für diesen Satz gibt es keine Aufschlüsselung.</p>';return;}
+    if(!bd||!Object.keys(bd).length){slot.innerHTML='<div class="leerstand">Für diesen Satz gibt es keine Aufschlüsselung</div>';return;}
     const histById=getHistoryByMatchId();
     const hist=histById.get(mid);
     const dbDeltas=(hist&&hist.deltas)||{};
@@ -21025,7 +21039,7 @@ function showMatchDetail(mid){
     const banner=anyDiverged?`<div style="background:rgba(247,207,74,.08);border:1px solid rgba(247,207,74,.3);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:11.5px;color:var(--gold);line-height:1.5">
       Verbucht wurde, was am Tag des Satzes galt; die Zeilen darunter rechnen mit den heutigen Einstellungen. <b>Alle Sätze neu berechnen</b> in den Einstellungen bringt beides zusammen.
     </div>`:'';
-    slot.innerHTML=`<div class="mini-label" style="margin-top:14px">Elo-Analyse</div>${banner}${rows}`;
+    slot.innerHTML=`${blattAbschnittHtml('chartBar', 'Elo-Analyse')}${banner}${rows}`;
     document.getElementById('showBreakdownBtn').style.display='none';
   };
 
@@ -21471,7 +21485,7 @@ const NEWS_CATEGORIES = {
   breaking:   {label:'Breaking',    descLabel:'Breaking News',    ic:'sirene'},
   highlight:  {label:'Highlights',  descLabel:'Highlight',        ic:'funkeln'},
   season:     {label:'Saison',      descLabel:'Saison',           ic:'saisonKal'},
-  badge:      {label:'Awards',      descLabel:'Badge & Awards',   ic:'abzeichen'},
+  badge:      {label:'Auszeichnungen', descLabel:'Auszeichnung', ic:'abzeichen'},
   fun:        {label:'Fun Facts',   descLabel:'Fun Fact',         ic:'idee'},
   rivalry:    {label:'Rivalität',   descLabel:'Rivalität',        ic:'crossedSwords'},
   team:       {label:'Teams',       descLabel:'Team',             ic:'users'},
@@ -26946,7 +26960,7 @@ async function _loadStoriesFromDb(){
       .select('*')
       .gt('expires_at', new Date().toISOString())
       .gte('event_at', _ab)
-      .order('event_at', { ascending: false })
+      .order('event_at', { ascending: false }).order('id', { ascending: true })
       .range(von, von + NEWS_DB_SEITENGROESSE - 1);
     if(error) throw error;
     const seite = data || [];

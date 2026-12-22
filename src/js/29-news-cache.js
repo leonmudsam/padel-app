@@ -2335,7 +2335,9 @@ async function _loadStoriesFromDb(){
       .select('*')
       .gt('expires_at', new Date().toISOString())
       .gte('event_at', _ab)
-      .order('event_at', { ascending: false })
+      // `id` als zweiter Schlüssel: am Tagesende tragen viele Stories dieselbe
+      // Zeit, und an der Grenze zweier Seiten fiele sonst eine heraus.
+      .order('event_at', { ascending: false }).order('id', { ascending: true })
       .range(von, von + NEWS_DB_SEITENGROESSE - 1);
     if(error) throw error;
     const seite = data || [];

@@ -692,7 +692,7 @@ function getCachedAwardRankings(period, sid){
   if(!_cache._awards) _cache._awards={};
   if(_cache._awards[key]) return _cache._awards[key];
   // Mit der Version im Schluessel waechst der Topf sonst ueber jede Version mit.
-  _topfDeckel(_cache._awards, 40);
+  _topfDeckel(_cache._awards, _monatsDeckel());
   const r=_awardRankingsUncached(period, sid);
   _cache._awards[key]=r;
   return r;

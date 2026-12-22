@@ -276,7 +276,7 @@
      daneben: 10 px, fett, .18em [§C27]. */
   .rek-bk .l{font-family:'Sometype Mono',monospace;font-size:10px;font-weight:700;
     letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
-  .rek-bk .r{font-size:9.5px;color:var(--muted)}
+  .rek-bk .r{font-size:10.5px;color:var(--muted)}
   /* Zahl, Säule und Gesicht brauchen zusammen 84 px; bei 62 lief das
      Gesicht unten aus der Karte. */
   .rek-saeulen{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;
@@ -371,7 +371,7 @@
   .rek-g-ic svg{width:13px;height:13px;fill:none;stroke:currentColor;
     stroke-linecap:round;stroke-linejoin:round}
   .rek-g-line{flex:1;height:1px;background:linear-gradient(to right,var(--line),transparent)}
-  .rek-g-z{font-size:11px;color:var(--muted)}
+  .rek-g-z{font-size:10.5px;color:var(--muted)}
   .rek-g-sub{display:flex;align-items:center;justify-content:space-between;gap:10px;
     margin:-4px 4px 10px;font-size:11px;color:var(--muted)}
   .rek-g-satz{min-width:0}

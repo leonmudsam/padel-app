@@ -166,6 +166,34 @@ function _overridesVerwerfen(){
   try{ localStorage.removeItem('padel_cfg_overrides'); }catch(e){}
 }
 
+// ── Die Sätze, seitenweise ─────────────────────────────────────────
+// Die Datenbank gibt auf eine Anfrage höchstens 1000 Zeilen zurück, ohne
+// Fehler und ohne Hinweis. Eine Abfrage „alle Sätze, älteste zuerst" hätte
+// ab der tausendundersten die neuen weggelassen: gespeichert, aber auf
+// keinem Gerät zu sehen, und Elo, Rekorde und Stories wären stehen geblieben.
+// Wie viele Seiten es werden, weiß das Gerät aus dem Stand im Speicher; sie
+// laufen gleichzeitig. Nur was darüber hinausgeht, wird nacheinander geholt.
+// Die Folge braucht `id` als zweiten Schlüssel: bei gleicher Zeit wäre sie
+// sonst je Anfrage beliebig, und ein Satz an der Grenze stünde auf zwei
+// Seiten oder auf keiner.
+const PARTIEN_SEITE = 1000;
+async function _partienLaden(){
+  const holen = n => sb.from('matches').select('*')
+    .order('created_at',{ascending:true}).order('id',{ascending:true})
+    .range(n * PARTIEN_SEITE, (n + 1) * PARTIEN_SEITE - 1);
+  const seiten = await Promise.all(
+    Array.from({length:Math.floor((matches || []).length / PARTIEN_SEITE) + 1}, (_, n) => holen(n)));
+  while(true){
+    const fehler = seiten.find(s => s.error);
+    if(fehler) return fehler;
+    if((seiten[seiten.length - 1].data || []).length !== PARTIEN_SEITE) break;
+    seiten.push(await holen(seiten.length));
+  }
+  if(seiten.length === 1) return seiten[0];
+  const da = new Set();
+  return {data:seiten.flatMap(s => s.data || []).filter(m => !da.has(m.id) && da.add(m.id))};
+}
+
 async function _loadAllDurchlauf(){
   if(!_loadAllLeise) setConn('verbinde…','load');
   // Ob die Ansicht schon aus dem gespeicherten Stand steht [§3.1b]: dann
@@ -179,7 +207,7 @@ async function _loadAllDurchlauf(){
     const abrufBeginn = Date.now();
     const abruf=Promise.allSettled([
       sb.from('players').select('*').order('elo',{ascending:false}),
-      sb.from('matches').select('*').order('created_at',{ascending:true}),
+      _partienLaden(),
       sb.from('config').select('*').eq('id',1).single(),
       sb.from('seasons').select('*').order('start_date',{ascending:false})
     ]).then(a=>{ abrufFertig=true; return a; });
