@@ -281,7 +281,7 @@ function _processAchToastQueue(){
 // das alle Plätze zeigt.
 const HILFE = {
   liga: {titel:'Liga', absaetze:[
-    () => `<b>Saison</b> ist der laufende Monat; jeder beginnt ihn mit der Start-Elo. <b>Woche</b> ist die laufende Kalenderwoche; sie zählt ab ihrem <b>${WOCHE_MIN_SPIELTAGE}. Spieltag</b>, vorher gibt es keinen Player of the Week. Die Zellen am Reiter zeigen, wie viele Spieltage schon gespielt sind. <b>Tag</b> zeigt den Spieltag, <b>Gesamt</b> die Laufbahn über alle Saisons.`,
+    () => `<b>Saison</b> ist der laufende Monat; jeder beginnt ihn mit der Start-Elo. <b>Woche</b> ist die laufende Kalenderwoche; sie zählt ab ihrem <b>${WOCHE_MIN_SPIELTAGE}. Spieltag</b>, vorher gibt es keinen Player of the Week. <b>Tag</b> zeigt den Spieltag, <b>Gesamt</b> die Laufbahn über alle Saisons.`,
     // Die Karriere-Elo stand nirgends in der Hilfe; wie sie entsteht, stand
     // allein im Kommentar der Engine (_eloErgebnis), und Gesamt las sich
     // wie die Elo von heute.

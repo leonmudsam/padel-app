@@ -3,18 +3,19 @@
 ## Regel
 
 - Über der Liga-Tabelle steht in jedem Zeitraum an derselben Stelle ein Band der Nebenwertungen: eine breite Karte, dann kleine Kacheln. In der Saison führt das Team der Saison, in Woche und Tag der Spieler des Zeitraums, und zwar der Erste der Auszeichnung selbst (`_periodeRangliste`), nicht eine eigene Rechnung der Liga.
-- Die Woche steht immer in der Zeitraumleiste der Liga, zwischen Saison und Tag. Solange sie weniger als `WOCHE_MIN_SPIELTAGE` Spieltage hat und es keinen Player of the Week geben kann [§C31], trägt ihr Reiter eine Zelle je nötigem Spieltag (`.wo-z`), hell für jeden gespielten; ab dem zweiten fallen die Zellen weg. Ihre Tabelle zeigt bis dahin die gespielten Sätze, und die Karte des Player of the Week nennt „noch offen · 1 von 2 Spieltagen" statt der Zahl der Siege.
+- Die Woche steht immer in der Zeitraumleiste der Liga, zwischen Saison und Tag, und ihr Reiter sieht aus wie die übrigen. Hat sie weniger als `WOCHE_MIN_SPIELTAGE` Spieltage und kann es keinen Player of the Week geben [§C31], zeigt ihre Tabelle die gespielten Sätze, und nur seine Karte sagt es: „noch offen · 1 von 2 Spieltagen" statt der Zahl der Siege.
+- Unter den Kacheln öffnet ein Knopf den Rückblick der jüngsten abgeschlossenen Woche mit einem Player of the Week (`_potwLetzteWoche`) und nennt ihre Nummer. Ist es nicht die Vorwoche, heißt er „Letzte gewertete Woche". „Letzter Tag" geht ebenso zurück.
 - Alle Zeiträume tragen dieselbe Metrikleiste (`METRIC_LABEL`, `METRIC_REITER`); der erste Eintrag ist die Leitgröße, nach ihr wird der Erste bestimmt. Elo heißt im Zeitraum der Zuwachs, in Saison und Gesamt der Stand.
 - Die Torbilanz in Gesamt und unter den Teams ist ein Schnitt je Partie, geschrieben und gerechnet wie Plus-Minus (`AW_WERT.plusMinus`, „Ø +1,4"); in Gesamt steht dahinter, wer weniger als `AW_MIN.spielerSaldo` Partien hat, und unter seiner Zahl steht die Schwelle.
 - Tageskönig und Wochenkönig zählen den Anteil der eigenen Spieltage und Wochen als Player of the Day und Week, nicht die Zahl der Titel; gezählt wird nur, was zu ist, und beim Wochenkönig nur eine Woche, die jemand gewinnen konnte (`_gewerteteWochen`). Eine Mindestzahl gibt es nicht: beide zeigen ab der ersten abgeschlossenen Woche, bei gleichem Anteil steht vorn, wer öfter Player of the Day oder Week war.
 
 ## Stellen
 
-`11-view-ranking.js` (Leiste, Zellen, Karte), `05-rang-elo.js`, `13-view-awards.js` (Könige), `14-top5-listen.js`, `15-views-rest.js` (Teams), `17-badges.js` (`_periodeRangliste`, `_gewerteteWochen`), `25-helpers.js` (die Hilfe der Liga), `src/css/02-ranking.css`.
+`11-view-ranking.js` (Leiste, Karte, Knopf), `06-db.js` (`_potwLetzteWoche`), `05-rang-elo.js`, `13-view-awards.js` (Könige), `14-top5-listen.js`, `15-views-rest.js` (Teams), `17-badges.js` (`_periodeRangliste`, `_gewerteteWochen`), `25-helpers.js` (die Hilfe der Liga), `src/css/02-ranking.css`.
 
 ## Prüfung
 
-`tests/umbau/blatt` zeichnet jeden Reiter bei 360 px und misst die Nebenwertungen der Liga; `tests/umbau/tafel` ordnet die Torbilanz in Gesamt und unter den Teams nach und liest jede Zahl; `tests/umbau/rechnen` stellt einen Seltenspieler mit höherem Anteil vor einen Vielspieler mit mehr Titeln; `tests/blaetter` misst Wort, Zellen und Strich des Reiters „Woche" bei 320 px; `tests/padel` zeigt ihn immer, zwischen Saison und Tag, bis zum zweiten Spieltag mit Zellen und ohne Player of the Week, nennt danach den Spieler der Woche der Auszeichnung (nach der Quote, nicht nach den Siegen) und lässt eine Woche mit einem Spieltag aus dem Nenner des Wochenkönigs; nach drei Spieltagen steht ein Tageskönig, ohne Mindestzahl.
+`tests/umbau/blatt` zeichnet jeden Reiter bei 360 px und misst die Nebenwertungen der Liga; `tests/umbau/tafel` ordnet die Torbilanz in Gesamt und unter den Teams nach und liest jede Zahl; `tests/umbau/rechnen` stellt einen Seltenspieler mit höherem Anteil vor einen Vielspieler mit mehr Titeln; `tests/blaetter` misst bei 320 px, dass alle Knöpfe der Leiste gleich breit sind; `tests/padel` zeigt ihn immer, zwischen Saison und Tag, bis zum zweiten Spieltag ohne Player of the Week, führt nach einer Pause zum Rückblick davor, nennt danach den Spieler der Woche der Auszeichnung (nach der Quote, nicht nach den Siegen) und lässt eine Woche mit einem Spieltag aus dem Nenner des Wochenkönigs; nach drei Spieltagen steht ein Tageskönig, ohne Mindestzahl.
 
 ## Herleitung
 
@@ -72,10 +73,17 @@ gewinnen können.
 es dann nicht [§C31]. Deshalb fehlte der Reiter bis zum zweiten Spieltag: die
 Leiste hatte je nach Wochentag drei oder vier Knöpfe, wer am Sonntag auf der
 Woche stand, landete am Montag in der Saison, und warum die Woche fehlt,
-stand nur in der Hilfe. Jetzt bleibt sie stehen und sagt selbst, wie weit
-sie ist: zwei Zellen neben dem Wort, in der Sprache des Streifens darunter.
+stand nur in der Hilfe. Jetzt bleibt sie stehen, und die Karte des
+Player of the Week sagt, wie weit sie ist. Zwei Zellen neben dem Wort
+„Woche" sagten kurz dasselbe noch einmal; die Leiste wählt nur.
 Der Player of the Week auf der Karte ist der Erste von `_periodeRangliste`,
 wie der des Tages; vorher rechnete die Liga ihn selbst nach, mit
 eigener Sortierung und ohne die Spieltage.
 
 Stellen: `11-view-ranking.js` (Band und Sortierung), `02-ranking.css`.
+
+**Der Knopf zum Wochenrückblick bleibt.** Er fragte nur die Vorwoche: nach
+einer Woche ohne Sätze, oder mit nur einem Spieltag, war er weg und mit ihm
+der Weg zum letzten Rückblick. „Letzter Tag" ging schon immer so weit zurück,
+bis ein Tag einen Player of the Day hatte; die Woche tut es jetzt auch. Von
+selbst öffnet sich weiter nur die Vorwoche (`potwHasData`) [§C31].

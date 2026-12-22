@@ -179,8 +179,7 @@ const html = {};
 for(const [n, c] of Object.entries(ANSICHTEN)) html[n] = K(c);
 const ohne = Object.keys(html).filter(n => !html[n].includes('class="erklaer"'));
 ok(!ohne.length, 'Jede Ansicht der leeren Liga trägt eine Vorschau' + (ohne.length ? ': fehlt in ' + ohne.join(', ') : ''));
-ok(!/data-awperiod="week"/.test(html['Awards']) && /0 von 2 Spieltagen/.test(html['Liga Saison']),
-  'Ohne Spieltag trägt der Wochenreiter der Liga zwei leere Zellen; die Awards bieten nur die Saison');
+ok(!/data-awperiod="week"/.test(html['Awards']), 'Ohne Spieltag bieten die Awards nur die Saison');
 ok(/data-period="season"[\s\S]*data-period="week"[\s\S]*data-period="day"[\s\S]*data-period="all"/.test(html['Liga Saison']),
   'Die Liga bietet Saison, Woche, Tag und Gesamt in dieser Reihenfolge');
 ok((html['Awards'].match(/class="aw-trophy/g) || []).length >= 30,
@@ -542,7 +541,7 @@ ok(_spitze.widerrufen && _spitze.gilt,
   'Eine schon gespeicherte Wochenspitze vom ersten Spieltag gilt nicht mehr, eine vom zweiten bleibt');
 
 // Der Reiter „Woche" in der Liga steht immer da; bis zum zweiten Spieltag
-// zeigt er eine Zelle je nötigem Spieltag und keinen Spieler der Woche,
+// nennt seine Karte die Zahl der Spieltage und keinen Spieler der Woche,
 // danach denselben wie die Auszeichnung. Heute ist Mittwoch,
 // der 26. August; die Woche begann am Montag. Am Montag gewinnen p1 und p2
 // fünf Sätze, am Mittwoch p5 und p6 sechs von sieben mit mehr Elo: die
@@ -558,21 +557,32 @@ const _wochenReiter = J(`(()=>{const _m=matches,_p=players,_s=seasons,_per=perio
     return {reiter:/data-period="week"/.test(h), folge:/data-period="season"[\\s\\S]*data-period="week"[\\s\\S]*data-period="day"[\\s\\S]*data-period="all"/.test(h),
       potw:h.includes('Player of the Week'), name, nachher:period,
       wocheAn:/data-period="week" class="on"/.test(h), zeilen:(h.match(/class="rrow/g)||[]).length,
-      zellen:((h.match(/class="wo-z"[^>]*>(.*?)<\\/span>/)||[])[1]||'').replace(/<i class="s"><\\/i>/g,'1').replace(/<i><\\/i>/g,'0'),
+      leiste:(h.match(/data-period="week"[^>]*>(.*?)<\\/button>/)||[])[1], karte:(h.match(/class="nw-leer">([^<]*)</)||[])[1]||null,
+      knopf:((h.match(/id="potwRecapWeekBtn"[^>]*data-woche="([^"]*)"/)||[])[1]||'')+'|'+((h.match(/id="potwRecapWeekBtn"[\\s\\S]*?<b>([^<]*)<[\\s\\S]*?<i>([^<]*)</)||[]).slice(1).join('|')),
       auszeichnung:(_periodeRangliste(matchesInPeriod('week'),'woche',true)[0]||{}).id||null};};
   const null_=lauf([],'week'), ein=lauf(montag,'season'), einWoche=lauf(montag,'week');
   const zwei=lauf(montag.concat(mittwoch),'season'), zweiWoche=lauf(montag.concat(mittwoch),'week');
+  const vor=(ms,tage)=>ms.map(m=>({...m,id:m.id+'v'+tage,created_at:new Date(mts(m)-tage*864e5).toISOString()}));
+  const voll=montag.concat(mittwoch), pause=lauf(vor(voll,14).concat(montag),'week').knopf,
+    einTag=lauf(vor(voll,14).concat(vor(montag,7),montag),'week').knopf, direkt=lauf(vor(voll,14).concat(vor(voll,7)),'week').knopf, nie=lauf(vor(montag,7),'week').knopf;
   matches=_m;players=_p;seasons=_s;period=_per;invalidateCache();
-  return {null_,ein,einWoche,zwei,zweiWoche};})()`);
-ok(_wochenReiter.ein.reiter && _wochenReiter.ein.folge && _wochenReiter.ein.zellen === '10' && _wochenReiter.null_.zellen === '00',
-  `Die Woche steht immer in der Leiste, zwischen Saison und Tag, mit einer hellen Zelle je gespieltem Spieltag (${_wochenReiter.null_.zellen}, ${_wochenReiter.ein.zellen})`);
-ok(_wochenReiter.zwei.reiter && _wochenReiter.zwei.folge && _wochenReiter.zwei.zellen === '',
-  'Ab dem zweiten Spieltag zählt die Woche, und der Reiter trägt keine Zellen mehr');
-ok(_wochenReiter.einWoche.nachher === 'week' && _wochenReiter.einWoche.wocheAn && !_wochenReiter.einWoche.name && !_wochenReiter.einWoche.auszeichnung && _wochenReiter.einWoche.zeilen === 4,
+  return {null_,ein,einWoche,zwei,zweiWoche,pause,einTag,direkt,nie};})()`);
+ok(_wochenReiter.ein.reiter && _wochenReiter.ein.folge && _wochenReiter.ein.leiste === 'Woche' && _wochenReiter.null_.karte === 'noch offen · 0 von 2 Spieltagen',
+  `Die Woche steht immer in der Leiste, zwischen Saison und Tag, ohne Zeichen daneben; die Karte nennt die Spieltage (${_wochenReiter.ein.leiste}, ${_wochenReiter.null_.karte})`);
+ok(_wochenReiter.zwei.reiter && _wochenReiter.zwei.folge && _wochenReiter.zweiWoche.karte === null,
+  'Ab dem zweiten Spieltag zählt die Woche, und die Karte nennt den Sieger statt der Spieltage');
+ok(_wochenReiter.einWoche.nachher === 'week' && _wochenReiter.einWoche.wocheAn && !_wochenReiter.einWoche.name && !_wochenReiter.einWoche.auszeichnung && _wochenReiter.einWoche.zeilen === 4
+  && _wochenReiter.einWoche.karte === 'noch offen · 1 von 2 Spieltagen',
   `Mit einem Spieltag zeigt die Woche ihre Tabelle, aber keinen Player of the Week (${_wochenReiter.einWoche.zeilen} Zeilen, ${_wochenReiter.einWoche.name})`);
 ok(_wochenReiter.zweiWoche.potw && _wochenReiter.zweiWoche.nachher === 'week'
   && _wochenReiter.zweiWoche.auszeichnung === 'p1' && _wochenReiter.zweiWoche.name === 'P1',
   `Die Woche nennt denselben Player of the Week wie die Auszeichnung (${_wochenReiter.zweiWoche.name}, Auszeichnung ${_wochenReiter.zweiWoche.auszeichnung})`);
+// Der Knopf zum Rückblick: nach einer Woche ohne Sätze, oder mit einem
+// einzigen Spieltag, führt er zur Woche davor und nennt sie; ohne jede
+// gewertete Woche fehlt er.
+ok(_wochenReiter.pause === '2026-08-10|Letzte gewertete Woche|Rückblick ansehen · KW 33' && _wochenReiter.einTag === _wochenReiter.pause
+  && _wochenReiter.direkt === '2026-08-17|Letzte Woche|Rückblick ansehen · KW 34' && _wochenReiter.nie === '|',
+  `Der Knopf zum Wochenrückblick geht über eine Pause zurück (${[_wochenReiter.pause, _wochenReiter.einTag, _wochenReiter.direkt, _wochenReiter.nie].join(' · ')})`);
 // Die Wochenkrone zählt im Nenner nur Wochen, die jemand gewinnen konnte.
 // p1 gewinnt die Woche vom 3. August (zwei Spieltage) und spielt in der vom
 // 10. August nur an einem Tag: ein Titel aus einer Woche, nicht aus zwei.
