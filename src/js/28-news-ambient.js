@@ -313,7 +313,7 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
     const rolle = _ambientRolleFuerSlot(slot.slotHour);
     // Jede Vorlage antwortet einmal je Slot; die Durchgänge wählen nur aus.
     // Was in keinem Durchgang stehen darf, fällt hier schon heraus.
-    const kand = [];
+    const kand = [], refZeit = slot.when.getTime();
     order.forEach((idx, pos) => {
       const t = topf[idx];
       // Ein Rückblick mit festem Termin gehört nur seinem Tag. Er lag mit im
@@ -326,6 +326,8 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
       if(!res) return;
       const dr = res.dataRef || {}, pids = pidsOf(dr);
       if(ohneNeg && dr.neg) return;
+      // Wer nicht mehr spielt, steht in keinem Durchgang [§C33].
+      if(_ambientVeraltet(dr, t.key, refZeit)) return;
       if(famZu.has(familieVon(dr))) return;
       // Derselbe Fakt über dieselbe Person nicht zweimal im Monat, in
       // keinem Durchgang.
@@ -693,6 +695,12 @@ function _ambientTemplatePool(now, pm, nameOf){
     return (_basis = {liste, je, pos, duo, geg, liga});
   };
   const feld = () => { const B = basis(); return activePids.map(pid => B.je[pid]).filter(Boolean); };
+  // Wer gerade dabei ist [§C33]: in den AMBIENT_DABEI_TAGE Tagen vor dem Slot
+  // selbst gespielt. Verglichen wird weiter mit der ganzen aktiven Liga,
+  // genannt nur, wer dabei ist. Gefiltert wird, wo eine Frage aus einer Liste
+  // wählt, sonst fiele sie aus, sobald der Erste der Liste fehlt; nennt sie
+  // nur die Spitze der Liga, hält die Ziehung sie zurück (`_ambientVeraltet`).
+  const dabei = id => { const x = basis().je[id]; return !!x && x.letzt != null && jetzt - x.letzt <= AMBIENT_DABEI_TAGE * TAG; };
   // Der letzte Satz der Liga bis zum Slot: der Anlass einer Karte über die Liga.
   const ligaLetzt = () => { const l = basis().liste; return l.length ? mts(l[l.length - 1]) : null; };
 
@@ -1109,8 +1117,10 @@ function _ambientTemplatePool(now, pm, nameOf){
   T.push({key:'form_serie', make: () => {
     const alle = Object.values(basis().je);
     // Mit einer Laufbahn davor: am dritten Tag der Liga ist jede Serie die
-    // längste, und „die längste Serie davor waren 0" sagt nichts.
-    const l = feld().filter(x => x.lauf >= FF_MIN.serie && x.lauf >= x.bestVor && x.n - x.lauf >= FF_MIN.laufbahn)
+    // längste, und „die längste Serie davor waren 0" sagt nichts. Und sie
+    // läuft nur, solange jemand spielt: ungerissen bleibt sie auch bei dem,
+    // der seit Wochen fehlt.
+    const l = feld().filter(x => dabei(x.pid) && x.lauf >= FF_MIN.serie && x.lauf >= x.bestVor && x.n - x.lauf >= FF_MIN.laufbahn)
       .sort((a, b) => (a.bestVor - a.lauf) - (b.bestVor - b.lauf) || b.lauf - a.lauf || (a.pid < b.pid ? -1 : 1));
     const x = l[0];
     if(!x) return null;
@@ -1192,7 +1202,7 @@ function _ambientTemplatePool(now, pm, nameOf){
     const B = basis(), ligaQ = B.liga.n ? B.liga.kn / B.liga.n : 0;
     if(!(ligaQ > 0)) return null;
     const karte = neg => {
-      const l = feld().map(x => { const s = x.l30.filter(z => z[1] !== neg), k = s.filter(z => z[2]);
+      const l = feld().filter(x => dabei(x.pid)).map(x => { const s = x.l30.filter(z => z[1] !== neg), k = s.filter(z => z[2]);
           return {x, s, k, q:s.length ? k.length / s.length : 0}; })
         .filter(z => z.s.length >= FF_MIN.knapp30 && z.k.length >= FF_MIN.knapp30K && z.q >= ligaQ + FF_MIN.knapp30Plus)
         .sort((a, b) => b.q - a.q || b.s.length - a.s.length || (a.x.pid < b.x.pid ? -1 : 1));
@@ -1226,7 +1236,7 @@ function _ambientTemplatePool(now, pm, nameOf){
     // Erster als auf der letzten Karte dieser Seite (`gezeigt`). Sonst fiel
     // das Los auf die Seite, die schon gezeigt war, und die andere kam nie.
     const seiten = ['drive', 'reves'].map(side => ({side, r:rang(side, B.liste)}))
-      .filter(o => o.r.length >= 3 && o.r.slice(0, 3).every(z => z.g >= FF_MIN.seiteSaetze))
+      .filter(o => o.r.length >= 3 && o.r.slice(0, 3).every(z => z.g >= FF_MIN.seiteSaetze) && dabei(o.r[0].pid))
       .map(o => Object.assign(o, {alt:(rang(o.side, vorher)[0] || {}).pid}))
       .map(o => Object.assign(o, {neu:!!(o.alt && o.alt !== o.r[0].pid) || o.r[0].score - o.r[1].score <= FF_MIN.knappSpitze}))
       .filter(o => o.neu || !gezeigt || !gezeigt(o.side, o.r[0].pid));
@@ -1307,7 +1317,7 @@ function _ambientTemplatePool(now, pm, nameOf){
       return {a, b, n:o.n, wa, wb:o.n - wa, folge:o.folge}; })
       // Nur ein Paar, das sich zuletzt gegenüberstand: ohne neuen Satz
       // stand nach der Sperre dieselbe Karte Wort für Wort wieder da.
-      .filter(o => aktiv(o.a) && aktiv(o.b) && o.n >= FF_MIN.duellSaetze && o.folge[o.folge.length - 1].t > jetzt - 30 * TAG); };
+      .filter(o => aktiv(o.a) && aktiv(o.b) && dabei(o.a) && dabei(o.b) && o.n >= FF_MIN.duellSaetze && o.folge[o.folge.length - 1].t > jetzt - 30 * TAG); };
   const verlauf = (o, wer) => { let s = 0; const v = [0].concat(o.folge.map(f => (s += f.s === wer ? 1 : -1)));
     return v.length <= 41 ? v : Array.from({length:41}, (_, k) => v[Math.round(k * (v.length - 1) / 40)]); };
   T.push({key:'duell_gleichauf', make: () => {
@@ -1504,7 +1514,7 @@ function _ambientTemplatePool(now, pm, nameOf){
       const l = (neg ? r0.slice(0, 3).map(z0 => ({z:r.find(y => y.pid === z0.pid), z0}))
         : r.slice(0, 3).map(z => ({z, z0:r0.find(y => y.pid === z.pid)})))
         .filter(c => c.z && c.z0).map(c => Object.assign(c, {i:platz(c.z.pid), i0:platz0(c.z.pid)}))
-        .filter(c => c.z.n >= FF_MIN.vormonatSaetze && c.z0.n >= FF_MIN.vormonatSaetze && (neg ? c.i - c.i0 : c.i0 - c.i) >= FF_MIN.vormonatPlaetze)
+        .filter(c => dabei(c.z.pid) && c.z.n >= FF_MIN.vormonatSaetze && c.z0.n >= FF_MIN.vormonatSaetze && (neg ? c.i - c.i0 : c.i0 - c.i) >= FF_MIN.vormonatPlaetze)
         .sort((a, b) => (neg ? (b.i - b.i0) - (a.i - a.i0) : (b.i0 - b.i) - (a.i0 - a.i)) || a.i - b.i);
       const c = l[0];
       if(!c) return null;
@@ -1704,7 +1714,7 @@ function _ambientTemplatePool(now, pm, nameOf){
     const kand = [];
     stamm.forEach(pid => {
       const x = B.je[pid];
-      if(x.n < FF_MIN.netzSaetze) return;
+      if(x.n < FF_MIN.netzSaetze || !dabei(pid)) return;
       const m = mit(pid), andere = stamm.filter(o => o !== pid);
       const fehlt = andere.filter(o => !m.has(o) && B.je[o].n14 > 0);
       if(andere.some(o => !m.has(o) && !fehlt.includes(o))) return;
@@ -1772,7 +1782,7 @@ function _ambientTemplatePool(now, pm, nameOf){
     const ab7 = jetzt - 7 * TAG;
     const vor7 = ks.slice().sort((a, b) => se(b, ab7) - se(a, ab7) || (a < b ? -1 : 1))[0];
     const E = k => Math.round(D[k].se[sidJetzt]);
-    const q = ks.slice(0, 3).filter((k, i) => k.split('|').every(aktiv)
+    const q = ks.slice(0, 3).filter((k, i) => k.split('|').every(id => aktiv(id) && dabei(id))
       && ((i === 0 && vor7 !== k) || Math.abs(E(k) - E(ks[i === 0 ? 1 : i - 1])) <= FF_MIN.duoSaisonEng));
     if(!q.length) return null;
     const k = q[0], i = ks.indexOf(k), [a, b] = k.split('|'), nn = `${nameOf(a)} und ${nameOf(b)}`;
@@ -1815,7 +1825,7 @@ function _ambientTemplatePool(now, pm, nameOf){
       return {id:x.pid, t, d:t[0] + t[1] + t[2]}; })
       .filter(x => x.d > 0).sort((a, b) => b.d - a.d || nameOf(a.id).localeCompare(nameOf(b.id), 'de'));
     if(r.length < 3) return null;
-    const kand = r.slice(0, 3).filter(x => x.d >= FF_MIN.quellen);
+    const kand = r.slice(0, 3).filter(x => x.d >= FF_MIN.quellen && dabei(x.id));
     if(!kand.length) return null;
     const c = ziehe(kand, rng), n = nameOf(c.id);
     const mehr = r.filter(x => x.d > c.d).length, gleich = r.filter(x => x !== c && x.d === c.d).map(x => nameOf(x.id));
@@ -1896,7 +1906,7 @@ function _ambientTemplatePool(now, pm, nameOf){
     const tagNach = (t0, monate, tage) => { const d = new Date(t0); d.setMonth(d.getMonth() + monate); return d.getTime() + tage * TAG; };
     const kand = [];
     feld().forEach(x => {
-      const t0 = x.first; if(t0 == null) return;
+      const t0 = x.first; if(t0 == null || !dabei(x.pid)) return;
       const marken = [[tagNach(t0, 0, 100), 'hundert Tagen'], [tagNach(t0, 6, 0), 'einem halben Jahr']];
       for(let j = 1; j <= 12; j++) marken.push([tagNach(t0, 12 * j, 0), j === 1 ? 'einem Jahr' : `${['zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf'][j - 2]} Jahren`]);
       const mk = marken.find(y => y[0] <= jetzt && jetzt - y[0] < FF_MIN.wegFrisch * TAG);

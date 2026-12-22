@@ -519,6 +519,16 @@ const AMBIENT_SLOTS = [15];
 // zählt, auch der eines späteren Ruheständlers [§C40]: gefragt ist, ob die
 // Liga spielt.
 const AMBIENT_RUHE_TAGE = 3;
+// Ein Fun Fact spricht in der Gegenwart: „gewinnt", „steht", „führt". Er gilt
+// nur für jemanden, der in den vierzehn Tagen vor der Karte selbst gespielt
+// hat. Eine Serie, ein Platz und ein Vorsprung bleiben stehen, wenn
+// jemand aufhört zu kommen, und lasen sich Wochen später wie von heute. Der
+// Vorrang für den, der lange keine eigene Karte hatte, zog sie sogar vor
+// [§C33].
+const AMBIENT_DABEI_TAGE = 14;
+// Ausgenommen ist, was der Schluss eines Monats entscheidet: diese Karten
+// erzählen vom Monat, nicht von der Form, und stehen nur kurz nach ihm.
+const AMBIENT_ABSCHLUSS = ['chronik_reihe', 'titel_meister'];
 // Die Halbzeit nennt je Seite die besten drei des Monats nach Siegquote. Ab
 // fünf Sätzen auf der Seite, so viele wie jede Teilmenge eines Monats in der
 // Chronik (`ST_TEIL`): mit zwei Sätzen stand ein 2:0 über einem 12:3, und

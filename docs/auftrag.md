@@ -36,6 +36,8 @@ Ein neuer dauerhafter Wunsch kommt im selben Commit hierher wie die erste
 - Laufbahn und Prestige sind das spannende System der Liga und sollen im
   Feed vorkommen.
 - Linien in Grafiken sind glatt, nie eckig oder als Treppe [§C27].
+- Ein Fun Fact wirkt nie veraltet: er nennt nur, wer in den letzten vierzehn
+  Tagen selbst gespielt hat [§C33].
 - Ein Fun Fact zählt nie auf einen Anlass hin, den eine Story des Spieltags
   selbst feiert („noch 2 Siege bis zum 200. Sieg“): Marken, Stufen und
   Rekorde feiert der Satz, der sie erreicht [§C33].

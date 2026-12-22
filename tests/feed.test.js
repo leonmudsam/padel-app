@@ -539,7 +539,9 @@ ok(k30.falsch && !k30.falsch.length && k30.gesehen && k30.gesehen.hoch > 0 && k3
 // stillen Tagen zwei Formtiefs untereinander. Geprüft mit einem Topf aus
 // einer Frage, die nur nach unten zeigt: nach einer Karte nach unten bleibt
 // der Slot leer, nach einer anderen wird gezogen.
-const negFolge = J(`(()=>{const pm=pmap(), nameOf=id=>(pm[id]||{}).name||'?', pid=Object.keys(pm)[0], alt=_ambientTemplatePool;
+const negFolge = J(`(()=>{const pm=pmap(), nameOf=id=>(pm[id]||{}).name||'?', alt=_ambientTemplatePool;
+  /* Jemand vom letzten Spieltag: wer fehlt, steht in keinem Fun Fact. */
+  const pid=matches.reduce((l,m)=>mts(m)>mts(l)?m:l).a1;
   const letzt=new Date(Math.max(...matches.map(m=>new Date(m.created_at).getTime())));
   const tag=new Date(letzt.getFullYear(), letzt.getMonth(), letzt.getDate()+1, 15, 30), vor=new Date(tag.getTime()-86400000);
   const vk='ambient_'+tagKey(vor)+'_15';
@@ -580,6 +582,72 @@ ok(!hz.fehlt && hz.f === 'halbzeit' && Array.isArray(hz.falsch) && !hz.falsch.le
 ok(!!hz.karte && !!hz.blatt, 'Ihre Karte zeichnet beide Seiten nebeneinander, ihr Blatt zeigt die Spitze des Monats und die Chroniken');
 ok(!hz.fehlt && typeof hz.desc === 'string' && !/\d %/.test(hz.desc) && hz.desc.length <= 140,
   `Ihr Satz passt auf die Karte, und „%" bricht nicht allein um (${hz.desc && hz.desc.length} Zeichen)`);
+
+// ── Ein Fun Fact nennt nur, wer noch dabei ist [§C33] ────────────────
+// Eine Serie bleibt stehen, wenn jemand aufhört zu kommen, und las sich
+// Wochen später wie von heute; so kam es in der Kicker-Liga.
+// Gestellt: ein Spieler (`fehlt`) hört mit zwölf Siegen in Folge auf und
+// die Liga spielt fünfundzwanzig Tage ohne ihn weiter, ein anderer (`da`)
+// gewinnt bis zuletzt. Dazu die ganze Liga Tag für Tag mit wachsendem
+// Bestand nachgespielt, und der Rückzug gespeicherter Karten.
+stand(Infinity, ms('2026-08-27', 12, 0));
+const dabeiR = J(`(function(){
+  const vorher = _cache._stories, vorM = matches, pm = pmap(), nameOf = id => pname(id), TAG = 864e5;
+  const drin = (m, p) => [m.a1, m.a2, m.b1, m.b2].includes(p);
+  const poolAlt = _ambientTemplatePool;
+  const letzt = (p, ms) => matches.reduce((l, m) => drin(m, p) && mts(m) <= ms && mts(m) > l ? mts(m) : l, -Infinity);
+  const fern = (s, ms) => { const x = s.dataRef; if(['chronik_reihe', 'titel_meister', 'rueckblick_halbzeit', 'rueckblick_jahr'].includes(x.sub)) return false;
+    const pids = x.ambientPids || (x.ambientPid ? [x.ambientPid] : []), weg = pids.filter(p => !(ms - letzt(p, ms) <= 14 * TAG));
+    return pids.length > 0 && (x.pairKind ? weg.length > 0 : weg.length === pids.length); };
+  const spiele = (von, bis) => { const bestand = [], alt = [];
+    for(let t = von; t <= bis; t += TAG){ const d = new Date(t); d.setHours(15, 30, 0, 0);
+      _cache._stories = bestand.slice();
+      (_buildAmbientStories(d, pm, nameOf, []) || []).forEach(s => { bestand.push(s);
+        if(fern(s, new Date(s.when).getTime())) alt.push(s.id.slice(8, 18) + ' ' + s.title); }); }
+    return {n:bestand.length, alt}; };
+  try {
+    const t0 = Math.min(...matches.map(mts)), t1 = Math.max(...matches.map(mts));
+    const ganz = spiele(t0 + 10 * TAG, t1 + 4 * TAG);
+    const jetztD = new Date(t1 + TAG); jetztD.setHours(15, 30, 0, 0); const jetzt = jetztD.getTime(), ende = jetzt - 25 * TAG;
+    // Die zwei mit den meisten Partien vor der Pause, die bis zuletzt spielten.
+    const viel = Object.keys(pm).filter(p => jetzt - letzt(p, jetzt) <= 5 * TAG)
+      .sort((a, b) => vorM.filter(m => drin(m, b)).length - vorM.filter(m => drin(m, a)).length || (a < b ? -1 : 1));
+    const fehlt = viel[0];
+    matches = vorM.filter(m => !(drin(m, fehlt) && mts(m) > ende)).map(m => Object.assign({}, m));
+    const da = viel.slice(1).find(p => jetzt - letzt(p, jetzt) <= 5 * TAG);
+    const gewinne = p => matches.filter(m => drin(m, p)).slice(-12).forEach(m => { const A = m.a1 === p || m.a2 === p;
+      if((m.winner === 'A') !== A) Object.assign(m, partieFelder(partieSaetze(m).map(z => ({a:z.b, b:z.a, art:z.art})))); });
+    gewinne(da); gewinne(fehlt); invalidateCache();
+    const topf = _ambientTemplatePool(jetztD, pm, nameOf), genannt = new Set();
+    for(let i = 0; i < 12; i++){ const r = topf.find(x => x.key === 'form_serie').make(() => i / 12, () => false, false); if(r) genannt.add(r.dataRef.ambientPid); }
+    const pause = spiele(ende + 14 * TAG, jetzt);
+    // Der Rückzug: gespeicherte Karten vom Tag nach der letzten Partie, die
+    // ohne ihn übrig ist.
+    const tagD = new Date(Math.max(...matches.map(mts))); tagD.setDate(tagD.getDate() + 1); tagD.setHours(15, 30, 0, 0);
+    const karte = (sub, d) => _storyAbgemeldet({id:'ambient_' + tagKey(tagD) + '_15', when:tagD, dataRef:Object.assign({type:'ambient', sub}, d)});
+    const rueck = [karte('form_serie', {ambientPid:fehlt}), karte('duo_chemie', {ambientPids:[da, fehlt], pairKind:'team'})];
+    const bleibt = [karte('form_serie', {ambientPid:da}), karte('gesamt_wettlauf', {ambientPids:[fehlt, da]}), karte('titel_meister', {ambientPids:[fehlt]}),
+      karte('liga_tempo', {ambientPids:[]}), karte('form_serie', {ambientPid:'unbekannt'})];
+    // Der Slot der zurückgezogenen Karte wird frei, der einer gültigen nicht.
+    // Mit einem festen Topf: in der ausgedünnten Liga nimmt jeder stille Tag seine
+    // Frage, und für den letzten blieb keine übrig.
+    _ambientTemplatePool = () => Array.from({length:20}, (_, i) => ({key:'probe' + i, make:() => ({cat:'history', ic:'calendar', prio:4,
+      title:'Ersatz ' + i, desc:'Ersatz.', dataRef:{ambientPids:[], bild:{f:'probe' + i}}})}));
+    const slot = pid => { const s = {id:'ambient_' + tagKey(tagD) + '_15', when:tagD, title:'Probe', desc:'', prio:20, cat:'personal', ic:'flame',
+        dataRef:{type:'ambient', sub:'form_serie', ambientRubrik:'form', ambientPid:pid}};
+      _cache._stories = [s]; return (_buildAmbientStories(tagD, pm, nameOf, []) || []).map(x => x.id).filter(x => x.startsWith(s.id)); };
+    return {ganz, pause, fehlt:genannt.has(fehlt), da:genannt.has(da), rueck, bleibt, frei:slot(fehlt), belegt:slot(da), serie:matches.filter(m => drin(m, fehlt)).length};
+  } catch(e){ return {fehler:String(e && e.stack || e).slice(0, 300)}; }
+  finally { matches = vorM; _ambientTemplatePool = poolAlt; _cache._stories = vorher; invalidateCache(); _cache._snapshotConsolFrom = null; }
+})()`);
+ok(dabeiR.ganz && dabeiR.ganz.n >= 40 && !dabeiR.ganz.alt.length && !dabeiR.pause.alt.length && dabeiR.pause.n > 0,
+  `Kein Fun Fact nennt, wer seit über vierzehn Tagen nicht gespielt hat, und die Liga hat trotzdem welche (${dabeiR.fehler || dabeiR.ganz.n + ' / ' + dabeiR.pause.n + ' Karten ' + dabeiR.ganz.alt.concat(dabeiR.pause.alt).slice(0, 3).join(' · ')})`);
+ok(dabeiR.fehlt === false && dabeiR.da === true,
+  `Eine Serie läuft nur, solange jemand spielt: wer fehlt, steht nicht darin, wer spielt, schon (${JSON.stringify([dabeiR.fehlt, dabeiR.da])})`);
+ok((dabeiR.rueck || []).length === 2 && dabeiR.rueck.every(Boolean) && dabeiR.bleibt.length === 5 && !dabeiR.bleibt.some(Boolean),
+  `Eine gespeicherte Karte über jemanden, der fehlt, tritt zurück; Vergleich, Monatsschluss und Liga bleiben (${JSON.stringify([dabeiR.rueck, dabeiR.bleibt])})`);
+ok((dabeiR.frei || []).length === 1 && /_15_2$/.test(dabeiR.frei[0]) && !dabeiR.belegt.length,
+  `Ihr Slot wird frei und bekommt einen anderen Fun Fact, der einer gültigen Karte nicht (${JSON.stringify([dabeiR.frei, dabeiR.belegt])})`);
 
 // ── Fun Facts nur, solange die Liga spielt ──────────────────────────
 // An den drei Kalendertagen nach dem letzten Spieltag steht je einer,
