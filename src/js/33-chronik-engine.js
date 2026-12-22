@@ -754,12 +754,15 @@ function _prevSeasonId(sid){
 //     setzte die Schwellen von sechsundzwanzig Chroniken so, wie die Liga sie
 //     festgelegt hat, und rechnet den unmöglichen Monat als Wahrscheinlichkeit
 //     — aus demselben Grund. Die achte zählt eine Chronik je Spieler ab
-//     fünfzehn Partien statt für den ganzen Monat ab dem fünften Spieltag
+//     zehn Sätzen statt für den ganzen Monat ab dem fünften Spieltag
 //     und wertet einen Anteil nach seiner Stichprobe [§C39]; sie friert dazu
 //     ein, wer nicht gewertet ist (`zuWenig`). Ein Oktober
 //     mit der siebten Fassung trüge Chroniken von Spielern mit acht Partien
-//     und keine von denen, die sie jetzt halten.
-const SEASON_TITLES_FREEZE_V = 8;
+//     und keine von denen, die sie jetzt halten. Die neunte setzt jede
+//     Schwelle für drei bis vier Sätze je Spieler und Tag [§C39]: ein
+//     Bonus rechnet mit der heutigen Schwelle, und an einem Wert der alten
+//     Eichung käme ein anderer heraus als an demselben Monat, neu gewertet.
+const SEASON_TITLES_FREEZE_V = 9;
 
 // Liest die eingefrorene Chronik einer Saison — aus dem seasons-Eintrag, egal
 // ob die Spalte als Objekt oder als JSON-Text ankommt. null = nicht eingefroren.

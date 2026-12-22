@@ -15,8 +15,8 @@
 // ── Die Mindestzahlen ────────────────────────────────────────────────
 // Die Awards gibt es je Saison, und der Wochenrückblick fragt dieselbe
 // Rechnung für eine Woche. Gezählt wird in Sätzen: ein Spieler kommt an
-// einem Spieltag auf zwei bis drei, in einer Woche selten auf sechs bis
-// acht, im Monat auf zehn bis zwanzig; ein Duo auf ein paar gemeinsame.
+// einem Spieltag auf drei bis vier, in einer Woche selten auf mehr als
+// acht, im Monat auf zwölf bis sechzehn; ein Duo auf ein paar gemeinsame.
 // Die Schwellen standen auf zehn Sätzen je Spieler, gesetzt für dreißig
 // bis sechzig im Monat: jede Quote blieb in einer Woche leer und in einem
 // Monat für die Hälfte der Liga. Keine steigt deshalb über fünf [§C37].

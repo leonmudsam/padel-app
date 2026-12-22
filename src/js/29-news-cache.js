@@ -148,7 +148,7 @@ const STORY_ABGEMELDET = [
   // Erstling eine Zeile (`chronik_erst_…`) stehen jetzt auf der einen Karte
   // des Monatsabschlusses [§C33]. Jede Saison beginnt mit ihrem Jahr, daher
   // `chronik_2`: die gespeicherten `chronik_frei_…` bleiben. Der Generator
-  // bildet sie nicht mehr, seit eine Chronik je Spieler ab fünfzehn Partien
+  // bildet sie nicht mehr, seit eine Chronik je Spieler ab `CHRONIK_MIN_SPIELE`
   // zählt [§C39], aber sie waren an ihrem Tag richtig.
   'chronik_2', 'chronik_erst_'
 ];

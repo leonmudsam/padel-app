@@ -47,15 +47,15 @@ rückwirkend das Prestige jeder Laufbahn. `tests/umbau/disziplinen` und
 den Standard (`PRESTIGE_AUSZEICHNUNG`): Rare **25 / −18 %**, Common
 **3 / −25 %**. **Jede legendäre Auszeichnung trägt ihren eigenen
 Startwert** in `PRESTIGE_AUSZEICHNUNG_SPEZIAL`, dazu die Wochen- und
-Tageswertung: Meister der Saison **150** (−10 %), 20er Serie und Dynastie
-**120**, 15er Serie und Team der Saison **75**, Dominator, Award-Sammler
+Tageswertung: Meister der Saison **150** (−10 %), 15er Serie und Dynastie
+**120**, 10er Serie und Team der Saison **75**, Dominator, Award-Sammler
 und Untouchable **70**, Player of the Week **50** (−12 %), Mr. Perfect
 **50**, Bagel serviert **20** (−25 %), Player of the Day **10** (−25 %),
 die übrigen mit −10 %. Der Meister ist die höchste Auszeichnung einer
-Saison und lag mit 100 unter der 20er Serie und der Dynastie. **Die
-Siegesserien sind eine Treppe**: 5er **15**, 10er **40**, 15er **75**,
-20er **120**; mit dem Wert ihrer Klasse brachte die 10er Serie 25 und die
-5er 3, und die Stufen dazwischen sagten nichts. Ihre Abnahme bleibt die
+Saison und lag mit 100 unter der längsten Serie und der Dynastie. **Die
+Siegesserien sind eine Treppe**: 5er **15**, 7er **40**, 10er **75**,
+15er **120**; mit dem Wert ihrer Klasse brachte die zweite Stufe 25 und die
+erste 3, und die Stufen dazwischen sagten nichts. Ihre Abnahme bleibt die
 ihrer Klasse. **Die Meilensteine der Laufbahn** stehen ebenfalls mit
 eigenem Wert darin: Siegermaschine **150**, Urgestein **100**, Abwehrchef
 und Mittelstürmer **60**, Allrounder und Dauerbrenner **50**, Stammgast
@@ -65,7 +65,7 @@ soll mehr tragen als Menge: mit dem Wert ihrer Klasse brachten 300 Siege
 stehen; an den echten Partien stiegen damit die drei an der Spitze vom
 Zierkranz zum Lorbeerreif, erarbeitet und nicht vom Katalog geschoben.
 Die Karten der Klassen im Regelblatt nennen seitdem die Spanne ihrer
-Startwerte, sonst stand „Rare 25 P" über einer Siegermaschine mit 150. Ein Wert für die ganze Klasse stellte die 20er Serie
+Startwerte, sonst stand „Rare 25 P" über einer Siegermaschine mit 150. Ein Wert für die ganze Klasse stellte die längste Serie
 neben einen einzelnen Satz zu Null und die Dynastie (300 Elo) neben den Dominator (150);
 das sind verschiedene Höhen. Der Standard der Klasse (70) greift nur für
 eine neue legendäre Auszeichnung ohne eigenen Eintrag. Die Tabelle steht

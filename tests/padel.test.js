@@ -98,8 +98,8 @@ const zaehl = (id, sets) => J(`(()=>{const m={id:'b',a1:'p1',a2:'p2',b1:'p3',b2:
   return BADGES.find(b=>b.id==='${id}').count('p1',[m]);})()`);
 ok(zaehl('perfect_win', [S(6,0)]) === 1 && zaehl('perfect_win', [S(6,1)]) === 0 && zaehl('perfect_loss', [S(0,6)]) === 1,
   'Bagel serviert heißt ein Satz zu Null (6:0), 6:1 reicht nicht; 0:6 ist Bagel kassiert');
-ok(J(`BG.serien.join(',')`) === '5,10,15,20' && J(`BG.elo.join(',')`) === '75,150,300',
-  'Serien 5/10/15/20 Sätze, Saison-Elo 75/150/300 für Aufsteiger, Dominator und Dynastie');
+ok(J(`BG.serien.join(',')`) === '5,7,10,15' && J(`BG.elo.join(',')`) === '75,150,300',
+  'Serien 5/7/10/15 Sätze, Saison-Elo 75/150/300 für Aufsteiger, Dominator und Dynastie');
 ok(J(`['dynasty_600','dominator_400','streak15','streak20'].every(id=>rarityOf(id)==='legendary') && rarityOf('perfect_win')==='rare'
   && RARITY_ORDER.every(k=>BADGES.filter(b=>rarityOf(b.id)===k).length===RARITY_META[k].total)`),
   'Die Klassen stimmen mit den Zählern überein, Dynastie und Dominator sind legendär');
@@ -394,15 +394,47 @@ const _schwelle = J(`(()=>{
   let monate=0;
   DISZIPLINEN.forEach(d=>{const m=d.monat;if(!m||!m.mind)return;monate++;
     pruef(d.name,(m.cond||'')+' '+(m.wie||''),String(m.mind.eigen||'')+' '+String(m.stichprobe||''));
-    if(m.ab>0&&m.ab<1&&!BRUCH.includes(d.id)&&!hat(String(m.cond||'').replace(/\\u00a0/g,' '),m.ab))fehlt.push(d.name+' ab '+m.ab);});
+    // Eine Wahrscheinlichkeit steht als Logarithmus in der Schwelle und als
+    // Prozent im Text: 0,699 heißt „höchstens 20 %“.
+    const c=String(m.cond||'').replace(/\\u00a0/g,' ');
+    const w=/log10|_stUnwahr/.test(String(m.wert)+String(m.roh))||/wahrscheinlich/.test(m.wie||'');
+    if(w&&/höchstens (zu )?[0-9,]+ %/.test(c)){if(!hat(c,Math.round(Math.pow(10,-m.ab)*1000)/1000))fehlt.push(d.name+' höchstens '+Math.pow(10,-m.ab));}
+    else if(m.ab>0&&m.ab<1&&!BRUCH.includes(d.id)&&!hat(c,m.ab))fehlt.push(d.name+' ab '+m.ab);});
   CHRONICLES.forEach(c=>pruef(c.name,(c.cond||'')+' '+(c.wie||'')+' '+(c.mind||''),String(c.raw||c.val||'')));
   return {fehlt, monate, rekorde:CHRONICLES.length,
     alt:DISZIPLINEN.filter(d=>/Partie|Tor\\b|Tore\\b/.test(JSON.stringify([d.name,d.monat&&d.monat.cond,d.monat&&d.monat.wie,d.allzeit&&d.allzeit.cond,d.allzeit&&d.allzeit.wie,d.allzeit&&d.allzeit.mind]))).map(d=>d.id)};})()`);
 ok(_schwelle.fehlt.length === 0 && _schwelle.monate > 50 && _schwelle.rekorde > 50,
   'Jede Schwelle der Chronik und der Rekorde steht auch in ihrem Text: ' + (_schwelle.fehlt.slice(0, 6).join(' · ') || _schwelle.monate + ' Monatschroniken, ' + _schwelle.rekorde + ' Rekorde'));
 ok(_schwelle.alt.length === 0, 'Kein Chronik-Text spricht noch von Partien oder Toren: ' + _schwelle.alt.join(', '));
-ok(J('[CHRONIK_MIN_SPIELE, ST_TEIL, ST_TAG, CHRON_MIN_GAMES, RF.lauf]').join(',') === '10,5,5,40,50',
-  'Chronik in Sätzen: 10 im Monat, Teilmengen ab 5, ein Spieltag ab 5, Rekorde ab 40, der Lauf über 50');
+ok(J('[CHRONIK_MIN_SPIELE, ST_TEIL, ST_TAG, CHRON_MIN_GAMES, RF.lauf]').join(',') === '8,3,3,40,25',
+  'Chronik in Sätzen: 8 im Monat, Teilmengen ab 3, ein Spieltag ab 3, Rekorde ab 40, der Lauf über 25');
+// Die Schwellen tragen beim Pensum der Liga: drei bis vier Sätze je Spieler
+// und Spieltag, vier bis sechs Spieltage im Monat. Gesetzt nach einem Tag mit
+// zwölf kurzen Sätzen je Spieler gingen 42 der 108 Chroniken an niemanden,
+// und von neun Spielern eines Monats wurden vier gewertet. Gemessen an
+// erfundenen Ligen (`tools/eichen.cjs`), in einer eigenen Laufzeit.
+{
+  const {einsetzen, monatstafeln} = require('../tools/eichen.cjs');
+  const lz = require('./runtime.js').createRuntime();
+  const zahl = {}, art = {}, einzahl = []; let monate = 0, gewertet = 0;
+  for(let nr = 1; nr <= 30; nr++){
+    einsetzen(lz, nr);
+    einzahl.push(...JSON.parse(lz.K(`JSON.stringify([].concat(...seasons.map(s=>seasonTitles(s.id).awarded.map(a=>String(a.ev)))).concat(...CHRONICLES.map(k=>chronicleRang(k.id).map(r=>String(r.ev||'')))))`))
+      .map(e => e.replace(/<[^>]*>/g, '').replace(/\u00a0/g, ' ')).filter(e => /(^|[^0-9.,+\-−×a-zäöü])1 (Sätze|Siege|Pleiten|Spieltage|Tage|Wochen|Partner|Matches|Kantersiege|langen)/.test(e) && !/1 Partner$/.test(e)));
+    monatstafeln(lz).forEach(t => { monate++; gewertet += t.gewertet; t.vergeben.forEach(([id]) => { zahl[id] = (zahl[id] || 0) + 1; }); });
+    JSON.parse(lz.K(`JSON.stringify(['streak5','streak10','streak15','streak20','mr_perfect','award_collector','potw','potd'].map(id=>[id,players.reduce((n,p)=>n+BADGES.find(b=>b.id===id).count(p.id,matches),0)]))`))
+      .forEach(([id, n]) => { art[id] = (art[id] || 0) + n; });
+  }
+  // Mit kleineren Mindestmengen steht in einem Beleg öfter eine Eins:
+  // „an 1 langen Spieltagen", „1 Siege in Folge".
+  ok(einzahl.length === 0, 'Ein Beleg mit einer Eins steht in der Einzahl: ' + einzahl.slice(0, 4).join(' · '));
+  const namen = JSON.parse(lz.K(`JSON.stringify(DISZIPLINEN.filter(d=>d.monat).map(d=>[d.id,d.name]))`));
+  const nie = namen.filter(([id]) => !zahl[id]).map(x => x[1]), oft = namen.filter(([id]) => zahl[id] / monate > .4).map(x => x[1]);
+  ok(namen.length > 100 && nie.length === 0 && oft.length === 0 && gewertet / monate >= 4.3,
+    `Bei drei bis vier Sätzen am Tag ist jede Monatschronik erreichbar und keine geschenkt: ${(gewertet / monate).toFixed(1)} gewertet je Monat, nie ${nie.length}${nie.length ? ' (' + nie.slice(0, 5).join(', ') + ')' : ''}, zu oft ${oft.join(', ') || '0'}`);
+  ok(Object.values(art).every(n => n > 0) && art.streak5 > art.streak10 && art.streak10 > art.streak15 && art.streak15 > art.streak20,
+    'Die Serien sind eine Treppe, und jede Stufe, der Bagel-Bäcker und der Award-Sammler kommen vor: ' + JSON.stringify(art));
+}
 
 // ── Die Rekorde öffnen sich mit der Liga, nicht je Spieler ──────────
 // Nach dem ersten Spieltag (bis 14 Sätze je Spieler) trug jede Rekordkarte
@@ -1102,8 +1134,8 @@ ok(bogen[0].sterne === 3 && bogen[0].zahl === null && bogen.slice(1).every(b => 
   ok(k.tag.length > 0 && Math.max(...k.tag) <= 3 && k.satz.every(t => !/\bab \d/.test(t)),
     'Tages- und Wochenkönig zählen ohne Mindestzahl, nach drei Spieltagen steht ein Tageskönig: ' + JSON.stringify(k));
 }
-// Die Quoten passen zu dem, was gespielt wird: an einem Spieltag zwei bis
-// drei Sätze, in einer Woche selten mehr als sechs bis acht. Die Woche
+// Die Quoten passen zu dem, was gespielt wird: an einem Spieltag drei bis
+// vier Sätze, in einer Woche selten mehr als acht. Die Woche
 // verlangte fünf Siege für den Player of the Week, die Awards zehn Sätze für
 // eine Quote — eine Woche mit zwei Spieltagen und fünf Sätzen, von denen p1
 // und p2 vier gewinnen, hatte weder einen Player of the Week noch eine Beste
@@ -1195,7 +1227,7 @@ ok(bogen[0].sterne === 3 && bogen[0].zahl === null && bogen.slice(1).every(b => 
 // Der dritte und vierte Meistertitel zählen 10 % weniger, nicht 5 %.
 ok(J(`_auszeichnungsRegel('champion').abnahme`) === 0.10, 'Meister der Saison: der dritte und vierte Titel zählen 10 % weniger');
 // Die Tagesmuster greifen ab drei Sätzen an einem Tag: ein Spieler kommt
-// meist auf zwei bis drei, und mit fünf gab es den Schwarzen Tag, den
+// meist auf drei bis vier, und mit fünf gab es den Schwarzen Tag, den
 // Comeback-Tag und den Zusammenbruch fast nie.
 {
   const t = J(`(()=>{const mk=(i,a,b)=>({id:'t'+i,a1:'p1',a2:'p2',b1:'p3',b2:'p4',a1_side:'reves',a2_side:'drive',b1_side:'reves',b2_side:'drive',

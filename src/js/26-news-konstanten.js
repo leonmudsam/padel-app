@@ -243,7 +243,7 @@ const NEWS_BADGE_MARKEN = [1, 5, 10, 20, 25, 50, 75, 100, 125];
 // Tag mit kurzen Sätzen holt einer eine gewöhnliche Auszeichnung fünfmal:
 // am ersten Spieltag hießen zwei Karten „Fabio holt Thronfäller zum 5. Mal"
 // und „Leon holt Carry zum 5. Mal". Die Marke stand danach bei der zehnten,
-// und an gewöhnlichen Spieltagen (zwei bis drei Sätze je Spieler, Sätze bis
+// und an gewöhnlichen Spieltagen (drei bis vier Sätze je Spieler, Sätze bis
 // sechs) kam sie damit erst nach Monaten: in den ersten vier Wochen der
 // Liga trugen 21 von 32 Matchkarten nichts als ihr Ergebnis. Die Marke ist
 // wieder die fünfte; vom ersten Spieltag hält sie der Tag fern, nicht die
@@ -284,8 +284,8 @@ function _badgeNaechsteMarke(rang){
 // 25 Prozentpunkte sind an den echten Partien geeicht, nicht geschätzt:
 // gemessen fällt die Karte 0,46 mal je Spieltag. Bei 20 wären es 0,63 und
 // bei 30 nur noch 0,25 — dann steht sie an drei von vier Spieltagen nicht.
-// Gezählt in Sätzen: zehn sind bei zwei bis drei Sätzen je Spieler und Tag
-// drei bis vier Spieltage, also etwa ein Monat. Das Fenster stand nach dem
+// Gezählt in Sätzen: zehn sind bei drei bis vier Sätzen je Spieler und Tag
+// etwa drei Spieltage, also zwei bis drei Wochen. Das Fenster stand nach dem
 // ersten Spieltag (vierzehn kurze Sätze je Spieler) auf zwanzig mit zwanzig
 // davor: vierzig Sätze sind ein halbes Jahr, und die Karte kam in der
 // ganzen ersten Saison für niemanden in Frage.
@@ -535,10 +535,10 @@ const AMBIENT_DABEI_TAGE = 14;
 // erzählen vom Monat, nicht von der Form, und stehen nur kurz nach ihm.
 const AMBIENT_ABSCHLUSS = ['chronik_reihe', 'titel_meister'];
 // Die Halbzeit nennt je Seite die besten drei des Monats nach Siegquote. Ab
-// fünf Sätzen auf der Seite, so viele wie jede Teilmenge eines Monats in der
+// drei Sätzen auf der Seite, so viele wie jede Teilmenge eines Monats in der
 // Chronik (`ST_TEIL`): mit zwei Sätzen stand ein 2:0 über einem 12:3, und
 // eine Quote aus zwei Sätzen ist keine Form.
-const HALBZEIT_MIN_SAETZE = 5;
+const HALBZEIT_MIN_SAETZE = 3;
 // Der einzelne 15-Uhr-Slot mischt Stand und Geschichte. Die Rotation darunter
 // sorgt fuer den Themenwechsel zwischen Form, Laufbahn, Rekorden und Liga.
 //

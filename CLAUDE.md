@@ -38,10 +38,11 @@ kurzen (bis 1 ein Zehntel, bis 2 ein Viertel, bis 3 40 %; bis 6 voll,
 je Game darüber +30 %, höchstens 150 %, `partieGewicht`) und nach der Deutlichkeit
 (`movMult`); wer einen Satz über sechs verliert, bekommt einen Ausgleich. Die Liga
 spielt etwa fünf Tage im Monat, ein Spieler kommt an einem Tag meist auf
-zwei bis drei Sätze, in einer Woche selten auf sechs bis acht. Die
-Quoten (Awards, Player of the Day, Week und Month) sind darauf gesetzt;
+drei bis vier Sätze, in einer Woche selten auf mehr als acht, im Monat auf
+zwölf bis sechzehn. Die Quoten (Awards, Player of the Day, Week und Month)
+und die Schwellen der Chronik sind darauf gesetzt (`tools/eichen.cjs`);
 eine Mindestzahl der Awards steigt nicht über fünf [§C37]. Alle Schwellen
-(Mindestzahlen, Serien, Fenster) sind runde Zahlen und stehen je System an
+(Mindestzahlen, Serien, Fenster) stehen je System an
 einer Stelle: `BG`
 (Auszeichnungen), `AW_MIN` (Awards), `CHRONIK_MIN_SPIELE`/`ST_TEIL`/`ST_TAG`
 (Monatschronik), `CHRON_MIN_GAMES`/`RF` (Rekorde), `PERIODE_MIN_SIEGE`/`WOCHE_MIN_SPIELTAGE`,
@@ -125,6 +126,9 @@ tools/funfacts.cjs    jede Frage des Fun-Fact-Pools mit ihrer jüngsten Karte
                       und dem Satz ihres Blatts, als dist/funfacts.html
 tools/fixture-padel.mjs erzeugt die Testliga (tests/fixtures/liga*.json) mit
                       festem Startwert, solange es keine echten Partien gibt
+tools/eichen.cjs      erfindet Ligen mit dem Pensum der echten und zählt, was
+                      Chronik, Rekorde und Auszeichnungen darin vergeben;
+                      `--mass` nennt die Eichung je Chronik [§C39]
 tools/rauchtest.cjs   zeichnet jede Ansicht mit der Testliga, sammelt Fehler,
                       auf Wunsch mit Bildschirmfotos (--fotos=<Ordner>)
 tests/run.mjs         Testläufer, jede Suite ein eigener Prozess
@@ -178,7 +182,7 @@ Daraus folgen drei harte Regeln:
    `12-insignium.css` stehen, sonst kippt das Wappen in der Ranglistenzeile.
 3. **Ein Bezeichner darf nur einmal auf oberster Ebene stehen.** Getrennte
    Dateien sehen unabhängig aus, teilen sich nach dem Zusammensetzen aber
-   einen Gültigkeitsbereich. Wächter 4 zählt sie (aktuell **1796**) — und schlägt auch an, wenn einer
+   einen Gültigkeitsbereich. Wächter 4 zählt sie (aktuell **1798**) — und schlägt auch an, wenn einer
    davon nirgends mehr gerufen wird.
 
 ---

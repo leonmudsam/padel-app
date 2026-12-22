@@ -31,19 +31,23 @@
 // brauchen: standen sie doppelt, zählte das Profil eine andere Serie als
 // der Toast. Gezählt wird in Sätzen: eine Zeile ist ein Satz, ein Sieg ist
 // ein gewonnener Satz, eine Serie sind Sätze in Folge. Ein Spieler kommt an
-// einem Spieltag auf sechs bis zehn Sätze, im Monat auf dreißig bis sechzig.
-// Die Zahlen sind rund (5, 10, 15, 20 — kein „11er Serie"), und jede Stufe
-// liegt deutlich über der davor: vorher standen 8er und 11er Serien
-// nebeneinander, und Urgestein und Dauerbrenner trennte kaum etwas.
+// einem Spieltag auf drei bis vier Sätze, im Monat auf zwölf bis sechzehn.
+// Die Serien standen auf 5, 10, 15 und 20: bei diesem Pensum gewinnt in
+// einer Liga von zehn Spielern in zehn Jahren niemand zwanzig Sätze in
+// Folge, und fünfzehn einer in vier Jahren. Jede Stufe bleibt drei- bis
+// fünfmal so selten wie die davor.
 const BG = {
   stammgast: 25, dauerbrenner: 100, urgestein: 250, siegermaschine: 150,
   seite: 50, allrounder: 25,
-  serien: [5, 10, 15, 20],     // streak5, streak10, streak15, streak20
+  serien: [5, 7, 10, 15],      // streak5, streak10, streak15, streak20 (IDs von früher)
   talfahrt: 5,
-  krimi: 5, krimiNied: 3, tbSerie: 3, bagelSaison: 5,
+  krimi: 5, krimiNied: 3, tbSerie: 3,
+  // Zwei 6:0 in einem Monat schafft in der Liga alle paar Monate jemand;
+  // fünf verlangten mehr Bagels, als ein Spieler in einem halben Jahr sieht.
+  bagelSaison: 2,
   angstgegner: 5, serienbrecher: 5,
   // Sätze an einem Tag für Schwarzer Tag, Comeback-Tag und Zusammenbruch.
-  // Ein Spieler kommt an einem Tag meist auf zwei bis drei Sätze; mit fünf
+  // Ein Spieler kommt an einem Tag meist auf drei bis vier Sätze; mit fünf
   // griffen die drei Tagesmuster fast nie. Drei Sätze tragen schon einen
   // Verlauf (Anfang, Mitte, Ende).
   tag: 3,
@@ -57,16 +61,19 @@ const BG = {
 };
 // Die Mindestzahl an Satzsiegen für den Spieler des Tages, der Woche und
 // des Monats [§7.3], und was der Award-Sammler davon in einer Saison
-// braucht. Ein Spieler kommt an einem Spieltag auf zwei bis drei Sätze, in
-// einer Woche mit zwei Spieltagen auf vier bis sechs, im Monat auf zehn bis
-// zwanzig. Die Woche verlangte fünf Siege und der Monat zehn, gesetzt für
+// braucht. Ein Spieler kommt an einem Spieltag auf drei bis vier Sätze, in
+// einer Woche mit zwei Spieltagen auf sechs bis acht, im Monat auf zwölf bis
+// sechzehn. Die Woche verlangte fünf Siege und der Monat zehn, gesetzt für
 // sechs bis zehn Sätze am Tag: wer in der Woche vier von fünf Sätzen gewann,
 // war kein Player of the Week, und die Woche hatte oft keinen.
 // Der Spieler des Tages ab zwei gewonnenen Sätzen: an einem Tag mit drei
 // langen Sätzen (7:6, 7:5, 6:1) kam niemand auf drei, und der Tag hatte
 // keinen.
 const PERIODE_MIN_SIEGE = {tag:2, woche:3, monat:6};
-const PERIODE_SAMMLER = {tag:3, woche:1};
+// Der Sammler braucht zwei Tage und eine Woche: der Monat hat vier bis sechs
+// Spieltage, und eine Woche mit zweien ist selten. Mit drei Tagen kam er in
+// einem halben Jahr bei fünfzig Spielern einmal vor.
+const PERIODE_SAMMLER = {tag:2, woche:1};
 // Einen Player of the Week gibt es nur in einer Woche, in der die LIGA an
 // mindestens zwei Tagen gespielt hat, gleich wie viele Spieler dabei waren.
 // Mit einem einzigen Spieltag war er fast immer der Player of the Day dieses
@@ -258,7 +265,7 @@ const BADGES=[
 //
 // GOLD GEHÖRT NICHT DER ANWESENHEIT. „Urgestein" (300 Matches) und
 // „Siegermaschine" (300 Siege) standen als legendär im Katalog und trugen
-// damit den goldenen Rahmen im Blatt — neben „20er Serie" und „Meister der
+// damit den goldenen Rahmen im Blatt — neben der längsten Serie und „Meister der
 // Saison". Sie hängen aber an nichts als der Spielzahl: wer lange genug
 // dabei ist, bekommt sie, ohne je besser geworden zu sein. Sie sind jetzt
 // selten; ihr violetter Rang bestimmt transparent Startwert und Abnahme.
@@ -280,8 +287,8 @@ const BADGE_RARITY = {
   dynasty_600:     'legendary', // Dynastie (BG.elo[2] Saison-Elo, je Saison zählbar)
   dominator_400:   'legendary', // Dominator (BG.elo[1] Saison-Elo, je Saison zählbar)
   award_collector: 'legendary', // Award-Sammler (PERIODE_SAMMLER)
-  streak15:        'legendary', // 15 Sätze in Folge
-  streak20:        'legendary', // 20 Sätze in Folge
+  streak15:        'legendary', // die dritte Serie (BG.serien[2])
+  streak20:        'legendary', // die vierte Serie (BG.serien[3])
   untouchable:     'legendary', // Untouchable — 3 Saisons in Folge Top-3
   mr_perfect:      'legendary', // Bagel-Bäcker — BG.bagelSaison Sätze zu Null in einer Saison
   godly_streak:    'legendary', // Tag der Götter — drei Spieltage in Folge Player of the Day
@@ -291,9 +298,9 @@ const BADGE_RARITY = {
   games250:        'rare',      // Urgestein (BG.urgestein Sätze) — zählt Anwesenheit
   wins200:         'rare',      // Siegermaschine (BG.siegermaschine Satzsiege) — zählt Anwesenheit
   vice_champion:   'rare',      // Vize-Meister
-  perfect_win:     'rare',      // Bagel serviert — ein Satz zu Null; fünf in einer Saison sind legendär
+  perfect_win:     'rare',      // Bagel serviert — ein Satz zu Null; BG.bagelSaison in einer Saison sind legendär
   long_set:        'rare',      // Verlängerung — Satz ab LANG_AB Games
-  streak10:        'rare',      // 10er Serie
+  streak10:        'rare',      // die zweite Serie (BG.serien[1])
   krimi:           'rare',      // Krimi-Reihe
   allrounder:      'rare',      // Allrounder
   unbeatable:      'rare',      // Unschlagbar

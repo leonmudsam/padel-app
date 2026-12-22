@@ -445,14 +445,14 @@ function _ambientShuffle(arr, rng){
 
 // ── Was ein Fun Fact braucht, damit seine Daten tragen [§C33] ──────────
 // Die Schwellen aller Fragen an einer Stelle. Gesetzt sind sie nach dem,
-// wie die Liga spielt — etwa fünf Spieltage im Monat, zwei bis drei Sätze
-// je Spieler und Tag, zehn bis fünfzehn im Monat —, und nicht nach der
+// wie die Liga spielt — etwa fünf Spieltage im Monat, drei bis vier Sätze
+// je Spieler und Tag, zwölf bis sechzehn im Monat —, und nicht nach der
 // Testliga, die erfunden ist. Mit weniger als fünf Sätzen ist eine Quote
 // ein Zufall (aus fünf Sätzen sind 80 % ein einziger Sieg mehr als 60 %).
 // Eine Marke ist „in Sicht", wenn ein Spieltag sie holen kann.
 const FF_MIN = {
   tage:14,            // das Fenster der Form, wie im Rest des Feeds
-  saetze14:10,        // Sätze im Fenster, damit eine Form eine Form ist
+  saetze14:6,         // Sätze im Fenster, zwei Spieltage; mit zehn blieb die Form in den meisten Wochen aus
   aufwind:100,        // Elo in vierzehn Tagen, damit es ein Aufwind ist
   // Nach unten die Hälfte: die Elo der Liga ist nicht null-summig (wer einen
   // langen Satz verliert, bekommt einen Ausgleich), und Verluste sind
@@ -466,7 +466,7 @@ const FF_MIN = {
   markePrestige:50,   // so nah liegen die ersten zwei der Prestige-Tafel
   vergleich:3,        // so viele andere braucht ein „die meisten“ oder „die längste“
   chronikMonate:3,    // Monate in der Chronik für eine Reihe
-  duoSaetze:15,       // gemeinsame Sätze für die Chemie, zwei Spieltage zusammen
+  duoSaetze:15,       // gemeinsame Sätze für die Chemie, zwei bis drei Monate
   duoUeber:.05,       // Leistung über der Erwartung, 5 Prozentpunkte
   duoMehr:2,          // so viele Siege mehr als erwartet, damit der Satz stimmt
   rolleSaetze:30,     // Sätze für ein Seitenprofil, das trägt
@@ -488,7 +488,7 @@ const FF_MIN = {
   duellLetzte:6,      // die letzten Sätze gegeneinander für eine Wende
   wettlauf:{siege:3, saetze:5, games:25},  // so nah liegen die ersten zwei
   standTag:8,         // ab diesem Tag hat ein Monat eine Spitze
-  standSaetze:5,      // Sätze des Führenden im Monat, wie `ST_TEIL`
+  standSaetze:5,      // Sätze des Führenden im Monat, gut ein Spieltag
   vormonatSaetze:8,   // Sätze in beiden Monaten
   vormonatPlaetze:3,  // so viele Plätze besser als im Vormonat
   ergebnisMonat:20,   // Sätze der Liga im Monat, drei Spieltage

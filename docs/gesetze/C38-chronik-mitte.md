@@ -34,9 +34,10 @@ Anteil der Einträge an die besten Drei fiel von sechzig auf fünfundfünfzig
 Prozent. `tests/umbau/disziplinen` fällt, wenn eine davon wieder an die Spitze
 geht.
 Vier weitere kommen aus den Entwurf „besonderheiten“ der Kicker-Liga und folgen derselben
-Regel. „Der Staffellauf" und „Das Seitenbündnis" stellen die Partie nach
-einem Partnerwechsel am selben Tag gegen die übrigen Übergänge, beide
-gegen die Rechnung und nicht als Siegquote (`_stUebergaenge`); „Der
+Regel. „Der Staffellauf" stellt den Satz nach
+einem Partnerwechsel am selben Tag gegen die übrigen Übergänge, „Das
+Seitenbündnis" die Sätze neben dem Gegner von eben gegen die Rechnung,
+beide nicht als Siegquote (`_stUebergaenge`, `_stBuendnisse`); „Der
 Quertreiber" ist das andere Ende von „Favorit wie Außenseiter", mit einer
 Schwelle über deren Band, und „Die Tagesumkehr" zählt Spieltage, die
 anders enden als sie beginnen, gegen das, was die eigene Bilanz bei

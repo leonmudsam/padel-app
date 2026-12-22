@@ -95,7 +95,7 @@ const PRESTIGE_AUSZEICHNUNG = {
 // er ist die höchste Auszeichnung, die eine Saison vergibt. Das Team der
 // Saison steht neben der dritten Serienstufe. Die Siegesserien bilden eine
 // Treppe — 15, 40, 75, 120 für die vier Stufen aus BG.serien —; mit dem Wert ihrer Klasse brachte die
-// 10er Serie 25 und die 5er 3, und die Stufen dazwischen sagten nichts.
+// zweite Stufe 25 und die erste 3, und die Stufen dazwischen sagten nichts.
 // Ihre Abnahme bleibt die ihrer Klasse.
 const PRESTIGE_AUSZEICHNUNG_SPEZIAL = {
   // Der dritte und vierte Titel zählen 10 % weniger, nicht 5 %: wer jeden
@@ -315,12 +315,12 @@ const CHRONIK_GRUNDWERT = 30;
 const CHRONIK_BONUS_JE_HALBIERUNG = 10;
 // Der Bonus zählt voll ab drei eigenen Spieltagen im Monat, darunter nach
 // der Wurzel ihres Anteils: zwei Tage 82 %, einer 58 %. Über wenige
-// Spieltage liegt ein Wert leichter weit draußen: zehn Sätze an einem
+// Spieltage liegt ein Wert leichter weit draußen: acht Sätze an einem
 // Nachmittag sind ein Ausschnitt, kein Monat, und brachten denselben Bonus
 // wie ein Monat, der über vier Spieltage so weit draußen lag. Die Wurzel,
 // weil die Streuung eines Anteils mit der Wurzel der Menge schrumpft —
 // dieselbe Rechnung wie das gleiche Maß der Chroniken (`_stGleichesMass`);
-// linear verlöre ein Monat mit einem Spieltag zwei Drittel. Die zehn Sätze
+// linear verlöre ein Monat mit einem Spieltag zwei Drittel. Die acht Sätze
 // bleiben das Tor (`CHRONIK_MIN_SPIELE`); hier geht es nur um den Bonus
 // darüber. Die Liga spielt drei bis sieben Spieltage im Monat, ein Halter
 // kommt auf einen bis fünf: drei sind ein halber Monat. Die Kicker-Liga

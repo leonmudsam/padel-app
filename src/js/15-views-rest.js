@@ -2,7 +2,7 @@
 //     Team-Tab mit Team-Statistiken und Top-Teams.
 // ╚═════════════════════════════════════════════════════════════════════════╝
 // Ab wie vielen gemeinsamen Sätzen ein Duo in der Liste steht. Ein Duo
-// kommt im Monat auf zehn bis zwanzig; mit weniger als fünf stünde dort
+// kommt im Monat auf vier bis acht; mit weniger als fünf stünde dort
 // jedes Paar nach einem einzigen Match.
 const DUO_MIN = 5;
 function vTeams(nurErgebnis=false){

@@ -827,8 +827,15 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
       closeSheet(true); try{ closeNewsDetail(); }catch(e){}
       const vorher = _cache._stories;
       const art = l => (l || []).filter(s => (s.dataRef||{}).type === 'insignium_tag' && s.dataRef.laufbahn);
-      if(!art(getStoriesCache()).length){ _cache._stories = _buildStories(); _cache._consolFrom = null; _cache._frischVon = null; }
-      const zurueck = () => { _cache._stories = vorher; _cache._consolFrom = null; _cache._frischVon = null; };
+      // Der jüngste Spieltag, an dem sich am Zeichen etwas bewegte: am
+      // letzten der Testliga muss niemand eine Stufe überschreiten.
+      const alle = matches, tage = [...new Set(alle.map(m => tagKey(new Date(mts(m)))))].sort().reverse().slice(0, 10);
+      for(const tg of tage){
+        if(art(getStoriesCache()).length) break;
+        matches = alle.filter(m => tagKey(new Date(mts(m))) <= tg); invalidateCache();
+        _cache._stories = []; _cache._stories = _buildStories(); _cache._consolFrom = null; _cache._frischVon = null;
+      }
+      const zurueck = () => { if(matches !== alle){ matches = alle; invalidateCache(); } _cache._stories = vorher; _cache._consolFrom = null; _cache._frischVon = null; };
       const st = art(getStoriesCache()).sort((a, b) => (b.dataRef.zuege || []).length - (a.dataRef.zuege || []).length);
       const s = st[0]; if(!s){ zurueck(); return JSON.stringify({f:'keine Insignium-Karte'}); }
       openNewsDetail(s.id);
@@ -1222,7 +1229,7 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
       ok(r.ist.length === Math.min(12, halter) && r.ist.every(z => z.n > 0),
          `Die Besitzleiste zeigt nur, wer einen Rekord hält (${r.ist.length} Säulen, ${halter} Halter)`);
       const falsch = r.ist.filter(z => { const f = r.soll.f[z.pid] || 0, l = (r.soll.n[z.pid] || 0) - f;
-        return (f > 0) !== (z.fh > 0) || (l > 0) !== (z.lh > 0) || (f && l && Math.abs(z.fh / z.lh - f / l) > 0.05); });
+        return (f > 0) !== (z.fh > 0) || (l > 0) !== (z.lh > 0) || (f && l && Math.abs(z.fh / (z.fh + z.lh) - f / (f + l)) > 0.02); });
       const leistung = r.ist.map(z => z.n - (r.soll.f[z.pid] || 0));
       ok(!falsch.length && r.ist.some(z => z.fh > 0) && leistung.every((l, i) => !i || leistung[i - 1] >= l),
          `Jede Säule trennt Leistung und Fügung, vorn steht die meiste Leistung (${leistung.join(' ')})`);

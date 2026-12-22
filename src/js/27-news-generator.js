@@ -1078,7 +1078,7 @@ function _buildStories(){
     // auf zehn bis vierzehn, und am ersten Spieltag hingen fünf Karten
     // „bestreitet den 10. Satz des Tages" im Feed — für die Hälfte der Liga.
     // Die Stufen standen danach ab 15; an gewöhnlichen Tagen spielt ein
-    // Spieler zwei bis drei Sätze bis sechs, und sechs sind ein langer Tag.
+    // Spieler drei bis vier Sätze bis sechs, und sechs sind ein langer Tag.
     const TAG_STUFEN = new Set([6, 8, 10, 12, 15, 20, 25, 30, 40, 50]);
     const sieger = m => m.winner === 'A' ? [m.a1, m.a2] : [m.b1, m.b2];
     const verlierer = m => m.winner === 'A' ? [m.b1, m.b2] : [m.a1, m.a2];
@@ -3098,10 +3098,10 @@ function _buildStories(){
       };
       // ── Gemeldet wird vom ersten Spieltag an ─────────────────────────
       // Eine Grenze für den ganzen Monat gibt es nicht mehr: gewertet wird je
-      // Spieler ab fünfzehn Partien [§C39]. Vorher ging die Tafel am fünften
+      // Spieler ab `CHRONIK_MIN_SPIELE` [§C39]. Vorher ging die Tafel am fünften
       // Spieltag auf, und eine eigene Karte meldete das, damit nicht jeder
-      // Eintrag als „holt" im Feed stand. Wer jetzt mit seiner fünfzehnten
-      // Partie mehrere Chroniken auf einmal hält, steht in derselben
+      // Eintrag als „holt" im Feed stand. Wer jetzt mit einem einzigen
+      // Satz mehrere Chroniken auf einmal hält, steht in derselben
       // Tafel-Karte des Spieltags wie jeder andere Wechsel [§11.0e]; die
       // gespeicherten Karten „Die Monatstafel ist offen" bleiben, wie sie
       // sind [§C33]. `null` heißt nur noch, dass es den Monat gar nicht gibt.

@@ -71,6 +71,10 @@ Ein neuer dauerhafter Wunsch kommt im selben Commit hierher wie die erste
 - „Woche“ steht in der Liga immer zur Wahl. Dass sie erst ab dem zweiten
   Spieltag zählt, sagt die Karte in der Ansicht, nicht die Tab-Leiste; der
   Knopf zum letzten Wochenrückblick bleibt auch nach einer Pause [§C28].
+- Üblich sind drei bis vier Sätze je Spieler und Spieltag, bei vier bis
+  sechs Spieltagen im Monat. Jede Schwelle (Auszeichnungen, Awards, Chronik,
+  Rekorde, Fun Facts) ist damit erreichbar, ohne geschenkt zu sein;
+  `tools/eichen.cjs` misst es [§C39].
 - Der Bonus einer Monatschronik zählt nach der Menge, über die er entstand:
   voll ab drei eigenen Spieltagen im Monat, darunter etwas weniger.
 - Fun Facts wechseln langfristig: jede Frage kommt irgendwann, keine

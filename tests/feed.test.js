@@ -46,7 +46,7 @@ ok(Array.isArray(tVor) && tVor.length > 0 && JSON.stringify(tVor) === JSON.strin
   `Die Tafel des ${D1} ist nach dem Schluss um 23:59 dieselbe wie nach der letzten Partie (${(tVor || []).length} / ${(tNach || []).length} Zeilen, keine Fassung „z")`);
 
 // ── Was der Schluss ändert, steht in der Ehrung des Tages ───────────
-const SOLL = ['David übernimmt „Der letzte Ball“', 'David holt „Der Endspurt“'];
+const SOLL = ['David holt „Der Tagesregent“', 'David holt „Der Endspurt“'];
 const e1 = J(`(()=>{const p=__roh.find(x=>x.id==='potd_${D1}'), e=__roh.find(x=>x.id==='tagesehrung_${D1}');
   const ts=(e&&(e.dataRef||{}).tagesschluss||[]).map(z=>z.text);
   const inTafel=__roh.filter(x=>STORY_TAFEL_UPDATE.has((x.dataRef||{}).type)).map(x=>x.title).join(' | ');
@@ -153,9 +153,10 @@ const ffs = J(`(()=>{const pm=pmap(), nameOf=pid=>(pm[pid]||{}).name||'?';
   const falsch=[], countdown=[], absolut=[], gesehen=new Set(), pool=new Set(), karte_satz=[], doppelt=[], blatt=[], ohneWeg=[], ecken=[], formen={}; let karten=0;
   // Eine Linie durch drei und mehr Punkte aus lauter Strecken ist eckig.
   // Gezählt werden Pfade mit Klasse: die Wappen der Leiter sind gezeichnete
-  // Gegenstände mit Kanten [§C30], keine Linien durch Werte.
-  const eckig=h=>/<polyline[^>]*points="[^"]*\\d[ ,]\\S+ \\S+ \\S/.test(h)
-    || [...h.matchAll(/<path\\b([^>]*)>/g)].some(m=>/ class="/.test(m[1]) && /^M[\\d. -]+(L[\\d. -]+){2,}Z?$/.test(((m[1].match(/ d="([^"]*)"/)||[])[1]||'').trim()));
+  // Gegenstände mit Kanten [§C30], keine Linien durch Werte. Ebenso ein Symbol des
+  // Katalogs (24er-Feld): der Pfeil einer Chronik zählte als Ecke.
+  const eckig=g=>{ const h=g.replace(/<svg viewBox="0 0 24 24"[^>]*>.*?<[/]svg>/g,''); return /<polyline[^>]*points="[^"]*\\d[ ,]\\S+ \\S+ \\S/.test(h)
+    || [...h.matchAll(/<path\\b([^>]*)>/g)].some(m=>/ class="/.test(m[1]) && /^M[\\d. -]+(L[\\d. -]+){2,}Z?$/.test(((m[1].match(/ d="([^"]*)"/)||[])[1]||'').trim())); };
   // Über die ganze Testliga, März bis August: „Über der Erwartung“ zieht
   // nur an gut jedem sechsten Tag, die letzten zwei Monate allein trafen keinen.
   // Der Tag nach dem letzten Satz dazu: die Prestige-Spitze steht nur,

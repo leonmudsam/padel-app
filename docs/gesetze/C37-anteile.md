@@ -36,9 +36,9 @@ nicht nur der Anteil: die Stichprobe gehört zur Aussage.
 
 **Und die Mindestzahlen passen zum Zeitraum** (`AW_MIN`, `PERIODE_MIN_SIEGE`).
 Die Awards gibt es je Saison, und der Wochenrückblick fragt dieselbe
-Rechnung für eine Woche. Ein Spieler kommt an einem Spieltag meist auf zwei
-bis drei Sätze, in einer Woche selten auf sechs bis acht, im Monat auf zehn
-bis zwanzig. Die Schwellen standen auf zehn Sätzen je Spieler und fünf
+Rechnung für eine Woche. Ein Spieler kommt an einem Spieltag meist auf drei
+bis vier Sätze, in einer Woche selten auf mehr als acht, im Monat auf zwölf
+bis sechzehn. Die Schwellen standen auf zehn Sätzen je Spieler und fünf
 Siegen für den Player of the Week, gesetzt für sechs bis zehn Sätze am Tag:
 jede Quote blieb in einer Woche leer und in einem Monat für die Hälfte der
 Liga, und wer in der Woche vier von fünf Sätzen gewann, war kein Player of
