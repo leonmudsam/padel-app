@@ -321,7 +321,7 @@ const lb = J(`(()=>{const pm=pmap(), nameOf=pid=>(pm[pid]||{}).name||'?', f=[], 
   for(let t=new Date(2026,2,20,15,30).getTime(); t<=new Date(2026,7,20,15,30).getTime(); t+=86400000){
     const now=new Date(t);
     _ambientTemplatePool(now, pm, nameOf).filter(x=>/^(prestige_quellen|laufbahn_tempo|laufbahn_weg)$/.test(x.key)).forEach(x=>{
-      let r=null; try{ r=x.make(_ambientRng(1), ()=>false); }catch(e){ f.push(x.key+': '+e.message); return; }
+      let r=null; try{ r=x.make(_ambientRng(now.getDate()), ()=>false); }catch(e){ f.push(x.key+': '+e.message); return; }
       if(!r) return; n[x.key]=(n[x.key]||0)+1;
       const b=r.dataRef.bild, tag=x.key+' '+now.toISOString().slice(0,10);
       const s={id:'ambient_t', cat:r.cat, ic:r.ic, title:r.title, desc:r.desc, when:now, dataRef:Object.assign({type:'ambient', sub:x.key}, r.dataRef)};
@@ -332,6 +332,7 @@ const lb = J(`(()=>{const pm=pmap(), nameOf=pid=>(pm[pid]||{}).name||'?', f=[], 
         b.z.forEach(z=>{ const d=D[z[0]];
           if(z[1]!==z[2]+z[3]+z[4]) f.push(tag+': Teile ergeben nicht die Summe');
           if(!d || Math.abs(Math.round(d.delta)-z[1])>2) f.push(tag+': '+nameOf(z[0])+' '+z[1]+' statt '+(d&&Math.round(d.delta))); });
+        if(b.z.some(z=>z[1]>b.z.find(y=>y[0]===b.hl)[1])) f.push(tag+': der Genannte steht nicht vorn');
         if(b.z.find(z=>z[0]===b.hl)[1] < FF_MIN.quellen) f.push(tag+': unter der Schwelle');
         if(!/rcp-lb/.test(html)) f.push(tag+': keine Bahn');
       }
@@ -342,7 +343,7 @@ const lb = J(`(()=>{const pm=pmap(), nameOf=pid=>(pm[pid]||{}).name||'?', f=[], 
           if(k[0]!==0 || k[k.length-1]!==z[1] || k.some((v,i)=>i && v<k[i-1])) f.push(tag+': Kurve passt nicht '+nameOf(z[0]));
           if(html.indexOf('data-pid="'+z[0]+'"')<0) f.push(tag+': '+nameOf(z[0])+' fehlt im Bild'); });
         const w0=b.z.find(z=>z[0]===b.hl)[1];
-        if(b.z.filter(z=>z[1]>w0).length>1) f.push(tag+': der Genannte ist nicht unter den ersten zwei');
+        if(b.z.some(z=>z[1]>w0)) f.push(tag+': der Genannte steht nicht vorn');
       }
       if(x.key==='laufbahn_weg'){
         const P=prestigeOf(b.p, t);
@@ -354,7 +355,10 @@ const lb = J(`(()=>{const pm=pmap(), nameOf=pid=>(pm[pid]||{}).name||'?', f=[], 
   }
   return {f, n};})()`);
 ok(Array.isArray(lb.f) && !lb.f.length && lb.n.prestige_quellen > 0 && lb.n.laufbahn_tempo > 0 && lb.n.laufbahn_weg > 0,
-  `Laufbahn und Prestige: Teile, Siege nach N und Weg durch die Leiter passen zu ihrer Quelle (${(lb.f || []).slice(0, 3).join(' · ') || JSON.stringify(lb.n || lb)})`);
+  `Laufbahn und Prestige: Teile, Siege nach N und Weg durch die Leiter passen zu ihrer Quelle, und wer genannt ist, steht vorn (${(lb.f || []).slice(0, 3).join(' · ') || JSON.stringify(lb.n || lb)})`);
+const zwei = J(`['Henry holt in vierzehn Tagen das zweitmeiste Prestige','Leon holte in den ersten 50 Sätzen die zweitmeisten Siege der Liga',
+  'Henry holt in vierzehn Tagen das meiste Prestige'].map(title=>_storyAbgemeldet({id:'ambient_2026-08-10_15', title, when:new Date(2026,7,10,15), dataRef:{type:'ambient', sub:'prestige_quellen'}}))`);
+ok(zwei.join() === 'true,true,false', 'Eine gespeicherte Karte über einen zweiten Platz tritt zurück, eine über die Spitze bleibt: ' + zwei.join());
 
 // Die Liga in ihren ersten Tagen, nur mit vier Spielern und groß mit
 // dreißig: jede Frage läuft ohne Fehler, und kein Satz nennt einen Tag vor

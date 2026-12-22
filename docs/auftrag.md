@@ -87,6 +87,17 @@ Ein neuer dauerhafter Wunsch kommt im selben Commit hierher wie die erste
   wenige Spieler, kaum Vergleichswerte) wie in einer großen und langen
   (viele Sätze, viele Spieler, wenige Saisons). `tests/feed` lässt den
   Pool über beide laufen.
+- Formatierung ist sauber auf jeder Breite: keine Zeile einer Liste bricht
+  um, während die übrigen einzeilig sind, kein Name wird getrennt, kein
+  Knopf bricht um; Zahlen, die zusammengehören, stehen in Spalten
+  ([allgemeine Regeln](gesetze/allgemein.md)).
+- Der Beiname im Profilkopf steht allein; woher er kommt, zeigt ein Tippen
+  auf das Band, ohne sichtbaren Hinweis darauf [§C39].
+- Ein Fun Fact über einen Superlativ gehört dem, der vorn steht: keine
+  „zweitmeisten“ oder „drittmeisten“ [§C33].
+- Texte sind einfach: kurze Sätze, die sagen, was gezählt wird und ab wann;
+  keine Floskeln, keine Sprache aus der Entwicklung, fett nur das, worauf
+  es ankommt.
 
 ## Arbeitsweise
 

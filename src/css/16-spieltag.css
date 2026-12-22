@@ -886,6 +886,13 @@
 /* Die Revanche: der Stand von damals, der Pfeil, der von heute. */
 .sp-rv{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px}
 .sp-rv-c.re{opacity:.55}
+/* Bei 360 px lagen die Gesichter unter den beiden Ständen und „nach
+   7 Minuten" zwischen ihnen: dort stehen die Paare übereinander. */
+@media (max-width:374px){
+  .sp-rv{gap:4px}
+  .sp-rv .sp-chips{flex-direction:column;gap:2px}
+  .sp-rv .sp-chips > * + *{margin-left:0}
+}
 .sp-rv-m{display:grid;grid-template-columns:auto minmax(30px,1fr) auto;align-items:center;gap:2px}
 .sp-rv-t{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 8px;border-radius:9px;background:var(--surface);box-shadow:0 0 0 1px var(--line2)}
 .sp-rv-t > i{font:600 9px 'Sometype Mono',monospace;font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
@@ -2697,7 +2704,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 /* Getrennt nach Silben, wo der Browser sie kennt: bei 320 px stand
    „Überholmanö" über „ver". */
 .eh-g-t > b{font-size:11.5px;font-weight:700;line-height:1.2;color:var(--ink);overflow-wrap:break-word;
-  -webkit-hyphens:auto;hyphens:auto}
+  -webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:auto 4 4}
 .eh-g-t > small{font-family:'Sometype Mono',monospace;font-size:9px;color:var(--muted)}
 .eh-g-t .eh-q-m{position:absolute;left:0;right:0;bottom:0;height:2px;margin:0;border-radius:0}
 .eh-zeit{margin:8px 2px 2px}

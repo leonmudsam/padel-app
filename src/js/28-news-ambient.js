@@ -1825,14 +1825,13 @@ function _ambientTemplatePool(now, pm, nameOf){
       return {id:x.pid, t, d:t[0] + t[1] + t[2]}; })
       .filter(x => x.d > 0).sort((a, b) => b.d - a.d || nameOf(a.id).localeCompare(nameOf(b.id), 'de'));
     if(r.length < 3) return null;
-    const kand = r.slice(0, 3).filter(x => x.d >= FF_MIN.quellen && dabei(x.id));
+    const kand = r.filter(x => x.d === r[0].d && x.d >= FF_MIN.quellen && dabei(x.id));
     if(!kand.length) return null;
     const c = ziehe(kand, rng), n = nameOf(c.id);
-    const mehr = r.filter(x => x.d > c.d).length, gleich = r.filter(x => x !== c && x.d === c.d).map(x => nameOf(x.id));
+    const gleich = r.filter(x => x !== c && x.d === c.d).map(x => nameOf(x.id));
     // Der Titel nennt den Rang, die Bahn die Zahl.
-    const title = !mehr && gleich.length ? `${n} holt in vierzehn Tagen so viel Prestige wie ${_namenListe(gleich)}`
-      : !mehr ? `${n} holt in vierzehn Tagen das meiste Prestige`
-      : `${n} holt in vierzehn Tagen das ${mehr === 1 ? 'zweit' : 'dritt'}meiste Prestige`;
+    const title = gleich.length ? `${n} holt in vierzehn Tagen so viel Prestige wie ${_namenListe(gleich)}`
+      : `${n} holt in vierzehn Tagen das meiste Prestige`;
     // Welche Quelle trug: ab drei Fünfteln dessen, was dazukam.
     const plus = c.t.map(v => Math.max(0, v)), summe = plus.reduce((a, v) => a + v, 0), k = plus.indexOf(Math.max(...plus));
     const haupt = summe > 0 && plus[k] / summe >= .6 ? ['auszeichnung', 'monat', 'rekord'][k] : null;
@@ -1850,7 +1849,7 @@ function _ambientTemplatePool(now, pm, nameOf){
   // Sätze; ob jemand schneller sammelt, sieht man erst nach gleich vielen.
   // Erzählt wird, wenn jemand in den vierzehn Tagen eine runde Zahl von
   // Sätzen erreichte (je `FF_MIN.tempoSchritt`, ab `FF_MIN.tempoMin`) und
-  // nach ihr die meisten oder zweitmeisten Siege aller hat, die so weit
+  // nach ihr die meisten Siege aller hat, die so weit
   // kamen, mit mindestens `FF_MIN.tempoVergleich` anderen. Ein Satz ohne
   // Sieger zählt nicht mit. In der Testliga lagen nach fünfzig Sätzen 16
   // bis 33 Siege, und vorn stand nicht der mit den meisten Siegen.
@@ -1867,16 +1866,15 @@ function _ambientTemplatePool(now, pm, nameOf){
       if(N < FF_MIN.tempoMin || s[N - 1][0] < ab) return;
       const feld = Object.keys(seq).filter(q => seq[q].length >= N).map(q => ({id:q, w:siegeBis(seq[q], N)}));
       if(feld.length < FF_MIN.tempoVergleich + 1) return;
-      const mein = feld.find(x => x.id === id), mehr = feld.filter(x => x.w > mein.w).length;
-      if(mehr <= 1) kand.push({id, N, mehr, w:mein.w, feld, t:s[N - 1][0]});
+      const w = feld.find(x => x.id === id).w;
+      if(!feld.some(x => x.w > w)) kand.push({id, N, w, feld, t:s[N - 1][0]});
     });
     if(!kand.length) return null;
-    kand.sort((a, b) => a.mehr - b.mehr || b.N - a.N || nameOf(a.id).localeCompare(nameOf(b.id), 'de'));
+    kand.sort((a, b) => b.N - a.N || nameOf(a.id).localeCompare(nameOf(b.id), 'de'));
     const c = ziehe(kand, rng), n = nameOf(c.id), N = tausender(String(c.N));
     const gleich = c.feld.filter(x => x.id !== c.id && x.w === c.w).map(x => nameOf(x.id));
     // Kein Wert im Titel: die Siege aller stehen an ihren Linien.
-    const title = c.mehr ? `${n} holte in den ersten ${N} Sätzen die zweitmeisten Siege der Liga`
-      : gleich.length ? `${n} holte in den ersten ${N} Sätzen so viele Siege wie ${_namenListe(gleich)}`
+    const title = gleich.length ? `${n} holte in den ersten ${N} Sätzen so viele Siege wie ${_namenListe(gleich)}`
       : `${n} holte in den ersten ${N} Sätzen mehr Siege als jeder andere`;
     // Wer insgesamt die meisten Siege hat, steht im Satz, wenn es ein
     // anderer ist: daran liegt die Überraschung.
