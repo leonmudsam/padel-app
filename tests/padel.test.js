@@ -857,7 +857,7 @@ const _stand = _ls('ambient', s => s.id.indexOf('ambient_2026-11-12') === 0)[0] 
 ok(!_neuDuo.length && !/Verglichen wird/.test(_ligaStories.map(s => s.desc).join(' ')),
   `In den ersten Wochen der Liga ist kein Duo neu, und der Monat vergleicht nur mit einer Tabelle, die es gab (${_neuDuo.map(s => s.title).join(' / ') || _stand.desc || 'kein Monatsstand'})`);
 const _chron = _ls('chronik_geholt');
-ok(_chron.some(s => /Das bringt Prestige für die Laufbahn: Q\d \+\d+/.test(s.desc)) && !_chron.some(s => /Wechsel/.test(s.desc)),
+ok(_chron.some(s => /Das bringt Prestige: Q\d \+\d+/.test(s.desc)) && !_chron.some(s => /Wechsel/.test(s.desc)),
   `Die Chronik nennt das Prestige ohne einen Wechsel, den es nicht gab (${(_chron.find(s => /Prestige/.test(s.desc)) || {}).desc})`);
 
 // Die Pause meldet sich erst ab zehn Tagen und als Satz: mit fünf stand
@@ -1855,8 +1855,35 @@ const SICHERN = async () => {
     return {t, roll:[r.wie, r.cond], min:CHRONIK_MIN_SPIELE}; })()`);
   const altSatz = /ein Satz für jeden|\d:\d \d:\d|drei Sätze oder|letzte Ballwechsel hat entschieden|an dieser Seite|gewonnene Auftritt|dieselben Gegner, dieselbe Woche|keine einzige gab|JEDE[MN] |als als /;
   const altFunde = kat.t.filter(x => altSatz.test(x.s)).map(x => x.id + ': ' + x.s.match(altSatz)[0]);
-  ok(!altFunde.length && kat.roll.every(x => x.includes(kat.min + ' Sätze')) && !kat.roll.some(x => /dreißig|\b15\b/.test(x)),
+  ok(!altFunde.length && kat.roll.join(' ').includes(kat.min + ' Sätze') && !kat.roll.some(x => /dreißig|\b15\b/.test(x)),
     'Der Katalog erklärt Sätze und keine Matches, und „Der Rollentausch" nennt die Grenze, die der Code zieht: ' + (altFunde.slice(0, 4).join(' · ') || 'alle'));
+  // ── Die Texte sind einfach, und die Bedingung zeigt ihre Zahl ─────────
+  // Der Katalog erklärte sich in Sätzen wie „Zwei aufeinanderfolgende eigene
+  // Spieltage nebeneinander. Gesucht ist der größte Sprung nach oben", die
+  // Hilfe mit „gewichtet nach den … darin" und „die Leistung gegen die
+  // Erwartung". Und im Blatt stand die Zahl, an der eine Bedingung hängt,
+  // so leise wie jedes andere Wort darin.
+  const einfach = JSON.parse(K(`JSON.stringify((function(){
+    const steif = /Gefragt ist|Gesucht ist|Gewertet wird|Genannt wird|Gezählt sind|Rechnung|gewichtet|gewogen|gemittelt|Mitspieler|Pleite|nebeneinander|Leistung gegen die Erwartung|verschiebt|verbindet/;
+    const f = [], bed = [];
+    const satz = t => String(t).replace(/<[^>]*>/g, '').split(/(?<=[.:]) (?=[A-ZÄÖÜ„▲▼])/);
+    const pruef = (wo, t, zeichen) => { const m = String(t).match(steif); if(m) f.push(wo + ' „' + m[0] + '“');
+      satz(t).forEach(z => { if(z.length > zeichen) f.push(wo + ' Satz mit ' + z.length + ' Zeichen: ' + z); }); };
+    DISZIPLINEN.forEach(d => [d.monat, d.allzeit].filter(Boolean).forEach(x => {
+      if(x.wie){ pruef(d.id + '.wie', x.wie, 140); if(x.wie.length > 210) f.push(d.id + '.wie hat ' + x.wie.length + ' Zeichen'); }
+      if(!x.cond) return;
+      pruef(d.id + '.cond', x.cond, 210);
+      const h = bedingungHtml(x.cond), n = (h.match(/<b>/g) || []).length;
+      if(h.replace(/<\\/?b>/g, '') !== esc(x.cond).replace(/ %/g, '\\u00A0%')) bed.push(d.id + ' ändert den Text');
+      if(n > 1 || (n === 0 && /\\d/.test(x.cond))) bed.push(d.id + ' ' + n + ' fette Stellen: ' + x.cond);
+      if(/(mindestens|höchstens) \\d/i.test(x.cond) && !/(mindestens|höchstens) <b>/i.test(h)) bed.push(d.id + ' fett an der falschen Stelle: ' + h);
+    }));
+    Object.keys(HILFE).forEach(k => HILFE[k].absaetze.forEach((a, i) => pruef('Hilfe ' + k + ' ' + (i + 1), typeof a === 'function' ? a() : a, 180)));
+    return {f, bed, bsp:bedingungHtml('Siegquote mindestens 20 Prozentpunkte unter der des Vormonats, ab 8 am Tag')};
+  })())`));
+  ok(!einfach.f.length, 'Katalog und Hilfe sprechen in kurzen Sätzen ohne steife Wendungen: ' + (einfach.f.slice(0, 5).join(' · ') || 'alle'));
+  ok(!einfach.bed.length && /mindestens <b>20 Prozentpunkte<\/b> unter/.test(einfach.bsp),
+    'Eine Bedingung trägt genau ihre wichtigste Zahl fett und bleibt sonst wörtlich: ' + (einfach.bed.slice(0, 4).join(' · ') || einfach.bsp));
   // Zu Null ist ein Satz 6:0 (`saetzeAuswerten` → `zuNull`), und so zählen
   // ihn Monatschronik und Rekord. Ihre Erklärung sagte „kein Satz gewonnen,
   // bei mindestens zwei Sätzen (0:2, 0:3)" — das Maß eines Matches, das der

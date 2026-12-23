@@ -218,7 +218,7 @@ function bind(){
   if(recalcBtn) recalcBtn.onclick=async()=>{
     if(!(await bestaetigen({ic:'alert', gefahr:true, ja:'Neu berechnen',
       titel:'Alle Sätze neu berechnen?',
-      text:'Alte Einträge mit mehreren Sätzen werden geteilt, und die Elo jedes Satzes wird mit den aktuellen Reglern neu gerechnet. Vergangene Saisons und Auszeichnungen können sich ändern. Das lässt sich nicht rückgängig machen.'}))) return;
+      text:'Die Elo jedes Satzes wird mit den aktuellen Reglern neu berechnet. Alte Einträge mit mehreren Sätzen werden dabei geteilt. Alte Saisons und Auszeichnungen können sich ändern. Das lässt sich nicht rückgängig machen.'}))) return;
     toast('Alle Sätze werden neu berechnet …');
     // Erst alte Zeilen mit mehreren Sätzen in Sätze teilen [§1.3], dann
     // rechnen: sonst stünde eine Partie weiter als „2:1" mit der Elo der
@@ -358,7 +358,7 @@ function bindSlider(id,key,toState,toLabel){
       // Regler und Anzeige zurück auf den Wert, der in der Liga gilt: die
       // Einstellungen zeichnen sich aus `cfg`, und das ist unverändert.
       if(tab==='settings') render();
-      toast('Nicht gespeichert','err',{sub:'Die Einstellung konnte nicht in die Liga geschrieben werden und gilt deshalb nirgends.'});
+      toast('Nicht gespeichert','err',{sub:'Die Einstellung konnte nicht gespeichert werden. Es gilt weiter der alte Wert.'});
       return;
     }
     cfg[key]=newVal;

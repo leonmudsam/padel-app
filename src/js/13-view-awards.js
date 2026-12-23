@@ -916,7 +916,7 @@ function _vAwardsCore(){
   // sind aber die Abzeichen (BG), und der Reiter heißt Awards. Der Zeitraum
   // stand hier noch einmal („In August 2026 …"), ihn nennt die Kopfzeile.
   const vorschau = vorschauHtml('trophy', 'Die Awards der Saison',
-    `Jede Kachel stellt eine Frage und gehört dem, der sie in der Saison am besten beantwortet. Wo ein Schnitt zählt, ab <b>${AW_MIN.spieler} Sätzen</b>, bei einem Duo ab <b>${AW_MIN.teamSpiele} gemeinsamen</b>. Ein Tippen zeigt die Rangfolge und wie gewertet wird.${R.counts.matches ? '' : ' Noch kein Satz gespielt.'}`);
+    `Wer in der Saison in einer Wertung vorn liegt. Für einen Schnitt braucht es <b>${AW_MIN.spieler} Sätze</b>, bei einem Duo <b>${AW_MIN.teamSpiele} gemeinsame</b>. Ein Tippen zeigt die Rangfolge und wie gezählt wird.${R.counts.matches ? '' : ' Noch kein Satz gespielt.'}`);
   // Wer eine Kachel trägt, wie viel und woraus, sagt AW_WERT [§5.3d];
   // gezeichnet wird sie von awKachelHtml. Hier steht nur noch, welche
   // Kacheln in welchem Abschnitt stehen.

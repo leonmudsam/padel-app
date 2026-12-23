@@ -1416,9 +1416,9 @@ function newsKarteHtml(voll, ersatz){
       + ' Ein Tippen öffnet die Story.',
     [
       ['spielfeld', 'Spieltag', 'Jeder Satz als Karte mit Satzstand und Aufstellung, dazu jedes Match mit allen seinen Sätzen.'],
-      ['sirene', 'Breaking', 'Was die Liga verschiebt: ein neuer Erster, ein Rekord, ein Aufstieg auf die obersten Stufen des Insigniums.'],
-      ['tafelStein', 'Tafel', 'Rekorde und Bewegungen in der Ewigen Tafel.'],
-      ['medal', 'Ehrung', 'Auszeichnungen eines Tages, einer Woche und eines Monats, mit dem Player of the Day.'],
+      ['sirene', 'Breaking', 'Die großen Neuigkeiten: ein neuer Erster, ein Rekord oder eine der obersten Stufen des Insigniums.'],
+      ['tafelStein', 'Tafel', 'Neue Rekorde und Wechsel in der Ewigen Tafel.'],
+      ['medal', 'Ehrung', 'Player of the Day, Week und Month und wer neue Auszeichnungen geholt hat.'],
       ['chartBar', 'Liga', `Um <b>${AMBIENT_SLOTS[0]} Uhr</b> ein Fakt über die Liga, an den <b>${AMBIENT_RUHE_TAGE} Tagen</b> nach einem Spieltag.`],
     ], '', ersatz);
 }

@@ -282,5 +282,5 @@ function _einblickNetz(){
   const gesichter = kreis.map((id, i) => `<span class="netz-p${mitLinie.has(id) ? '' : ' still'}${oben(id) ? ' oben' : ''}" data-detail="${esc(id)}" style="left:${(lage[id][0] / W * 100).toFixed(1)}%;top:${(lage[id][1] / H * 100).toFixed(1)}%;--i:${i}">${rcpAvHtml(id, 28, {})}<b>${esc(pname(id))}</b></span>`).join('');
   return `<div class="netz"><svg viewBox="0 0 ${W} ${H}"><g aria-hidden="true">${bahnen.map(b => b.linie).join('')}</g>${
       bahnen.map(b => `<path class="netz-t" d="${b.d}" data-team="${esc(b.x)}|${esc(b.y)}" role="button" aria-label="${esc(pname(b.x))} und ${esc(pname(b.y))}"/>`).join('')}</svg>${gesichter}</div>
-    <div class="netz-leg"><span class="w">besser als erwartet</span><span class="m">wie erwartet</span><span class="l">schlechter als erwartet</span><span class="d">Dicke nach gemeinsamen Sätzen</span></div>`;
+    <div class="netz-leg"><span class="w">besser als erwartet</span><span class="m">wie erwartet</span><span class="l">schlechter als erwartet</span><span class="d">je dicker, desto öfter zusammen</span></div>`;
 }

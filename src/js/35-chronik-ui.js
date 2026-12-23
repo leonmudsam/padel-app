@@ -393,7 +393,7 @@ function showDisziplin(tid, sid){
     saetze:[def.wie ? esc(def.wie) : '',
       wenigTage ? `Der Bonus zählt voll ab ${_zahlwortDe(CHRONIK_VOLL_TAGE)} eigenen Spieltagen im Monat. `
         + `${esc(pname(eigene[0].pid))} hat ${wenigTage === 1 ? 'einen' : _zahlwortDe(wenigTage)}, darum zählt er zu ${Math.round(100 * Math.sqrt(wenigTage / CHRONIK_VOLL_TAGE))}\u00a0%.` : '',
-      schattenM ? `„${esc(schattenM.name)}“ wiegt in diesem Monat schwerer. Diese Chronik bleibt in der Tafel, bringt aber kein Prestige.` : '',
+      schattenM ? `„${esc(schattenM.name)}“ zählt in diesem Monat stärker. Diese Chronik bleibt stehen, bringt aber kein Prestige.` : '',
       loescht.length ? `Wiegt in diesem Monat schwerer als ${esc(_namenListe(loescht.map(a => '„' + a.name + '“')))}. ${
         loescht.length === 1 ? 'Sie bleibt' : loescht.length === 2 ? 'Beide bleiben' : 'Alle bleiben'} in der Tafel, ${esc(pname(eigene[0].pid))} bekommt dafür aber kein Prestige.` : ''],
     zeilen:[klasse ? ['Klasse', esc(klasse)] : null,
@@ -409,10 +409,8 @@ function showDisziplin(tid, sid){
   openSheet(`
     ${blattKopfHtml({ic:def.ic, ton:monatSchatten ? 'rot' : 'gold', titel:def.name,
       unter:'Monatschronik · ' + seasonLabel(sid) + (T.live ? ' · läuft noch' : '')})}
-    ${/* Das Prozentzeichen bleibt an seiner Zahl: „mindestens 75" stand am
-         Zeilenende und „%" allein am Anfang der nächsten. */''}
     <div class="chron-hero" style="--tt:${t.c};--ttr:${t.rgb}">
-      <span class="c">${esc(def.cond).replace(/ %/g, '\u00A0%')}</span>
+      <span class="c">${bedingungHtml(def.cond)}</span>
       ${/* Der Beiname gehört zur Wertung und nicht zu ihren Zahlen [§C39]:
             er steht bei der Bedingung. Er heißt nie wie die Wertung. */
         def.beiname ? `<span class="chron-kose"><i>Beiname im Profil</i>`
@@ -456,7 +454,7 @@ function showChronicle(cid){
   // Folge nur „noch nicht", und das Blatt nannte „Mindestbasis: Ein Sieg".
   const tor = rekordTor();
   const leer = tor.offen ? 'Diesen Rekord hat noch niemand erreicht.'
-    : `Die Rekorde werden vergeben, sobald die Liga ${CHRON_MIN_GAMES} Sätze gespielt hat. Bisher sind es ${tor.n}.`;
+    : `Rekorde gibt es, sobald die Liga ${CHRON_MIN_GAMES} Sätze gespielt hat. Bisher sind es ${tor.n}.`;
   // Was der Rekord bringt, als Satz und nicht als Rechengröße. Hier standen
   // zwei Kacheln „30 P Grundwert" und „+30 P Beitrag" und darunter eine
   // Tabelle mit „Mindestbasis" und „Für die Laufbahn: Grundwert 30" — drei
@@ -466,7 +464,7 @@ function showChronicle(cid){
   // Rekord eines Spielers, kleiner gestaffelt. Steht dort weniger als der
   // Grundwert, sagt die Zeile darunter, warum.
   const q = h ? rekordQuelleVon(h.pid, cid) : null;
-  const prestige = def.basis <= 0 ? 'Keins. Eine Schattenseite zählt nichts und zieht nichts ab.'
+  const prestige = def.basis <= 0 ? 'Keins. Eine Schattenseite bringt nichts und zieht nichts ab.'
     : !q ? `<b class="num">${def.basis}</b> für den, der ihn aufstellt`
     : (() => {
         const n = esc(pname(h.pid)), warum = [];
@@ -524,7 +522,7 @@ function showChronicle(cid){
   openSheet(`
     ${blattKopfHtml({ic:def.ic, ton:rekTon, titel:def.name, unter:'Liga-Rekord · ' + CHRON_KINDS[def.kind].label})}
     <div class="chron-hero" style="--tt:${t.c};--ttr:${t.rgb}">
-      <span class="c">${esc(def.cond).replace(/ %/g, '\u00A0%')}</span>
+      <span class="c">${bedingungHtml(def.cond)}</span>
     </div>
     ${rang.length
       ? _chronPodestHtml(rang.map(r => ({pid:r.pid, wert:_chronKurz(r.ev), zeit:r.zeit, v:r.wert})))
@@ -827,7 +825,7 @@ function ligaRekordeHtml(weit){
   // steht deshalb am Ende und nicht vor der Erklärung. Die Schwelle heißt
   // in Karte, Leiste, Hilfe und Blatt gleich („sobald die Liga …").
   const vorschau = vorschauHtml('rekord', 'Die Liga-Rekorde',
-    `Ein Rekord ist der Bestwert über alle Saisons; wer ihn übertrifft, nimmt ihn dem Halter ab. Vergeben werden die Rekorde, sobald die Liga <b>${CHRON_MIN_GAMES} Sätze</b> gespielt hat; danach gilt die Bedingung jeder Karte. Ein Tippen zeigt, wie gezählt wird.${recs.length ? '' : ' Noch hält niemand einen Rekord.'}`);
+    `Die Bestwerte über alle Saisons. Es gibt sie, sobald die Liga <b>${CHRON_MIN_GAMES} Sätze</b> gespielt hat. Ein Tippen zeigt, wie gezählt wird. Wer einen Rekord übertrifft, löst den bisherigen Halter ab.${recs.length ? '' : ' Noch hält niemand einen Rekord.'}`);
   return vorschau + leiste + filter + sicht.map(g => kopfVon(g)
     + `<div class="rek-liste">${g.liste.map(karte).join('')}</div>`).join('');
 }
@@ -872,7 +870,7 @@ const CHRONIK_VORSCHAU_JE_KLASSE = 3;
 // Geschwister und stand auf dem Telefon größer als die Rekorde-Karte.
 function chronikKarteHtml(leer){
   return vorschauHtml('scroll', 'Die Chronik',
-    `Jeder Monat bekommt seine Chronik: Einträge für das, worin jemand im Monat besonders war, nicht wer der Beste war. Gewertet wird ab <b>${CHRONIK_MIN_SPIELE} Sätzen</b> im Monat; ein Eintrag gehört dem, der den Bestwert hält. Ein Tippen öffnet den Monat oder den Eintrag.${leer ? ' Bis zum ersten gewerteten Monat stehen hier alle Einträge.' : ''}`);
+    `Was jemand in einem Monat besonders gemacht hat. Dabei ist, wer mindestens <b>${CHRONIK_MIN_SPIELE} Sätze</b> im Monat spielt. Ein Tippen öffnet den Monat oder den Eintrag.${leer ? ' Bis zum ersten gewerteten Monat stehen hier alle Einträge.' : ''}`);
 }
 function chronikVorschauHtml(){
   const kopf = chronikKarteHtml(true);

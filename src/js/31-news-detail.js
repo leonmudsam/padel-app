@@ -1262,7 +1262,7 @@ function _ndRekordBlatt(s){
         + `<div class="nd-stat-val acid">${esc(komma(q.p).replace(',0', ''))} Prestige aus diesem Rekord ›</div></div>` : ''; }).join('');
   }
   const ab = (t, html) => html ? `<div class="nd-section">${esc(t)}</div>${html}` : '';
-  return {kopf, mitte:(_ndNeu(d.cond) ? `<div class="tnote nd-rk-c">${esc(d.cond)}</div>` : '')
+  return {kopf, mitte:(_ndNeu(d.cond) ? `<div class="tnote nd-rk-c">${bedingungHtml(d.cond)}</div>` : '')
     // Alle Halter, nicht `playerIds`: die nennen höchstens drei, und der
     // vierte stand dann als Verfolger unter seinem eigenen Rekord.
     + _newsVerfolger(d.rekordId, neu, d.wert)
@@ -1465,7 +1465,7 @@ function _ndChronikBlatt(s){
     ? _ndChronikEbenen(d, Number.isFinite(bis) ? bis : undefined, beitragIds, pid => laufbahn.werte[pid], laufbahn.modus, d.titleId) : '';
   const ab = (t, html) => html ? `<div class="nd-section">${esc(t)}</div>${html}` : '';
   const cond = def && def.cond && _ndNeu(def.cond) ? def.cond : '';
-  return {kopf, mitte:(cond ? `<div class="tnote nd-rk-c">${esc(cond)}</div>` : '')
+  return {kopf, mitte:(cond ? `<div class="tnote nd-rk-c">${bedingungHtml(cond)}</div>` : '')
     + (def ? _chronFaktenHtml(def, halterWert, null, _ndChronikTage(d)) : '')
     + ab('Das Feld im Monat', podest)
     + ab('Wirkung auf die Laufbahn', wirkung)

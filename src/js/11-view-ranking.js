@@ -133,12 +133,12 @@ function ligaVorschauHtml(){
   return vorschauHtml('racket', 'So geht es los',
     '',
     [
-      [haken(!fehlt), '1. Spieler anlegen', `Jeder, der mitspielt, bekommt einen Namen, mindestens <b>vier</b>. Angelegt sind ${n}; sie stehen unter „Gesamt".`],
-      ['court', '2. Sätze eintragen', 'Das Plus unten rechts: vier Spieler aufstellen, links Revés, rechts Drive, dann die Games je Satz und speichern. Jeder Satz zählt für sich.'],
-      ['chartBar', '3. Rangliste lesen', `Saison ist der laufende Monat, Woche die Kalenderwoche (sie zählt ab ihrem <b>${WOCHE_MIN_SPIELTAGE}. Spieltag</b>), Tag der Spieltag, Gesamt die Laufbahn. Jeder Satz bringt oder kostet Elo.`],
+      [haken(!fehlt), '1. Spieler anlegen', `Es braucht mindestens <b>vier</b>. Angelegt sind ${n}, sie stehen unter „Gesamt".`],
+      ['court', '2. Sätze eintragen', 'Über das <b>Plus</b> unten rechts: vier Spieler aufstellen, links Revés, rechts Drive. Dann die Games eintragen und speichern.'],
+      ['chartBar', '3. Rangliste lesen', `Jeder Satz bringt oder kostet Elo. Saison ist der laufende Monat, Woche geht von Montag bis Sonntag (sie zählt ab dem <b>${WOCHE_MIN_SPIELTAGE}. Spieltag</b>), Gesamt ist die ganze Laufbahn.`],
       // Awards (der Reiter) und Auszeichnungen (die Abzeichen) sind zwei
       // Dinge; hier stand nur „Auszeichnungen" und meinte den Reiter.
-      ['shieldStar', '4. Der Rest füllt sich', 'Awards, Auszeichnungen, Rekorde, Chronik und News entstehen aus den Sätzen. Das „?" an jeder Überschrift erklärt den Reiter.'],
+      ['shieldStar', '4. Der Rest füllt sich', 'Awards, Auszeichnungen, Rekorde, Chronik und News kommen von selbst dazu. Das „?" neben der Überschrift erklärt den Reiter.'],
     ]);
 }
 function _vRankingCore(){

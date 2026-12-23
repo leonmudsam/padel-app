@@ -281,33 +281,33 @@ function _processAchToastQueue(){
 // das alle Plätze zeigt.
 const HILFE = {
   liga: {titel:'Liga', absaetze:[
-    () => `<b>Saison</b> ist der laufende Monat; jeder beginnt ihn mit der Start-Elo. <b>Woche</b> ist die laufende Kalenderwoche; sie zählt ab ihrem <b>${WOCHE_MIN_SPIELTAGE}. Spieltag</b>, vorher gibt es keinen Player of the Week. <b>Tag</b> zeigt den Spieltag, <b>Gesamt</b> die Laufbahn über alle Saisons.`,
+    () => `<b>Saison</b> ist der laufende Monat. Zu Beginn starten alle mit derselben Elo. <b>Woche</b> geht von Montag bis Sonntag. Einen Player of the Week gibt es ab dem <b>${WOCHE_MIN_SPIELTAGE}. Spieltag</b>. <b>Tag</b> zeigt den Spieltag, <b>Gesamt</b> die Laufbahn über alle Saisons.`,
     // Die Karriere-Elo stand nirgends in der Hilfe; wie sie entsteht, stand
     // allein im Kommentar der Engine (_eloErgebnis), und Gesamt las sich
     // wie die Elo von heute.
-    'In <b>Gesamt</b> steht die <b>Karriere-Elo</b>: der Schnitt der Elo, mit der jemand jede Saison beendet hat, gewichtet nach den Sätzen darin. Ein Monat mit 20 Sätzen zählt zwanzigmal so viel wie einer mit einem, die laufende Saison zählt mit dem Stand von heute. Ein Monat mit wenigen Sätzen verschiebt sie deshalb kaum.',
-    'Die Reiter über der Liste sortieren um: Elo, Siegquote, Game-Bilanz und mehr. Ein Tippen auf einen Namen öffnet das Profil.',
-    'Sätze trägt das Plus unten rechts ein. Mehrere Sätze derselben Paare direkt hintereinander zählen außerdem als Match.']},
+    'In <b>Gesamt</b> steht die <b>Karriere-Elo</b>. Sie ist der Schnitt der Elo am Ende jeder Saison. Ein Monat mit vielen Sätzen zählt dabei mehr als einer mit wenigen. Die laufende Saison zählt mit dem Stand von heute.',
+    'Die Reiter über der Liste ordnen sie nach Elo, Siegquote, Game-Bilanz und mehr. Ein Tippen auf einen Namen öffnet das Profil.',
+    'Ein neuer Satz kommt über das Plus unten rechts dazu. Spielen dieselben Paare mehrere Sätze hintereinander, ist das ein <b>Match</b>.']},
   seiten: {titel:'Seiten', absaetze:[
-    'Wer auf welcher Seite am stärksten spielt, über alle Saisons. Die Seite kommt aus der Aufstellung jedes Satzes.',
-    'Der Wert verbindet die Siegquote dort, die Leistung gegen die Erwartung (Partner und Gegner), den Anteil der Games und wie oft jemand dort stand. <b>▲</b> heißt über, <b>▼</b> unter der Erwartung.',
-    'Auf welcher Seite jemand selbst besser ist, zeigt das Seitenprofil im Profil. Die Seiten-Landkarte stellt alle nebeneinander, nach der Seite, auf der jemand meist steht, und der Seite, auf der jemand gemessen am eigenen Schnitt besser spielt.']},
+    'Zwei Ranglisten über alle Saisons: wer rechts (Drive) und wer links (Revés) am stärksten ist.',
+    'In den Wert zählen die <b>Siegquote</b> auf der Seite, die <b>Games</b>, die <b>Stärke</b> von Partner und Gegnern und wie <b>oft</b> jemand dort spielt. <b>▲</b> heißt: gewinnt dort mehr, als die Elo erwarten lässt. <b>▼</b> heißt: weniger.',
+    'Auf welcher Seite jemand selbst besser ist, zeigen das Profil und die Seiten-Landkarte über der Liste.']},
   awards: {titel:'Awards, Rekorde, Chronik', absaetze:[
-    '<b>Awards</b> gelten der Saison: jede Kachel stellt eine Frage. Ein Tippen zeigt die Rangfolge und wie gewertet wird.',
-    () => `<b>Rekorde</b> sind Bestwerte über alle Saisons; wer einen übertrifft, nimmt ihn dem Halter ab. Vergeben werden die Rekorde, sobald die Liga <b>${CHRON_MIN_GAMES} Sätze</b> gespielt hat.`,
-    () => `In der <b>Chronik</b> bekommt jeder Monat Einträge für das, worin jemand besonders war. Gewertet wird ab <b>${CHRONIK_MIN_SPIELE} Sätzen</b> im Monat.`,
-    'Alles zusammen ergibt das Prestige und damit das Insignium am Wappen.']},
+    '<b>Awards</b> gelten für eine Saison. Ein Tippen zeigt die Rangfolge und wie gezählt wird.',
+    () => `<b>Rekorde</b> sind die Bestwerte über alle Saisons. Es gibt sie, sobald die Liga <b>${CHRON_MIN_GAMES} Sätze</b> gespielt hat. Wer einen Rekord übertrifft, löst den bisherigen Halter ab.`,
+    () => `Die <b>Chronik</b> hält fest, was jemand in einem Monat besonders gemacht hat. Dabei ist, wer mindestens <b>${CHRONIK_MIN_SPIELE} Sätze</b> im Monat spielt.`,
+    'Auszeichnungen, Chronik und Rekorde bringen <b>Prestige</b>. Mit dem Prestige steigt das <b>Insignium</b>, das Zeichen am Profilbild.']},
   teams: {titel:'Teams', absaetze:[
-    () => `Jedes Duo ab <b>${DUO_MIN} gemeinsamen Sätzen</b>, sortiert nach Siegquote, Game-Bilanz oder Elo-Zuwachs.`,
-    'Ein Tippen auf ein Duo öffnet die gemeinsame Bilanz: Sätze, Tiebreaks und welche Aufstellung besser läuft.',
-    'Das Netz der Duos zeigt die meistgespielten Duos als Linien. Die Farbe sagt, ob ein Duo zusammen besser oder schlechter spielt, als die Elo der vier erwarten lässt, nach Sieg und Games je zur Hälfte.']},
+    () => `Alle Duos ab <b>${DUO_MIN} gemeinsamen Sätzen</b>, geordnet nach Siegquote, Game-Bilanz oder Elo.`,
+    'Ein Tippen auf ein Duo öffnet die gemeinsame Bilanz mit Sätzen, Tiebreaks und der besseren Aufstellung.',
+    'Das Netz der Duos zeigt, wer wie oft zusammen spielt. Grün heißt besser, Rot schlechter, als die Elo erwarten lässt.']},
   verlauf: {titel:'Verlauf', absaetze:[
-    'Jeder Satz, der neueste zuerst; oben lässt sich nach einem Spieler filtern.',
-    'Ein Tippen auf einen Satz öffnet die Elo jedes Spielers und die Elo-Analyse. Dort lässt er sich bearbeiten oder löschen; die Liga rechnet danach neu.']},
+    'Alle Sätze, der neueste zuerst. Oben lässt sich ein Spieler auswählen.',
+    'Ein Tippen auf einen Satz zeigt, wie sich die Elo der vier Spieler verändert hat und warum. Dort lässt er sich auch bearbeiten oder löschen.']},
   eingabe: {titel:'Sätze eintragen', absaetze:[
     'Vier Spieler wählen. Links steht Revés, rechts Drive; ⇄ tauscht die Seiten eines Teams.',
-    'Die Games je Satz eintragen; „+ Satz" trägt mehrere auf einmal ein, jeder zählt für sich. Ein Satz, der nicht zu Ende kam, zählt mit, wenn er einen Vorsprung hat.',
-    'Spielen dieselben Paare weiter, gehört der nächste Satz zum selben Match; die Zeile über der Elo nennt den Stand.']},
+    'Dann die Games eintragen. Über „+ Satz" kommen weitere Sätze dazu, jeder zählt für sich. Ein Satz, der nicht zu Ende gespielt wurde, zählt mit, wenn ein Team vorn liegt.',
+    'Spielen dieselben Paare weiter, gehört der nächste Satz zum selben Match.']},
 };
 function hilfeKnopf(key){
   const h = HILFE[key];

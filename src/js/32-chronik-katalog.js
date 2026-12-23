@@ -711,7 +711,7 @@ const DISZIPLINEN = [
       kammer:'mark', basis:REKORD_GRUNDWERT.koennen, offen:true,
       zeitraum:'Ein einzelner Monat',
       mind:`${CHRONIK_MIN_SPIELE} Sätze im Monat`,
-      wie:`Gewertet wird der beste einzelne Monat einer Laufbahn und nicht der Schnitt über alle Monate. Monate mit weniger als ${CHRONIK_MIN_SPIELE} eigenen Sätzen bleiben außen vor.`,
+      wie:'Es zählt der beste einzelne Monat, nicht der Schnitt über alle Monate.',
       cond:`Höchste Siegquote in einem einzelnen Monat, ab ${CHRONIK_MIN_SPIELE} Sätzen in diesem Monat`,
       val:p => p.bestMonth ? p.bestMonth.q : null,
       ev:(p,v) => `${Math.round(v*100)} % aus ${p.bestMonth.g} Sätzen`,
@@ -723,9 +723,9 @@ const DISZIPLINEN = [
       beiname:'Der Makellose',
       art:'koennen',
       klasse:'legendaer', aus:2.08, streu:0.185, mitte:0.115, n0:3, echt:0.1,
-      wie:`Der Anteil der eigenen Spieltage ohne verlorenen Satz. Ein Tag zählt ab ${ST_TAG} eigenen Sätzen.`,
+      wie:'Anteil der eigenen Spieltage, an denen jeder Satz gewonnen wurde.',
       stichprobe:p => Object.values(p.tagGrp).filter(a => a.length >= ST_TAG).length,
-      cond:`Mindestens 50 % der eigenen Spieltage ohne eine einzige Niederlage, ab 3 Spieltagen mit je ${ST_TAG} Sätzen`,
+      cond:`Mindestens 50 % der eigenen Spieltage ohne Niederlage, ab 3 Spieltagen mit je ${ST_TAG} Sätzen`,
       ...(_stWertung(
         p=>Object.values(p.tagGrp).filter(a=>a.length>=ST_TAG).length>=3,
         p=>{const t=Object.values(p.tagGrp).filter(a=>a.length>=ST_TAG);
@@ -737,7 +737,7 @@ const DISZIPLINEN = [
       kammer:'koennen', basis:REKORD_GRUNDWERT.koennen, offen:true,
       zeitraum:'Ganze Laufbahn, je voller Spieltag',
       mind:'8 volle Spieltage',
-      wie:`Ein voller Spieltag hat ${ST_TAG} oder mehr eigene Sätze. Gezählt wird, an wie vielen davon kein Satz verloren ging, geteilt durch alle vollen Spieltage.`,
+      wie:`Ein voller Spieltag hat mindestens ${ST_TAG} eigene Sätze. Es zählt der Anteil der vollen Spieltage, an denen keiner davon verloren ging.`,
       cond:'Höchster Anteil voller Spieltage ohne Niederlage, ab 8 vollen Spieltagen',
       // Ohne einen makellosen Tag ist es kein Rekord: mit 0 % hielten ihn
       // acht Spieler gemeinsam, „0 % aller 13 vollen Spieltage … · 0 Tage".
@@ -750,21 +750,21 @@ const DISZIPLINEN = [
       beiname:'Der Gefestigte',
       art:'konstanz',
       klasse:'selten', aus:2.06, streu:0.245, mitte:0.496, n0:4, echt:0,
-      wie:'Ein Tag zählt, wenn am Ende mindestens so viele Siege stehen, wie die Siegchancen vor den Sätzen dieses Tages zusammen erwarten ließen.',
+      wie:'Erwartet wird nach der Siegchance vor jedem Satz: Gegen starke Gegner reichen weniger Siege als gegen schwache.',
       stichprobe:p => p.tagN,
-      cond:'An jedem eigenen Spieltag mindestens so viele Siege, wie die Elo-Rechnung erwartet hat, ab 3 Spieltagen',
+      cond:'An jedem eigenen Spieltag mindestens so viele Siege wie erwartet, ab 3 Spieltagen',
       ...(_stWertung(
         p=>p.tagN>=3,
         p=>{const t=Object.values(p.tagGrp);return t.filter(a=>_stSiege(a)>=_stSoll(a)-1e-9).length/t.length;},
         1,
-        p=>{const t=Object.values(p.tagGrp);return `${t.filter(a=>_stSiege(a)>=_stSoll(a)-1e-9).length} von ${t.length} Spieltagen mindestens im Soll`;}))}},
+        p=>{const t=Object.values(p.tagGrp);return `${t.filter(a=>_stSiege(a)>=_stSoll(a)-1e-9).length} von ${t.length} Spieltagen mindestens wie erwartet`;}))}},
 
   {id:'catalyst', name:'Der Katalysator', short:'Katalyse', ic:'partnerHebel', tone:'gold', art:'leistung',
     allzeit:{
       kammer:'koennen', basis:REKORD_GRUNDWERT.koennen,
       zeitraum:'Ganze Laufbahn, je Partner',
       mind:`3 Partner mit je ${RF.duo} gemeinsamen Sätzen`,
-      wie:'Für jeden Partner wird die gemeinsame Siegquote mit der aus allen übrigen Sätzen dieses Partners verglichen. Gemittelt über alle Partner, gewichtet nach den gemeinsamen Sätzen.',
+      wie:'So viel öfter gewinnen die Partner gemeinsam mit diesem Spieler als ohne. Partner mit vielen gemeinsamen Sätzen zählen mehr.',
       cond:`Größter positiver Einfluss auf die eigenen Partner, ab 3 Partnern mit je ${RF.duo} gemeinsamen Sätzen`,
       val:p => (p.einflussN >= 3 && p.einflussD != null && p.einflussD > 0) ? p.einflussD : null,
       ev:(p,v) => `${Math.abs(Math.round(v*100))} %-Punkte ${v < 0 ? 'verlieren' : 'gewinnen'} die ${p.einflussN} Partner in gemeinsamen Sätzen häufiger`
@@ -775,9 +775,9 @@ const DISZIPLINEN = [
       beiname:'Der Teamplayer',
       art:'koennen',
       klasse:'selten', aus:1.7, streu:0.209, mitte:0.245, n0:3, echt:0.5,
-      wie:'Nicht der beste Partner zählt, sondern der schlechteste. Es geht darum, mit wem auch immer zu bestehen.',
+      wie:'Es zählt der Partner, neben dem am seltensten gewonnen wurde.',
       stichprobe:p => Math.min(...Object.values(p.partnerGrp).filter(a => a.length >= ST_TEIL).map(a => a.length)),
-      cond:`Neben jedem Partner mindestens 60 %, ab 3 Partnern mit je ${ST_TEIL} Sätzen`,
+      cond:`Neben jedem Partner mindestens 60 % Siegquote, ab 3 Partnern mit je ${ST_TEIL} Sätzen`,
       ...(_stWertung(
         p=>Object.values(p.partnerGrp).filter(a=>a.length>=ST_TEIL).length>=3,
         p=>Math.min(...Object.values(p.partnerGrp).filter(a=>a.length>=ST_TEIL)
@@ -792,7 +792,7 @@ const DISZIPLINEN = [
       kammer:'koennen', basis:REKORD_GRUNDWERT.koennen, offen:true,
       zeitraum:'Ganze Laufbahn, alle knappen Sätze',
       mind:'8 knappe Sätze',
-      wie:'Knapp ist ein Satz, der im Tiebreak entschieden wurde oder als voller Satz mit höchstens zwei Games Unterschied endete (6:4, 7:5). Verglichen wird die Siegquote dieser Sätze mit der Siegquote in allen übrigen eigenen Sätzen, in Prozentpunkten.',
+      wie:'Knapp heißt: im Tiebreak entschieden oder ein voller Satz mit höchstens zwei Games Unterschied (6:4, 7:5). Siegquote in knappen Sätzen, verglichen mit allen übrigen eigenen Sätzen.',
       cond:'Größter Leistungssprung in knappen Sätzen, ab 8 knappen Sätzen',
       val:p => {
         if(p.close < 8) return null;
@@ -811,7 +811,7 @@ const DISZIPLINEN = [
       beiname:'Der Abgeklärte',
       art:'koennen',
       klasse:'besonders', aus:1.79, streu:0.304, mitte:0.0067, n0:2.7, echt:0,
-      wie:'Knapp heißt: Tiebreak oder ein voller Satz mit höchstens zwei Games Unterschied (6:4, 7:5). Verglichen wird die Siegquote dieser Sätze mit der in allen übrigen eigenen Sätzen des Monats.',
+      wie:'Knapp heißt: im Tiebreak entschieden oder ein voller Satz mit höchstens zwei Games Unterschied (6:4, 7:5). Siegquote in knappen Sätzen, verglichen mit allen übrigen eigenen Sätzen des Monats.',
       stichprobe:p => _stH(p.partien.filter(_stEng).length, p.partien.filter(s => !_stEng(s)).length),
       // 35 statt 30 Prozentpunkte, seit über jede Spielzahl gleich gemessen
       // wird [§C39]: mit 30 ging die Chronik in drei von fünf Monaten an
@@ -833,9 +833,9 @@ const DISZIPLINEN = [
     allzeit:{
       kammer:'koennen', basis:REKORD_GRUNDWERT.koennen, offen:true,
       zeitraum:'Ganze Laufbahn, alle ausgeglichenen Sätze',
-      mind:`${RF.teil} ausgeglichen erwartete Sätze`,
-      wie:'Ausgeglichen heißt: die Elo-Rechnung gab beiden Teams zwischen 45 und 55 Prozent Siegchance. Verglichen wird die Siegquote in diesen Sätzen mit der Siegquote in allen übrigen eigenen Sätzen, in Prozentpunkten.',
-      cond:`Größter Leistungssprung in ausgeglichen erwarteten Sätzen, ab ${RF.teil} solchen Sätzen`,
+      mind:`${RF.teil} ausgeglichene Sätze`,
+      wie:'Ausgeglichen heißt: Beide Teams hatten vor dem Satz zwischen 45 und 55 % Siegchance. Siegquote in diesen Sätzen, verglichen mit allen übrigen eigenen Sätzen.',
+      cond:`Größter Leistungssprung in ausgeglichenen Sätzen, ab ${RF.teil} solchen Sätzen`,
       val:p => (p.ahDelta != null && p.ahDelta > 0) ? p.ahDelta : null,
       ev:(p,v) => `${_ppZeichen(v)} %-Punkte in ausgeglichenen Sätzen · ${pct(p.ahQ)} statt ${_ppGegen(p.ahQ, v)} % sonst`
     },
@@ -843,9 +843,9 @@ const DISZIPLINEN = [
       beiname:'Der Entscheider',
       art:'koennen',
       klasse:'besonders', aus:1.56, streu:0.16, mitte:0.0011, n0:5, echt:0,
-      wie:'Ausgeglichen heißt: die Rechnung gab beiden Teams zwischen 45 und 55 Prozent. Verglichen wird die Siegquote darin mit der eigenen Gesamtquote.',
+      wie:'Ausgeglichen heißt: Beide Teams hatten vor dem Satz zwischen 45 und 55 % Siegchance. Siegquote in diesen Sätzen, verglichen mit der eigenen Siegquote insgesamt.',
       stichprobe:p => p.partien.filter(_stAugenhoehe).length,
-      cond:`In ausgeglichenen Sätzen mindestens 25 Prozentpunkte stärker als sonst, ab ${ST_TEIL} ausgeglichenen Sätzen`,
+      cond:`In ausgeglichenen Sätzen mindestens 25 Prozentpunkte stärker als sonst, ab ${ST_TEIL} solchen Sätzen`,
       ...(_stWertung(
         p=>p.partien.filter(_stAugenhoehe).length>=ST_TEIL,
         p=>{const d=p.partien.filter(_stAugenhoehe);return _stQuoteRoh(d)-p.q;},
@@ -858,7 +858,7 @@ const DISZIPLINEN = [
       kammer:'koennen', basis:REKORD_GRUNDWERT.koennen, offen:true,
       zeitraum:'Ganze Laufbahn, alle Siege',
       mind:'10 Siege',
-      wie:'Ein Kantersieg ist ein Satz mit mindestens drei Vierteln der Games, also 6:2 oder klarer. Gezählt wird sein Anteil an den gewonnenen Sätzen, nicht an allen.',
+      wie:'Kantersieg heißt: mindestens drei Viertel der Games geholt, also 6:2 oder klarer. Es zählt der Anteil an den gewonnenen Sätzen, nicht an allen.',
       cond:'Höchster Anteil Kantersiege an allen eigenen Siegen, ab 10 Siegen',
       val:p => p.wins >= 10 ? p.blowW/p.wins : null,
       ev:(p,v) => `${Math.round(v*100)} % aller ${p.wins} Siege waren Kantersiege · ${p.blowW} ${p.blowW === 1 ? 'Satz' : 'Sätze'}`
@@ -870,7 +870,7 @@ const DISZIPLINEN = [
       beiname:'Der Kantersieger',
       art:'koennen',
       klasse:'besonders', aus:1.73, streu:0.193, mitte:0.314, n0:6, echt:0.1,
-      wie:'Ein Kantersieg ist ein Satz mit mindestens drei Vierteln der Games, also 6:2 oder klarer. Gezählt wird sein Anteil an den gewonnenen Sätzen des Monats, nicht an allen.',
+      wie:'Kantersieg heißt: mindestens drei Viertel der Games geholt, also 6:2 oder klarer. Es zählt der Anteil an den gewonnenen Sätzen, nicht an allen.',
       stichprobe:p => p.wins,
       cond:`Mindestens 65 % der eigenen Siege waren Kantersiege, ab ${ST_TEIL} Siegen`,
       ...(_stWertung(
@@ -884,9 +884,9 @@ const DISZIPLINEN = [
       beiname:'Der Standhafte',
       art:'koennen',
       klasse:'selten', aus:1.77, streu:0.286, mitte:0.494, n0:5, echt:0,
-      wie:`Regelmäßig heißt mindestens ${ST_TEIL} Sätze gegeneinander im Monat. Gegen jeden davon zählt, ob es mindestens so viele Siege wurden, wie die Siegchancen vor den Sätzen zusammen erwarten ließen. Gegen einen starken Gegner reichen weniger als gegen einen schwachen.`,
+      wie:`Regelmäßig heißt: mindestens ${ST_TEIL} Sätze gegeneinander im Monat. Erwartet wird nach der Siegchance vor jedem Satz: Gegen starke Gegner reichen weniger Siege als gegen schwache.`,
       stichprobe:p => Object.values(p.gegnerGrp).filter(d => d.length >= ST_TEIL).length,
-      cond:'Gegen jeden regelmäßigen Gegner mindestens so viele Siege, wie die Elo-Rechnung erwartet hat, ab 4 solchen Gegnern',
+      cond:'Gegen jeden regelmäßigen Gegner mindestens so viele Siege wie erwartet, ab 4 solchen Gegnern',
       ...(_stWertung(
         p=>Object.values(p.gegnerGrp).filter(d=>d.length>=ST_TEIL).length>=4,
         p=>{const r=Object.values(p.gegnerGrp).filter(d=>d.length>=ST_TEIL);
@@ -900,9 +900,9 @@ const DISZIPLINEN = [
       beiname:'Der Unbarmherzige',
       art:'koennen',
       klasse:'selten', aus:1.61, streu:0.937, mitte:-0.0138, n0:11, echt:0,
-      wie:'Aus der Siegchance vor jedem Satz folgt, wie viele Games Unterschied zu erwarten sind, gerechnet über alle Sätze des Monats. Gewertet wird, wie weit die eigene Game-Differenz je Satz darüber liegt.',
+      wie:'Aus der Siegchance vor jedem Satz folgt, wie hoch er ausgehen sollte. Es zählt, um wie viele Games je Satz die eigene Game-Differenz besser war.',
       stichprobe:p => p.games,
-      cond:'Je Satz mindestens 1,5 Games mehr Differenz, als die Stärke der Teams erwarten ließ',
+      cond:'Game-Differenz je Satz mindestens 1,5 Games besser als erwartet',
       ...(_stWertung(
         p=>true,
         (p,C)=>{const S=_stTorSteigung(C);return p.partien.reduce((s,x)=>s+(x.gf-x.ga)-S*(x.exp-.5),0)/p.games;},
@@ -925,7 +925,7 @@ const DISZIPLINEN = [
       kammer:'koennen', basis:REKORD_GRUNDWERT.koennen,
       zeitraum:'Ganze Laufbahn, alle Sätze rechts',
       mind:'12 Sätze rechts',
-      wie:'Drei Teile: die Siegquote rechts, ein Viertel des Abstands zur Elo-Erwartung und ein Fünftel des Anteils der Games, den das eigene Team rechts holt. Wie viele Sätze rechts es waren, zählt nicht.',
+      wie:'Am meisten zählt die Siegquote rechts. Dazu kommen ein Viertel des Abstands zur erwarteten Siegquote und ein Fünftel des Anteils der Games, den das eigene Team rechts holt.',
       cond:'Höchster Gesamtwert rechts, ab 12 Sätzen rechts',
       val:p => (p.drvG >= 12)
         ? posLeistung('drive', p.drvG, p.drvW, p.drvGf/((p.drvGf+p.drvGa)||1), p.drvPerf/p.drvG) : null,
@@ -937,7 +937,7 @@ const DISZIPLINEN = [
       kammer:'koennen', basis:REKORD_GRUNDWERT.koennen,
       zeitraum:'Ganze Laufbahn, alle Sätze links',
       mind:'12 Sätze links',
-      wie:'Drei Teile: die Siegquote links, ein Viertel des Abstands zur Elo-Erwartung und ein Fünftel des Anteils der Games, den das eigene Team links holt. Wie viele Sätze links es waren, zählt nicht.',
+      wie:'Am meisten zählt die Siegquote links. Dazu kommen ein Viertel des Abstands zur erwarteten Siegquote und ein Fünftel des Anteils der Games, den das eigene Team links holt.',
       cond:'Höchster Gesamtwert links, ab 12 Sätzen links',
       val:p => (p.revG >= 12)
         ? posLeistung('reves', p.revG, p.revW, p.revGf/((p.revGf+p.revGa)||1), p.revPerf/p.revG) : null,
@@ -958,8 +958,8 @@ const DISZIPLINEN = [
       kammer:'koennen', basis:REKORD_GRUNDWERT.koennen, offen:true,
       zeitraum:'Ganze Laufbahn, je Seite',
       mind:`${RF.teil} Sätze als Außenseiter auf einer Seite`,
-      wie:'Nur Sätze, in denen das eigene Team unter 45 Prozent Siegchance hatte, getrennt nach rechts und links. Gezählt wird, um wie viel öfter gewonnen wurde als erwartet; die bessere Seite gilt.',
-      cond:`Größter Vorsprung auf die Erwartung als Außenseiter auf einer Seite, ab ${RF.teil} solchen Sätzen`,
+      wie:'Außenseiter heißt: unter 45 % Siegchance vor dem Satz. Rechts und links werden getrennt gezählt, die bessere Seite gilt.',
+      cond:`Als Außenseiter auf einer Seite am weitesten über der erwarteten Siegquote, ab ${RF.teil} solchen Sätzen`,
       val:p => (p.rcDelta != null && p.rcDelta > 0) ? p.rcDelta : null,
       ev:(p,v) => `${_ppZeichen(v)} %-Punkte über der Erwartung · ${pct(p.rcQ)} % statt ${_ppGegen(p.rcQ, v)} % ${p.rcPos === 'drive' ? 'rechts' : 'links'}`
     }},
@@ -969,7 +969,7 @@ const DISZIPLINEN = [
       kammer:'koennen', basis:REKORD_GRUNDWERT.koennen, offen:true,
       zeitraum:'Ganze Laufbahn',
       mind:'12 Sätze direkt nach einer Niederlage',
-      wie:'Eine Gelegenheit ist jeder Satz, der direkt auf einen verlorenen folgt. Verglichen wird die Siegquote dort mit der Siegquote in allen übrigen eigenen Sätzen, in Prozentpunkten.',
+      wie:'Siegquote im Satz direkt nach einer Niederlage, verglichen mit allen übrigen eigenen Sätzen.',
       cond:'Größter Aufschwung direkt nach einer Niederlage, ab 12 Gelegenheiten',
       val:p => {
         if(p.afterLossOpp < 12) return null;
@@ -991,8 +991,8 @@ const DISZIPLINEN = [
       kammer:'koennen', basis:REKORD_GRUNDWERT.koennen, offen:true,
       zeitraum:'Ganze Laufbahn, alle Niederlagen',
       mind:'10 Niederlagen',
-      wie:'Gemessen wird der Rückstand in Games jeder Niederlage, gemittelt über alle eigenen Niederlagen. Es zählt, wie hoch verloren wird, nicht wie oft.',
-      cond:'Niedrigster mittlerer Rückstand in Games in allen eigenen Niederlagen, ab 10 Niederlagen',
+      wie:'Es zählt, wie hoch verloren wird, nicht wie oft. Der Wert ist der Schnitt über alle eigenen Niederlagen.',
+      cond:'Kleinster Rückstand in Games im Schnitt aller eigenen Niederlagen, ab 10 Niederlagen',
       val:p => p.losses >= 10 ? -(p.wdSum / p.losses) : null,
       ev:p => `${komma(p.wdSum/p.losses, 2)} Games Rückstand je Niederlage im Schnitt · ${p.losses} Niederlagen`
     },
@@ -1005,9 +1005,9 @@ const DISZIPLINEN = [
       beiname:'Der Zähe',
       art:'koennen',
       klasse:'besonders', aus:1.65, streu:0.454, mitte:0.007, n0:6, echt:0,
-      wie:'Gemessen wird der Rückstand in Games jeder eigenen Niederlage, gemittelt, gegen den mittleren Abstand in Games aller Sätze desselben Monats. Gefragt ist, wie hoch verloren wird, und nicht wie oft.',
+      wie:'Es zählt, wie hoch verloren wird, nicht wie oft. Verglichen mit dem durchschnittlichen Abstand in Games aller Sätze des Monats.',
       stichprobe:p => p.losses,
-      cond:`In den eigenen Niederlagen im Schnitt mindestens 0,75 Games knapper als der Ligaschnitt, ab ${ST_TEIL} Niederlagen`,
+      cond:`Niederlagen im Schnitt mindestens 0,75 Games knapper als der Ligaschnitt, ab ${ST_TEIL} Niederlagen`,
       ...(_stWertung(
         p => p.losses >= ST_TEIL,
         (p, c) => c.L.gameAbstand - _stMittel(p.partien.filter(s => !s.win).map(s => s.ga - s.gf)),
@@ -1019,7 +1019,7 @@ const DISZIPLINEN = [
       beiname:'Der Taktgeber',
       art:'konstanz',
       klasse:'selten', aus:1.53, streu:0.242,
-      wie:'Für jeden Spieltag steht eine Tagesquote. Gemessen wird die Spanne dazwischen.',
+      wie:'Abstand zwischen der höchsten und der niedrigsten Siegquote eines Spieltags.',
       stichprobe:false,
       cond:`Zwischen bestem und schwächstem Spieltag höchstens 15 Prozentpunkte, ab 3 Spieltagen mit je ${ST_TAG} Sätzen`,
       ...(_stWertung(
@@ -1045,7 +1045,7 @@ const DISZIPLINEN = [
       kammer:'form', basis:REKORD_GRUNDWERT.koennen, offen:true, fenster:true,
       zeitraum:`Die letzten ${RF.lauf} Sätze`,
       mind:`${RF.lauf} Sätze`,
-      wie:`Gezählt werden genau die letzten ${RF.lauf} eigenen Sätze, egal wann sie gespielt wurden.`,
+      wie:`Es zählen genau die letzten ${RF.lauf} eigenen Sätze, egal wann sie gespielt wurden.`,
       cond:`Höchste Siegquote in den letzten ${RF.lauf} Sätzen, ab ${RF.lauf} Sätzen`,
       val:p => p.l40N >= RF.lauf ? p.l40W / p.l40N : null,
       ev:(p,v) => `${Math.round(v*100)} % aus den letzten ${RF.lauf} Sätzen · ${p.l40W} Siege`
@@ -1056,8 +1056,8 @@ const DISZIPLINEN = [
       kammer:'koennen', basis:REKORD_GRUNDWERT.koennen,
       zeitraum:'Ganze Laufbahn, beide Seiten',
       mind:'10 Sätze rechts und 10 Sätze links',
-      wie:'Die Leistung gegen die Elo-Erwartung, getrennt für rechts und links. Gewertet wird die schwächere der beiden Seiten: vorne steht, wer auf beiden über der Erwartung liegt.',
-      cond:'Größter Abstand zur Erwartung auf der schwächeren Seite, ab 10 Sätzen je Seite',
+      wie:'Erwartet wird nach der Siegchance vor jedem Satz. Rechts und links werden getrennt gezählt, die schwächere Seite gilt.',
+      cond:'Auf der schwächeren Seite am weitesten über der erwarteten Siegquote, ab 10 Sätzen je Seite',
       // Ohne Latte bei null: „über der Rechnung auf beiden" liess den Rekord
       // leer, sobald sein einziger Halter aufgehört hatte. Ein Rekord ist der
       // beste Wert, den es gibt [§C35]; verlangt wird nur die Stichprobe.
@@ -1071,8 +1071,8 @@ const DISZIPLINEN = [
       kammer:'koennen', basis:REKORD_GRUNDWERT.koennen, offen:true,
       zeitraum:'Ganze Laufbahn, alle Sätze rechts',
       mind:'10 Sätze rechts',
-      wie:'Die Elo-Rechnung gibt jedem Satz vorab eine Siegchance. Über alle Sätze rechts gemittelt ergibt das die dort erwartete Siegquote. Gewertet wird, wie weit die tatsächliche darüber liegt, in Prozentpunkten.',
-      cond:'Größter Vorsprung der Siegquote rechts auf die dort erwartete Siegquote, ab 10 Sätzen rechts',
+      wie:'Die erwartete Siegquote ist der Schnitt der Siegchancen vor allen Sätzen rechts. Es zählt, wie weit die eigene Siegquote rechts darüber liegt.',
+      cond:'Rechts am weitesten über der erwarteten Siegquote, ab 10 Sätzen rechts',
       val:p => p.drvG >= 10 ? p.drvPerf / p.drvG : null,
       // Prozentpunkte mit ihrer Einheit, und null ohne Vorzeichen: „Punkte"
       // allein las sich wie Prestige, und „+0" stand im Rennen [§C35].
@@ -1089,8 +1089,8 @@ const DISZIPLINEN = [
       kammer:'koennen', basis:REKORD_GRUNDWERT.koennen, offen:true,
       zeitraum:'Ganze Laufbahn, alle Sätze links',
       mind:'10 Sätze links',
-      wie:'Die Elo-Rechnung gibt jedem Satz vorab eine Siegchance. Über alle Sätze links gemittelt ergibt das die dort erwartete Siegquote. Gewertet wird, wie weit die tatsächliche darüber liegt, in Prozentpunkten.',
-      cond:'Größter Vorsprung der Siegquote links auf die dort erwartete Siegquote, ab 10 Sätzen links',
+      wie:'Die erwartete Siegquote ist der Schnitt der Siegchancen vor allen Sätzen links. Es zählt, wie weit die eigene Siegquote links darüber liegt.',
+      cond:'Links am weitesten über der erwarteten Siegquote, ab 10 Sätzen links',
       val:p => p.revG >= 10 ? p.revPerf / p.revG : null,
       ev:(p,v) => `${_ppZeichen(v)} %-Punkte · ${pct(p.revW/p.revG)} statt ${_ppGegen(p.revW/p.revG, v)} % erwartet in ${p.revG} Sätzen links`
     }},
@@ -1118,9 +1118,9 @@ const DISZIPLINEN = [
       // bei jeder Chronik [§C39] — ein Ausschlag, der mit der Liga wandert,
       // liesse das Prestige aller bisherigen Halter sinken.
       klasse:'selten', aus:1.89, streu:0.134, mitte:-0.0031, n0:11, echt:0,
-      wie:'Vor jedem Satz gibt die Elo-Rechnung dem eigenen Team eine Siegchance. Ihr Mittel über den Monat ist die erwartete Siegquote. Gewertet wird, wie weit die tatsächliche Siegquote darüber liegt.',
+      wie:'Die erwartete Siegquote ist der Schnitt der eigenen Siegchancen vor allen Sätzen des Monats.',
       stichprobe:p => p.games,
-      cond:'Mindestens 25 Prozentpunkte über der eigenen Elo-Erwartung',
+      cond:'Siegquote mindestens 25 Prozentpunkte höher als erwartet',
       ...(_stWertung(
         p=>true,
         p=>p.q-p.expQ,
@@ -1132,7 +1132,7 @@ const DISZIPLINEN = [
       beiname:'Der Nachbrenner',
       art:'koennen',
       klasse:'selten', wende:true, aus:1.45, streu:0.276, mitte:0.0008, n0:3.5, echt:0.1,
-      wie:'Die Spieltage des Monats werden in der Mitte geteilt und die beiden Quoten desselben Spielers verglichen.',
+      wie:'Siegquote in der zweiten Hälfte der eigenen Spieltage, verglichen mit der ersten.',
       stichprobe:p => (h => h ? _stH(h.n1, h.n2) : 0)(_stHaelften(p)),
       cond:`In der zweiten Hälfte des Monats mindestens 40 Prozentpunkte stärker als in der ersten, ab 4 Spieltagen und ${ST_TEIL} Sätzen je Hälfte`,
       ...(_stWertung(
@@ -1146,7 +1146,7 @@ const DISZIPLINEN = [
       beiname:'Der Heißläufer',
       art:'koennen',
       klasse:'selten', wende:true, aus:1.72, streu:0.291, mitte:-0.0003, n0:3, echt:0,
-      wie:'Die letzten sechs Sätze des Monats gegen alle davor in diesem Monat.',
+      wie:'Siegquote der letzten 6 Sätze, verglichen mit allen davor im selben Monat.',
       stichprobe:p => (f => f ? _stH(ST_FORM, f.vor) : 0)(_stLetzteForm(p)),
       cond:`In den letzten ${ST_FORM} Sätzen mindestens 50 Prozentpunkte über der eigenen Siegquote davor, ab ${ST_FORM + ST_TEIL} Sätzen im Monat`,
       ...(_stWertung(
@@ -1160,7 +1160,7 @@ const DISZIPLINEN = [
       kammer:'form', basis:REKORD_GRUNDWERT.koennen, offen:true, fenster:true,
       zeitraum:`Die letzten ${RF.form} gegen die ${RF.form} davor`,
       mind:`${2 * RF.form} Sätze`,
-      wie:`Die letzten ${RF.form} eigenen Sätze gegen die ${RF.form} davor.`,
+      wie:`Siegquote der letzten ${RF.form} eigenen Sätze, verglichen mit den ${RF.form} davor.`,
       cond:`Größte Verbesserung der letzten ${RF.form} Sätze gegenüber den ${RF.form} davor, ab ${2 * RF.form} Sätzen`,
       val:p => (p.hfDelta != null && p.hfDelta > 0) ? p.hfDelta : null,
       ev:(p,v) => `${_ppZeichen(v)} %-Punkte · ${pct(p.hfNeu)} % in den letzten ${RF.form} statt ${_ppGegen(p.hfNeu, v)} % in den ${RF.form} davor`
@@ -1170,7 +1170,7 @@ const DISZIPLINEN = [
       beiname:'Der Blitzstarter',
       art:'konstanz',
       klasse:'besonders', aus:1.55, streu:0.325, mitte:-0.003, n0:2.2, echt:0,
-      wie:`Der erste Satz jedes eigenen Spieltags gegen alle anderen dieses Tages. Ein Tag zählt ab ${ST_TAG} Sätzen.`,
+      wie:'Siegquote im ersten Satz der Spieltage, verglichen mit den übrigen Sätzen derselben Tage.',
       stichprobe:p => (b => b ? _stH(b.n, b.m) : 0)(_stErsterBall(p, 3)),
       cond:`Im ersten Satz eines Spieltags mindestens 50 Prozentpunkte stärker als in den übrigen, ab 3 Spieltagen mit je ${ST_TAG} Sätzen`,
       ...(_stWertung(
@@ -1182,7 +1182,7 @@ const DISZIPLINEN = [
       kammer:'koennen', basis:REKORD_GRUNDWERT.koennen, offen:true,
       zeitraum:'Ganze Laufbahn, je Spieltag',
       mind:`6 Spieltage mit je ${ST_TAG} eigenen Sätzen`,
-      wie:`Für jeden eigenen Spieltag mit mindestens ${ST_TAG} Sätzen wird der erste Satz mit allen übrigen dieses Tages verglichen.`,
+      wie:'Siegquote im ersten Satz der Spieltage, verglichen mit den übrigen Sätzen derselben Tage.',
       cond:`Größter Vorsprung im ersten Satz eines Spieltags, ab 6 Spieltagen mit je ${ST_TAG} Sätzen`,
       val:p => (p.ksDelta != null && p.ksN >= 6 && p.ksDelta > 0) ? p.ksDelta : null,
       ev:(p,v) => `${_ppZeichen(v)} %-Punkte · ${pct(p.ksDrin)} % in ${p.ksN} Startsätzen, sonst ${_ppGegen(p.ksDrin, v)} %`
@@ -1201,7 +1201,7 @@ const DISZIPLINEN = [
       // Vier Rückkehrspiele und nicht acht: nach sechs Tagen Pause kamen an
       // den echten Partien nur zwei Spieler auf acht, und der Rost blieb leer.
       mind:'4 Rückkehrsätze',
-      wie:`Ein Rückkehrsatz ist der erste eigene Satz nach ${REKORD_PAUSE_STUNDEN} vollständigen Stunden, also ${REKORD_PAUSE_STUNDEN / 24} Tagen, ohne eigenen Satz. Die Siegquote dieser Rückkehrsätze wird gegen die Siegquote aller übrigen eigenen Sätze gestellt. Der Wert ist der Abstand in Prozentpunkten. Gerechnet wird mit dem Abstand der Zeitpunkte und nicht mit Kalendertagen; der allererste Satz einer Laufbahn zählt nicht mit.`,
+      wie:`Siegquote im ersten Satz nach einer Pause, verglichen mit allen übrigen eigenen Sätzen. Eine Pause sind ${REKORD_PAUSE_STUNDEN / 24} volle Tage oder mehr ohne eigenen Satz.`,
       cond:`Größter Vorsprung im ersten Satz nach ${REKORD_PAUSE_STUNDEN / 24} Tagen Pause gegenüber den übrigen Sätzen, ab 4 Rückkehrsätzen`,
       val:p => (p.weDelta != null && p.weN >= 4 && pct(p.weDelta) > 0) ? p.weDelta : null,
       ev:(p,v) => `${_ppZeichen(v)} %-Punkte · ${pct(p.weW / p.weN)} % in ${p.weN} Rückkehrsätzen, sonst ${_ppGegen(p.weW / p.weN, v)} %`
@@ -1211,7 +1211,7 @@ const DISZIPLINEN = [
       beiname:'Der Nervenstarke',
       art:'konstanz',
       klasse:'besonders', aus:1.52, streu:0.329, mitte:-0.0011, n0:2.2, echt:0,
-      wie:`Der letzte Satz jedes eigenen Spieltags gegen alle anderen dieses Tages. Ein Tag zählt ab ${ST_TAG} Sätzen.`,
+      wie:'Siegquote im letzten Satz der Spieltage, verglichen mit den übrigen Sätzen derselben Tage.',
       stichprobe:p => (b => b ? _stH(b.n, b.m) : 0)(_stSchlussBall(p, 3)),
       cond:`Im letzten Satz eines Spieltags mindestens 50 Prozentpunkte stärker als in den übrigen, ab 3 Spieltagen mit je ${ST_TAG} Sätzen`,
       ...(_stWertung(
@@ -1223,7 +1223,7 @@ const DISZIPLINEN = [
       kammer:'koennen', basis:REKORD_GRUNDWERT.koennen, offen:true,
       zeitraum:'Ganze Laufbahn, je Spieltag',
       mind:`6 Spieltage mit je ${ST_TAG} eigenen Sätzen`,
-      wie:`Für jeden eigenen Spieltag mit mindestens ${ST_TAG} Sätzen wird der zeitlich letzte Satz gegen alle übrigen dieses Tages gestellt. Der Vergleich läuft innerhalb desselben Tages.`,
+      wie:'Siegquote im letzten Satz der Spieltage, verglichen mit den übrigen Sätzen derselben Tage.',
       cond:`Größter Vorsprung im letzten Satz eines Spieltags, ab 6 Spieltagen mit je ${ST_TAG} Sätzen`,
       val:p => (p.sbDelta != null && p.sbN >= 6 && p.sbDelta > 0) ? p.sbDelta : null,
       ev:(p,v) => `${_ppZeichen(v)} %-Punkte · ${pct(p.sbDrin)} % in ${p.sbN} Schlusssätzen, sonst ${_ppGegen(p.sbDrin, v)} %`
@@ -1234,7 +1234,7 @@ const DISZIPLINEN = [
       kammer:'mark', basis:REKORD_GRUNDWERT.koennen, offen:true,
       zeitraum:'Ganze Ligageschichte',
       mind:'Ein Sieg',
-      wie:'Gezählt werden Siege, die ohne Niederlage dazwischen aufeinanderfolgen, über Spieltage und Saisons hinweg. Eine Niederlage setzt die Zählung auf null.',
+      wie:'Siege in Folge, auch über Spieltage und Saisons hinweg. Jede Niederlage beendet die Serie.',
       cond:'Längste Siegesserie der Ligageschichte',
       unit:'Siege in Folge', min:1, raw:p => p.winStreak,
       ev:(p,v) => v === 1 ? `1 Sieg` : `${v} Siege in Folge`,
@@ -1249,7 +1249,7 @@ const DISZIPLINEN = [
       kammer:'mark', basis:REKORD_GRUNDWERT.koennen, offen:true,
       zeitraum:'Ganze Ligageschichte',
       mind:'Ein Satz',
-      wie:'Die Elo beginnt jeden Monat neu, der Gipfel ist also der höchste Stand, den je jemand innerhalb eines Monats erreicht hat. Es ist dieselbe Elo, die auch die Liga-Rangliste zeigt.',
+      wie:'Es zählt der höchste Stand, den jemand innerhalb eines Monats erreicht hat. Jeden Monat beginnt die Elo neu.',
       cond:'Höchster Elo-Stand der Ligageschichte',
       unit:'Elo', raw:p => p.peak,
       ev:(p,v) => `${Math.round(v)} Elo, nie stand jemand höher`,
@@ -1262,7 +1262,7 @@ const DISZIPLINEN = [
       kammer:'mark', basis:REKORD_GRUNDWERT.koennen, offen:true,
       zeitraum:'Ein einzelner Spieltag',
       mind:`${ST_TAG} Sätze an diesem Tag`,
-      wie:`Für jeden eigenen Spieltag mit mindestens ${ST_TAG} Sätzen wird die Siegquote dieses Tages gegen die eigene Siegquote der ganzen Laufbahn gestellt. Gehalten wird der Tag mit dem größten Abstand.`,
+      wie:'Siegquote an einem Spieltag, verglichen mit der Siegquote der ganzen Laufbahn. Es zählt der Tag mit dem größten Abstand.',
       cond:`Größter Vorsprung eines Spieltags auf die eigene Siegquote, ab ${RF.glanztag} Sätzen an diesem Tag`,
       val:p => (p.gtDelta != null && pct(p.gtDelta) > 0) ? p.gtDelta : null,
       ev:(p,v) => `${_ppZeichen(v)} %-Punkte · ${p.gtW} von ${p.gtN} gewonnen, sonst ${_ppGegen(p.gtW / p.gtN, v)} %`,
@@ -1283,11 +1283,11 @@ const DISZIPLINEN = [
     allzeit:{
       kammer:'mark', basis:REKORD_GRUNDWERT.koennen, offen:true,
       zeitraum:'Ganze Ligageschichte, Spieltag für Spieltag',
-      mind:'Ein Spieltag im Soll',
-      wie:'Ein Spieltag ist im Soll, wenn am Ende mindestens so viele Siege stehen, wie die Siegchancen vor den Sätzen dieses Tages zusammen erwarten ließen. Gezählt werden die eigenen Spieltage hintereinander, ein Tag darunter beendet die Folge. Gegen einen starken Gegner reichen weniger Siege als gegen einen schwachen.',
-      cond:'Längste Folge eigener Spieltage, an denen jedes Mal mindestens so viele Siege standen, wie die Elo-Rechnung erwartet hat',
+      mind:'Ein Spieltag mit so vielen Siegen wie erwartet',
+      wie:'Erwartet wird nach der Siegchance vor jedem Satz: Gegen starke Gegner reichen weniger Siege als gegen schwache. Ein Tag mit zu wenigen Siegen beendet die Folge.',
+      cond:'Längste Folge eigener Spieltage mit mindestens so vielen Siegen wie erwartet',
       unit:'Spieltage in Folge', min:1, raw:p => p.sollLauf,
-      ev:(p,v) => `${v} ${v === 1 ? 'Spieltag' : 'Spieltage in Folge'} mindestens im Soll`,
+      ev:(p,v) => `${v} ${v === 1 ? 'Spieltag' : 'Spieltage in Folge'} mindestens wie erwartet`,
       zeit:p => p.sollSpan || ''
     }},
 
@@ -1296,7 +1296,7 @@ const DISZIPLINEN = [
       kammer:'mark', basis:REKORD_GRUNDWERT.fuegung, offen:true,
       zeitraum:'Ganze Laufbahn',
       mind:'20 Sätze',
-      wie:'Gezählt wird, wie oft jemand links (Revés) stand, geteilt durch alle eigenen Sätze. Die Zahl sagt, wie festgelegt eine Seite ist, und nichts darüber, wie gut dort gespielt wurde.',
+      wie:'Anteil der Sätze links (Revés) an allen eigenen Sätzen. Ob sie gewonnen wurden, zählt nicht.',
       cond:'Höchster Anteil links über die ganze Laufbahn, ab 20 Sätzen',
       val:p => p.games >= 20 ? p.revG/p.games : null,
       ev:(p,v) => `${Math.round(v*100)} % aller ${p.games} Sätze links · ${p.revG} ${p.revG === 1 ? 'Satz' : 'Sätze'}`
@@ -1307,7 +1307,7 @@ const DISZIPLINEN = [
       kammer:'mark', basis:REKORD_GRUNDWERT.fuegung, offen:true,
       zeitraum:'Ganze Laufbahn',
       mind:'20 Sätze',
-      wie:'Gezählt wird, wie oft jemand rechts (Drive) stand, geteilt durch alle eigenen Sätze. Die Zahl sagt, wie festgelegt eine Seite ist, nicht wie gut dort gespielt wurde.',
+      wie:'Anteil der Sätze rechts (Drive) an allen eigenen Sätzen. Ob sie gewonnen wurden, zählt nicht.',
       cond:'Höchster Anteil rechts über die ganze Laufbahn, ab 20 Sätzen',
       val:p => p.games >= 20 ? p.drvG/p.games : null,
       ev:(p,v) => `${Math.round(v*100)} % aller ${p.games} Sätze rechts · ${p.drvG} ${p.drvG === 1 ? 'Satz' : 'Sätze'}`
@@ -1318,7 +1318,7 @@ const DISZIPLINEN = [
       kammer:'mark', basis:REKORD_GRUNDWERT.fuegung, offen:true,
       zeitraum:'Ganze Laufbahn',
       mind:'20 Sätze',
-      wie:'Gerechnet wird mit dem Seitenprofil aus dem Profil: wo jemand spielt und auf welcher Seite Siege und Games gegen die Erwartung besser sind. Gewertet wird, wie nah das Profil an halb und halb liegt: genau halb und halb ergibt 100 %.',
+      wie:'Das Seitenprofil steht im Spielerprofil. Es zeigt, wo jemand spielt und auf welcher Seite es besser läuft. Halb rechts, halb links ergibt 100 %.',
       cond:'Ausgeglichenstes Seitenprofil zwischen rechts und links, ab 20 Sätzen',
       val:p => {
         if(p.games < 20) return null;
@@ -1345,7 +1345,7 @@ const DISZIPLINEN = [
       kammer:'form', basis:REKORD_GRUNDWERT.fuegung, offen:true, fenster:true,
       zeitraum:`Die letzten ${RF.rolle} Sätze`,
       mind:`${RF.rolle} Sätze`,
-      wie:`Der Anteil der Sätze rechts an den letzten ${RF.rolle} eigenen Sätzen. Wo jemand steht, entscheidet die Aufstellung; über die Stärke dort sagt die Zahl nichts.`,
+      wie:`Anteil der Sätze rechts an den letzten ${RF.rolle} eigenen Sätzen. Ob sie gewonnen wurden, zählt nicht.`,
       cond:`Höchster Anteil rechts in den letzten ${RF.rolle} Sätzen`,
       val:p => p.r50N >= RF.rolle ? p.r50Atk / p.r50N : null,
       ev:(p,v) => `${Math.round(v*100)} % rechts · ${p.r50Atk} von ${p.r50N} Sätzen`
@@ -1356,7 +1356,7 @@ const DISZIPLINEN = [
       kammer:'form', basis:REKORD_GRUNDWERT.fuegung, offen:true, fenster:true,
       zeitraum:`Die letzten ${RF.rolle} Sätze`,
       mind:`${RF.rolle} Sätze`,
-      wie:`Der Anteil der Sätze links an den letzten ${RF.rolle} eigenen Sätzen. Wo jemand steht, entscheidet die Aufstellung.`,
+      wie:`Anteil der Sätze links an den letzten ${RF.rolle} eigenen Sätzen. Ob sie gewonnen wurden, zählt nicht.`,
       cond:`Höchster Anteil links in den letzten ${RF.rolle} Sätzen`,
       val:p => p.r50N >= RF.rolle ? (p.r50N - p.r50Atk) / p.r50N : null,
       ev:(p,v) => `${Math.round(v*100)} % links · ${p.r50N - p.r50Atk} von ${p.r50N} Sätzen`
@@ -1367,8 +1367,8 @@ const DISZIPLINEN = [
       kammer:'fuegung', basis:REKORD_GRUNDWERT.fuegung, offen:true,
       zeitraum:'Ganze Laufbahn',
       mind:'20 Sätze',
-      wie:'Geprüft wird jedes Paar aufeinanderfolgender eigener Sätze: wurde zwischen rechts und links gewechselt? Gezählt wird der Anteil der Wechsel daran; bei zwanzig Sätzen sind es neunzehn Gelegenheiten.',
-      cond:'Höchster Anteil an Seitenwechseln zwischen aufeinanderfolgenden Sätzen, ab 20 Sätzen',
+      wie:'Es zählt, wie oft die Seite von einem Satz zum nächsten wechselt. Wer jedes Mal wechselt, hat 100 %.',
+      cond:'Häufigster Wechsel der Seite von Satz zu Satz, ab 20 Sätzen',
       val:p => (p.games >= 20 && p.swN) ? p.swOk / p.swN : null,
       ev:(p,v) => `${Math.round(v*100)} % der Übergänge mit Seitenwechsel · ${p.swOk} von ${p.swN}`
     }},
@@ -1382,7 +1382,7 @@ const DISZIPLINEN = [
       kammer:'fuegung', basis:REKORD_GRUNDWERT.fuegung, offen:true,
       zeitraum:'Ganze Ligageschichte',
       mind:'15 Sätze',
-      wie:'Rechts nach links oder links nach rechts verlängert die Folge, zweimal hintereinander dieselbe Seite beginnt sie neu. Gezählt werden Sätze, nicht Wechsel, und gewechselt wird erst ab zwei Sätzen. Tag und Monat unterbrechen sie nicht. Wo jemand steht, entscheidet die Aufstellung.',
+      wie:'Zweimal hintereinander dieselbe Seite beendet die Folge. Ein neuer Tag oder Monat unterbricht sie nicht.',
       cond:'Längste Folge von Sätzen, in der jedes Mal die Seite wechselt',
       unit:'Sätze in Folge', min:2, raw:p => p.pdLauf,
       ev:(p,v) => `${v} Sätze in Folge mit Seitenwechsel`,
@@ -1397,7 +1397,7 @@ const DISZIPLINEN = [
       kammer:'fuegung', basis:REKORD_GRUNDWERT.fuegung, offen:true,
       zeitraum:'Ganze Ligageschichte',
       mind:'15 Sätze',
-      wie:'Ein anderer Partner als im Satz davor verlängert die Folge, derselbe Partner zweimal hintereinander beginnt sie neu. Ein früherer Partner darf wiederkommen, nur nicht direkt danach, und ein Wechsel braucht zwei Sätze. Wer neben wem steht, entscheidet die Auslosung.',
+      wie:'Zweimal hintereinander derselbe Partner beendet die Folge. Ein früherer Partner darf später wiederkommen.',
       cond:'Längste Folge von Sätzen, in der jedes Mal der Partner wechselt',
       unit:'Sätze in Folge', min:2, raw:p => p.wpLauf,
       ev:(p,v) => `${v} Sätze in Folge mit wechselndem Partner`,
@@ -1409,7 +1409,7 @@ const DISZIPLINEN = [
       kammer:'fuegung', basis:REKORD_GRUNDWERT.fuegung, offen:true,
       zeitraum:'Ganze Ligageschichte',
       mind:'2 Sätze im Wechsel',
-      wie:'Sieg, Niederlage, Sieg, Niederlage und so weiter. Die Folge bricht, sobald zweimal dasselbe passiert. Das misst kein Können, nur einen unentschlossenen Tag.',
+      wie:'Sieg, Niederlage, Sieg, Niederlage und so weiter. Zwei Siege oder zwei Niederlagen hintereinander beenden die Folge.',
       cond:'Längste Folge aus abwechselnd Sieg und Niederlage',
       unit:'Sätze im Wechsel', min:2, raw:p => p.alt,
       ev:(p,v) => `${v} Sätze im ständigen Wechsel`,
@@ -1424,7 +1424,7 @@ const DISZIPLINEN = [
       kammer:'fuegung', basis:REKORD_GRUNDWERT.fuegung, offen:true,
       zeitraum:'Ganze Ligageschichte',
       mind:'15 Sätze',
-      wie:'Favorit heißt über 55 % Siegchance vor dem Satz, Außenseiter unter 45 %. Die Lage dazwischen unterbricht die Folge, dieselbe Lage zweimal hintereinander beginnt sie neu, und ein Wechsel braucht zwei Sätze. Wie die Rechnung einen Satz sieht, entscheidet die Aufstellung, nicht das Ergebnis.',
+      wie:'Favorit heißt über 55 % Siegchance, Außenseiter unter 45 %. Ein ausgeglichener Satz oder zweimal dieselbe Rolle beendet die Folge.',
       cond:'Längste Folge von Sätzen, abwechselnd als Favorit und als Außenseiter',
       unit:'Sätze in Folge', min:2, raw:p => p.spLauf,
       ev:(p,v) => `${v} Sätze in Folge abwechselnd Favorit und Außenseiter`,
@@ -1446,8 +1446,8 @@ const DISZIPLINEN = [
       kammer:'fuegung', basis:REKORD_GRUNDWERT.fuegung, offen:true,
       zeitraum:'Ganze Ligageschichte',
       mind:'Ein Sieg im Tiebreak',
-      wie:'Gezählt werden nur Sätze, die im Tiebreak oder Match-Tiebreak entschieden wurden. Jeder solche Sieg verlängert die Folge, eine solche Niederlage beendet sie; Sätze mit anderem Ausgang dazwischen zählen nicht und unterbrechen sie nicht. Tag und Monat unterbrechen sie ebenso wenig.',
-      cond:'Längste Folge im Tiebreak gewonnener Sätze, ohne eine Tiebreak-Niederlage dazwischen',
+      wie:'Jeder gewonnene Tiebreak-Satz verlängert die Folge, ein verlorener beendet sie. Alle anderen Sätze zählen nicht mit.',
+      cond:'Die meisten Tiebreak-Siege in Folge, ohne eine Tiebreak-Niederlage dazwischen',
       unit:'Tiebreak-Siege in Folge', min:1, raw:p => p.eiskaltLauf,
       ev:(p,v) => v === 1 ? `1 Sieg im Tiebreak` : `${v} Siege im Tiebreak in Folge`,
       zeit:p => p.eiskaltSpan || ''
@@ -1458,7 +1458,7 @@ const DISZIPLINEN = [
       beiname:'Der Kaltblütige',
       art:'fuegung',
       klasse:'besonders', aus:0.487, streu:0.284, mitte:0.512, n0:3, echt:0.2,
-      wie:'Gezählt werden die Sätze, die im Tiebreak oder Match-Tiebreak endeten (etwa 7:6), und davon der Anteil der Siege.',
+      wie:'Es zählen nur Sätze, die im Tiebreak oder Match-Tiebreak endeten, etwa 7:6.',
       stichprobe:p => _stEinTor(p).length,
       cond:`Mindestens 65 % der Sätze gewonnen, die im Tiebreak entschieden wurden, ab ${ST_TEIL} solchen Sätzen`,
       ...(_stWertung(
@@ -1477,8 +1477,8 @@ const DISZIPLINEN = [
       mind:'6 im Tiebreak entschiedene Sätze',
       // „Zittersiege" hieß hier der gewonnene Tiebreak; seit der Zittersieg
       // auch 5:4 und 8:6 umfasst, heißt er hier, was gezählt wird.
-      wie:'Gezählt werden die gewonnenen Tiebreaks, geteilt durch alle eigenen Sätze, die im Tiebreak oder Match-Tiebreak entschieden wurden. Gefragt ist, wem der letzte Ballwechsel öfter gehört.',
-      cond:'Höchster Anteil gewonnener Tiebreaks unter allen im Tiebreak entschiedenen Sätzen, ab 6 solchen Sätzen',
+      wie:'Anteil der Siege in allen Sätzen, die im Tiebreak oder Match-Tiebreak endeten. Andere Sätze zählen nicht mit.',
+      cond:'Höchste Siegquote in Sätzen, die im Tiebreak entschieden wurden, ab 6 solchen Sätzen',
       val:p => (p.nail + p.bitter) >= 6 ? p.nail / (p.nail + p.bitter) : null,
       ev:(p,v) => `${Math.round(v*100)} % der ${p.nail + p.bitter} Tiebreaks gewonnen · ${p.nail} zu ${p.bitter}`
     }},
@@ -1489,8 +1489,8 @@ const DISZIPLINEN = [
       kammer:'fuegung', basis:REKORD_GRUNDWERT.fuegung, offen:true,
       zeitraum:'Ein einzelner Spieltag',
       mind:`${ST_TAG} Sätze am Tag`,
-      wie:`Gemittelt wird die Siegchance vor dem Satz über alle eigenen Sätze dieses Tages. Gewertet wird ab ${ST_TAG} eigenen Sätzen an einem Tag, und zwar der schwerste solche Tag einer Laufbahn.`,
-      cond:`Niedrigste mittlere Siegchance an einem ganzen Spieltag, ab ${ST_TAG} Sätzen`,
+      wie:'Schnitt der Siegchancen vor allen eigenen Sätzen eines Spieltags. Es zählt der schwerste Spieltag der Laufbahn.',
+      cond:`Niedrigste Siegchance im Schnitt eines Spieltags, ab ${ST_TAG} Sätzen`,
       val:p => p.hartTag != null ? -p.hartTag : null,
       ev:p => `${Math.round(p.hartTag*100)} % mittlere Siegchance über einen ganzen Spieltag`,
       zeit:p => p.hartTagLabel || ''
@@ -1503,9 +1503,9 @@ const DISZIPLINEN = [
       beiname:'Der Leidgeprüfte',
       art:'fuegung',
       klasse:'besonders', aus:1.65, streu:0.0607, mitte:-0.45, n0:11, echt:0.95,
-      wie:`Gemittelt wird die Siegchance vor dem Satz über alle eigenen Sätze eines Spieltags, ab ${ST_TAG} Sätzen an diesem Tag. Gewertet wird der schwerste solche Tag des Monats.`,
+      wie:'Schnitt der Siegchancen vor allen eigenen Sätzen eines Spieltags. Es zählt der schwerste Spieltag des Monats.',
       stichprobe:p => p.games,
-      cond:`Ein Spieltag mit höchstens 35 % mittlerer Siegchance, ab ${ST_TAG} Sätzen an diesem Tag`,
+      cond:`Ein Spieltag mit im Schnitt höchstens 35 % Siegchance, ab ${ST_TAG} Sätzen an diesem Tag`,
       ...(_stWertung(
         p => Object.values(p.tagGrp).some(a => a.length >= ST_TAG),
         p => -Math.min(...Object.values(p.tagGrp).filter(a => a.length >= ST_TAG).map(a => _stSoll(a) / a.length)),
@@ -1518,7 +1518,7 @@ const DISZIPLINEN = [
       kammer:'fuegung', basis:REKORD_GRUNDWERT.fuegung, offen:true,
       zeitraum:'Ein einzelner Spieltag',
       mind:'2 gleiche Ergebnisse an einem Tag',
-      wie:'Gezählt wird, wie oft dasselbe Ergebnis an einem Spieltag aus eigener Sicht und in derselben Richtung vorkam, in vollen Sätzen (bis 6 und länger). Ein 6:4 und ein 4:6 sind zwei verschiedene Ergebnisse.',
+      wie:'Es zählen volle Sätze (bis 6 und länger) aus eigener Sicht: 6:4 und 4:6 sind zwei verschiedene Ergebnisse.',
       cond:'Häufigste Wiederholung desselben Ergebnisses voller Sätze an einem Spieltag',
       val:p => p.wiederTag >= 2 ? p.wiederTag : null,
       ev:p => `${p.wiederTag}× dasselbe Ergebnis ${p.wiederErg} an einem Tag`,
@@ -1531,7 +1531,7 @@ const DISZIPLINEN = [
       kammer:'fuegung', basis:REKORD_GRUNDWERT.fuegung, offen:true,
       zeitraum:'Ganze Laufbahn',
       mind:'20 Sätze',
-      wie:'Der Anteil der eigenen Sätze, die im Tiebreak oder Match-Tiebreak entschieden wurden. Knapp gewonnen und knapp verloren zählen gleich.',
+      wie:'Anteil der eigenen Sätze, die im Tiebreak oder Match-Tiebreak endeten. Sieg und Niederlage zählen gleich.',
       cond:'Höchster Anteil an im Tiebreak entschiedenen Sätzen, ab 20 Sätzen',
       val:p => p.games >= 20 ? (p.nail + p.bitter)/p.games : null,
       ev:(p,v) => `${Math.round(v*100)} % aller ${p.games} Sätze im Tiebreak entschieden · ${p.nail + p.bitter} Stück`
@@ -1543,7 +1543,7 @@ const DISZIPLINEN = [
       beiname:'Der Seiltänzer',
       art:'konstanz',
       klasse:'besonders', aus:1.95, streu:0.428,
-      wie:'Gewonnene und abgegebene Games über den ganzen Monat, umgerechnet auf 10 Sätze. Je näher beide beieinander liegen, desto besser. Der Schritt von einem zu fünf Games Abstand wiegt dabei mehr als der von fünf zu zehn.',
+      wie:'Gewonnene minus abgegebene Games im ganzen Monat, umgerechnet auf 10 Sätze. Je näher an null, desto besser.',
       stichprobe:false,
       cond:'Am Monatsende höchstens 1 Game Differenz, auf 10 Sätze gerechnet'
 ,
@@ -1562,7 +1562,7 @@ const DISZIPLINEN = [
       kammer:'fuegung', basis:REKORD_GRUNDWERT.fuegung,
       zeitraum:'Ein einzelner Spieltag',
       mind:`${ST_TAG} Sätze am Tag`,
-      wie:'Am Ende des Spieltags stehen gewonnene und abgegebene Games exakt gleich. Je mehr Sätze an diesem Tag, desto unwahrscheinlicher: gewertet wird der größte solche Tag, nicht die Zahl solcher Tage.',
+      wie:'Am Ende des Spieltags stehen genau so viele gewonnene wie abgegebene Games. Es zählt der Tag mit den meisten Sätzen.',
       cond:`Größter Spieltag mit exakt ausgeglichenem Game-Konto, ab ${ST_TAG} Sätzen am Tag`,
       val:p => p.gleichTag >= ST_TAG ? p.gleichTag : null,
       ev:p => `${p.gleichTag} Sätze an einem Tag, ${p.gleichTore}:${p.gleichTore} Games`,
@@ -1575,7 +1575,7 @@ const DISZIPLINEN = [
       kammer:'fuegung', basis:REKORD_GRUNDWERT.fuegung,
       zeitraum:'Ein einzelner Spieltag',
       mind:'Beide Ergebnisse am selben Tag',
-      wie:'Ein Bagel gewonnen (6:0) und einer kassiert (0:6) am selben Spieltag. Gezählt wird, an wie vielen Tagen das zusammenkam. Beides braucht den passenden Gegner, nicht die passende Form.',
+      wie:'Es zählt, an wie vielen Spieltagen beides zusammenkam.',
       cond:'Ein 6:0 und ein 0:6 am selben Spieltag',
       val:p => p.beidesTag >= 1 ? p.beidesTag : null,
       ev:p => `${p.beidesTag}× ein 6:0 und ein 0:6 am selben Tag`,
@@ -1591,8 +1591,8 @@ const DISZIPLINEN = [
       kammer:'fuegung', basis:REKORD_GRUNDWERT.fuegung, offen:true,
       zeitraum:'Ein einzelner Satz',
       mind:'Ein gewonnener Satz',
-      wie:'Die Elo-Rechnung gibt jedem Satz vorab eine Siegchance. Gewertet wird der gewonnene Satz mit der niedrigsten davon. Ein einziger Satz genügt, und die Rechnung stand dagegen.',
-      cond:'Gewonnener Satz mit der niedrigsten vorherigen Siegchance',
+      wie:'Die Siegchance ergibt sich aus der Elo beider Teams. Ein einziger Satz genügt.',
+      cond:'Sieg mit der niedrigsten Siegchance vor dem Satz',
       val:p => p.flukeExp != null ? -p.flukeExp : null,
       ev:p => `${Math.round(p.flukeExp*100)} % Siegchance und trotzdem gewonnen`,
       zeit:p => p.flukeLabel || ''
@@ -1609,7 +1609,7 @@ const DISZIPLINEN = [
       beiname:'Der Kettensprenger',
       art:'fuegung',
       klasse:'selten', wende:true, aus:2.23, streu:2.04,
-      wie:'Gegen manche läuft es über Monate nicht. Gezählt wird die längste Pleitenserie gegen einen Gegner, die in diesem Monat gebrochen wurde.',
+      wie:'Es zählt die längste Niederlagenserie gegen einen Gegner, die in diesem Monat zu Ende ging.',
       stichprobe:false,
       cond:'Einen Gegner besiegt, gegen den zuvor 8 Sätze in Folge verloren gingen',
       ...(_stWertung(
@@ -1627,7 +1627,7 @@ const DISZIPLINEN = [
       kammer:'fuegung', basis:REKORD_GRUNDWERT.fuegung, offen:true,
       zeitraum:'Ein einzelner Satz',
       mind:'Ein Sieg gegen einen Gegner in Serie',
-      wie:'Vor jedem Satz steht für beide Gegner fest, wie viele Siege sie gerade in Folge tragen. Gewinnt das eigene Team, ist die längere der beiden Serien beendet. Gewertet wird die längste so beendete Serie, nicht die Zahl solcher Siege und nicht die Summe beider Gegner.',
+      wie:'Es zählt, wie viele Siege in Folge ein Gegner vor dem Satz hatte. Hatten beide Gegner eine Serie, gilt die längere.',
       cond:'Längste Siegesserie eines Gegners, die mit einem eigenen Sieg endete',
       val:p => p.stoppMax > 0 ? p.stoppMax : null,
       // Wessen Serie, steht im Beleg: „beim Gegner" liess offen, bei wem.
@@ -1654,8 +1654,8 @@ const DISZIPLINEN = [
       kammer:'fuegung', basis:REKORD_GRUNDWERT.fuegung, offen:true,
       zeitraum:'Ganze Laufbahn, ausgeglichen angesetzte Sätze',
       mind:'20 Sätze mit 35 bis 65 % Siegchance',
-      wie:'Ausgeglichen angesetzt heißt: die Elo-Rechnung gab dem eigenen Team vor dem Satz zwischen 35 und 65 Prozent. Gewertet wird die Streuung der Game-Differenzen in genau diesen Sätzen, niedrig ist besser. Über das Niveau sagt die Zahl nichts.',
-      cond:'Gleichmäßigste Game-Differenz in ausgeglichen angesetzten Sätzen, ab 20 solchen Sätzen',
+      wie:'Ohne klaren Favoriten heißt: zwischen 35 und 65 % Siegchance vor dem Satz. Es zählt, wie wenig die Game-Differenz in diesen Sätzen schwankt.',
+      cond:'Gleichmäßigste Game-Differenz in Sätzen ohne klaren Favoriten, ab 20 solchen Sätzen',
       val:p => (p.ausgSd != null && p.ausgN >= 20) ? -p.ausgSd : null,
       ev:p => `${komma(p.ausgSd)} Games Streuung in ${p.ausgN} offen angesetzten Sätzen`
     }},
@@ -1688,7 +1688,7 @@ const DISZIPLINEN = [
       kammer:'form', basis:REKORD_GRUNDWERT.fuegung, fenster:true,
       zeitraum:`Die letzten ${RF.partner} gegen die ${RF.partner} davor`,
       mind:`${2 * RF.partner} Sätze`,
-      wie:`Für jeden Satz zählt die Elo des Partners, wie sie unmittelbar vor dem Satz stand. Gemittelt über die letzten ${RF.partner} Sätze und über die ${RF.partner} davor; gewertet wird der Anstieg. Über die eigene Leistung sagt die Zahl nichts.`,
+      wie:`Elo der Partner vor jedem Satz: Schnitt der letzten ${RF.partner} Sätze, verglichen mit den ${RF.partner} davor.`,
       cond:`Größter Anstieg der Partnerstärke in den letzten ${RF.partner} Sätzen, ab ${2 * RF.partner} Sätzen`,
       val:p => (p.rwDelta != null && p.rwDelta > 0) ? p.rwDelta : null,
       ev:(p,v) => `+${Math.round(v)} Elo stärkere Partner · ${_stElo(p.rwNeu)} statt ${_stElo(p.rwAlt)} Elo`
@@ -1700,7 +1700,7 @@ const DISZIPLINEN = [
       kammer:'form', basis:REKORD_GRUNDWERT.fuegung, fenster:true,
       zeitraum:`Die letzten ${RF.partner} gegen die ${RF.partner} davor`,
       mind:`${2 * RF.partner} Sätze`,
-      wie:`Für jeden Satz zählt die Elo des Partners vor dem Satz. Gemittelt über die letzten ${RF.partner} Sätze und über die ${RF.partner} davor; gewertet wird der Rückgang. Über die eigene Leistung sagt die Zahl nichts.`,
+      wie:`Elo der Partner vor jedem Satz: Schnitt der letzten ${RF.partner} Sätze, verglichen mit den ${RF.partner} davor.`,
       cond:`Größter Rückgang der Partnerstärke in den letzten ${RF.partner} Sätzen, ab ${2 * RF.partner} Sätzen`,
       val:p => (p.rwDelta != null && p.rwDelta < 0) ? -p.rwDelta : null,
       ev:(p,v) => `${Math.round(v)} Elo schwächere Partner · ${_stElo(p.rwNeu)} statt ${_stElo(p.rwAlt)} Elo`
@@ -1711,9 +1711,9 @@ const DISZIPLINEN = [
       beiname:'Der Gestrandete',
       art:'schatten',
       klasse:'schatten', aus:2.37, streu:1.64,
-      wie:'Die längste Pleitenserie des Monats.',
+      wie:'Es zählt die längste Niederlagenserie des Monats.',
       stichprobe:false,
-      cond:'7 Niederlagen am Stück',
+      cond:'Mindestens 7 Niederlagen in Folge',
       ...(_stWertung(
         p=>true,
         p=>{let l=0,b=0;p.partien.forEach(s=>{if(s.win)l=0;else{l++;b=Math.max(b,l);}});return b;},
@@ -1723,7 +1723,7 @@ const DISZIPLINEN = [
       kammer:'shame', basis:REKORD_GRUNDWERT.schatten,
       zeitraum:'Ganze Ligageschichte',
       mind:'Eine Niederlage',
-      wie:'Gezählt werden Niederlagen, die ohne Sieg dazwischen aufeinanderfolgen, über Spieltage und Saisons hinweg. Ein Sieg setzt die Zählung auf null.',
+      wie:'Niederlagen in Folge, auch über Spieltage und Saisons hinweg. Jeder Sieg beendet die Serie.',
       cond:'Längste Niederlagenserie der Ligageschichte',
       min:1, raw:p => p.lossStreak,
       ev:(p,v) => v === 1 ? `1 Niederlage` : `${v} Niederlagen in Folge`,
@@ -1736,9 +1736,9 @@ const DISZIPLINEN = [
       beiname:'Der Eingebrochene',
       art:'schatten',
       klasse:'schatten', aus:2.14, streu:0.0764, mitte:0.0364, n0:6, echt:0.4,
-      wie:'Zu Null verloren heißt: ein Satz ohne eigenes Game, 0:6. Gezählt wird ihr Anteil an den eigenen Niederlagen des Monats: es zählt, wie hoch verloren wird, nicht wie oft.',
+      wie:'Zu Null heißt: ein Satz ohne eigenes Game, 0:6. Es zählt der Anteil an den eigenen Niederlagen, nicht an allen Sätzen.',
       stichprobe:p => p.losses,
-      cond:`Mindestens 20 % der eigenen Pleiten zu Null, ab ${ST_TEIL} Pleiten`,
+      cond:`Mindestens 20 % der eigenen Niederlagen zu Null, ab ${ST_TEIL} Niederlagen`,
       ...(_stWertung(
         p => p.losses >= ST_TEIL,
         p => p.debacle / p.losses,
@@ -1748,7 +1748,7 @@ const DISZIPLINEN = [
       kammer:'shame', basis:REKORD_GRUNDWERT.schatten,
       zeitraum:'Ganze Laufbahn, alle Niederlagen',
       mind:'12 Niederlagen',
-      wie:'Gezählt werden die Sätze, die ohne eigenes Game verloren gingen (0:6), geteilt durch alle eigenen Niederlagen. Es zählt, wie hoch verloren wird, nicht wie oft.',
+      wie:'Zu Null heißt: ein Satz ohne eigenes Game, 0:6. Es zählt der Anteil an den eigenen Niederlagen, nicht an allen Sätzen.',
       cond:'Höchster Anteil an Niederlagen zu Null unter allen eigenen Niederlagen, ab 12 Niederlagen',
       val:p => p.losses >= 12 ? p.debacle/p.losses : null,
       ev:(p,v) => `${Math.round(v*100)} % aller ${p.losses} Niederlagen zu Null · ${p.debacle} Stück`
@@ -1760,9 +1760,9 @@ const DISZIPLINEN = [
       beiname:'Der Unglückliche',
       art:'schatten',
       klasse:'schatten', aus:1.85, streu:0.129, mitte:0.113, n0:6, echt:0.05,
-      wie:'Ein im Tiebreak verlorener Satz ist die knappste mögliche Niederlage. Gezählt wird ihr Anteil an allen eigenen Niederlagen, nicht an den knappen Sätzen.',
+      wie:'Knapper als im Tiebreak geht es nicht. Es zählt der Anteil an den eigenen Niederlagen, nicht an allen Sätzen.',
       stichprobe:p => p.losses,
-      cond:`Mindestens 35 % der eigenen Pleiten im Tiebreak, ab ${ST_TEIL} Pleiten`,
+      cond:`Mindestens 35 % der eigenen Niederlagen im Tiebreak, ab ${ST_TEIL} Niederlagen`,
       ...(_stWertung(
         p => p.losses >= ST_TEIL,
         p => p.bitter / p.losses,
@@ -1772,8 +1772,8 @@ const DISZIPLINEN = [
       kammer:'shame', basis:REKORD_GRUNDWERT.schatten,
       zeitraum:'Ganze Laufbahn, alle Niederlagen',
       mind:'12 Niederlagen',
-      wie:'Gezählt werden die im Tiebreak verlorenen Sätze, geteilt durch alle eigenen Niederlagen.',
-      cond:'Höchster Anteil an Tiebreak-Niederlagen unter allen eigenen Niederlagen, ab 12 Niederlagen',
+      wie:'Knapper als im Tiebreak geht es nicht. Es zählt der Anteil an den eigenen Niederlagen, nicht an allen Sätzen.',
+      cond:'Höchster Anteil an Tiebreak-Niederlagen, ab 12 Niederlagen',
       val:p => p.losses >= 12 ? p.bitter/p.losses : null,
       ev:(p,v) => `${Math.round(v*100)} % aller ${p.losses} Niederlagen im Tiebreak · ${p.bitter} Stück`
     }},
@@ -1789,7 +1789,7 @@ const DISZIPLINEN = [
       beiname:'Der Wankende',
       art:'schatten',
       klasse:'schatten', aus:0.568, streu:0.284, mitte:0.488, n0:3, echt:0.2,
-      wie:'Gezählt werden die Sätze, die im Tiebreak oder Match-Tiebreak endeten (etwa 6:7), und davon der Anteil der Niederlagen.',
+      wie:'Es zählen nur Sätze, die im Tiebreak oder Match-Tiebreak endeten, etwa 6:7.',
       stichprobe:p => _stEinTor(p).length,
       cond:`Mindestens 65 % der Sätze verloren, die im Tiebreak entschieden wurden, ab ${ST_TEIL} solchen Sätzen`,
       ...(_stWertung(
@@ -1802,8 +1802,8 @@ const DISZIPLINEN = [
       kammer:'shame', basis:REKORD_GRUNDWERT.schatten,
       zeitraum:'Ganze Laufbahn, alle im Tiebreak entschiedenen Sätze',
       mind:'6 im Tiebreak entschiedene Sätze',
-      wie:'Gezählt werden die Tiebreak-Niederlagen, geteilt durch alle eigenen Sätze, die im Tiebreak oder Match-Tiebreak entschieden wurden.',
-      cond:'Höchster Anteil an Tiebreak-Niederlagen unter allen im Tiebreak entschiedenen Sätzen, ab 6 solchen Sätzen',
+      wie:'Anteil der Niederlagen in allen Sätzen, die im Tiebreak oder Match-Tiebreak endeten. Andere Sätze zählen nicht mit.',
+      cond:'Am häufigsten verloren in Sätzen, die im Tiebreak entschieden wurden, ab 6 solchen Sätzen',
       val:p => (p.nail + p.bitter) >= 6 ? p.bitter / (p.nail + p.bitter) : null,
       ev:(p,v) => `${Math.round(v*100)} % der ${p.nail + p.bitter} Tiebreaks verloren · ${p.nail} zu ${p.bitter}`
     }},
@@ -1813,7 +1813,7 @@ const DISZIPLINEN = [
       kammer:'shame', basis:REKORD_GRUNDWERT.schatten,
       zeitraum:'Von einem Saisonende zum nächsten',
       mind:`${CHRONIK_MIN_SPIELE} Sätze in beiden Saisons`,
-      wie:`Verglichen werden die Elo-Endstände zweier aufeinanderfolgender Saisons, in denen jeweils mindestens ${CHRONIK_MIN_SPIELE} Sätze gespielt wurden. Gewertet wird der größte Rückgang.`,
+      wie:'Elo am Ende einer Saison, verglichen mit dem Ende der Saison davor. Es zählt der größte Rückgang.',
       cond:`Größter Elo-Verlust von einem Saisonende zum nächsten, ab ${CHRONIK_MIN_SPIELE} Sätzen in beiden Saisons`,
       val:p => (p.fall && p.fall.d < 0) ? -p.fall.d : null,
       ev:p => `${_stElo(p.fall.d)} Elo von ${p.fall.from} auf ${p.fall.to}`,
@@ -1825,7 +1825,7 @@ const DISZIPLINEN = [
       beiname:'Der Geplagte',
       art:'schatten',
       klasse:'schatten', aus:1.9, streu:0.22, mitte:-0.416, n0:6, echt:0.3,
-      wie:'Der Gegner, gegen den im Monat am wenigsten zu holen war, ab fünf Sätzen gegeneinander.',
+      wie:'Es zählen alle Sätze gegen diesen Gegner im Monat, egal mit welchem Partner.',
       stichprobe:p => p._ag ? p._ag.n : 0,
       cond:'Gegen einen Gegner in mindestens 5 Sätzen keinen einzigen Sieg',
       ...(_stWertung(
@@ -1843,7 +1843,7 @@ const DISZIPLINEN = [
       kammer:'shame', basis:REKORD_GRUNDWERT.schatten,
       zeitraum:'Ganze Laufbahn, je Gegner',
       mind:`${RF.teil} Sätze gegen denselben Gegner`,
-      wie:`Für jeden Gegner mit mindestens ${RF.teil} Sätzen gegeneinander steht der eigene Niederlagenanteil gegen genau diesen Gegner. Gewertet wird der höchste davon.`,
+      wie:'Anteil der Niederlagen in den Sätzen gegen einen Gegner. Es zählt der Gegner mit dem höchsten Anteil.',
       cond:`Höchster Niederlagenanteil gegen einen einzelnen regelmäßigen Gegner, ab ${RF.teil} Sätzen gegeneinander`,
       val:p => p.angstQ != null ? 1 - p.angstQ : null,
       ev:p => `${Math.round((1-p.angstQ)*100)} % der ${p.angstN} Sätze gegen ${p.angstGeg ? pname(p.angstGeg) : 'einen einzelnen Gegner'} verloren · ${p.angstN - p.angstW} Pleiten`
@@ -1863,7 +1863,7 @@ const DISZIPLINEN = [
       kammer:'shame', basis:REKORD_GRUNDWERT.schatten, offen:true,
       zeitraum:'Ganze Ligageschichte, je Gegner',
       mind:'Ein Sieg nach einer Niederlage gegen denselben Gegner',
-      wie:'Je Gegner werden die direkten Niederlagen in Folge gezählt, bis ein Sieg gegen genau diesen Gegner gelingt. Sätze gegen andere Gegner dazwischen unterbrechen die Zählung nicht. Gewertet wird die Serie erst mit diesem Sieg, vorher steht nicht fest, wie lang sie wird.',
+      wie:'Sätze gegen andere Gegner unterbrechen die Serie nicht. Sie zählt erst, wenn der erste Sieg gegen diesen Gegner gelingt.',
       cond:'Die meisten Niederlagen in Folge gegen einen einzelnen Gegner, bis ein Sieg gegen genau diesen Gegner gelang',
       val:p => p.bannMax > 0 ? p.bannMax : null,
       // Gegen wen, steht im Beleg: „gegen denselben Gegner" nannte ihn nicht.
@@ -1880,7 +1880,7 @@ const DISZIPLINEN = [
       beiname:'Der Entzauberte',
       art:'schatten',
       klasse:'schatten', aus:1.4, streu:0.268, mitte:0.128, n0:3.2, echt:0,
-      wie:`Gewertet wird der Gegner, gegen den die eigene Laufbahn vor diesem Monat am besten aussah, unter denen mit mindestens ${2 * ST_TEIL} Sätzen gegeneinander davor, ${ST_TEIL} im Monat und einer Siegquote über der eigenen Laufbahnquote. Verglichen wird die Siegquote gegen diesen Gegner in diesem Monat mit der Siegquote gegen denselben Gegner davor.`,
+      wie:'Liebster Gegner heißt: die höchste Siegquote vor diesem Monat. Siegquote gegen diesen Gegner im Monat, verglichen mit der Siegquote davor.',
       stichprobe:(p, C) => (x => x ? _stH(x.mn, x.kn) : 0)(_stDuellWende(p, C, 1)),
       cond:`Gegen den liebsten Gegner der Laufbahn mindestens 50 Prozentpunkte schwächer als davor, ab ${2 * ST_TEIL} Sätzen gegeneinander davor, ${ST_TEIL} im Monat und ${CHRONIK_MIN_SPIELE} Sätzen in der Laufbahn`,
       ...(_stWertung(
@@ -1898,24 +1898,24 @@ const DISZIPLINEN = [
       beiname:'Der Unterlegene',
       art:'schatten',
       klasse:'schatten', aus:1.85, streu:0.29,
-      wie:'Gewertet wird der Gegner mit den meisten Sätzen gegeneinander im Monat. Aus den Siegchancen aller Sätze gegen diesen Gegner folgt, wie wahrscheinlich höchstens so wenige Siege waren.',
+      wie:'Die Chance ergibt sich aus den Siegchancen vor allen Sätzen gegen diesen Gegner.',
       stichprobe:false,
-      cond:'Gegen den häufigsten Gegner des Monats so selten gewonnen, wie es die Rechnung mit höchstens 15 % erwartet hat, ab 6 Sätzen gegeneinander',
+      cond:'Gegen den häufigsten Gegner des Monats so selten gewonnen, dass die Chance dafür höchstens 15 % war, ab 6 Sätzen gegeneinander',
       ...(_stWertung(
         p => { const r = _stRivale(p); return !!r && r.a.length >= 6; },
         p => _stUnwahr(_stRivale(p).a, true),
         -Math.log10(0.15),
         (p, v) => { const r = _stRivale(p);
-          return `${_stSiege(r.a)} von ${r.a.length} Sätzen gegen ${pname(r.fid)} gewonnen · so wenige gab die Rechnung zu ${komma(Math.pow(10, -v) * 100, 1)} %`; }))}},
+          return `${_stSiege(r.a)} von ${r.a.length} Sätzen gegen ${pname(r.fid)} gewonnen · Chance auf so wenige: ${komma(Math.pow(10, -v) * 100, 1)} %`; }))}},
 
   {id:'untersoll', name:'Das Untersoll', short:'Untersoll', ic:'sollMinus', tone:'red', art:'schatten',
     monat:{
       beiname:'Der Gehemmte',
       art:'schatten',
       klasse:'schatten', aus:1.85, streu:0.134, mitte:0.0031, n0:11, echt:0,
-      wie:'Vor jedem Satz gibt die Elo-Rechnung dem eigenen Team eine Siegchance. Ihr Mittel über den Monat ist die erwartete Siegquote. Gewertet wird, wie weit die tatsächliche Siegquote darunter liegt.',
+      wie:'Die erwartete Siegquote ist der Schnitt der eigenen Siegchancen vor allen Sätzen des Monats.',
       stichprobe:p => p.games,
-      cond:'Mindestens 25 Prozentpunkte unter der eigenen Elo-Erwartung',
+      cond:'Siegquote mindestens 25 Prozentpunkte niedriger als erwartet',
       ...(_stWertung(
         p=>true,
         p=>p.expQ-p.q,
@@ -1925,14 +1925,14 @@ const DISZIPLINEN = [
       kammer:'shame', basis:REKORD_GRUNDWERT.schatten,
       zeitraum:'Ganze Laufbahn',
       mind:'20 Sätze',
-      wie:'Vor jedem Satz gibt die Elo-Rechnung dem eigenen Team eine Siegchance. Ihr Mittel über die Laufbahn ist die erwartete Siegquote. Gewertet wird, wie weit die tatsächliche Siegquote darunter liegt.',
-      cond:'Größter Rückstand der Siegquote auf die eigene Elo-Erwartung, ab 20 Sätzen',
+      wie:'Die erwartete Siegquote ist der Schnitt der eigenen Siegchancen vor allen Sätzen der Laufbahn.',
+      cond:'Am weitesten unter der erwarteten Siegquote, ab 20 Sätzen',
       val:p => {
         if(p.games < 20) return null;
         const d = (p.expSum/p.games) - (p.wins/p.games);
         return d > 0 ? d : null;
       },
-      ev:(p,v) => `${_ppLage(v, 'unter', 'über')} der Rechnung · ${pct(p.wins/p.games)} statt ${_ppGegen(p.wins/p.games, -v)} % in ${p.games} Sätzen`
+      ev:(p,v) => `${_ppLage(v, 'unter', 'über')} der Erwartung · ${pct(p.wins/p.games)} statt ${_ppGegen(p.wins/p.games, -v)} % in ${p.games} Sätzen`
     }},
 
   // ── Vier neue Schanden [§C35] ────────────────────────────────────
@@ -1947,7 +1947,7 @@ const DISZIPLINEN = [
       beiname:'Der Verstummte',
       art:'schatten',
       klasse:'schatten', aus:1.59, streu:0.292, mitte:-0.0672, n0:2.7, echt:0.15,
-      wie:'Die Sätze direkt nach einer eigenen Niederlage gegen alle übrigen eigenen Sätze des Monats.',
+      wie:'Siegquote im Satz direkt nach einer Niederlage, verglichen mit allen übrigen eigenen Sätzen des Monats.',
       stichprobe:p => _stH(_stNachPleite(p).length, p.games - _stNachPleite(p).length),
       cond:`Direkt nach einer Niederlage mindestens 40 Prozentpunkte schwächer als sonst, ab ${ST_TEIL} solchen und ${ST_TEIL} übrigen Sätzen`,
       ...(_stWertung(
@@ -1961,7 +1961,7 @@ const DISZIPLINEN = [
       kammer:'shame', basis:REKORD_GRUNDWERT.schatten,
       zeitraum:'Ganze Laufbahn',
       mind:'12 Sätze direkt nach einer Niederlage',
-      wie:'Die Siegquote direkt nach einer eigenen Niederlage gegen die Siegquote in allen übrigen eigenen Sätzen. Gewertet wird der Einbruch.',
+      wie:'Siegquote im Satz direkt nach einer Niederlage, verglichen mit allen übrigen eigenen Sätzen.',
       cond:'Größter Einbruch direkt nach einer Niederlage, ab 12 Gelegenheiten',
       val:p => {
         if(p.afterLossOpp < 12) return null;
@@ -1978,7 +1978,7 @@ const DISZIPLINEN = [
       kammer:'shame', basis:REKORD_GRUNDWERT.schatten,
       zeitraum:'Ganze Laufbahn, alle Favoritensätze',
       mind:'10 Sätze als Favorit',
-      wie:'Favorit heißt: die Elo-Rechnung gab dem eigenen Team vor dem Satz mehr als 55 Prozent Siegchance. Gewertet wird der Niederlagenanteil in genau diesen Sätzen.',
+      wie:'Favorit heißt: über 55 % Siegchance vor dem Satz. Es zählen nur diese Sätze.',
       cond:'Höchster Niederlagenanteil als Favorit, ab 10 Sätzen als Favorit',
       val:p => p.favN >= 10 ? p.favL/p.favN : null,
       ev:(p,v) => `${Math.round(v*100)} % der ${p.favN} Favoritensätze verloren · ${p.favL} Niederlagen`
@@ -1989,7 +1989,7 @@ const DISZIPLINEN = [
       beiname:'Der Favoritenpatzer',
       art:'schatten',
       klasse:'schatten', aus:1.28, streu:0.221, mitte:0.432, n0:5, echt:0,
-      wie:'Favorit heißt über 55 % Siegchance vor dem Satz. Gewertet wird der Niederlagenanteil in genau diesen Sätzen.',
+      wie:'Favorit heißt: über 55 % Siegchance vor dem Satz. Es zählen nur diese Sätze.',
       stichprobe:p => p.partien.filter(_stFavorit).length,
       cond:`Mindestens 70 % der Sätze als Favorit verloren, ab ${ST_TEIL} solchen Sätzen`,
       ...(_stWertung(
@@ -2004,7 +2004,7 @@ const DISZIPLINEN = [
       kammer:'shame', basis:REKORD_GRUNDWERT.schatten,
       zeitraum:'Ganze Laufbahn, je Partner',
       mind:`3 Partner mit je ${RF.duo} gemeinsamen Sätzen`,
-      wie:'Für jeden Partner wird die gemeinsame Siegquote mit der aus allen übrigen Sätzen dieses Partners verglichen. Gewertet wird der Rückgang, gemittelt über alle Partner und gewichtet nach den gemeinsamen Sätzen.',
+      wie:'So viel seltener gewinnen die Partner gemeinsam mit diesem Spieler als ohne. Partner mit vielen gemeinsamen Sätzen zählen mehr.',
       cond:`Größter negativer Einfluss auf die eigenen Partner, ab 3 Partnern mit je ${RF.duo} gemeinsamen Sätzen`,
       val:p => (p.einflussN >= 3 && p.einflussD != null && p.einflussD < 0) ? -p.einflussD : null,
       ev:(p,v) => `${Math.abs(Math.round(v*100))} %-Punkte ${v < 0 ? 'gewinnen' : 'verlieren'} die ${p.einflussN} Partner in gemeinsamen Sätzen häufiger`
@@ -2019,7 +2019,7 @@ const DISZIPLINEN = [
       kammer:'shame', basis:REKORD_GRUNDWERT.schatten, offen:true,
       zeitraum:'Ganze Laufbahn, jede Rückkehr',
       mind:'4 Rückkehrsätze',
-      wie:`Ein Rückkehrsatz ist der erste eigene Satz nach ${REKORD_PAUSE_STUNDEN} vollständigen Stunden, also ${REKORD_PAUSE_STUNDEN / 24} Tagen, ohne eigenen Satz. Die Siegquote dieser Rückkehrsätze wird gegen die Siegquote aller übrigen eigenen Sätze gestellt. Der Wert ist der Rückstand in Prozentpunkten.`,
+      wie:`Siegquote im ersten Satz nach einer Pause, verglichen mit allen übrigen eigenen Sätzen. Eine Pause sind ${REKORD_PAUSE_STUNDEN / 24} volle Tage oder mehr ohne eigenen Satz.`,
       cond:`Größter Rückstand im ersten Satz nach ${REKORD_PAUSE_STUNDEN / 24} Tagen Pause gegenüber den übrigen Sätzen, ab 4 Rückkehrsätzen`,
       val:p => (p.weDelta != null && p.weN >= 4 && pct(p.weDelta) < 0) ? -p.weDelta : null,
       ev:(p,v) => `${_ppZeichen(-v)} %-Punkte · ${pct(p.weW / p.weN)} % in ${p.weN} Rückkehrsätzen, sonst ${_ppGegen(p.weW / p.weN, -v)} %`
@@ -2029,8 +2029,8 @@ const DISZIPLINEN = [
       kammer:'shame', basis:REKORD_GRUNDWERT.schatten, offen:true, fenster:true,
       zeitraum:`Die letzten ${RF.abschwung} gegen die Laufbahn davor`,
       mind:`${2 * RF.abschwung} Sätze`,
-      wie:`Die Siegquote der letzten ${RF.abschwung} eigenen Sätze gegen die Siegquote aller Sätze davor. Der Wert ist der Rückstand in Prozentpunkten. Vorn steht, wer heute dauerhaft schwächer spielt als früher.`,
-      cond:`Größter Rückgang der letzten ${RF.abschwung} Sätze gegenüber der Laufbahn davor, ab ${2 * RF.abschwung} Sätzen`,
+      wie:`Siegquote der letzten ${RF.abschwung} eigenen Sätze, verglichen mit allen Sätzen davor.`,
+      cond:`Größter Rückgang der letzten ${RF.abschwung} Sätze gegenüber davor, ab ${2 * RF.abschwung} Sätzen`,
       val:p => (p.asDelta != null && pct(p.asDelta) < 0) ? -p.asDelta : null,
       ev:(p,v) => `${_ppZeichen(-v)} %-Punkte · ${pct(p.asNeu)} % in den letzten ${RF.abschwung} statt ${_ppGegen(p.asNeu, -v)} % davor`
     },
@@ -2040,7 +2040,7 @@ const DISZIPLINEN = [
       beiname:'Der Formlose',
       art:'schatten',
       klasse:'schatten', aus:1.59, streu:0.19, mitte:-0.0005, n0:11, echt:0.2,
-      wie:`Die Siegquote dieses Monats gegen die Siegquote aller eigenen Sätze vor diesem Monat. Gewertet wird nur, wer davor schon ${CHRONIK_MIN_SPIELE} Sätze hatte.`,
+      wie:'Siegquote in diesem Monat, verglichen mit allen eigenen Sätzen davor.',
       stichprobe:p => p.games,
       cond:`Siegquote mindestens 30 Prozentpunkte unter der eigenen Laufbahn vor diesem Monat, ab ${CHRONIK_MIN_SPIELE} Sätzen davor`,
       ...(_stWertung(
@@ -2063,7 +2063,7 @@ const DISZIPLINEN = [
       beiname:'Der Tagesherrscher',
       art:'koennen',
       klasse:'legendaer', aus:2.11, streu:0.186, mitte:0.208, n0:4, echt:0,
-      wie:'Player of the Day ist, wer an einem Spieltag die beste Bilanz hat. Gezählt wird der Anteil an den eigenen Spieltagen.',
+      wie:'Player of the Day ist, wer an einem Spieltag die meisten Siege holt. Bei Gleichstand entscheidet die gewonnene Elo.',
       stichprobe:p => p.tagN,
       cond:'An mindestens 60 % der eigenen Spieltage Player of the Day, ab 3 Spieltagen',
       // Die Spieltage, die zu sind (`tagN`), nicht alle: der Spieler des
@@ -2080,7 +2080,7 @@ const DISZIPLINEN = [
       beiname:'Der Unantastbare',
       art:'koennen',
       klasse:'legendaer', aus:1.63, streu:3.09,
-      wie:'Gemessen wird der schlechteste Platz, den die Liga-Tabelle am Ende eines Spieltags zeigte. Gezählt wird jeder Spieltag des Monats, auch einer ohne eigenen Satz: wer aussetzt, kann überholt werden.',
+      wie:'Es zählt der Tabellenplatz am Ende jedes Spieltags, auch an Tagen ohne eigenen Satz.',
       stichprobe:false,
       cond:'An keinem Spieltag des Monats aus den ersten zwei Plätzen der Liga gefallen, ab 4 eigenen Spieltagen',
       ...(_stWertung(
@@ -2102,7 +2102,7 @@ const DISZIPLINEN = [
       beiname:'Der Alleinherrscher',
       art:'koennen',
       klasse:'legendaer', aus:1.8, streu:101,
-      wie:'Die Monatstabelle ordnet nach der Elo dieses Monats. Gewertet wird der Abstand zum Zweiten: einen Vorsprung hat nur, wer vorne steht.',
+      wie:'Die Monatstabelle ordnet nach Elo. Es zählt der Vorsprung auf Platz 2.',
       stichprobe:false,
       cond:'Mit mindestens 100 Elo Vorsprung an der Spitze der Monatstabelle',
       ...(_stWertung(
@@ -2120,9 +2120,9 @@ const DISZIPLINEN = [
       beiname:'Der Furchtlose',
       art:'koennen',
       klasse:'legendaer', aus:2.18, streu:0.218, mitte:0.275, n0:3, echt:0.3,
-      wie:'Nicht der Lieblingsgegner zählt, sondern der unangenehmste. Gegen wen läuft es am schlechtesten, und wie schlecht ist das noch.',
+      wie:'Es zählt der Gegner, gegen den am seltensten gewonnen wurde.',
       stichprobe:p => Math.min(...Object.values(p.gegnerGrp).filter(a => a.length >= ST_TEIL).map(a => a.length)),
-      cond:`Gegen jeden regelmäßigen Gegner mindestens 75 %, ab 3 Gegnern mit je ${ST_TEIL} Sätzen gegeneinander`,
+      cond:`Gegen jeden regelmäßigen Gegner mindestens 75 % Siegquote, ab 3 Gegnern mit je ${ST_TEIL} Sätzen gegeneinander`,
       ...(_stWertung(
         p=>Object.values(p.gegnerGrp).filter(a=>a.length>=ST_TEIL).length>=3,
         p=>Math.min(...Object.values(p.gegnerGrp).filter(a=>a.length>=ST_TEIL).map(a=>_stQuoteRoh(a))),
@@ -2141,7 +2141,7 @@ const DISZIPLINEN = [
       // Ausschlag auf vier gedeckelt: den hoechsten, den es im Katalog
       // wirklich gibt [§C39].
       klasse:'legendaer', aus:1.61, streu:0.291, mitte:0.197, n0:2, echt:0,
-      wie:`Player of the Week ist, wer in einer Kalenderwoche die beste Bilanz hat; es gibt ihn nur in Wochen, in denen die Liga an mindestens ${WOCHE_MIN_SPIELTAGE} Tagen gespielt hat, und nur diese zählen. Gezählt wird der Anteil an den eigenen Wochen mit mindestens ${ST_TEIL} Sätzen, nicht die Zahl der Wochen.`,
+      wie:`Player of the Week ist, wer in einer Kalenderwoche die höchste Siegquote hat. Es zählen nur Wochen, in denen die Liga an mindestens ${WOCHE_MIN_SPIELTAGE} Tagen gespielt hat.`,
       stichprobe:p => p.potwG,
       cond:`In mindestens zwei Dritteln der eigenen Spielwochen Player of the Week, ab 2 Wochen mit je ${ST_TEIL} Sätzen`,
       ...(_stWertung(
@@ -2155,7 +2155,7 @@ const DISZIPLINEN = [
       beiname:'Das Phänomen',
       art:'koennen',
       klasse:'legendaer', aus:1.76, streu:0.172, mitte:0.498, n0:11, echt:0.2,
-      wie:'Die Siegquote des Monats, ohne Gewichtung und ohne Vergleich.',
+      wie:'Siege geteilt durch alle eigenen Sätze des Monats.',
       stichprobe:p => p.games,
       cond:'Mindestens 80 % Siegquote über den ganzen Monat',
       ...(_stWertung(
@@ -2169,7 +2169,7 @@ const DISZIPLINEN = [
       beiname:'Der Aufholer',
       art:'koennen',
       klasse:'selten', wende:true, aus:1.95, streu:0.309,
-      wie:'Verglichen werden die ersten fünf und die letzten fünf eigenen Sätze des Monats, nicht die beiden Hälften.',
+      wie:'Siege in den letzten 5 Sätzen, verglichen mit den ersten 5 des Monats.',
       stichprobe:false,
       cond:'In den letzten 5 Sätzen des Monats mindestens 3 Siege mehr als in den ersten 5',
       ...(_stWertung(
@@ -2183,7 +2183,7 @@ const DISZIPLINEN = [
       beiname:'Der Wegbereiter',
       art:'koennen',
       klasse:'besonders', aus:1.51, streu:0.322, mitte:0.115, n0:4, echt:0.65,
-      wie:'Für jeden Partner wird die gemeinsame Siegquote mit dessen Siegquote ohne diesen Spieler verglichen.',
+      wie:'Siegquote eines Partners gemeinsam mit diesem Spieler, verglichen mit der Siegquote ohne. Es zählt der Partner mit dem größten Unterschied.',
       stichprobe:p => p._sm ? p.partnerGrp[p._sm.mid].length : 0,
       cond:`Ein Partner gewinnt gemeinsam mindestens 60 Prozentpunkte häufiger als ohne, ab ${ST_TEIL} gemeinsamen Sätzen`,
       ...(_stWertung(
@@ -2202,7 +2202,7 @@ const DISZIPLINEN = [
       beiname:'Der Türsteher',
       art:'koennen',
       klasse:'besonders', aus:2.17, streu:0.0757, mitte:0.0355, n0:6, echt:0.15,
-      wie:'Zu Null heißt: ein Satz ohne abgegebenes Game, 6:0. Gezählt wird ihr Anteil an den eigenen Siegen des Monats.',
+      wie:'Zu Null heißt: ein Satz ohne abgegebenes Game, 6:0. Es zählt der Anteil an den eigenen Siegen, nicht an allen Sätzen.',
       stichprobe:p => p.wins,
       cond:`Mindestens 20 % der eigenen Siege zu Null, ab ${ST_TEIL} Siegen`,
       ...(_stWertung(
@@ -2216,7 +2216,7 @@ const DISZIPLINEN = [
       beiname:'Der Unüberwindliche',
       art:'koennen',
       klasse:'selten', aus:1.71, streu:0.0585, mitte:0, n0:11, echt:0.55,
-      wie:'Der Anteil der abgegebenen Games gegen den Schnitt aller, die in diesem Monat gespielt haben. Als Anteil, nicht je Satz: sonst hinge er an der Zahl der Sätze.',
+      wie:'Anteil der Games, die an die Gegner gingen, verglichen mit allen, die in diesem Monat gespielt haben.',
       stichprobe:p => p.games,
       cond:'Mindestens 10 Prozentpunkte weniger Games abgegeben als der Schnitt aller Spieler des Monats',
       ...(_stWertung(
@@ -2230,16 +2230,16 @@ const DISZIPLINEN = [
       beiname:'Der Senkrechtstarter',
       art:'koennen',
       klasse:'selten', aus:2.03, streu:0.302,
-      wie:'Aus den Siegchancen der Sätze eines Tages folgt, wie wahrscheinlich dieser Tag war. Je unwahrscheinlicher, desto höher der Wert.',
+      wie:'Die Chance ergibt sich aus den Siegchancen vor den Sätzen dieses Tages. Es zählt der unwahrscheinlichste Spieltag.',
       stichprobe:false,
-      cond:`Ein Spieltag, den die Rechnung mit höchstens 8 % erwartet hat, ab ${ST_TAG} Sätzen am Tag`,
+      cond:`Ein so guter Spieltag, dass die Chance dafür höchstens 8 % war, ab ${ST_TAG} Sätzen am Tag`,
       ...(_stWertung(
         p=>Object.values(p.tagGrp).some(a=>a.length>=ST_TAG),
         p=>{let b=null;Object.keys(p.tagGrp).forEach(t=>{const a=p.tagGrp[t];if(a.length<ST_TAG)return;
       const q=Math.max(_stPBinom(a.map(s=>s.exp),_stSiege(a)),1e-6);
       if(!b||q<b.q)b={q,a};});p._au=b;return b?-Math.log10(b.q):null;},
         -Math.log10(0.08),
-        (p,v)=>`${_stSiege(p._au.a)} von ${p._au.a.length} an einem Tag gewonnen · erwartet waren ${komma(p._au.q*100, 1)} %`))}},
+        (p,v)=>`${_stSiege(p._au.a)} von ${p._au.a.length} an einem Tag gewonnen · Chance dafür: ${komma(p._au.q*100, 1)} %`))}},
 
   // Die Siegesserie gegen die Rechnung: nicht die längste, sondern die, mit
   // der am wenigsten zu rechnen war (`_stSiegeszug`). Die längste Serie hing
@@ -2250,9 +2250,9 @@ const DISZIPLINEN = [
       beiname:'Der Seriensieger',
       art:'koennen',
       klasse:'selten', aus:2.31, streu:0.371,
-      wie:'Die Siegchancen einer Serie werden multipliziert: so wahrscheinlich war genau diese Folge. Mit der Zahl der eigenen Sätze des Monats wird daraus, wie oft so etwas im Monat zu erwarten war.',
+      wie:'Die Chance ergibt sich aus den Siegchancen vor den Sätzen der Serie und der Zahl der eigenen Sätze im Monat.',
       stichprobe:false,
-      cond:'Eine Siegesserie, mit der bei der Zahl der eigenen Sätze höchstens zu 20 % zu rechnen war',
+      cond:'Eine Siegesserie, für die die Chance im ganzen Monat höchstens 20 % war',
       ...(_stWertung(
         p => _stSiegeszug(p) != null,
         p => -Math.log10(Math.max(_stSiegeszug(p).erw, 1e-9)),
@@ -2268,9 +2268,9 @@ const DISZIPLINEN = [
       beiname:'Der Ausdauernde',
       art:'koennen',
       klasse:'besonders', aus:1.64, streu:0.246, mitte:-0.0035, n0:4, echt:0.05,
-      wie:'Der jeweils letzte Satz jedes eigenen Spieltags, verglichen mit der Siegchance, die die Elo-Rechnung vor genau diesen Sätzen gab.',
+      wie:'Siegquote im letzten Satz der Spieltage, verglichen mit der Siegchance vor diesen Sätzen.',
       stichprobe:p => p.tagN,
-      cond:'Die letzten Sätze der Spieltage mindestens 40 Prozentpunkte häufiger gewonnen, als die Elo-Rechnung erwartet hat, ab 3 Spieltagen',
+      cond:'Die letzten Sätze der Spieltage mindestens 40 Prozentpunkte öfter gewonnen als erwartet, ab 3 Spieltagen',
       ...(_stWertung(
         p=>p.tagN>=3,
         p=>{const l=Object.values(p.tagGrp).map(a=>a[a.length-1]);return _stQuoteRoh(l)-_stSoll(l)/l.length;},
@@ -2282,7 +2282,7 @@ const DISZIPLINEN = [
       beiname:'Der Verwandelte',
       art:'koennen',
       klasse:'selten', wende:true, aus:1.73, streu:0.344, mitte:0.239, n0:11, echt:0,
-      wie:'Zwei aufeinanderfolgende eigene Spieltage nebeneinander. Gesucht ist der größte Sprung nach oben.',
+      wie:'Siegquote an zwei eigenen Spieltagen hintereinander. Es zählt der größte Sprung nach oben.',
       stichprobe:p => p.games,
       cond:`Von einem Spieltag zum nächsten mindestens 85 Prozentpunkte besser, ab ${ST_TAG} Sätzen an beiden Tagen`,
       ...(_stWertung(
@@ -2306,19 +2306,19 @@ const DISZIPLINEN = [
       beiname:'Der Anschlussfinder',
       art:'koennen',
       klasse:'besonders', aus:0.893, streu:0.335, mitte:0.0014, n0:2.2, echt:0,
-      wie:'Jeder Satz wird mit dem Satz direkt davor am selben Spieltag verglichen. Zwei Gruppen: nach einem Partnerwechsel und mit demselben Partner wie davor. Gemessen wird jeweils das Ergebnis gegen die Siegchance vor dem Satz, also über oder unter der Rechnung, und nicht die Siegquote. Der erste Satz eines Tages zählt in keiner Gruppe.',
+      wie:'Es zählen Sätze nach einem Partnerwechsel am selben Spieltag. Zum Vergleich stehen Sätze neben demselben Partner wie zuvor. Beides wird an der Siegchance gemessen.',
       stichprobe:p => (u => _stH(u.filter(x => x.wechsel).length, u.filter(x => !x.wechsel).length))(_stUebergaenge(p)),
-      cond:`Nach einem Partnerwechsel mindestens 30 Prozentpunkte weiter über der Rechnung als mit demselben Partner, ab ${ST_TEIL} Sätzen in jeder Gruppe an 3 Spieltagen`,
+      cond:`Nach einem Partnerwechsel mindestens 30 Prozentpunkte stärker als mit demselben Partner, gemessen an der Siegchance, ab je ${ST_TEIL} Sätzen an 3 Spieltagen`,
       ...(_stWertung(
         p=>{const u=_stUebergaenge(p);return p.tagN>=3&&u.filter(x=>x.wechsel).length>=ST_TEIL&&u.filter(x=>!x.wechsel).length>=ST_TEIL;},
         p=>{const u=_stUebergaenge(p),m=a=>a.reduce((x,y)=>x+y.r,0)/a.length;
       return m(u.filter(x=>x.wechsel))-m(u.filter(x=>!x.wechsel));},
         0.30,
-        // „weiter über der Rechnung" wie in der Bedingung: der Beleg steht
-        // als Zeile einer Sammelkarte vor der Klasse, und „besser gegen die
-        // Rechnung" trug das Seitenbündnis dort über 130 Zeichen [§C33].
+        // Woran gemessen wird, sagt die Bedingung, nicht der Beleg: er steht als
+        // Zeile einer Sammelkarte vor der Klasse, und mit „gemessen an der
+        // Siegchance" trug sie über 130 Zeichen [§C33].
         (p,v)=>{const u=_stUebergaenge(p);
-      return `${_ppLage(v, 'besser', 'schlechter')} gegen die Rechnung nach einem Partnerwechsel · ${u.filter(x=>x.wechsel).length} Sätze danach, ${u.filter(x=>!x.wechsel).length} mit demselben Partner`;}))}},
+      return `${_ppLage(v, 'stärker', 'schwächer')} nach einem Partnerwechsel · ${u.filter(x=>x.wechsel).length} Sätze danach, ${u.filter(x=>!x.wechsel).length} mit demselben Partner`;}))}},
 
   // Unter den Partnerwechseln nur die, bei denen der neue Partner eben noch
   // auf der anderen Seite stand, gegen alle uebrigen Wechsel. Anders als beim
@@ -2329,15 +2329,15 @@ const DISZIPLINEN = [
       beiname:'Der Seitenverbinder',
       art:'koennen',
       klasse:'besonders', aus:1.21, streu:0.289, mitte:0.0015, n0:3, echt:0,
-      wie:'Gezählt werden nur Sätze desselben Spieltags nach einem Partnerwechsel. Der neue Partner stand im Satz davor auf der Gegenseite. Gemessen wird das Ergebnis gegen die Siegchance vor dem Satz, nicht die Siegquote.',
+      wie:'Es zählen nur Sätze neben einem Partner, der im Satz davor am selben Tag noch Gegner war. Erwartet wird nach der Siegchance vor dem Satz.',
       stichprobe:p => _stBuendnisse(p).length,
-      cond:`Mit dem Gegner aus dem Satz davor als Partner mindestens 35 Prozentpunkte über der Rechnung, ab ${ST_TEIL} solchen Sätzen an 3 Spieltagen`,
+      cond:`Mit dem Gegner aus dem Satz davor als Partner mindestens 35 Prozentpunkte öfter gewonnen als erwartet, ab ${ST_TEIL} solchen Sätzen an 3 Spieltagen`,
       ...(_stWertung(
         p=>p.tagN>=3&&_stBuendnisse(p).length>=ST_TEIL,
         p=>{const u=_stBuendnisse(p);return u.reduce((x,y)=>x+y.r,0)/u.length;},
         0.35,
         (p,v)=>{const u=_stBuendnisse(p);
-      return `${u.filter(x=>x.s.win).length} von ${u.length} Sätzen neben dem Gegner von eben gewonnen · ${_ppLage(v, 'über', 'unter')} der Rechnung`;}))}},
+      return `${u.filter(x=>x.s.win).length} von ${u.length} Sätzen neben dem Gegner von eben gewonnen · ${_ppLage(v, 'über', 'unter')} der Erwartung`;}))}},
 
   // Was neben einem Partner geschieht, dem es gerade nicht läuft: zwei
   // Pleiten am Stück, gleich an welchem Tag. Der Schattenmann fragt nach
@@ -2349,22 +2349,22 @@ const DISZIPLINEN = [
       beiname:'Der Mutmacher',
       art:'koennen',
       klasse:'besonders', aus:1.27, streu:0.234, mitte:0.0083, n0:4, echt:0,
-      wie:'Nur die Sätze neben einem Partner, der die zwei Sätze davor verloren hatte, auch an einem früheren Tag. Verglichen wird die Siegquote darin mit der Siegchance, die die Elo-Rechnung diesen Sätzen gab.',
+      wie:'Es zählen nur Sätze neben einem Partner, der gerade zweimal in Folge verloren hatte, auch an einem früheren Tag. Erwartet wird nach der Siegchance vor dem Satz.',
       stichprobe:(p, C) => _stPartnerTief(p, C).length,
-      cond:`Neben einem Partner nach zwei Pleiten am Stück mindestens 30 Prozentpunkte über der Rechnung, ab ${ST_TEIL} solchen Sätzen`,
+      cond:`Neben einem Partner nach zwei Niederlagen in Folge mindestens 30 Prozentpunkte öfter gewonnen als erwartet, ab ${ST_TEIL} solchen Sätzen`,
       ...(_stWertung(
         (p, C) => _stPartnerTief(p, C).length >= ST_TEIL,
         (p, C) => _stUeberSoll(_stPartnerTief(p, C)),
         0.30,
         (p, v, C) => { const a = _stPartnerTief(p, C);
-          return `${_stSiege(a)} von ${a.length} Sätzen neben einem Partner nach zwei Pleiten gewonnen · ${_ppLage(v, 'über', 'unter')} der Rechnung`; }))}},
+          return `${_stSiege(a)} von ${a.length} Sätzen neben einem Partner nach zwei Niederlagen gewonnen · ${_ppLage(v, 'über', 'unter')} der Erwartung`; }))}},
 
   {id:'aufholjagd', name:'Die Antwort', short:'Antwort', ic:'antwort', tone:'gold', art:'leistung',
     monat:{
       beiname:'Der Trotzige',
       art:'koennen',
       klasse:'selten', wende:true, aus:1.81, streu:0.228, mitte:0.505, n0:5, echt:0.2,
-      wie:'Nur die Sätze, die auf eine Pleite folgen. Gemessen wird der Anteil, nicht die längste Serie.',
+      wie:'Es zählen nur Sätze direkt nach einer eigenen Niederlage.',
       stichprobe:p => _stNachPleite(p).length,
       cond:`Mindestens 90 % der Sätze direkt nach einer Niederlage gewonnen, ab ${ST_TEIL} Gelegenheiten`,
       ...(_stWertung(
@@ -2378,9 +2378,9 @@ const DISZIPLINEN = [
       beiname:'Der Unerschrockene',
       art:'koennen',
       klasse:'selten', aus:0.139, streu:0.24, mitte:0.269, n0:3, echt:0,
-      wie:'Klarer Favorit heißt: das gegnerische Team hatte vorher mindestens 65 Prozent Siegchance.',
+      wie:'Klarer Favorit heißt: Das gegnerische Team hatte vor dem Satz mindestens 65 % Siegchance.',
       stichprobe:p => p.partien.filter(s => s.exp <= CHANCE_UPSET).length,
-      cond:`Mindestens 30 % gegen klare Favoriten, ab ${ST_TEIL} solchen Sätzen`,
+      cond:`Mindestens 30 % Siegquote gegen klare Favoriten, ab ${ST_TEIL} solchen Sätzen`,
       ...(_stWertung(
         p=>p.partien.filter(s=>s.exp<=CHANCE_UPSET).length>=ST_TEIL,
         p=>{const d=p.partien.filter(s=>s.exp<=CHANCE_UPSET);return _stQuoteRoh(d);},
@@ -2397,24 +2397,24 @@ const DISZIPLINEN = [
       beiname:'Der Favoritenkönig',
       art:'koennen',
       klasse:'selten', aus:0.909, streu:0.307,
-      wie:'Favorit heißt über 55 % Siegchance vor dem Satz. Aus den Siegchancen aller dieser Sätze folgt, wie wahrscheinlich mindestens so viele Siege waren.',
+      wie:'Favorit heißt: über 55 % Siegchance vor dem Satz. Die Chance ergibt sich aus den Siegchancen vor diesen Sätzen.',
       stichprobe:false,
-      cond:`Als Favorit so oft gewonnen, wie es die Rechnung mit höchstens 25 % erwartet hat, ab ${2 * ST_TEIL} Sätzen als Favorit`,
+      cond:`Als Favorit so oft gewonnen, dass die Chance dafür höchstens 25 % war, ab ${2 * ST_TEIL} Sätzen als Favorit`,
       ...(_stWertung(
         p => p.partien.filter(_stFavorit).length >= 2 * ST_TEIL,
         p => _stUnwahr(p.partien.filter(_stFavorit)),
         -Math.log10(0.25),
         (p, v) => { const a = p.partien.filter(_stFavorit);
-          return `${_stSiege(a)} von ${a.length} als Favorit gewonnen · die Rechnung gab dafür ${komma(Math.pow(10, -v) * 100, 1)} %`; }))}},
+          return `${_stSiege(a)} von ${a.length} als Favorit gewonnen · Chance dafür: ${komma(Math.pow(10, -v) * 100, 1)} %`; }))}},
 
   {id:'formgipfel', name:'Der Formgipfel', short:'Formgipfel', ic:'formGipfel', tone:'gold', art:'leistung',
     monat:{
       beiname:'Der Wirbelwind',
       art:'koennen',
       klasse:'besonders', aus:1.62, streu:0.122, mitte:0.201, n0:11, echt:1,
-      wie:'Jeder Block aus fünf Sätzen am Stück wird gegen die eigene Monatsquote gestellt. Gesucht ist der beste.',
+      wie:'Siegquote in 5 Sätzen am Stück, verglichen mit der eigenen Siegquote im Monat. Es zählt der beste Abschnitt.',
       stichprobe:p => p.games,
-      cond:'Ein Block aus 5 Sätzen mindestens 40 Prozentpunkte über dem eigenen Monatsschnitt',
+      cond:'5 Sätze am Stück mindestens 40 Prozentpunkte über der eigenen Siegquote des Monats',
       ...(_stWertung(
         p=>true,
         p=>{let b=-9;for(let i=0;i+5<=p.games;i++){const q=_stSiege(p.partien.slice(i,i+5))/5;if(q-p.q>b)b=q-p.q;}return b;},
@@ -2426,9 +2426,9 @@ const DISZIPLINEN = [
       beiname:'Der Unmögliche',
       art:'koennen',
       klasse:'legendaer', aus:3.23, streu:0.309,
-      wie:'Die Rechnung gab vor jedem Satz eine Siegchance. Daraus folgt, wie wahrscheinlich der ganze Monat so oder besser ausgeht. Je unwahrscheinlicher der Monat, desto höher der Bonus.',
+      wie:'Die Chance ergibt sich aus den Siegchancen vor allen eigenen Sätzen des Monats. Je unwahrscheinlicher der Monat, desto höher der Bonus.',
       stichprobe:false,
-      cond:'Ein Monat, den die Elo-Rechnung mit höchstens 5 % erwartet hat',
+      cond:'Ein so guter Monat, dass die Chance dafür höchstens 5 % war',
       // Gewertet wird die Wahrscheinlichkeit als Zehnerlogarithmus wie bei
       // jeder anderen Chronik, die nach der Rechnung fragt (`_stUnwahr`). Der
       // Wert war eins minus die Wahrscheinlichkeit: zwischen 2 % und einem
@@ -2440,16 +2440,16 @@ const DISZIPLINEN = [
         p=>_stUnwahr(p.partien),
         -Math.log10(0.05),
         (p,v)=>{ const c = Math.pow(10, -v) * 100;
-          return `${p.wins} von ${p.games} Siegen · die Rechnung gab dafür ${c < 0.1 ? 'unter 0,1' : komma(c, 1)} %`; }))}},
+          return `${p.wins} von ${p.games} Siegen · Chance dafür: ${c < 0.1 ? 'unter 0,1' : komma(c, 1)} %`; }))}},
 
   {id:'schwachstelle', name:'Ohne Schwachstelle', short:'Lückenlos', ic:'kingClass', tone:'gold', art:'leistung',
     monat:{
       beiname:'Der Lückenlose',
       art:'koennen',
       klasse:'selten', aus:1.18, streu:0.139, mitte:0.234, n0:4, echt:0.15,
-      wie:'Fünf Teilquoten desselben Monats; gewertet wird die schwächste. Es zählt, dass es nirgends einen Einbruch gibt.',
+      wie:'Es zählt die niedrigste dieser fünf Siegquoten.',
       stichprobe:p => Math.min(p.drvG, p.revG, _stNachPleite(p).length, p.partien.filter(_stEng).length),
-      cond:`In allen fünf Lagen mindestens 40 %: auf Drive, auf Revés, gegen die Stärkeren, in knappen Sätzen und nach einer Niederlage, ab ${ST_TEIL} Sätzen je Lage`,
+      cond:`In allen fünf Lagen mindestens 40 % Siegquote: auf Drive, auf Revés, gegen die Stärkeren, in knappen Sätzen und nach einer Niederlage, ab ${ST_TEIL} Sätzen je Lage`,
       ...(_stWertung(
         (p,c)=>_stLagen(p,c)!=null,
         (p,c)=>{const q=_stLagen(p,c);return q?Math.min(...Object.values(q)):null;},
@@ -2465,9 +2465,9 @@ const DISZIPLINEN = [
       beiname:'Der Beständige',
       art:'konstanz',
       klasse:'selten', aus:1.6, streu:0.35, mitte:0.742, n0:13, echt:0.3,
-      wie:'Der Monat wird in Kalenderwochen geteilt, und gewertet wird die schwächste gegen den eigenen Monatsschnitt. Nicht das Niveau zählt, sondern dass es nie einbrach.',
+      wie:'Siegquote der schwächsten Kalenderwoche, verglichen mit der eigenen Siegquote im Monat.',
       stichprobe:p => p.games,
-      cond:`Auch in der schwächsten Kalenderwoche höchstens 5 Prozentpunkte unter der eigenen Monatsquote, ab 3 Wochen mit je ${ST_TEIL} Sätzen`,
+      cond:`Auch in der schwächsten Kalenderwoche höchstens 5 Prozentpunkte unter der eigenen Siegquote des Monats, ab 3 Wochen mit je ${ST_TEIL} Sätzen`,
       ...(_stWertung(
         p=>_stWochen(p).length>=3,
         p=>{const m=Math.min(..._stWochen(p).map(a=>_stQuoteRoh(a)));
@@ -2481,9 +2481,9 @@ const DISZIPLINEN = [
       beiname:'Das Uhrwerk',
       art:'konstanz',
       klasse:'besonders', aus:1.68, streu:0.473,
-      wie:'Der Abstand zwischen der eigenen Siegquote und der, die die Elo-Rechnung vorher erwartet hat, umgerechnet auf 15 Sätze. Je näher an null, desto besser.',
+      wie:'Die erwartete Siegquote ist der Schnitt der eigenen Siegchancen vor allen Sätzen des Monats. Je kleiner der Abstand, desto besser. Umgerechnet auf 15 Sätze, damit wenige und viele Sätze gleich zählen.',
       stichprobe:false,
-      cond:'Die eigene Siegquote liegt am Monatsende höchstens 1 Prozentpunkt neben der Elo-Erwartung, auf 15 Sätze gerechnet',
+      cond:'Siegquote am Monatsende höchstens 1 Prozentpunkt neben der erwarteten, auf 15 Sätze gerechnet',
       // Gerechnet auf 15 Sätze, etwa vier Spieltage: der Zufall einer
       // Quote schrumpft mit der Wurzel der Partien, und über hundert Partien
       // liegt sie von selbst nah an der Rechnung [§C39].
@@ -2510,9 +2510,9 @@ const DISZIPLINEN = [
       beiname:'Der Grundsolide',
       art:'konstanz',
       klasse:'selten', aus:1.99, streu:0.206, mitte:0.242, n0:13, echt:0.35,
-      wie:'Nicht der beste Tag zählt, sondern der schlechteste. Ein Ausrutscher genügt, um die Chronik zu verlieren.',
+      wie:'Es zählt der Spieltag mit der niedrigsten Siegquote.',
       stichprobe:p => p.games,
-      cond:`Auch am schwächsten eigenen Spieltag noch mindestens 65 %, ab 3 Spieltagen mit je ${ST_TAG} Sätzen`,
+      cond:`Auch am schwächsten eigenen Spieltag noch mindestens 65 % Siegquote, ab 3 Spieltagen mit je ${ST_TAG} Sätzen`,
       ...(_stWertung(
         p=>Object.values(p.tagGrp).filter(a=>a.length>=ST_TAG).length>=3,
         p=>Math.min(...Object.values(p.tagGrp).filter(a=>a.length>=ST_TAG).map(a=>_stQuoteRoh(a))),
@@ -2525,9 +2525,9 @@ const DISZIPLINEN = [
       beiname:'Der Vielseitige',
       art:'konstanz',
       klasse:'besonders', aus:0.806, streu:0.662,
-      wie:'Die Siegquote rechts und die links, beide gegen die eigene Gesamtquote, umgerechnet auf 5 Sätze auf der selteneren Seite. Je näher an null, desto besser.',
+      wie:'Siegquote rechts und links, beide verglichen mit der eigenen Siegquote insgesamt. Je kleiner der Abstand, desto besser. Umgerechnet auf 5 Sätze auf der selteneren Seite.',
       stichprobe:false,
-      cond:`Auf beiden Seiten höchstens 2,5 Prozentpunkte neben der eigenen Gesamtquote, auf 5 Sätze gerechnet, ab ${ST_TEIL} Sätzen je Seite`,
+      cond:`Auf beiden Seiten höchstens 2,5 Prozentpunkte neben der eigenen Siegquote insgesamt, auf 5 Sätze gerechnet, ab ${ST_TEIL} Sätzen je Seite`,
       ...(_stWertung(
         p=>p.partien.filter(s=>s.pos==='drive').length>=ST_TEIL&&p.partien.filter(s=>s.pos==='reves').length>=ST_TEIL,
         p=>{const a=p.partien.filter(s=>s.pos==='drive'),d=p.partien.filter(s=>s.pos==='reves');
@@ -2552,29 +2552,29 @@ const DISZIPLINEN = [
   // (wie viele verschiedene Ergebnisse) korrelierte mit −0,91 zur
   // Spielzahl — wer zwoelf Partien spielt, hat zwoelf verschiedene
   // Ergebnisse —, „Der Tag gegen die Rechnung" mit +0,56.
-  {id:'wochwunder', name:'Die Woche gegen die Rechnung', short:'Wunder', ic:'wunderWoche', tone:'gold', art:'leistung',
+  {id:'wochwunder', name:'Die Wunderwoche', short:'Wunder', ic:'wunderWoche', tone:'gold', art:'leistung',
     monat:{
       beiname:'Der Wundertäter',
       art:'koennen',
       klasse:'selten', aus:2.23, streu:0.31,
-      wie:'Gerechnet wird die Wahrscheinlichkeit, in dieser Woche so viele Siege oder mehr zu holen. Satz für Satz aus der Siegchance, die vor dem Satz stand.',
+      wie:'Die Chance ergibt sich aus den Siegchancen vor den Sätzen dieser Woche.',
       stichprobe:false,
-      cond:`Eine Kalenderwoche, die die Elo-Rechnung mit höchstens 10 % erwartet hat, ab ${2 * ST_TEIL} Sätzen in dieser Woche`,
+      cond:`Eine so gute Kalenderwoche, dass die Chance dafür höchstens 10 % war, ab ${2 * ST_TEIL} Sätzen in dieser Woche`,
       ...(_stWertung(
         p=>_stWochGross(p).length>=1,
         p=>-Math.log10(Math.max(1e-6, Math.min(..._stWochGross(p)
              .map(a=>_stPBinom(a.map(s=>s.exp), _stSiege(a)))))),
         -Math.log10(0.1),
-        (p,v)=>`Eine Woche, die mit ${komma(Math.pow(10,-v)*100)} % erwartet war · ${_stWochGross(p).length} ${_stWochGross(p).length === 1 ? 'Woche' : 'Wochen'} gewertet`))}},
+        (p,v)=>`Chance auf so eine Woche: ${komma(Math.pow(10,-v)*100)} % · ${_stWochGross(p).length} ${_stWochGross(p).length === 1 ? 'Woche' : 'Wochen'} gewertet`))}},
 
   {id:'gleichmut', name:'Der Gleichmut', short:'Gleichmut', ic:'gleichmass', tone:'blue', art:'leistung',
     monat:{
       beiname:'Der Gleichmütige',
       art:'konstanz',
       klasse:'selten', aus:1.71, streu:0.0414, mitte:-0.19, n0:11, echt:0.05,
-      wie:'Nicht wie hoch gewonnen wird, sondern wie gleichmäßig. Gemessen wird der Anteil der Games je Satz: wer jeden Satz mit 6:4 beendet, steht vor dem, der 6:0 und 0:6 abwechselt.',
+      wie:'Es zählt, wie gleichmäßig die Ergebnisse sind, nicht wie hoch. Wer jeden Satz mit 6:4 beendet, steht vor jemandem mit 6:0 und 0:6 im Wechsel.',
       stichprobe:p => p.games,
-      cond:'Der Anteil der Games jedes Satzes bleibt im Schnitt höchstens 12 Prozentpunkte vom eigenen Mittel entfernt',
+      cond:'Anteil der Games je Satz im Schnitt höchstens 12 Prozentpunkte neben dem eigenen Durchschnitt',
       ...(_stWertung(
         p=>true,
         p=>-_stStreu(p.partien.map(s=>s.gf/((s.gf+s.ga)||1))),
@@ -2586,9 +2586,9 @@ const DISZIPLINEN = [
       beiname:'Der Spätzünder',
       art:'koennen',
       klasse:'selten', wende:true, aus:1.68, streu:0.3, mitte:-0.0037, n0:2.7, echt:0.15,
-      wie:'Der Vergleich läuft innerhalb der eigenen Spieltage: ab dem dritten Satz gegen die ersten zwei desselben Tages.',
+      wie:'Siegquote ab dem dritten Satz eines Spieltags, verglichen mit den ersten zwei desselben Tages.',
       stichprobe:p => (b => _stH(b.frueh.length, b.spaet.length))(_stTagBlock(p)),
-      cond:`Ab dem dritten Satz eines Spieltags mindestens 50 Prozentpunkte stärker als in den ersten zwei, ab ${ST_TEIL} Sätzen in jedem Block`,
+      cond:`Ab dem dritten Satz eines Spieltags mindestens 50 Prozentpunkte stärker als in den ersten zwei, ab je ${ST_TEIL} Sätzen`,
       ...(_stWertung(
         p=>_stTagBlock(p).frueh.length>=ST_TEIL && _stTagBlock(p).spaet.length>=ST_TEIL,
         p=>{const b=_stTagBlock(p); return _stQuote(b.spaet)-_stQuote(b.frueh);},
@@ -2606,24 +2606,24 @@ const DISZIPLINEN = [
       beiname:'Der Langläufer',
       art:'koennen',
       klasse:'selten', aus:1.43, streu:0.296,
-      wie:`Lang heißt: mindestens ${ST_TAG_LANG} eigene Sätze an einem Tag. Aus den Siegchancen aller Sätze dieser Tage folgt, wie wahrscheinlich mindestens so viele Siege waren.`,
+      wie:`Lang heißt: mindestens ${ST_TAG_LANG} eigene Sätze an einem Tag. Die Chance ergibt sich aus den Siegchancen vor den Sätzen dieser Tage.`,
       stichprobe:false,
-      cond:`An langen Spieltagen so oft gewonnen, wie es die Rechnung mit höchstens 20 % erwartet hat, ab ${ST_TAG_LANG} Sätzen am Tag`,
+      cond:`An langen Spieltagen so oft gewonnen, dass die Chance dafür höchstens 20 % war, ab ${ST_TAG_LANG} Sätzen am Tag`,
       ...(_stWertung(
         p => _stLangeTage(p).length >= 1,
         p => _stUnwahr([].concat(..._stLangeTage(p))),
         -Math.log10(0.2),
         (p, v) => { const t = _stLangeTage(p), a = [].concat(...t);
-          return `${_stSiege(a)} von ${a.length} an ${t.length === 1 ? 'einem langen Spieltag' : t.length + ' langen Spieltagen'} gewonnen · die Rechnung gab dafür ${komma(Math.pow(10, -v) * 100, 1)} %`; }))}},
+          return `${_stSiege(a)} von ${a.length} an ${t.length === 1 ? 'einem langen Spieltag' : t.length + ' langen Spieltagen'} gewonnen · Chance dafür: ${komma(Math.pow(10, -v) * 100, 1)} %`; }))}},
 
   {id:'auferstehung', name:'Die Auferstehung', short:'Rückkehr', ic:'aufstehen', tone:'gold', art:'leistung',
     monat:{
       beiname:'Der Unbeugsame',
       art:'koennen',
       klasse:'selten', wende:true, aus:1.38, streu:0.22, mitte:0.411, n0:4, echt:0,
-      wie:'Gezählt werden nur die Sätze direkt nach zwei eigenen Niederlagen am Stück, und davon der Anteil der Siege.',
+      wie:'Es zählen nur Sätze direkt nach zwei eigenen Niederlagen in Folge.',
       stichprobe:p => _stNachZwei(p).length,
-      cond:`Mindestens 70 % der Sätze nach zwei Pleiten am Stück gewonnen, ab ${ST_TEIL} solchen Gelegenheiten`,
+      cond:`Mindestens 70 % der Sätze nach zwei Niederlagen in Folge gewonnen, ab ${ST_TEIL} solchen Gelegenheiten`,
       ...(_stWertung(
         p=>_stNachZwei(p).length>=ST_TEIL,
         p=>_stQuote(_stNachZwei(p)),
@@ -2636,7 +2636,7 @@ const DISZIPLINEN = [
       beiname:'Der Zugeknöpfte',
       art:'koennen',
       klasse:'besonders', aus:2.04, streu:0.118, mitte:0.158, n0:11, echt:0.15,
-      wie:'Gezählt wird der Anteil der Sätze, in denen höchstens ein Viertel der Games an die Gegner ging, etwa 6:2, 6:1 oder 6:0. Ein Anteil und keine Zahl, damit kurze und lange Sätze gleich zählen.',
+      wie:'Ein Viertel heißt: etwa 6:2, 6:1 oder 6:0. Es zählt der Anteil an allen eigenen Sätzen des Monats.',
       stichprobe:p => p.games,
       cond:'Mindestens 40 % der Sätze mit höchstens einem Viertel abgegebener Games',
       ...(_stWertung(
@@ -2650,9 +2650,9 @@ const DISZIPLINEN = [
       beiname:'Der Feuerlöscher',
       art:'koennen',
       klasse:'selten', aus:1.43, streu:0.227, mitte:0.384, n0:4, echt:0,
-      wie:'Die Serie des Gegners wird für jeden Satz neu nachgezählt, mit dem Stand vor dem Satz.',
+      wie:'Es zählt die Serie, die ein Gegner direkt vor dem Satz hatte.',
       stichprobe:p => p.brechG,
-      cond:`Mindestens 70 % gegen Gegner, die zum Zeitpunkt des Satzes drei Siege am Stück tragen, ab ${ST_TEIL} solchen Sätzen`,
+      cond:`Mindestens 70 % der Sätze gegen Gegner mit drei oder mehr Siegen in Folge gewonnen, ab ${ST_TEIL} solchen Sätzen`,
       ...(_stWertung(
         p=>p.brechG>=ST_TEIL,
         p=>p.brechW/p.brechG,
@@ -2664,7 +2664,7 @@ const DISZIPLINEN = [
       beiname:'Der Vollender',
       art:'koennen',
       klasse:'besonders', aus:1, streu:0.297, mitte:0.504, n0:3, echt:0,
-      wie:'Je Kalenderwoche zählt der zeitlich letzte eigene Satz: er bleibt stehen, bis wieder gespielt wird.',
+      wie:'Je Kalenderwoche zählt nur der letzte eigene Satz.',
       stichprobe:p => _stWochLetzte(p).length,
       cond:`Mindestens 80 % der letzten Sätze einer Kalenderwoche gewonnen, ab 3 Wochen mit je ${ST_TEIL} Sätzen`,
       ...(_stWertung(
@@ -2679,9 +2679,9 @@ const DISZIPLINEN = [
       beiname:'Der Unbeeindruckte',
       art:'konstanz',
       klasse:'besonders', aus:0.881, streu:0.216,
-      wie:'Favorit ist über 55 % Siegchance, Außenseiter unter 45 %. Gemessen wird der Abstand zwischen beiden Quoten, nicht wie hoch sie liegen.',
+      wie:'Favorit heißt über 55 % Siegchance vor dem Satz, Außenseiter unter 45 %. Es zählt der Abstand zwischen beiden Siegquoten, nicht die Höhe.',
       stichprobe:false,
-      cond:`Als klarer Favorit und als Außenseiter höchstens 10 Prozentpunkte auseinander, ab ${ST_TEIL} Sätzen in jeder Lage`,
+      cond:`Siegquoten als Favorit und als Außenseiter höchstens 10 Prozentpunkte auseinander, ab je ${ST_TEIL} Sätzen`,
       ...(_stWertung(
         p=>_stRollen(p).fav.length>=ST_TEIL && _stRollen(p).aus.length>=ST_TEIL,
         p=>{const r=_stRollen(p); return -Math.abs(_stQuote(r.fav)-_stQuote(r.aus));},
@@ -2694,7 +2694,7 @@ const DISZIPLINEN = [
       beiname:'Der Himmelsstürmer',
       art:'koennen',
       klasse:'selten', wende:true, aus:1.91, streu:3.67,
-      wie:'Verglichen wird der Tabellenplatz am ersten eigenen Spieltag mit dem am letzten Spieltag des Monats. Die Tabelle ist die des Monats, sie startet für alle gleich.',
+      wie:'Platz in der Monatstabelle nach dem ersten eigenen Spieltag, verglichen mit dem Platz am Monatsende.',
       stichprobe:false,
       cond:'Im Monat mindestens 7 Plätze in der Liga-Tabelle gewonnen',
       ...(_stWertung(
@@ -2713,7 +2713,7 @@ const DISZIPLINEN = [
       beiname:'Der Durchstarter',
       art:'koennen',
       klasse:'selten', wende:true, aus:1.38, streu:0.214, mitte:0.0046, n0:5.8, echt:0.05,
-      wie:'Verglichen wird die eigene Siegquote dieses Monats mit der des Vormonats, in Prozentpunkten. Der Vormonat braucht acht eigene Sätze.',
+      wie:'Siegquote in diesem Monat, verglichen mit der Siegquote im Vormonat.',
       stichprobe:(p, C) => _stH(p.games, _stVormonat(p, C).games),
       cond:'Siegquote mindestens 30 Prozentpunkte über der des Vormonats, ab 8 Sätzen im Vormonat',
       ...(_stWertung(
@@ -2727,7 +2727,7 @@ const DISZIPLINEN = [
       beiname:'Der Kletterer',
       art:'koennen',
       klasse:'selten', wende:true, aus:1.45, streu:3.41,
-      wie:'Verglichen wird der Platz in der Monatstabelle mit dem am Ende des Vormonats. Der Vormonat braucht acht eigene Sätze.',
+      wie:'Platz in der Monatstabelle, verglichen mit dem Platz am Ende des Vormonats.',
       stichprobe:false,
       cond:'Mindestens 5 Plätze weiter vorn als am Ende des Vormonats, ab 8 Sätzen im Vormonat',
       ...(_stWertung(
@@ -2741,7 +2741,7 @@ const DISZIPLINEN = [
       beiname:'Der Nervenkünstler',
       art:'fuegung',
       klasse:'selten', aus:1.55, streu:0.19, mitte:0.457, n0:7, echt:0,
-      wie:'Knapp heißt: im Tiebreak entschieden oder mit höchstens zwei Games Vorsprung (6:4, 7:5). Gezählt wird der Anteil an den eigenen Siegen, nicht an allen Sätzen.',
+      wie:'Knapp heißt: im Tiebreak entschieden oder höchstens zwei Games Vorsprung (6:4, 7:5). Es zählt der Anteil an den eigenen Siegen, nicht an allen Sätzen.',
       stichprobe:p => p.wins,
       cond:'Mindestens 75 % der Siege des Monats waren knapp, ab 6 Siegen',
       ...(_stWertung(
@@ -2755,7 +2755,7 @@ const DISZIPLINEN = [
       beiname:'Der Dauerzitterer',
       art:'fuegung',
       klasse:'besonders', aus:1.63, streu:0.0926, mitte:-0.0006, n0:11, echt:0,
-      wie:'Knapp heißt: im Tiebreak entschieden oder mit höchstens zwei Games Unterschied (6:4, 7:5). Verglichen wird der eigene Anteil mit dem der ganzen Liga.',
+      wie:'Knapp heißt: im Tiebreak entschieden oder höchstens zwei Games Unterschied (6:4, 7:5). Anteil der knappen Sätze, verglichen mit dem Anteil in der ganzen Liga.',
       stichprobe:p => p.games,
       cond:'Mindestens 15 Prozentpunkte mehr knappe Sätze als im Ligaschnitt',
       ...(_stWertung(
@@ -2769,7 +2769,7 @@ const DISZIPLINEN = [
       beiname:'Der Fachmann',
       art:'fuegung',
       klasse:'besonders', aus:1.52, streu:0.192, mitte:0, n0:2.5, echt:0,
-      wie:'Die Siegquote rechts gegen die links. Ein großer Abstand heißt einseitig, nicht gut.',
+      wie:'Siegquote rechts, verglichen mit der Siegquote links.',
       stichprobe:p => _stH(p.drvG, p.revG),
       cond:`Auf einer Seite mindestens 55 Prozentpunkte besser als auf der anderen, ab ${ST_TEIL} Sätzen je Seite`,
       ...(_stWertung(
@@ -2785,7 +2785,7 @@ const DISZIPLINEN = [
       beiname:'Der Langstreckler',
       art:'fuegung',
       klasse:'besonders', aus:1.39, streu:0.36, mitte:-0.0011, n0:11, echt:0,
-      wie:'Die Games je Satz gegen den Schnitt aller Sätze desselben Monats. Wer öfter lange Sätze spielt (7:5, 7:6), steht vorn.',
+      wie:'Alle Games der eigenen Sätze, beide Teams zusammen. Lange Sätze wie 7:5 und 7:6 bringen viele.',
       stichprobe:p => p.games,
       cond:'In den eigenen Sätzen fallen mindestens 0,5 Games je Satz mehr als im Ligaschnitt des Monats',
       ...(_stWertung(
@@ -2799,9 +2799,9 @@ const DISZIPLINEN = [
       beiname:'Der Gewohnheitstäter',
       art:'fuegung',
       klasse:'besonders', aus:2, streu:0.0735, mitte:0.256, n0:11, echt:0,
-      wie:'Das häufigste Ergebnis der eigenen vollen Sätze (bis 6 und länger) und der Anteil daran. Kurze Sätze zählen nicht: bis 2 gibt es nur 2:0 und 2:1.',
+      wie:'Es zählt das Ergebnis, das in den eigenen vollen Sätzen (bis 6 und länger) am häufigsten vorkam. Kurze Sätze zählen nicht.',
       stichprobe:p => p.partien.filter(s => s.voll).length,
-      cond:`Ein und dasselbe Ergebnis in mindestens 40 % der eigenen vollen Sätze, ab ${2 * ST_TEIL} vollen Sätzen`,
+      cond:`Dasselbe Ergebnis in mindestens 40 % der eigenen vollen Sätze, ab ${2 * ST_TEIL} vollen Sätzen`,
       ...(_stWertung(
         p=>p.partien.filter(s=>s.voll).length>=2*ST_TEIL,
         p=>{const v=p.partien.filter(s=>s.voll),n={};v.forEach(s=>{const k=s.erg;n[k]=(n[k]||0)+1;});
@@ -2814,9 +2814,9 @@ const DISZIPLINEN = [
       beiname:'Der Launische',
       art:'fuegung',
       klasse:'besonders', aus:1.41, streu:0.0944,
-      wie:'Gemessen wird die Streuung der Tagesquoten um den eigenen Monatsschnitt: groß heißt, kein Tag sah aus wie der andere.',
+      wie:'Es zählt, wie stark die Siegquote von Spieltag zu Spieltag schwankt.',
       stichprobe:false,
-      cond:`Die Tagesquoten streuen mindestens 35 Prozentpunkte um die eigene Monatsquote, ab 3 Spieltagen mit je ${ST_TAG} Sätzen`,
+      cond:`Die Siegquoten der Spieltage schwanken mindestens 35 Prozentpunkte um die eigene Siegquote des Monats, ab 3 Spieltagen mit je ${ST_TAG} Sätzen`,
       ...(_stWertung(
         p=>Object.values(p.tagGrp).filter(a=>a.length>=ST_TAG).length>=3,
         p=>{const q=Object.values(p.tagGrp).filter(a=>a.length>=ST_TAG).map(a=>_stQuoteRoh(a));
@@ -2830,7 +2830,7 @@ const DISZIPLINEN = [
       beiname:'Der Kontrastreiche',
       art:'fuegung',
       klasse:'besonders', aus:1.22, streu:0.244,
-      wie:'Die Spanne zwischen der Siegquote neben dem stärksten und der neben dem schwächsten Partner.',
+      wie:'Siegquote neben dem besten Partner, verglichen mit der neben dem schwächsten.',
       stichprobe:false,
       cond:`Zwischen bestem und schwächstem Partner mindestens 80 Prozentpunkte, ab 3 Partnern mit je ${ST_TEIL} Sätzen`,
       ...(_stWertung(
@@ -2851,9 +2851,9 @@ const DISZIPLINEN = [
       beiname:'Der Querkopf',
       art:'fuegung',
       klasse:'besonders', aus:0.763, streu:0.346, mitte:-0.106, n0:2, echt:0.1,
-      wie:'Favorit heißt über 55 % Siegchance vor dem Satz, Außenseiter unter 45 %. Verglichen werden die beiden Siegquoten. Eine höhere Quote in der Außenseiterrolle als in der Favoritenrolle kehrt um, was die Rechnung erwartet.',
+      wie:'Favorit heißt über 55 % Siegchance vor dem Satz, Außenseiter unter 45 %. Normal wäre, als Favorit öfter zu gewinnen.',
       stichprobe:p => (r => _stH(r.fav.length, r.aus.length))(_stRollen(p)),
-      cond:`In der Außenseiterrolle mindestens 15 Prozentpunkte öfter gewonnen als in der Favoritenrolle, ab ${ST_TEIL} Sätzen in jeder Lage`,
+      cond:`Als Außenseiter mindestens 15 Prozentpunkte stärker als in der Favoritenrolle, ab je ${ST_TEIL} Sätzen`,
       ...(_stWertung(
         p=>_stRollen(p).fav.length>=ST_TEIL && _stRollen(p).aus.length>=ST_TEIL,
         p=>{const r=_stRollen(p); return _stQuote(r.aus)-_stQuote(r.fav);},
@@ -2871,9 +2871,9 @@ const DISZIPLINEN = [
       beiname:'Der Umkehrspieler',
       art:'fuegung',
       klasse:'besonders', aus:1.63, streu:0.28, mitte:-0.0064, n0:3, echt:0.15,
-      wie:`Gezählt werden die eigenen Spieltage ab ${ST_TAG} Sätzen, an denen das erste und das letzte Ergebnis verschieden waren, egal in welche Richtung. Verglichen wird mit dem Anteil, den die eigene Monatsbilanz bei zufälliger Reihenfolge der Sätze erwarten ließe.`,
+      wie:'Es zählen Spieltage, die mit einem Sieg begannen und mit einer Niederlage endeten, oder umgekehrt. Erwartet wird der Anteil, der bei dieser Siegquote durch Zufall entstünde.',
       stichprobe:p => Object.values(p.tagGrp).filter(a => a.length >= ST_TAG).length,
-      cond:`Mindestens 45 Prozentpunkte mehr Spieltage, die anders endeten als sie begannen, als die eigene Bilanz erwarten lässt, ab 3 Spieltagen mit je ${ST_TAG} Sätzen`,
+      cond:`Mindestens 45 Prozentpunkte mehr Spieltage als erwartet, die anders endeten, als sie begannen, ab 3 Spieltagen mit je ${ST_TAG} Sätzen`,
       ...(_stWertung(
         p=>Object.values(p.tagGrp).filter(a=>a.length>=ST_TAG).length>=3,
         p=>{const t=Object.values(p.tagGrp).filter(a=>a.length>=ST_TAG);
@@ -2888,7 +2888,7 @@ const DISZIPLINEN = [
       beiname:'Der Grenzgänger',
       art:'fuegung',
       klasse:'besonders', aus:1.99, streu:0.0942, mitte:0.112, n0:11, echt:0,
-      wie:'Keine Leistung, eine Fügung: wem die knappen Sätze zufallen, entscheidet niemand selbst.',
+      wie:'Es zählen Sätze, die im Tiebreak oder Match-Tiebreak endeten. Sieg und Niederlage zählen gleich.',
       stichprobe:p => p.games,
       cond:'Mindestens 30 % der eigenen Sätze wurden im Tiebreak entschieden',
       ...(_stWertung(
@@ -2906,9 +2906,9 @@ const DISZIPLINEN = [
       beiname:'Der Kompromisslose',
       art:'fuegung',
       klasse:'besonders', aus:1.75, streu:0.0858, mitte:-0.0001, n0:11, echt:0,
-      wie:'Deutlich heißt: mindestens drei Viertel der Games eines Satzes (6:2 oder klarer), in beide Richtungen. Verglichen wird der eigene Anteil mit dem aller Sätze desselben Monats.',
+      wie:'Deutlich heißt: mindestens drei Viertel der Games für ein Team, also 6:2 oder klarer. Anteil der deutlichen Sätze, verglichen mit dem Anteil in der ganzen Liga.',
       stichprobe:p => p.games,
-      cond:'Mindestens 15 Prozentpunkte mehr deutlich entschiedene Sätze als im Ligaschnitt',
+      cond:'Mindestens 15 Prozentpunkte mehr deutliche Sätze als im Ligaschnitt',
       ...(_stWertung(
         p => true,
         (p, c) => p.partien.filter(s => s.deutlich).length / p.games - c.L.klarAnteil,
@@ -2923,7 +2923,7 @@ const DISZIPLINEN = [
       beiname:'Der Rollenwechsler',
       art:'fuegung',
       klasse:'besonders', aus:1.77, streu:0.147, mitte:0, n0:11, echt:0.3,
-      wie:`Der Anteil der Sätze rechts dieses Monats gegen den Anteil in allen eigenen Sätzen davor, in beide Richtungen. Gewertet wird nur, wer davor schon ${CHRONIK_MIN_SPIELE} Sätze hatte.`,
+      wie:'Anteil der Sätze rechts in diesem Monat, verglichen mit allen eigenen Sätzen davor. Mehr und weniger zählen gleich.',
       stichprobe:p => p.games,
       cond:`Mindestens 45 Prozentpunkte mehr oder weniger rechts als in der eigenen Laufbahn davor, ab ${CHRONIK_MIN_SPIELE} Sätzen davor`,
       ...(_stWertung(
@@ -2942,9 +2942,9 @@ const DISZIPLINEN = [
       beiname:'Der Rollenspringer',
       art:'fuegung',
       klasse:'besonders', aus:0.495, streu:0.355, mitte:-0.0263, n0:2.2, echt:0.7,
-      wie:'Verglichen werden die Sätze nach einem Wechsel der Seite am selben Tag mit denen auf derselben Seite wie zuvor, beide gegen die Siegchance, die die Elo-Rechnung ihnen gab.',
+      wie:'Es zählen Sätze nach einem Wechsel der Seite am selben Spieltag. Zum Vergleich stehen Sätze auf derselben Seite wie zuvor. Beides wird an der Siegchance gemessen.',
       stichprobe:p => (x => x ? _stH(x.w.length, x.b.length) : 0)(_stPlatzwechsel(p)),
-      cond:`Nach einem Wechsel der Seite am selben Tag mindestens 15 Prozentpunkte weiter über der Rechnung als auf derselben Seite, ab ${ST_TEIL} Sätzen in jeder Gruppe`,
+      cond:`Nach einem Seitenwechsel am selben Tag mindestens 15 Prozentpunkte stärker als auf derselben Seite, gemessen an der Siegchance, ab je ${ST_TEIL} Sätzen`,
       ...(_stWertung(
         p => _stPlatzwechsel(p) != null,
         p => _stPlatzwechsel(p).d,
@@ -2957,9 +2957,9 @@ const DISZIPLINEN = [
       beiname:'Der Ortstreue',
       art:'fuegung',
       klasse:'besonders', aus:0.35, streu:0.355, mitte:0.0263, n0:2.2, echt:0.7,
-      wie:'Verglichen werden die Sätze auf derselben Seite wie zuvor mit denen nach einem Wechsel der Seite am selben Tag, beide gegen die Siegchance, die die Elo-Rechnung ihnen gab.',
+      wie:'Es zählen Sätze auf derselben Seite wie zuvor, am selben Spieltag. Zum Vergleich stehen Sätze nach einem Wechsel. Beides wird an der Siegchance gemessen.',
       stichprobe:p => (x => x ? _stH(x.w.length, x.b.length) : 0)(_stPlatzwechsel(p)),
-      cond:`Auf derselben Seite wie im Satz davor mindestens 15 Prozentpunkte weiter über der Rechnung als nach einem Wechsel, ab ${ST_TEIL} Sätzen in jeder Gruppe`,
+      cond:`Auf derselben Seite wie im Satz davor mindestens 15 Prozentpunkte stärker als nach einem Wechsel, gemessen an der Siegchance, ab je ${ST_TEIL} Sätzen`,
       ...(_stWertung(
         p => _stPlatzwechsel(p) != null,
         p => -_stPlatzwechsel(p).d,
@@ -2982,24 +2982,24 @@ const DISZIPLINEN = [
       beiname:'Der Brückenbauer',
       art:'koennen',
       klasse:'besonders', aus:1.55, streu:0.162, mitte:-0.0004, n0:8, echt:0,
-      wie:'Nur die Sätze neben einem Partner, mit dem es vor diesem Monat keinen gemeinsamen Satz gab. Verglichen wird die Siegquote darin mit der Siegchance, die die Elo-Rechnung diesen Sätzen gab.',
+      wie:'Neu heißt: Vor diesem Monat gab es keinen gemeinsamen Satz. Erwartet wird nach der Siegchance vor dem Satz.',
       stichprobe:(p, C) => _stNeuland(p, C).length,
-      cond:`Neben neuen Partnern mindestens 25 Prozentpunkte über der Rechnung, ab ${ST_TEIL} solchen Sätzen`,
+      cond:`Neben neuen Partnern mindestens 25 Prozentpunkte öfter gewonnen als erwartet, ab ${ST_TEIL} solchen Sätzen`,
       ...(_stWertung(
         (p, C) => _stNeuland(p, C).length >= ST_TEIL,
         (p, C) => _stUeberSoll(_stNeuland(p, C)),
         0.25,
         (p, v, C) => { const a = _stNeuland(p, C);
-          return `${_stSiege(a)} von ${a.length} Sätzen neben neuen Partnern gewonnen · ${_ppLage(v, 'über', 'unter')} der Rechnung`; }))}},
+          return `${_stSiege(a)} von ${a.length} Sätzen neben neuen Partnern gewonnen · ${_ppLage(v, 'über', 'unter')} der Erwartung`; }))}},
 
   {id:'revanche', name:'Die Revanche', short:'Revanche', ic:'revanche', tone:'gold', art:'leistung',
     monat:{
       beiname:'Der Vergelter',
       art:'koennen',
       klasse:'selten', wende:true, aus:1.85, streu:0.235, mitte:0.0221, n0:4, echt:0,
-      wie:'Eine Revanche ist der nächste eigene Satz am selben Tag gegen dieselben zwei Gegner, direkt nach einer Niederlage gegen sie. Verglichen wird die Siegquote darin mit der Siegchance, die die Elo-Rechnung diesen Sätzen gab.',
+      wie:'Revanche heißt: der nächste eigene Satz am selben Tag gegen dieselben zwei Gegner, direkt nach einer Niederlage gegen sie. Erwartet wird nach der Siegchance vor dem Satz.',
       stichprobe:p => _stRevanchen(p).length,
-      cond:'Revanchen mindestens 45 Prozentpunkte häufiger gewonnen, als die Elo-Rechnung erwartet hat, ab 3 Revanchen',
+      cond:'Revanchen mindestens 45 Prozentpunkte öfter gewonnen als erwartet, ab 3 Revanchen',
       ...(_stWertung(
         p => _stRevanchen(p).length >= 3,
         p => _stUeberSoll(_stRevanchen(p)),
@@ -3014,39 +3014,39 @@ const DISZIPLINEN = [
       beiname:'Der Nachtragende',
       art:'koennen',
       klasse:'selten', wende:true, aus:0.714, streu:0.283, mitte:-0.0019, n0:3, echt:0,
-      wie:'Nur der erste Satz gegen einen Gegner an einem späteren Tag, wenn der letzte gegen denselben Gegner verloren ging. Verglichen wird die Siegquote darin mit der Siegchance, die die Elo-Rechnung diesen Sätzen gab.',
+      wie:'Es zählt nur der erste Satz an einem späteren Tag, wenn der letzte gegen denselben Gegner verloren ging. Erwartet wird nach der Siegchance vor dem Satz.',
       stichprobe:p => _stSpaeteRevanchen(p).length,
-      cond:`Nach einer Niederlage beim ersten Wiedersehen mit demselben Gegner an einem späteren Tag mindestens 20 Prozentpunkte über der Rechnung, ab ${ST_TEIL} solchen Sätzen`,
+      cond:`Beim ersten Wiedersehen nach einer Niederlage mindestens 20 Prozentpunkte öfter gewonnen als erwartet, ab ${ST_TEIL} solchen Sätzen`,
       ...(_stWertung(
         p => _stSpaeteRevanchen(p).length >= ST_TEIL,
         p => _stUeberSoll(_stSpaeteRevanchen(p)),
         0.2,
         (p, v) => { const a = _stSpaeteRevanchen(p);
-          return `${_stSiege(a)} von ${a.length} Wiedersehen nach einer Niederlage gewonnen · ${_ppLage(v, 'über', 'unter')} der Rechnung`; }))}},
+          return `${_stSiege(a)} von ${a.length} Wiedersehen nach einer Niederlage gewonnen · ${_ppLage(v, 'über', 'unter')} der Erwartung`; }))}},
 
   {id:'spielverderber', name:'Der Spielverderber', short:'Störfeuer', ic:'kroneRiss', tone:'gold', art:'leistung',
     monat:{
       beiname:'Der Gipfelstürmer',
       art:'koennen',
       klasse:'selten', aus:1.58, streu:0.132, mitte:-0.164, n0:7, echt:0,
-      wie:'Nur die Sätze gegen die beiden Ersten der Monatstabelle. Der Erste selbst wird nicht gewertet. Verglichen wird die Siegquote darin mit der Siegchance, die die Elo-Rechnung diesen Sätzen gab.',
+      wie:'Wer selbst auf Platz 1 steht, wird nicht gewertet. Erwartet wird nach der Siegchance vor dem Satz.',
       stichprobe:(p, C) => _stSpitzeGegen(p, C).length,
-      cond:`Gegen die beiden Ersten der Monatstabelle mindestens 5 Prozentpunkte über der Rechnung, ab ${ST_TEIL} solchen Sätzen`,
+      cond:`Gegen die beiden Ersten der Monatstabelle mindestens 5 Prozentpunkte öfter gewonnen als erwartet, ab ${ST_TEIL} solchen Sätzen`,
       ...(_stWertung(
         (p, C) => C.rankAll[0] && C.rankAll[0].id !== p.pid && _stSpitzeGegen(p, C).length >= ST_TEIL,
         (p, C) => _stUeberSoll(_stSpitzeGegen(p, C)),
         0.05,
         (p, v, C) => { const a = _stSpitzeGegen(p, C);
-          return `${_stSiege(a)} von ${a.length} Sätzen gegen die Spitze gewonnen · ${_ppLage(v, 'über', 'unter')} der Rechnung`; }))}},
+          return `${_stSiege(a)} von ${a.length} Sätzen gegen die Spitze gewonnen · ${_ppLage(v, 'über', 'unter')} der Erwartung`; }))}},
 
   {id:'lernkurve', name:'Die Lernkurve', short:'Lernkurve', ic:'lernkurve', tone:'gold', art:'leistung',
     monat:{
       beiname:'Der Lernfähige',
       art:'koennen',
       klasse:'selten', wende:true, aus:1.86, streu:0.27, mitte:-0.004, n0:21, echt:0.2,
-      wie:`Gegen jeden Gegner mit mindestens ${ST_TEIL} Sätzen gegeneinander im Monat zählt, um wie viel die zweite Hälfte dieser Sätze über der Rechnung lag, verglichen mit der ersten. Gemittelt wird über alle solchen Gegner.`,
+      wie:'Zweite Hälfte der Sätze gegen einen Gegner, verglichen mit der ersten, beides gemessen an der Siegchance. Der Wert ist der Schnitt über alle diese Gegner.',
       stichprobe:p => Object.values(p.gegnerGrp).filter(a => a.length >= ST_TEIL).reduce((n, a) => n + a.length, 0),
-      cond:`Gegen bekannte Gegner im Mittel mindestens 50 Prozentpunkte stärker als zu Beginn, ab 3 Gegnern mit je ${ST_TEIL} Sätzen gegeneinander`,
+      cond:`Gegen bekannte Gegner im Schnitt mindestens 50 Prozentpunkte stärker als zu Beginn, ab 3 Gegnern mit je ${ST_TEIL} Sätzen gegeneinander`,
       ...(_stWertung(
         p => _stLernkurve(p) != null,
         p => _stLernkurve(p).v,
@@ -3064,7 +3064,7 @@ const DISZIPLINEN = [
       beiname:'Der Überwinder',
       art:'koennen',
       klasse:'selten', wende:true, aus:1.6, streu:0.267, mitte:0.124, n0:3.2, echt:0,
-      wie:`Gewertet wird der Gegner, gegen den die eigene Laufbahn vor diesem Monat am schlechtesten aussah, unter denen mit mindestens ${2 * ST_TEIL} Sätzen gegeneinander davor, ${ST_TEIL} im Monat und einer Siegquote unter der eigenen Laufbahnquote. Verglichen wird die Siegquote gegen diesen Gegner in diesem Monat mit der Siegquote gegen denselben Gegner davor.`,
+      wie:'Schwierigster Gegner heißt: die niedrigste Siegquote vor diesem Monat. Siegquote gegen diesen Gegner im Monat, verglichen mit der Siegquote davor.',
       stichprobe:(p, C) => (x => x ? _stH(x.mn, x.kn) : 0)(_stDuellWende(p, C, -1)),
       cond:`Gegen den schwierigsten Gegner der Laufbahn mindestens 55 Prozentpunkte besser als davor, ab ${2 * ST_TEIL} Sätzen gegeneinander davor, ${ST_TEIL} im Monat und ${CHRONIK_MIN_SPIELE} Sätzen in der Laufbahn`,
       ...(_stWertung(
@@ -3087,30 +3087,30 @@ const DISZIPLINEN = [
       beiname:'Der Rivalenbezwinger',
       art:'koennen',
       klasse:'selten', aus:2.4, streu:0.296,
-      wie:'Gewertet wird der Gegner mit den meisten Sätzen gegeneinander im Monat. Aus den Siegchancen aller Sätze gegen diesen Gegner folgt, wie wahrscheinlich mindestens so viele Siege waren.',
+      wie:'Die Chance ergibt sich aus den Siegchancen vor allen Sätzen gegen diesen Gegner.',
       stichprobe:false,
-      cond:'Gegen den häufigsten Gegner des Monats so oft gewonnen, wie es die Rechnung mit höchstens 10 % erwartet hat, ab 6 Sätzen gegeneinander',
+      cond:'Gegen den häufigsten Gegner des Monats so oft gewonnen, dass die Chance dafür höchstens 10 % war, ab 6 Sätzen gegeneinander',
       ...(_stWertung(
         p => { const r = _stRivale(p); return !!r && r.a.length >= 6; },
         p => _stUnwahr(_stRivale(p).a),
         1,
         (p, v) => { const r = _stRivale(p);
-          return `${_stSiege(r.a)} von ${r.a.length} Sätzen gegen ${pname(r.fid)} gewonnen · die Rechnung gab dafür ${komma(Math.pow(10, -v) * 100, 1)} %`; }))}},
+          return `${_stSiege(r.a)} von ${r.a.length} Sätzen gegen ${pname(r.fid)} gewonnen · Chance dafür: ${komma(Math.pow(10, -v) * 100, 1)} %`; }))}},
 
   {id:'nachlegen', name:'Das Nachlegen', short:'Nachlegen', ic:'nachlegen', tone:'gold', art:'leistung',
     monat:{
       beiname:'Der Nachleger',
       art:'koennen',
       klasse:'besonders', aus:1.54, streu:0.213, mitte:-0.0375, n0:5, echt:0,
-      wie:'Nur die Sätze am selben Tag direkt nach einem Sieg. Verglichen wird die Siegquote darin mit der Siegchance, die die Elo-Rechnung diesen Sätzen gab.',
+      wie:'Es zählen nur Sätze am selben Tag direkt nach einem Sieg. Erwartet wird nach der Siegchance vor dem Satz.',
       stichprobe:p => _stNachSieg(p).length,
-      cond:`Nach einem Sieg mindestens 30 Prozentpunkte über der Rechnung, ab ${ST_TEIL} solchen Sätzen`,
+      cond:`Nach einem Sieg mindestens 30 Prozentpunkte öfter gewonnen als erwartet, ab ${ST_TEIL} solchen Sätzen`,
       ...(_stWertung(
         p => _stNachSieg(p).length >= ST_TEIL,
         p => _stUeberSoll(_stNachSieg(p)),
         0.3,
         (p, v) => { const a = _stNachSieg(p);
-          return `${_stSiege(a)} von ${a.length} Sätzen nach einem Sieg gewonnen · ${_ppLage(v, 'über', 'unter')} der Rechnung`; }))}},
+          return `${_stSiege(a)} von ${a.length} Sätzen nach einem Sieg gewonnen · ${_ppLage(v, 'über', 'unter')} der Erwartung`; }))}},
 
   // Der Monat gegen die eigene Laufbahn davor [§C39]. „Der Sprung" stellt ihn
   // gegen den Vormonat, „Das Übersoll" gegen die Rechnung; hier steht das,
@@ -3123,7 +3123,7 @@ const DISZIPLINEN = [
       beiname:'Der Überflieger',
       art:'koennen',
       klasse:'selten', aus:1.58, streu:0.19, mitte:0.0005, n0:11, echt:0.2,
-      wie:`Die Siegquote dieses Monats gegen die Siegquote aller eigenen Sätze vor diesem Monat. Gewertet wird nur, wer davor schon ${CHRONIK_MIN_SPIELE} Sätze hatte.`,
+      wie:'Siegquote in diesem Monat, verglichen mit allen eigenen Sätzen davor.',
       stichprobe:p => p.games,
       cond:`Siegquote mindestens 30 Prozentpunkte über der eigenen Laufbahn vor diesem Monat, ab ${CHRONIK_MIN_SPIELE} Sätzen davor`,
       ...(_stWertung(
@@ -3138,7 +3138,7 @@ const DISZIPLINEN = [
       beiname:'Der Abgestürzte',
       art:'schatten',
       klasse:'schatten', aus:1.42, streu:0.214, mitte:-0.0046, n0:5.8, echt:0.05,
-      wie:'Die eigene Siegquote dieses Monats gegen die des Vormonats, in Prozentpunkten. Der Vormonat braucht acht eigene Sätze.',
+      wie:'Siegquote in diesem Monat, verglichen mit der Siegquote im Vormonat.',
       stichprobe:(p, C) => _stH(p.games, _stVormonat(p, C).games),
       cond:'Siegquote mindestens 30 Prozentpunkte unter der des Vormonats, ab 8 Sätzen im Vormonat',
       ...(_stWertung(
@@ -3170,7 +3170,7 @@ const DISZIPLINEN = [
       beiname:'Der Gerupfte',
       art:'schatten',
       klasse:'schatten', aus:1.71, streu:0.195, mitte:0.315, n0:6, echt:0.1,
-      wie:'Eine Klatsche ist eine deutliche Niederlage: höchstens ein Viertel der Games eines Satzes (2:6 oder klarer). Gezählt wird ihr Anteil an den eigenen Niederlagen des Monats, nicht an allen Sätzen.',
+      wie:'Klatsche heißt: höchstens ein Viertel der Games geholt, also 2:6 oder klarer. Es zählt der Anteil an den eigenen Niederlagen, nicht an allen Sätzen.',
       stichprobe:p => p.losses,
       cond:`Mindestens 65 % der eigenen Niederlagen waren Klatschen, ab ${ST_TEIL} Niederlagen`,
       ...(_stWertung(
@@ -3191,7 +3191,7 @@ const DISZIPLINEN = [
       beiname:'Die Schlafmütze',
       art:'schatten',
       klasse:'schatten', aus:1.53, streu:0.325, mitte:0.003, n0:2.2, echt:0,
-      wie:`Gewertet wird der zeitlich erste Satz jedes eigenen Spieltags gegen alle anderen dieses Tages, ab ${ST_TAG} Sätzen je Tag.`,
+      wie:'Siegquote im ersten Satz der Spieltage, verglichen mit den übrigen Sätzen derselben Tage.',
       stichprobe:p => (b => b ? _stH(b.n, b.m) : 0)(_stErsterBall(p, 3)),
       cond:`Im ersten Satz eines Spieltags mindestens 50 Prozentpunkte schwächer als in den übrigen, ab 3 Spieltagen mit je ${ST_TAG} Sätzen`,
       ...(_stWertung(
@@ -3206,9 +3206,9 @@ const DISZIPLINEN = [
       beiname:'Der Ausgelaugte',
       art:'schatten',
       klasse:'schatten', aus:1.66, streu:0.3, mitte:0.0037, n0:2.7, echt:0.15,
-      wie:'Der Vergleich läuft innerhalb der eigenen Spieltage: ab dem dritten Satz gegen die ersten zwei desselben Tages.',
+      wie:'Siegquote ab dem dritten Satz eines Spieltags, verglichen mit den ersten zwei desselben Tages.',
       stichprobe:p => (b => _stH(b.frueh.length, b.spaet.length))(_stTagBlock(p)),
-      cond:`Ab dem dritten Satz eines Spieltags mindestens 50 Prozentpunkte schwächer als in den ersten zwei, ab ${ST_TEIL} Sätzen in jedem Block`,
+      cond:`Ab dem dritten Satz eines Spieltags mindestens 50 Prozentpunkte schwächer als in den ersten zwei, ab je ${ST_TEIL} Sätzen`,
       ...(_stWertung(
         p => _stTagBlock(p).frueh.length >= ST_TEIL && _stTagBlock(p).spaet.length >= ST_TEIL,
         p => { const b = _stTagBlock(p); return _stQuote(b.frueh) - _stQuote(b.spaet); },
@@ -3223,7 +3223,7 @@ const DISZIPLINEN = [
       beiname:'Der Schlussmüde',
       art:'schatten',
       klasse:'schatten', aus:1.52, streu:0.329, mitte:0.0011, n0:2.2, echt:0,
-      wie:`Der letzte Satz jedes eigenen Spieltags gegen alle anderen dieses Tages. Ein Tag zählt ab ${ST_TAG} Sätzen.`,
+      wie:'Siegquote im letzten Satz der Spieltage, verglichen mit den übrigen Sätzen derselben Tage.',
       stichprobe:p => (b => b ? _stH(b.n, b.m) : 0)(_stSchlussBall(p, 3)),
       cond:`Im letzten Satz eines Spieltags mindestens 50 Prozentpunkte schwächer als in den übrigen, ab 3 Spieltagen mit je ${ST_TAG} Sätzen`,
       ...(_stWertung(
@@ -3237,7 +3237,7 @@ const DISZIPLINEN = [
       beiname:'Der Nachlassende',
       art:'schatten',
       klasse:'schatten', aus:1.28, streu:0.276, mitte:-0.0008, n0:3.5, echt:0.1,
-      wie:'Die Spieltage des Monats werden in der Mitte geteilt und die beiden Quoten desselben Spielers verglichen.',
+      wie:'Siegquote in der zweiten Hälfte der eigenen Spieltage, verglichen mit der ersten.',
       stichprobe:p => (h => h ? _stH(h.n1, h.n2) : 0)(_stHaelften(p)),
       cond:`In der zweiten Hälfte des Monats mindestens 35 Prozentpunkte schwächer als in der ersten, ab 4 Spieltagen und ${ST_TEIL} Sätzen je Hälfte`,
       ...(_stWertung(
@@ -3253,7 +3253,7 @@ const DISZIPLINEN = [
       beiname:'Der Verglühte',
       art:'schatten',
       klasse:'schatten', aus:1.93, streu:0.309,
-      wie:'Verglichen werden die ersten fünf und die letzten fünf eigenen Sätze des Monats, nicht die beiden Hälften.',
+      wie:'Siege in den ersten 5 Sätzen, verglichen mit den letzten 5 des Monats.',
       stichprobe:false,
       cond:'In den ersten 5 Sätzen des Monats mindestens 3 Siege mehr als in den letzten 5',
       ...(_stWertung(
@@ -3267,39 +3267,39 @@ const DISZIPLINEN = [
       beiname:'Der Satte',
       art:'schatten',
       klasse:'schatten', aus:1.75, streu:0.213, mitte:0.0375, n0:5, echt:0,
-      wie:'Nur die Sätze am selben Tag direkt nach einem Sieg. Verglichen wird die Siegquote darin mit der Siegchance, die die Elo-Rechnung diesen Sätzen gab.',
+      wie:'Es zählen nur Sätze am selben Tag direkt nach einem Sieg. Erwartet wird nach der Siegchance vor dem Satz.',
       stichprobe:p => _stNachSieg(p).length,
-      cond:`Nach einem Sieg mindestens 40 Prozentpunkte unter der Rechnung, ab ${ST_TEIL} solchen Sätzen`,
+      cond:`Nach einem Sieg mindestens 40 Prozentpunkte seltener gewonnen als erwartet, ab ${ST_TEIL} solchen Sätzen`,
       ...(_stWertung(
         p => _stNachSieg(p).length >= ST_TEIL,
         p => -_stUeberSoll(_stNachSieg(p)),
         0.4,
         (p, v) => { const a = _stNachSieg(p);
-          return `${_stSiege(a)} von ${a.length} Sätzen nach einem Sieg gewonnen · ${_ppLage(v, 'unter', 'über')} der Rechnung`; }))}},
+          return `${_stSiege(a)} von ${a.length} Sätzen nach einem Sieg gewonnen · ${_ppLage(v, 'unter', 'über')} der Erwartung`; }))}},
 
   {id:'ehrfurcht', name:'Die Ehrfurcht', short:'Ehrfurcht', ic:'ehrfurcht', tone:'red', art:'schatten',
     monat:{
       beiname:'Der Ehrfürchtige',
       art:'schatten',
       klasse:'schatten', aus:1.45, streu:0.132, mitte:0.164, n0:7, echt:0,
-      wie:'Nur die Sätze gegen die beiden Ersten der Monatstabelle. Der Erste selbst wird nicht gewertet. Verglichen wird die Siegquote darin mit der Siegchance, die die Elo-Rechnung diesen Sätzen gab.',
+      wie:'Wer selbst auf Platz 1 steht, wird nicht gewertet. Erwartet wird nach der Siegchance vor dem Satz.',
       stichprobe:(p, C) => _stSpitzeGegen(p, C).length,
-      cond:`Gegen die beiden Ersten der Monatstabelle mindestens 35 Prozentpunkte unter der Rechnung, ab ${ST_TEIL} solchen Sätzen`,
+      cond:`Gegen die beiden Ersten der Monatstabelle mindestens 35 Prozentpunkte seltener gewonnen als erwartet, ab ${ST_TEIL} solchen Sätzen`,
       ...(_stWertung(
         (p, C) => C.rankAll[0] && C.rankAll[0].id !== p.pid && _stSpitzeGegen(p, C).length >= ST_TEIL,
         (p, C) => -_stUeberSoll(_stSpitzeGegen(p, C)),
         0.35,
         (p, v, C) => { const a = _stSpitzeGegen(p, C);
-          return `${_stSiege(a)} von ${a.length} Sätzen gegen die Spitze gewonnen · ${_ppLage(v, 'unter', 'über')} der Rechnung`; }))}},
+          return `${_stSiege(a)} von ${a.length} Sätzen gegen die Spitze gewonnen · ${_ppLage(v, 'unter', 'über')} der Erwartung`; }))}},
 
   {id:'rueckfall', name:'Der Rückfall', short:'Rückfall', ic:'rueckfall', tone:'red', art:'schatten',
     monat:{
       beiname:'Der Vergessliche',
       art:'schatten',
       klasse:'schatten', aus:1.65, streu:0.27, mitte:0.004, n0:21, echt:0.2,
-      wie:`Gegen jeden Gegner mit mindestens ${ST_TEIL} Sätzen gegeneinander im Monat zählt, um wie viel die zweite Hälfte dieser Sätze unter der Rechnung lag, verglichen mit der ersten. Gemittelt wird über alle solchen Gegner.`,
+      wie:'Zweite Hälfte der Sätze gegen einen Gegner, verglichen mit der ersten, beides gemessen an der Siegchance. Der Wert ist der Schnitt über alle diese Gegner.',
       stichprobe:p => Object.values(p.gegnerGrp).filter(a => a.length >= ST_TEIL).reduce((n, a) => n + a.length, 0),
-      cond:`Gegen bekannte Gegner im Mittel mindestens 45 Prozentpunkte schwächer als zu Beginn, ab 3 Gegnern mit je ${ST_TEIL} Sätzen gegeneinander`,
+      cond:`Gegen bekannte Gegner im Schnitt mindestens 45 Prozentpunkte schwächer als zu Beginn, ab 3 Gegnern mit je ${ST_TEIL} Sätzen gegeneinander`,
       ...(_stWertung(
         p => _stLernkurve(p) != null,
         p => -_stLernkurve(p).v,
@@ -3313,15 +3313,15 @@ const DISZIPLINEN = [
       beiname:'Der Fremdelnde',
       art:'schatten',
       klasse:'schatten', aus:1.53, streu:0.162, mitte:0.0004, n0:8, echt:0,
-      wie:'Nur die Sätze neben einem Partner, mit dem es vor diesem Monat keinen gemeinsamen Satz gab. Verglichen wird die Siegquote darin mit der Siegchance, die die Elo-Rechnung diesen Sätzen gab.',
+      wie:'Neu heißt: Vor diesem Monat gab es keinen gemeinsamen Satz. Erwartet wird nach der Siegchance vor dem Satz.',
       stichprobe:(p, C) => _stNeuland(p, C).length,
-      cond:`Neben neuen Partnern mindestens 25 Prozentpunkte unter der Rechnung, ab ${ST_TEIL} solchen Sätzen`,
+      cond:`Neben neuen Partnern mindestens 25 Prozentpunkte seltener gewonnen als erwartet, ab ${ST_TEIL} solchen Sätzen`,
       ...(_stWertung(
         (p, C) => _stNeuland(p, C).length >= ST_TEIL,
         (p, C) => -_stUeberSoll(_stNeuland(p, C)),
         0.25,
         (p, v, C) => { const a = _stNeuland(p, C);
-          return `${_stSiege(a)} von ${a.length} Sätzen neben neuen Partnern gewonnen · ${_ppLage(v, 'unter', 'über')} der Rechnung`; }))}},
+          return `${_stSiege(a)} von ${a.length} Sätzen neben neuen Partnern gewonnen · ${_ppLage(v, 'unter', 'über')} der Erwartung`; }))}},
 
   // Der Ausreißer andersherum: ein Spieltag, den die Rechnung so schlecht
   // kaum erwartete. Die schwarze Woche fragt nach dem Abstand über eine
@@ -3331,16 +3331,16 @@ const DISZIPLINEN = [
       beiname:'Der Gestrauchelte',
       art:'schatten',
       klasse:'schatten', aus:1.99, streu:0.306,
-      wie:'Die Elo-Erwartung auf einen Tag zusammengezogen: wie wahrscheinlich höchstens so wenige Siege an diesem Tag waren. Gewertet wird der unwahrscheinlichste eigene Spieltag.',
+      wie:'Die Chance ergibt sich aus den Siegchancen vor den Sätzen dieses Tages. Es zählt der unwahrscheinlichste Spieltag.',
       stichprobe:false,
-      cond:`Ein Spieltag, den die Rechnung mit höchstens 8 % so schlecht erwartet hat, ab ${ST_TAG} Sätzen am Tag`,
+      cond:`Ein so schwacher Spieltag, dass die Chance dafür höchstens 8 % war, ab ${ST_TAG} Sätzen am Tag`,
       ...(_stWertung(
         p => Object.values(p.tagGrp).some(a => a.length >= ST_TAG),
         p => Math.max(...Object.values(p.tagGrp).filter(a => a.length >= ST_TAG).map(a => _stUnwahr(a, true))),
         -Math.log10(0.08),
         (p, v) => { const a = Object.values(p.tagGrp).filter(a => a.length >= ST_TAG)
             .find(a => Math.abs(_stUnwahr(a, true) - v) < 1e-12);
-          return `${_stSiege(a)} von ${a.length} an einem Tag gewonnen · so wenige gab die Rechnung zu ${komma(Math.pow(10, -v) * 100, 1)} %`; }))}},
+          return `${_stSiege(a)} von ${a.length} an einem Tag gewonnen · Chance auf so wenige: ${komma(Math.pow(10, -v) * 100, 1)} %`; }))}},
 
   // Die schwaechste eigene Woche gegen die Rechnung. „Ohne schwache Woche"
   // fragt, ob es keine gab; hier zaehlt, wie tief die eine war.
@@ -3349,15 +3349,15 @@ const DISZIPLINEN = [
       beiname:'Der Gebeutelte',
       art:'schatten',
       klasse:'schatten', aus:1.54, streu:0.179, mitte:0.173, n0:12, echt:0.35,
-      wie:`Eine Woche zählt ab ${ST_TEIL} eigenen Sätzen. Verglichen wird die Siegquote dieser Woche mit der Siegchance, die die Elo-Rechnung den Sätzen darin gab; gewertet wird die schwächste solche Woche des Monats.`,
+      wie:'Es zählt die schwächste Kalenderwoche. Erwartet wird nach der Siegchance vor jedem Satz.',
       stichprobe:p => p.games,
-      cond:`Eine Woche mindestens 45 Prozentpunkte unter der Rechnung, ab 2 Wochen mit je ${ST_TEIL} Sätzen`,
+      cond:`In einer Woche mindestens 45 Prozentpunkte seltener gewonnen als erwartet, ab 2 Wochen mit je ${ST_TEIL} Sätzen`,
       ...(_stWertung(
         p => _stWochen(p).length >= 2,
         p => -Math.min(..._stWochen(p).map(a => _stUeberSoll(a))),
         0.45,
         (p, v) => { const a = _stWochen(p).slice().sort((x, y) => _stUeberSoll(x) - _stUeberSoll(y))[0];
-          return `${_stSiege(a)} von ${a.length} Sätzen in der schwächsten Woche gewonnen · ${_ppLage(v, 'unter', 'über')} der Rechnung`; }))}},
+          return `${_stSiege(a)} von ${a.length} Sätzen in der schwächsten Woche gewonnen · ${_ppLage(v, 'unter', 'über')} der Erwartung`; }))}},
 
   // ── Wie viel jemand dabei war, gegen die eigenen Monate davor [§C39] ──
   // Kein Pensum: wer am meisten spielt, haelt keine der beiden. Gefragt ist
@@ -3372,9 +3372,9 @@ const DISZIPLINEN = [
       beiname:'Der Eifrige',
       art:'fuegung',
       klasse:'besonders', aus:2.89, streu:0.331,
-      wie:'Der eigene Anteil an allen Sätzen des Monats gegen den eigenen Anteil in den Monaten davor, gemittelt über die Monate mit mindestens acht eigenen Sätzen. Gefragt ist nicht, wer am meisten spielt, sondern wer deutlich mehr dabei ist als sonst.',
+      wie:'Eigener Anteil an allen Sätzen der Liga in diesem Monat, verglichen mit dem Schnitt der Monate davor.',
       stichprobe:false,
-      cond:'Mindestens doppelt so großer Anteil an den Sätzen des Monats wie in den Monaten davor mit je 8 Sätzen',
+      cond:'Anteil an den Sätzen der Liga mindestens doppelt so groß wie davor, ab 8 Sätzen in jedem Monat davor',
       ...(_stWertung(
         (p, C) => _stAnteilVor(p, C) != null,
         (p, C) => (p.games / C.ms.length) / _stAnteilVor(p, C).anteil,
@@ -3386,9 +3386,9 @@ const DISZIPLINEN = [
       beiname:'Der Zurückgezogene',
       art:'schatten',
       klasse:'schatten', aus:1.63, streu:0.331,
-      wie:'Der eigene Anteil an allen Sätzen des Monats gegen den eigenen Anteil in den Monaten davor, gemittelt über die Monate mit mindestens acht eigenen Sätzen. Gewertet wird der Rückgang.',
+      wie:'Eigener Anteil an allen Sätzen der Liga in diesem Monat, verglichen mit dem Schnitt der Monate davor.',
       stichprobe:false,
-      cond:'Höchstens die Hälfte des eigenen Anteils an den Sätzen aus den Monaten davor mit je 8 Sätzen',
+      cond:'Höchstens die Hälfte des früheren Anteils an den Sätzen der Liga, ab 8 Sätzen in jedem Monat davor',
       ...(_stWertung(
         (p, C) => _stAnteilVor(p, C) != null,
         (p, C) => -(p.games / C.ms.length) / _stAnteilVor(p, C).anteil,

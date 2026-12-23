@@ -191,12 +191,12 @@ function vTeams(nurErgebnis=false){
 // was ein Tippen öffnet. Der Verlauf hat keine Schwelle.
 function duosKarteHtml(ersatz){
   return vorschauHtml('handshake','Die Duos der Liga',
-    `Die Duos der Liga mit Bilanz, Elo und der besseren Aufstellung, über alle Saisons. Ein Duo zählt ab <b>${DUO_MIN} gemeinsamen Sätzen</b>. Ein Tippen öffnet die gemeinsame Bilanz.`,
+    `Die Duos der Liga über alle Saisons, mit Bilanz und Elo. Ein Duo zählt ab <b>${DUO_MIN} gemeinsamen Sätzen</b>. Ein Tippen öffnet die gemeinsame Bilanz.`,
     null, '', ersatz);
 }
 function verlaufKarteHtml(ersatz){
   return vorschauHtml('verlauf','Der Verlauf',
-    'Jeder Satz mit Aufstellung und Elo, der neueste zuerst. Ein Tippen öffnet den Satz; dort lässt er sich bearbeiten oder löschen.',
+    'Alle Sätze der Liga, der neueste zuerst. Ein Tippen öffnet den Satz. Dort lässt er sich auch bearbeiten oder löschen.',
     null, '', ersatz);
 }
 function vHistory(){
@@ -396,7 +396,7 @@ function vSettings(){
         <button class="btn ghost sm" id="forceReloadBtn" style="width:auto;padding:7px 12px;font-size:11px;flex-shrink:0">Neu laden</button>
       </div>
       <p style="font-size:13px;color:var(--muted);line-height:1.55;margin-top:10px">
-        Fehlt etwas Neues, hält das Telefon noch den alten Stand. Der Knopf lädt ihn neu; sonst meldet sich ein neuer Stand von selbst.
+        Neue Fassungen kommen von selbst. Fehlt etwas, hilft „Neu laden".
       </p>
     </div>
     ${/* Die Erklärkarten: wer eine geschlossen hat, holt sie hier zurück.
@@ -423,39 +423,39 @@ function vSettings(){
   return `
     <div class="view-head"><h2>Einstellungen</h2></div>
     ${allgemein}
-    ${settingsUnlocked ? `    <div class="view-head cfg-abschnitt" id="feintuning"><h2>Feintuning</h2><p>Jeder Satz ist eine eigene Rechnung</p></div>
+    ${settingsUnlocked ? `    <div class="view-head cfg-abschnitt" id="feintuning"><h2>Feintuning</h2><p>Wie Siege und Niederlagen die Elo verändern</p></div>
     ${gruppe('Grundwerte',
-      sl('cfgK','Tempo',c.k,8,64,'','','Wie stark ein Satz die Elo bewegt.')
+      sl('cfgK','Tempo',c.k,8,64,'','','Wie stark ein Satz die Elo verändert.')
       + sl('cfgStartElo','Start-Elo',c.startElo,0,1000,'','','Damit beginnt jeder eine Saison.'))}
     ${gruppe('Länge des Satzes',
-      sl('cfgGewEins','Satz bis 1 Game',c.eins,5,100,' %','','Gewicht eines Satzes, den der Sieger mit einem Game gewinnt.')
-      + sl('cfgGewDrei','Satz bis 3 Games',c.drei,20,100,' %','','Gewicht eines Satzes, den der Sieger mit drei Games gewinnt. Bis 6 Games steigt es auf 100 %.')
+      sl('cfgGewEins','Satz bis 1 Game',c.eins,5,100,' %','','So viel zählt ein Satz, den der Sieger mit 1 Game gewinnt.')
+      + sl('cfgGewDrei','Satz bis 3 Games',c.drei,20,100,' %','','So viel zählt ein Satz, den der Sieger mit 3 Games gewinnt. Mit 6 Games zählt er voll.')
       + sl('cfgGewUeber6','Je Game über 6',c.ueber6,0,50,' %','','7:5 und 7:6 dauern länger und bringen so viel mehr, höchstens 150 %.')
       + sl('cfgTbAusgleich','Ausgleich im Tiebreak',c.tb,0,100,' %','','So viel weniger verliert, wer einen Satz über 6 verliert.'))}
     ${gruppe('Ergebnis',
       sl('cfgWinBoost','Mehr für Siege',c.winBoost,100,140,' %','','Ein gewonnener Satz bringt mehr, als ein verlorener kostet.')
-      + sl('cfgMovMax','Deutlicher Satz',c.movMax,0,100,' %','','Zuschlag bis zu einem 6:0, ein 6:4 kaum.')
+      + sl('cfgMovMax','Deutlicher Satz',c.movMax,0,100,' %','','So viel mehr zählt ein 6:0. Bei einem 6:4 ist es fast nichts.')
       + sl('cfgMovDamp','Deutlich verloren',c.movDamp,0,100,' %','','Welcher Teil davon bei einer Niederlage mitzählt.')
       + sl('cfgBonus','Zuschlag je Satz',c.bonus,0,50,' Elo',komma(c.bonus / 10, 1),'Für jeden Satz, gewonnen oder verloren.'))}
     ${gruppe('Partner und Seite',
       sl('cfgRisk','Last des schwächeren Partners',c.risk,0,100,' %','','Neben einem deutlich Schwächeren bewegt sich die Elo weniger, beim Schwächeren mehr.')
-      + sl('cfgPos','Ausgleich der Seite',c.pos,0,100,' %','','Auf der schwächeren Seite mehr Gewinn und weniger Verlust.'))}
+      + sl('cfgPos','Ausgleich der Seite',c.pos,0,100,' %','','Auf der schwächeren Seite bringt ein Sieg mehr, und eine Niederlage kostet weniger.'))}
     ${gruppe('Neue und Erfahrene',
       sl('cfgNpMult','Neulinge',c.npMult,100,200,' %','',`Tempo in den ersten ${NEULING_BIS} Sätzen einer Saison.`)
       + sl('cfgNpMidMult','Eingewöhnung',c.npMidMult,100,200,' %','',`Tempo bis zum ${EINGEWOEHNT_BIS}. Satz.`)
       + sl('cfgVetDamp','Spitze',c.vetDamp,50,100,' %','','Tempo ab 400 Elo über dem Start.')
-      + sl('cfgExpProt','Schutz für Erfahrene',c.expProt,0,30,' %','','Weniger Verlust nach vielen Sätzen in der Saison.'))}
+      + sl('cfgExpProt','Schutz für Erfahrene',c.expProt,0,30,' %','','Nach vielen Sätzen in der Saison kostet eine Niederlage weniger.'))}
     ${gruppe('Außenseiter',
-      sl('cfgUdElo','Sieg gegen Stärkere',c.udElo,0,100,' %','','Zuschlag nach dem Elo-Abstand. Kostet nie etwas.')
+      sl('cfgUdElo','Sieg gegen Stärkere',c.udElo,0,100,' %','','Je größer der Elo-Abstand, desto mehr bringt der Sieg. Kostet nie etwas.')
       + sl('cfgUdGames','Weniger gespielt',c.udGames,0,100,' %','','Wer in der Saison weniger Sätze hat als die Gegner, bekommt mehr. Kostet nie etwas.')
-      + sl('cfgLowEloLossDamp','Schutz für Schwächere',c.lowDamp,0,100,' %','','Weniger Verlust unter dem Schnitt der vier.'))}
+      + sl('cfgLowEloLossDamp','Schutz für Schwächere',c.lowDamp,0,100,' %','','Wer unter dem Elo-Schnitt der vier liegt, verliert weniger.'))}
     <div class="card" style="margin-top:14px;border:1px solid rgba(228,242,74,.18);background:linear-gradient(155deg,rgba(228,242,74,.06),var(--surface) 80%)">
       <div class="mini-label" style="color:var(--acid);display:flex;align-items:center;gap:6px">${svgI('info')}Wirkung der Regler</div>
       ${/* Die Absätze der Einstellungen stehen in 13 px wie jeder lange Text:
            in 11 und 12 px wirkten sie auf dem Telefon kleiner als vorher, seit
            der Browser lange Absätze nicht mehr selbst vergrößert. */''}<p style="font-size:13px;color:var(--ink2);line-height:1.55;margin-top:8px">
-        Regler wirken auf <b style="color:var(--acid)">neue Sätze</b>. Neu berechnen wendet sie auf alle an und
-        <b style="color:var(--red)">überschreibt die gespeicherte Elo</b>.
+        Änderungen gelten nur für <b style="color:var(--acid)">neue Sätze</b>. „Alle Sätze neu berechnen" gilt auch für alte.
+        <b style="color:var(--red)">Dabei ändert sich die Elo jedes Satzes.</b>
       </p>
       <button class="btn" id="recalcBtn" style="margin-top:14px;width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px">${svgI('neuRechnen')} Alle Sätze neu berechnen</button>
     </div>

@@ -749,7 +749,7 @@ ok(ruhe.a24 && ruhe.a25 && ruhe.a26 && ruhe.a27 === false,
   const mitG = liste.filter(x => x.gleich.length), ohne = liste.filter(x => !x.gleich.length);
   const falsch = liste.filter(x => x.gleich.length
     ? !(/, so viele wie /.test(x.text) && x.gleich.every(n => x.text.indexOf(n) >= 0) && !/Niemand sonst/.test(x.text)
-        && (x.durch !== 'verdient' || / Den Ausschlag geben die Elo des Tages und die Stärke der Gegner\.$/.test(x.text)))
+        && (x.durch !== 'verdient' || / Die Elo des Tages und die Stärke der Gegner entscheiden\.$/.test(x.text)))
     : !/ Niemand sonst gewinnt an diesem Tag so viele\.$/.test(x.text));
   ok(mitG.length > 0 && mitG.some(x => x.durch === 'verdient') && ohne.length > 0 && !falsch.length
      && !liste.some(x => /Mehr Siege|niemand mehr|das sind/i.test(x.text)),

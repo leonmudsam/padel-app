@@ -41,7 +41,7 @@ function positionsBlockHtml(arr, pos, ohneRang){
   // der Erklärkarten [§C27] fällt deshalb weg.
   const karte = ersatz => ohneRang ? (ersatz || '') : vorschauHtml(pos==='drive'?'posDrive':'posReves',
     'Die Seiten',
-    `Wer ${pos==='drive'?'rechts':'links'} am stärksten spielt, gemessen an Partner und Gegnern, über alle Saisons. Ein Tippen öffnet das Profil. Die Seite kommt aus der Aufstellung jedes Satzes.`,
+    `Wer ${pos==='drive'?'rechts':'links'} am stärksten spielt, über alle Saisons. Ein Tippen öffnet das Profil. In den Wert zählen die Siegquote auf der Seite, die Games, die Stärke von Partner und Gegnern und wie oft jemand dort spielt.`,
     null, '', ersatz);
   if(!arr.length) return karte(emptyState(pos==='drive'?'posDrive':'posReves', 'Noch niemand auf dieser Seite gewertet.'));
   return karte('') + `<div class="rlist">${arr.map((x,i)=>{
