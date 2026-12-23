@@ -545,7 +545,7 @@ function _vRankingCore(){
       };
       return `
         <div class="view-head"><h2>Liga ${hilfeKnopf('liga')}</h2><p>${periodLabel(period, saisonArg)} · ${
-          duos.length} Duo${duos.length===1?'':'s'} · ${totalMatches} Sätze</p></div>
+          duos.length} Duo${duos.length===1?'':'s'} · ${tausender(totalMatches)} Sätze</p></div>
         ${periodBar}
         ${kontextHtml}
         ${saisonWahl}
@@ -556,7 +556,7 @@ function _vRankingCore(){
     }
 
     return `
-      <div class="view-head"><h2>Liga ${hilfeKnopf('liga')}</h2><p>${periodLabel(period, saisonArg)} · ${ps.length} aktiv · ${totalMatches} Sätze</p></div>
+      <div class="view-head"><h2>Liga ${hilfeKnopf('liga')}</h2><p>${periodLabel(period, saisonArg)} · ${ps.length} aktiv · ${tausender(totalMatches)} Sätze</p></div>
       ${periodBar}
       ${kontextHtml}
       ${saisonWahl}
@@ -705,11 +705,11 @@ function _vRankingCore(){
 
   return `
     <div class="view-head"><h2>Ewige Tafel ${hilfeKnopf('liga')}</h2><p>Karriere-Elo über ${
-      seasons.length} Saison${seasons.length===1?'':'s'} · ${matches.length} Sätze</p></div>
+      seasons.length} Saison${seasons.length===1?'':'s'} · ${tausender(matches.length)} Sätze</p></div>
     ${periodBar}
     ${hofHtml || `<div class="stat-strip">
       <div class="s"><div class="v num">${activePlayers().length}</div><div class="l">Spieler</div></div>
-      <div class="s"><div class="v num">${matches.length}</div><div class="l">Sätze</div></div>
+      <div class="s"><div class="v num">${tausender(matches.length)}</div><div class="l">Sätze</div></div>
       <div class="s"><div class="v num">${top||'–'}</div><div class="l">Top-Elo</div></div>
     </div>`}
     ${hofPodsHtml}
@@ -747,7 +747,7 @@ function rrow(p, s, i, metric, globalElo, letzte){
     // schon — aber in 52 px erkennt man den Schildring nicht vom
     // Volutenkranz, und der Name sagt, auf welcher Sprosse jemand steht.
     const pr=prestigeOf(p.id);
-    big=pr.punkte;
+    big=tausender(pr.punkte);
     small=pr.insignie.name;
   }
   else{big=s.games; small='Sätze';}

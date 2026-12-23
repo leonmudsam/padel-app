@@ -182,9 +182,15 @@ function partie(m){
 
 // Aus Sicht eines Teams ('A' oder 'B'): gewonnene und verlorene Sätze und
 // Games, Bagels gegeben und kassiert.
+// Gemerkt je Auswertung: jede Auszeichnung fragt sie für jeden Satz. Die
+// Antwort wird nur gelesen.
+const _fuerMemo = new WeakMap();
 function partieFuer(m, team){
   const p = partie(m), a = team === 'A';
-  return {
+  let je = _fuerMemo.get(p);
+  if(!je) _fuerMemo.set(p, je = {});
+  if(je[team]) return je[team];
+  return je[team] = {
     won: p.winner === team,
     setsFor: a ? p.setsA : p.setsB, setsAgainst: a ? p.setsB : p.setsA,
     gamesFor: a ? p.gamesA : p.gamesB, gamesAgainst: a ? p.gamesB : p.gamesA,
@@ -356,9 +362,9 @@ const _begVonMemo = new WeakMap();
 function begegnungVon(m){
   const g = _begegnungsGruppen().get(m.id);
   const zeilen = g ? g.zeilen : [m];
-  const teile = zeilen.map(partie);
   const alt = _begVonMemo.get(m);
-  if(alt && alt.g === g && alt.teile.length === teile.length && alt.teile.every((x, i) => x === teile[i])) return alt.r;
+  if(alt && alt.g === g && alt.teile.length === zeilen.length && zeilen.every((z, i) => partie(z) === alt.teile[i])) return alt.r;
+  const teile = zeilen.map(partie);
   const aRef = _paarSchluessel(m.a1, m.a2);
   const saetze = [];
   zeilen.forEach(z => {

@@ -1219,12 +1219,12 @@ const AW_WERT = {
   luckyCharm:  {l:R=>R.luckyCharmList, s:x=>Math.round(x.v*1000), z:x=>_awPz(x.v), e:()=>'knappe Sätze gewonnen', b:x=>x.wins+' von '+x.games, f:x=>x.v},
   giantSlayer: {l:R=>R.giantSlayerList, s:x=>Math.round(x.v*1000), z:x=>_awPz(x.v), e:()=>'Siegquote gegen Stärkere', b:x=>x.wins+' von '+x.games+' Sätzen gewonnen', f:x=>x.v},
   favoritenschreck:{l:R=>R.favoritenschreckList, s:x=>x.v, z:x=>x.v, e:()=>'Elo überwunden', b:x=>standFuer(x.m)+' am '+datumFmt(x.m.created_at, 'tmx')},
-  rivalry:     {l:R=>R.rivalryList, ids:x=>[...x.idsA, ...x.idsB], s:x=>Math.round(x.pct*1000), z:x=>_awPz(x.pct), e:()=>'als Gegner', b:x=>x.g+' Sätze gegeneinander', f:x=>x.pct},
+  rivalry:     {l:R=>R.rivalryList, ids:x=>[...x.idsA, ...x.idsB], s:x=>Math.round(x.pct*1000), z:x=>_awPz(x.pct), e:()=>'als Gegner', b:x=>x.g+' Sätze gegen\u00ADeinander', f:x=>x.pct},
   scorer:      {l:R=>R.scorer, s:x=>Math.round(x.avg*1000), z:x=>_awPz(x.avg), e:()=>'Tiebreaks gewonnen', b:x=>x.v+' von '+x.g+' Tiebreaks', f:x=>x.avg},
   wall:        {l:R=>R.wall, s:x=>x.v, z:x=>x.v, e:x=>_awN(x.v,'Satz zu Null','Sätze zu Null'), b:x=>'in '+x.g+' Sätzen', gilt:x=>x.v>=1},
   ice:         {l:R=>R.iceList, s:x=>x.v, z:x=>x.v, e:x=>_awN(x.v,'klarer Satz','klare Sätze'), b:()=>'6:2 oder klarer', gilt:x=>x.v>=1},
   plusMinus:   {l:R=>R.plusMinusList, s:x=>Math.round(x.v*10), z:x=>{ const v=Math.round(x.v*10)/10; return 'Ø '+(v>=0?'+':'−')+komma(Math.abs(v), 1); }, e:()=>'Game-Bilanz je Satz', b:x=>x.gf+':'+x.ga+' aus '+x.g+' Sätzen', f:x=>x.v},
-  endgegner:   {l:R=>R.endgegner, gegner:true, s:x=>Math.round(x.pct*1000), z:x=>_awPz(x.pct), e:()=>'als Gegner', b:x=>x.g+' Sätze gegeneinander', f:x=>x.pct},
+  endgegner:   {l:R=>R.endgegner, gegner:true, s:x=>Math.round(x.pct*1000), z:x=>_awPz(x.pct), e:()=>'als Gegner', b:x=>x.g+' Sätze gegen\u00ADeinander', f:x=>x.pct},
   clutch:      {l:R=>R.clutchList, s:x=>Math.round(x.wr*100), z:x=>_awPz(x.wr), e:()=>'Siegquote in knappen Sätzen', b:x=>x.w+' von '+x.g+' knappen Sätzen gewonnen', f:x=>x.wr},
   carryKing:   {l:R=>R.carryList, s:x=>x.v, z:x=>x.v, e:x=>_awN(x.v,'Satz mit dem Schwächsten gewonnen','Sätze mit dem Schwächsten gewonnen'), gilt:x=>x.v>=1},
   solo:        {l:R=>R.soloList, s:x=>Math.round(x.wr*100), z:x=>_awPz(x.wr), e:()=>'Siegquote als Stärkster', b:x=>x.w+' von '+x.g+' Sätzen gewonnen', f:x=>x.wr},
@@ -1312,6 +1312,14 @@ function awLaufHtml(n){
   const k = Math.max(0, Math.min(12, n | 0));
   return k ? `<div class="aw-lauf">${'<i></i>'.repeat(k)}</div>` : '';
 }
+// Ein langer Name steht kleiner, statt mitten im Wort zu brechen: neben zwei
+// Gesichtern sind siebzig Pixel frei, und aus „Christopher" wurde
+// „Christophe" und darunter „r". Gezählt wird das längste Wort; an
+// Leerzeichen und Bindestrich darf die Zeile umbrechen.
+function _awNameLang(name){
+  const n = Math.max(0, ...String(name || '').split(/[\s-]+/).map(w => w.length));
+  return n >= 12 ? ' sehrlang' : n >= 11 ? ' lang' : n >= 9 ? ' mittel' : '';
+}
 function _awNameVon(key, x){
   return key === 'rivalry'
     ? pname(x.idsA[0])+' & '+pname(x.idsA[1])+' vs '+pname(x.idsB[0])+' & '+pname(x.idsB[1])
@@ -1380,7 +1388,7 @@ function awKachelHtml(key, top, o){
   const marke = o.rang ? `<span class="aw-t-gleich">Platz ${o.rang + 1}</span>`
     : mehr > 0 ? `<span class="aw-t-gleich" title="gleichauf">+${mehr}</span>` : '';
   const held = `<div class="aw-t-held">${traeger}<div class="aw-t-wer">`
-    + `<span class="aw-t-name">${esc(_awNameVon(key, x))}</span>`
+    + `<span class="aw-t-name${_awNameLang(_awNameVon(key, x))}">${esc(_awNameVon(key, x))}</span>`
     + (t.b ? `<span class="aw-t-beleg">${esc(t.b)}</span>` : '') + `</div></div>`;
   const val = `<div class="aw-t-val"><b>${esc(t.z)}</b>${t.e ? `<span>${esc(t.e)}</span>` : ''}</div>`;
   const bild = w.lauf ? awLaufHtml(w.s(x)) : awFeldHtml(key, o.liste, top, gross);

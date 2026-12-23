@@ -619,7 +619,7 @@
      auf der besseren Seite steht, sind hell getönt, nicht grün: sie sind
      eine Lage, keine Richtung [§C25]. Die Seiten selbst tragen Metall wie
      überall außerhalb des Profils. */
-  .rk{position:relative;aspect-ratio:300/262}
+  .rk{position:relative;aspect-ratio:300/var(--h,262)}
   .rk svg{position:absolute;inset:0;width:100%;height:100%}
   .rk-q{fill:rgba(238,242,247,.045)}
   .rk-b{fill:rgba(238,242,247,.025)}
