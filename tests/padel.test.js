@@ -1089,31 +1089,42 @@ const GERAET = ANSCHLUSS.then(async () => {
 });
 
 // ── Das Titelband [§C26] ─────────────────────────────────────────────
-// Bis fünf Titel ein Stern je Titel, ab sechs die Zahl zwischen zwei
-// Sternen. Es standen fünf Sterne und dahinter die Ziffer: „★★★★★25" lief
-// breiter als der Reif, und die Ziffer am Ende las sich wie ein Platz. In
-// der Zeile (`_znSterneSvg`) und über dem Zeichen (`_insSterne`) dieselbe
-// Form, und jeder Stern trägt fünf helle Facetten.
-const band = J(`[1,5,6,9,12,25].map(n => {
+// Fünf Plätze in einem Bogen [§C26]: bis fünf Titel ein Stern je Titel, ab
+// sechs die Zahl auf dem mittleren Platz und vier Sterne daneben. Zuerst
+// standen fünf Sterne und dahinter die Ziffer, breiter als der Reif, danach
+// die Zahl zwischen zwei Sternen: mit dem sechsten Titel fielen drei Sterne
+// weg, und sechs sahen nach weniger aus als fünf.
+const band = J(`[1,2,3,4,5,6,9,12,25,48].map(n => {
   const s = _znSterneSvg(n);
-  const pfad = k => (s.split('class="' + k + '" d="')[1]||'').split('"')[0].split('M').length - 1;
+  const pfad = k => (s.split('class="' + k + '" d="')[1]||'').split('"')[0];
   const t = s.match(/<text x="([0-9.]+)"[^>]*>([0-9]+)<[/]text>/);
-  return {n, sterne: pfad('zs'), facetten: pfad('zs-h'), breite: +((s.match(/width="([0-9.]+)"/)||[])[1]||0),
-    zahl: t ? +t[2] : null, mitte: t ? +t[1] : null};
+  const P = _titelPlaetze(n, ZN_TI_GR, ZN_TI_R, 1.55);
+  return {n, sterne: pfad('zs').split('M').length - 1, facetten: pfad('zs-h').split('M').length - 1,
+    breite: +((s.match(/width="([0-9.]+)"/)||[])[1] || 0), hoehe: +((s.match(/height="([0-9.]+)"/)||[])[1] || 0),
+    zahl: t ? +t[2] : null, mitte: t ? +t[1] : null,
+    gespiegelt: P.every((p, i) => Math.abs(p.w + P[P.length-1-i].w) < 1e-9 && p.f === P[P.length-1-i].f),
+    luecke: P.slice(1).map((p, i) => (p.w - P[i].w) * ZN_TI_R - (p.f + P[i].f) * ZN_TI_GR * .8),
+    aussen: P.length ? P[0].f : 0, innen: P.length ? P[(P.length - 1) >> 1].f : 0};
 })`);
-const fuenf = band.find(b => b.n === 5).breite;
-ok(band.filter(b => b.n <= 5).every(b => b.sterne === b.n && b.zahl === null)
-   && band.filter(b => b.n > 5).every(b => b.sterne === 2 && b.zahl === b.n && Math.abs(b.mitte - b.breite/2) < .2 && b.breite < fuenf),
-  'Titelband: bis fünf ein Stern je Titel, ab sechs die Zahl mittig zwischen zwei Sternen, schmaler als fünf Sterne: ' + JSON.stringify(band.map(b => b.n + ':' + b.sterne + '/' + b.zahl)));
+ok(band.every(b => b.n <= 5 ? b.sterne === b.n && b.zahl === null
+     : b.sterne === 4 && b.zahl === b.n && Math.abs(b.mitte - b.breite/2) < .2),
+  'Titelband: bis fünf ein Stern je Titel, ab sechs die Zahl in der Mitte und vier Sterne daneben: ' + JSON.stringify(band.map(b => b.n + ':' + b.sterne + '/' + b.zahl)));
+ok(band.every(b => b.breite <= 43 && b.hoehe === 10) && band.find(b => b.n === 6).breite > band.find(b => b.n === 5).breite * .95
+   && band.every(b => b.gespiegelt && b.luecke.every(l => l > .5) && b.innen >= b.aussen),
+  'Titelband: im Bogen schmal, gespiegelt, ohne Berührung, bei jeder Titelzahl gleich hoch und beim sechsten Titel nicht kleiner: ' + JSON.stringify(band.map(b => b.n + ':' + b.breite)));
 ok(band.every(b => b.facetten === 5 * b.sterne), 'Titelband: jeder Stern trägt fünf helle Facetten');
+// Über dem Zeichen mit dunkler Kante: ab etwa sieben Titeln stand dort Gold
+// auf dem goldenen Licht der Aura.
 const bogen = J(`[3,8,25].map(n => {
   const s = _insSterne(n, 'b_');
   const d = (s.match(/<path d="([^"]*)"/)||[])[1] || '';
-  const t = s.match(/<text x="([0-9.]+)"[^>]*>\s*([0-9]+)<[/]text>/);
-  return {n, sterne: d.split('M').length - 1, zahl: t ? +t[2] : null, x: t ? +t[1] : null};
+  const t = s.match(/<text x="([0-9.]+)"[^>]*>\\s*([0-9]+)<[/]text>/);
+  return {n, sterne: d.split('M').length - 1, zahl: t ? +t[2] : null, x: t ? +t[1] : null,
+    kante: s.split('stroke="' + INS_STERN_KANTE + '"').length - 1};
 })`);
-ok(bogen[0].sterne === 3 && bogen[0].zahl === null && bogen.slice(1).every(b => b.sterne === 2 && b.zahl === b.n && b.x === 50),
-  'Über dem Zeichen dieselbe Form: ab sechs die Zahl mittig zwischen zwei Sternen: ' + JSON.stringify(bogen));
+ok(bogen[0].sterne === 3 && bogen[0].zahl === null && bogen[0].kante === 1
+   && bogen.slice(1).every(b => b.sterne === 4 && b.zahl === b.n && b.x === 50 && b.kante === 2),
+  'Über dem Zeichen dieselbe Form, Sterne und Zahl mit dunkler Kante: ' + JSON.stringify(bogen));
 
 // ── Tages- und Wochenkönig ohne Mindestzahl [§C28] ───────────────────
 // Mit fünf Spieltagen und drei Wochen standen beide Awards einer Saison bis
