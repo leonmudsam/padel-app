@@ -521,7 +521,7 @@ async function exportMatchesXlsx(){
     ]);
     const blob = new Blob([data], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
     await _saveFile(blob, 'padel-liga_' + _backupStamp() + '.xlsx');
-    toast(matches.length + ' Sätze als Excel exportiert','ok');
+    toast(matches.length + (matches.length === 1 ? ' Satz' : ' Sätze') + ' als Excel exportiert','ok');
   }catch(e){
     toast('Export fehlgeschlagen: ' + e.message, true);
   }
@@ -786,7 +786,7 @@ function _showImportPreview(filename){
       <div class="nd-section">Sicherung</div>
       ${line('Erstellt', new Date(sp.createdAt).toLocaleString('de-DE'))}
       ${line('App-Version', sp.build || '—')}
-      ${line('Enthält', `${(sp.players||[]).length} Spieler · ${sp.matches.length} Sätze`)}
+      ${line('Enthält', `${(sp.players||[]).length} Spieler · ${sp.matches.length} ${sp.matches.length === 1 ? 'Satz' : 'Sätze'}`)}
       <div class="nd-section">Wird ergänzt</div>
       ${line('Neue Spieler', p.neuP.length, p.neuP.length ? 'var(--acid)' : '')}
       ${line('Neue Saisons', p.neuS.length, p.neuS.length ? 'var(--acid)' : '')}
@@ -877,7 +877,7 @@ async function _applyBackupImport(){
     invalidateCache();
     await loadAll();
     const parts = [];
-    if(addedM) parts.push(addedM + ' Sätze');
+    if(addedM) parts.push(addedM + (addedM === 1 ? ' Satz' : ' Sätze'));
     if(addedP) parts.push(addedP + ' Spieler');
     if(addedS) parts.push(addedS + ' Saisons');
     toast(parts.length ? (parts.join(' · ') + ' ergänzt') : 'Nichts zu ergänzen', 'ok');

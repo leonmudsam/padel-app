@@ -1,7 +1,8 @@
 # Abschnitte im Code
 
-Jede Datei in `src/` mit den Bannern, die sie trägt, in der Reihenfolge
-des Baus. Erzeugt von `node tools/doku.mjs` — nicht von Hand bearbeiten;
+Jede Datei in `src/` mit den Bannern und Zwischenüberschriften, die sie
+trägt, in der Reihenfolge des Baus. Wer eine Stelle sucht, sucht hier ihr
+Wort und dann die Überschrift in der Datei. Erzeugt von `node tools/doku.mjs` — nicht von Hand bearbeiten;
 Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
 `§Cnn` bis 24 einer des CSS und ab 25 ein Gesetz in `gesetze/`.
 
@@ -11,12 +12,30 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
   - §0.1
 - **01-update.js**
   - §0.2 BUILD-VERSION & UPDATE-CHECK
+    - Das Update lädt von selbst [§C42]
+    - Wer die App verlässt, sieht das Neuladen nicht
 - **02-icons.js**
   - §1.1 ICON LIBRARY (SVG line-icons)
+    - NEUE AWARDS v3
+    - Fügungen [§C35]: vier Zeichen, die es sonst nirgends gibt
+    - NEUE TEAM-AWARDS v4
+    - NEUE BADGES v5
+    - NEUE NEGATIV-AWARDS/BADGES v6
+    - NEUE LEGENDARY-BADGES v7
+    - NEUE BADGES v4
+    - Neue Badge-Icons
+    - NEUE NEGATIV-BADGES v8
+    - NEWS / STORY SYSTEM v9
+    - LIGA-REKORDE DER ZWEI KAMMERN [§C35]
+    - DER EIGENE SCHNITT UND DAS FENSTER
+    - Zeichen der Liga-Rekorde [§C35]
+    - Die sechste Fassung der Monatschronik [§C39]
+    - Padel: Schläger, Ball, Court, Tiebreak, Bagel, Wende, Zu Null
 - **03-saison.js**
   - §1.2 SAISON-SYSTEM (monatlich)
 - **03b-padel.js**
   - §1.3 PADEL: SÄTZE, GAMES, SIEGER
+    - Die Partie über mehrere Sätze [§1.3]
 - **04-cache.js**
   - §2.1 PERFORMANCE CACHES & INVALIDIERUNG
   - §2.2 Abgeleitete Sim-Maps (snapMap, historyByMatchId)
@@ -28,91 +47,193 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
   - §2.1b Vorwärmen im Leerlauf
 - **05-rang-elo.js**
   - §2.7 RANG-SYSTEM (Durchschnitts-Saison-Elo)
+    - Eine Metrikleiste für alle vier Zeiträume [§C28]
   - §2.8 ERWEITERTES ELO + AUTO-POSITION
   - §2.8a Das Seitenprofil [§C44]
   - §2.9 SEITEN-KLASSIFIZIERUNG (7 Stufen)
-- **05b-recap-teile.js** — ohne Banner
+- **05b-recap-teile.js**
+  - Die Bahn des Lichtlaufs [§C27]
+  - Das Feld eines Zeitraums [§C31]
+  - Die Woche eines Spielers
+  - Die Elo eines Tages als Linie
+  - Der Zeitraum als Kalender
+  - Die Tabelle eines Monats
+  - Das Team der Saison
+  - Was nachkommt
+  - Die Wirkung auf die Laufbahn
+  - Die Rekorde eines Zeitraums nach ihren Haltern
+  - Die Beinamen eines Monats
+  - Die Auszeichnungen eines Zeitraums
 - **06-db.js**
   - §3.1 DATENBANK-LAYER
+    - Die Sätze, seitenweise
+    - Wer abgeleitete Daten in die Liga schreibt [§C42]
+    - Stories nur aus den Partien von eben [§C42]
   - §3.1c Erst zeigen, dann nachschreiben
+    - Ein Rückblick von selbst je Tag
   - §3.3 Player-of-the-Week / Player-of-the-Day Recap
-- **06b-ruhestand.js** — ohne Banner
+- **06b-ruhestand.js**
+  - Regel 4: das Tor des Feeds
+  - Regel 3: der gespeicherte Stand
+  - Die Karrierepausen
+  - Speichern
+  - Gelöscht wird nur, wer nie gespielt hat
 - **06c-stand.js**
   - §3.1b Der letzte Stand des Geräts
+    - Das Ergebnis im Stand
 - **07-positionsverlauf.js**
   - §3.7 SAISON-POSITIONSVERLAUF (§C21 UI)
 - **07b-rueckblick.js**
   - §3.8 WOCHEN- UND TAGESRÜCKBLICK
+    - Die Laufbahn einer Woche ohne die Titel des Monats [§C31]
 - **08-stats.js**
   - §3.4 STATS ENGINE
+    - Die Beziehungen im Profil
 - **09-ui-infra.js**
   - §4.1 AVATAR COLORS & EMOJIS
   - §4.2 AWARD AVATAR HELPER (Hero/Mini/Li)
   - §4.3 NAVIGATION (Tabs/Filter/Zurück-Taste)
+    - Die Zurück-Taste
+    - Der Knopf zum Eintragen macht beim Lesen Platz [§C43]
+    - Herunterziehen holt die Liga neu
+    - Der Schlitten fährt [§C27]
   - §4.4 ZEITRÄUME (Saison/Woche/Gesamt)
+    - Der Saisonwähler
 - **09c-zeichen.js**
   - §4.1b DAS ZEICHEN
 - **09d-bewegung.js**
   - §4.5 BEWEGUNG (Öffnen, Gerüst, Kantenlicht, Aufbau)
+    - Das Kantenlicht [§C27]
+    - Der Aufbau
+    - Das Podest glänzt
+    - Licht über das Neuzeichnen hinweg
+    - Die Vorführung
+    - Der Reiterwechsel
+    - Leises Licht im laufenden Betrieb
+    - Neuigkeiten
+    - Blätter und Fenster
+    - Die Vorstellung eines Rückblicks
+    - Nur, was man sieht, bewegt sich
 - **10-elo-engine.js**
   - §3.5 ZENTRALE ELO-ENGINE (simulateElo)
   - §3.5a DB-First Aggregation (default simulateElo)
   - §3.5b Was beide Engines gleich buchen
   - §3.6 Slider-basierte Berechnung (für Match-Eingabe + Recalc)
+    - Jeder Satz ist eine eigene Rechnung
 - **11-view-ranking.js**
   - §5.1 VIEW: RANKING
+    - Der Positionsverlauf zeigt, was er enthält [§C27]
+    - Die Tafel der Ruheständler [§C40]
+    - Die Form der letzten fuenf [§C26]
+    - Wie die Liga funktioniert [§C27]
+    - Eine Zeile, ein Bauplan [§C27]
+    - Die Nebenwertungen [§C28]
+    - Der Kontext des Zeitraums
+    - Zwei Ranglisten über denselben Zeitraum [§C29]
 - **12-view-positionen.js**
   - §5.2 VIEW: SEITEN-RANGLISTE
 - **13-view-awards.js**
   - §5.3 VIEW: AWARDS
+    - Die Mindestzahlen
+    - NEUE AWARDS v3
+    - NEUE NEGATIV-AWARDS v6
+    - NEUE TEAM-AWARDS v4
+    - NEUE TEAM-AWARDS v4
+    - NEUE NEGATIV-AWARDS v6
+    - NEUE NEGATIV-AWARDS v6
+    - NEUE AWARDS v3
+    - NEUE NEGATIV-AWARDS v6
+    - NEUE TEAM-AWARDS v4
   - §5.3a Award-Hilfsfunktionen (laufende und längste Serien)
+    - Der Awards-Tab hat drei Reiter
+    - NEUE TEAM-AWARDS v4
+    - NEUE NEGATIV-AWARDS v6
+    - AWARDS v3
+    - TEAM-AWARDS v4
+    - NEUE NEGATIV-AWARDS v6
   - §5.3d EIN WERT JE AUSZEICHNUNG
+    - Die Award-Kachel [§C27]
 - **14-top5-listen.js**
   - §5.3c TOP-5-LISTEN FÜR STATISTIK-KARTEN (v9.16)
+    - NEUE TEAM-AWARDS v4
 - **15-views-rest.js**
   - §5.4 VIEW: TEAMS
   - §5.5 VIEW: HISTORY (Match-Liste mit Filter)
+    - Die Partie im Verlauf [§C27]
   - §5.6 VIEW: MATCH-EINGABE
   - §5.7 VIEW: SETTINGS
   - §5.8 MATCH PREVIEW & SAVE-LOGIK
+    - Die Siegchance beim Aufstellen [§C27]
 - **15b-einblick.js**
   - §5.9 — Der Einblick: eine Grafik über einer Rangliste [§C27]
 - **15c-satz-eingabe.js**
   - §5.6b DIE SATZ-EINGABE
+    - Die Aufstellung als Court [§5.6]
+    - Ein Satz setzt die Partie davor fort [§5.6b]
 - **16-sheet-infra.js**
   - §6.1 DETAIL-SHEET-INFRASTRUKTUR
+    - Sheet-Navigations-Stack
+    - Die Bedingung mit ihrer Zahl [§C45]
+    - Das Blatt über der Tastatur
+    - Jedes Textfeld über der Tastatur [§C27]
+    - TOUCH (Smartphone)
+    - Inner-Scroll-Tracking (Bugfix v8.1)
+    - MOUSE (Desktop)
+    - GEMEINSAME SNAP/CLOSE LOGIK
 - **17-badges.js**
   - §7.0 Die Schwellen der Auszeichnungen
   - §7.1 Der Katalog der Auszeichnungen
+    - Einmalig erreichbare Auszeichnungen
   - §7.2 Die Klassen
   - §7.3 Count-Funktionen für die neuen Badges
   - §7.4 Wer in welcher Partie was geholt hat
 - **17b-fingerabdruck.js**
   - §13.11 DER FINGERABDRUCK
-- **18-profil.js** — ohne Banner
+    - Die Zeichnung
+- **18-profil.js**
+  - Peak-Elo (Saison + Allzeit) für die Trinity-Box
+  - Das Farbgesetz [§C25] und die Stufe
 - **18a-badge-popover.js**
   - §8.5 Eine Auszeichnung im Detail (Popover über dem Blatt)
-- **18b-abschied.js** — ohne Banner
+- **18b-abschied.js**
 - **19-bilanzen.js**
   - §9.1 BILANZEN-SHEET (Partner-Liste)
 - **20-bind.js**
   - §10.1 BIND (globaler Click-Dispatcher)
 - **21-head-to-head.js**
   - §9.2 HEAD-TO-HEAD PROFIL SHEET
+    - Jede Begegnung als Balken [§C27]
 - **22-team-profil.js**
   - §9.3 TEAM PROFIL SHEET
+    - Alte Zeilen mit mehreren Sätzen aufteilen [§1.3]
 - **23-match-edit.js**
   - §9.4 MATCH BEARBEITEN
 - **24-lock.js**
   - §10.2 LOCK-SYSTEM (Passwort für das Feintuning)
 - **25-helpers.js**
   - §10.3 HELPERS (Achievement-Toasts, Utils)
+    - Ein Datum, ein Formatierer
+    - Eine Dezimalzahl trägt hier ein Komma
+    - Eine lange Zahl trägt Tausenderpunkte
+    - Nie ein Rest von eins
+    - Die Vorschau [§C27]
+    - Der Hinweis [§C27]
+    - Die Bestätigung [§C27]
+    - Die Hilfe eines Reiters [§C27]
 - **26-news-konstanten.js**
   - §11.0 — Konstanten
+    - Der Lesestand
+    - Und nur fuer eine Geschichte, die etwas hergibt
   - §11.0d — Wie weit der Feed zurueckreicht
   - §11.0c — Wie oft dieselbe Auszeichnung Nachricht ist
   - §11.0b — Wann jemand über sich hinauswächst
   - §11.0a — Die eine Rangfolge
+    - Die Leiter der Serienmarken [§C33]
+    - Was ein Anlass einer Partie wiegt [§C33]
+    - Breaking
+    - Der Spieltag
+    - Der Hintergrund
+    - Der Schlusssprint
   - §11.0h — Badge-Whitelist (v8.1)
 - **26b-story-fakten.js**
   - §11.0e DIE FAKTEN EINER STORY
@@ -120,14 +241,146 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
   - §11.0i — Bausteine des Generators
   - §11.0f — Unbegrenzte Meilenstein-Leiter (v9.5)
   - §11.0g — Persönliche Elo-Meilensteine (v9.5)
+    - Was ist an einem Rekord passiert?
+    - Was ist mit einem Halterfeld passiert?
 - **27-news-generator.js**
   - §11.1 — Story-Generator
+    - Ein Höchststand, der der Gipfel der Liga ist, steht in der Tafel
+    - ISO-Wochen-Helper
+    - Abgeschlossene Zeiträume
+    - Der Wochenrückblick: EINE Karte, Sonntag 23:59
+    - Memoization
+    - Helper-Refs einmalig
+    - Pre-Group: matches pro Spieler
+    - 1. Saison-Endspurt
+    - 2. Saisonstart: die erste belastbare Tabelle
+    - 3. Das Titelrennen eines Tages
+    - 3b. Team-News: gemeinsame Siegesserie eines Duos
+    - 3c. Team-News: gemeinsame Niederlagenserie eines Duos
+    - 4. Über dem eigenen Schnitt (letzte 10 gegen die Laufbahn davor)
+    - 5. Niederlagenserie als Ereignis ihrer Partie
+    - Die Spieltage des Fensters und was sie vergaben [§11.6f]
+    - 6. Badge freigeschaltet (letzte 7 Tage)
+    - Die kleinen Marken einer Partie stehen zusammen
+    - 7. Rivalität (≥50 H2H-Duelle)
+    - Nur jedes zehnte Duell ist eine Nachricht
+    - 8. Jubiläum (Spiele-Meilensteine: Leiter ab 10, jede fünfzigste)
+    - 8b. Was in einer Partie sonst noch passiert
+    - 9. Stille Woche (Aktivitäts-Fun-Fact)
+    - 10. Der Monatsabschluss
+    - Das Karriereende [§C40]
+    - Die Rekorde sind eröffnet [§C35]
+    - 11. Persönliche Sieg-Milestones (Leiter ab 100, jede fünfzigste ab 50)
+    - 12. Elo-Anstieg der VERGANGENEN Woche (größter Aufsteiger)
+    - 13. Härtester Elo-Verlust von GESTERN (Pechvogel)
+    - 14. Größter Kantersieg der VERGANGENEN Woche
+    - 16. Upset der Woche (Underdog schlägt Top-Spieler)
+    - 16b. Gipfeltreffen: Platz 1 bezwingt Platz 2
+    - 16c. Breaking: All-Time-Rekorde & Giant Slayer
+    - 16d. Jede Partie bekommt ihre Karte
+    - 17. Serienkiller (Match beendete ≥4er Sieges-Streak des Gegners)
+    - 18. Krimi der VERGANGENEN Woche (im Tiebreak entschieden, die längste)
+    - 19. Rivalitäts-Meilenstein (50, 100, 250, 500 … Sätze gegeneinander)
+    - 20. Game-Meilensteine (unbegrenzte Leiter ab 500 gewonnenen Games)
+    - 20b. Persönliche Elo-Meilensteine (unbegrenzt, v9.5)
+    - 21. Marken einer Sieges-Streak (≥3 in Folge)
+    - Eine Serie je Spieler und Tag, die laengste
+    - Dieselbe Marke ist einmal Nachricht
+    - 22. Längste Pause (kein Spielbetrieb in den letzten X Tagen)
+    - Spieler der Woche (POTW) der Vorwoche
+    - Spieler des Tages, je Spieltag des Fensters
+    - Die Ehrung eines Tages [§11.6f]
+    - Die Runde der Vier [§C33, §11.6c]
+    - Das Team der Woche
+    - Die Woche: sechs Wertungen in einer Karte
   - §11.1a Die Ewige Tafel meldet sich
+    - Jede Tafel-Meldung traegt die Wirkung ihrer Beteiligten
+    - Wann ein Wechsel geschah
+    - Eine Monatschronik wechselt den Halter
+    - Die Insignium-Karte des Tages [§C30, §C33]
+    - Ambiente Tages-Stories
+    - Keine Meldung einer Partie ohne ihre Partie
+    - Jede Fassung der Tafel ist eine eigene Zeile
+    - Final-Sort
 - **28-news-ambient.js**
   - §11.1b — Ambiente Fun-Fact-Stories (v8.5, v9.5)
+    - Fällige Slots samt Nachlauf
+    - Was ein Fun Fact braucht, damit seine Daten tragen [§C33]
+    - Der Topf der Fun Facts [§C33]
+    - Ein Gang durch die Sätze bis zum Slot, für alle Vorlagen
+    - 1. Aufwind: wer in vierzehn Tagen am meisten Elo holt
+    - 2. Über der Erwartung: wer mehr gewinnt, als die Elo sagt
+    - 5. Chronik einer Laufbahn: die Monate eines Spielers
+    - 6. Duo-Chemie: welches Duo zusammen über der Erwartung spielt
+    - 8. Die Gesamtwerte der Liga: eine runde Zahl und ihr Weg
+    - 9. Die Serie: wer die eigene Bestmarke erreicht
+    - 10. Die Wende: wer Matches nach dem ersten Satz noch dreht
+    - 11b. Die knappen Siege und Niederlagen der dreißig Tage
+    - 12. Die Spitze einer Seite: die Seiten-Rangliste [§C44]
+    - 13. Das erfolgreichste Duo: die Spitze der Teams-Liste
+    - 14. Ein neues Duo: zwei, die neuerdings zusammen spielen
+    - 15. Gleichauf: zwei, die sich oft gegenüberstanden
+    - 16. Die Wende gegeneinander: wer die letzten Sätze holt
+    - 17. Die Ewige Tafel: das Podest der Karriere-Elo
+    - 18. Der Wettlauf der Laufbahn: Siege, Sätze, Games
+    - 19. Das Prestige: das Podest mit den Wappen [§C34]
+    - 20. Die Spitze des Monats: der Verlauf der Plätze
+    - 21. Gegen den Vormonat: wer sich aufs Podest gespielt hat
+    - 22. Die Ergebnisse des Monats gegen die Monate davor
+    - 23. Das Tempo: mehr Sätze je Spieltag als in den Monaten davor
+    - 24. Die Auszeichnungen des Monats
+    - 26. Die Meistertitel der Liga
+    - 28. Mit wem jemand noch nie zusammen stand
+    - 29. Ein Duo in Serie
+    - 30. Das Rennen um das Team der Saison
+    - 31. Woher das Prestige kam: die vierzehn Tage nach Quellen
+    - 32. Das Tempo der Laufbahn: Siege nach gleich vielen Sätzen
+    - 33. Der Weg durch die Leiter: seit dem ersten Satz
   - §11.1c Rückblicke mit festem Termin
+    - Die Halbzeit: die beiden Seiten des Monats
 - **29-news-cache.js**
   - §11.2 — Story-Cache (DB-basiert, v8.3) + Display-Konsolidierung
+    - Was der Generator nicht mehr erzeugt, verschwindet auch
+    - Der Spitzenwechsel hiess einmal anders
+    - Die Ehrung einer Woche und eines Monats hieß einmal anders
+    - Das Ergebnis hiess einmal anders
+    - Der Monat hatte drei Arten Karten
+    - Ein zurückgenommenes Karriereende [§C40]
+    - Eine Wochenspitze vom ersten Spieltag ihrer Woche [§C31]
+    - Ein Fun Fact über jemanden, der nicht mehr dabei ist [§C33]
+    - Die Karte, die den Tag zusammenfasst
+    - Der härteste Tag gehört zu der Karte des Tages
+    - Die Ehrungen eines Tages gehören zu der Karte des Tages
+    - Die Ehrung des Tages ist eine eigene Karte
+    - Das Zeichen der Woche steht in ihrer Ehrung
+    - Was es genau EINMAL gibt
+    - Was eine Auszeichnung erzaehlt, erzaehlt das Ergebnis nicht
+    - Eine gewoehnliche Auszeichnung deckt genauso
+    - Eine Partie ist keine Aussage, sie wurde gespielt
+    - Dieselbe Aussage nicht dreimal in einer Woche
+    - Wer zuerst dastand, bleibt
+    - Breaking scheitert an keiner Sperre
+    - Was im selben Moment passiert, kommt in eine Karte
+    - Was ein Spieler holen kann
+    - Mehrere Spieler, derselbe Erfolg
+    - Wer einzeln bleibt
+    - Der Grund steht in der Karte, nicht in der Uhrzeit
+    - Zuerst der Erfolg, dann der Spieler, dann der Rest
+    - Eine Partie, eine Karte
+    - Zuerst, was Wirkung hat
+    - Die Reihenfolge der Zeilen wiegt die Karte nicht
+    - Die Schlagzeile der beiden neuen Karten
+    - Die Zeile im Sammelband
+    - Auf der Karte einer Partie ist jede Zeile ein Satz
+    - Die dritte Kachel derselben Sorte erzählt nichts mehr
+    - Der Deckel behaelt die ERSTEN, nicht die staerksten
+    - Der Deckel darf niemanden ganz verschwinden lassen
+    - Die Reihenfolge ist die Zeit
+    - Die Reihenfolge ist die Zeit
+    - Eine Partie zeigt ihr Ergebnis einmal
+    - Erst den Bestand kennen, dann ziehen
+    - Erst zeichnen, dann rechnen
+    - DB-Helper
 - **29b-news-sync.js**
   - §11.8 — Realtime-Subscription auf `stories` (v8.4)
   - §11.9 — Periodischer News-Auto-Sync (v8.5)
@@ -137,45 +390,269 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
   - §11.3 — LocalStorage (Read-State)
   - §11.4 — Header-Badge-Refresh
   - §11.4b — Toast-Logik (v8.1, erweitert v8.2)
+    - Der Hinweis „x neue Stories" [§C33]
+    - Defer wenn Recap/Sheet aktiv
   - §11.6 — Voller Feed (im Sheet) mit Filter-Pills
   - §11.6b — Breaking-Erkennung + M2-Karten (v9)
+    - Nur der ERSTE Aufstieg in eine Stufe
+    - Ein erstmals vergebener Liga-Rekord ist kein Breaking
+    - Eine Gruppe ist so negativ wie ihre Mitglieder
+    - Ein Schimmer für das, was selten ist [§C25]
+    - Eine gebuendelte Breaking-Karte sagt, wie viel sie traegt
+    - Das Ergebnis steht nicht als Zeile unter seinem eigenen Band
+    - Je Sorte ein eigener Kopf und ein eigener Fuß
+    - Die Meisterbühne [§C31]
+    - Was oben steht, steht unten nicht noch einmal
 - **30a-news-karte.js**
   - §11.6d — Die Bausteine einer Karte im Feed
+    - Fette Akzente
+    - Das Motiv
+    - Der Bilanzbalken
+    - Der Serienlauf
+    - Das Sammelband
+    - Ein Ausbau steht nicht auf der Karte
+    - Der Anlass des Breaking traegt eine Marke
+    - Die Bilanz des Prestiges steht auf der Karte
+    - Was die Zeichnung zeigt, sagt der Satz nicht [§C33]
+    - Der Faden [§C33]
+    - Eine Null ist kein grosser Wert
+    - „Wechsel" zaehlt nur, was gewechselt hat
+    - Und der Wert wird nicht mehr geraten
+    - Die Seiten des Feeds [§C33]
+    - Das Tor der Rekorde, offen [§C35]
+    - Die Meisterbühne im Feed [§C31]
+    - Der Monatsabschluss im Fuß
+    - Wer kann das Band tragen? [§C33]
+    - Zuerst, was man sieht
 - **30b-news-spieltag.js**
   - §11.6c — Die Karten „Am Spieltag" [§C33]
-- **30c-news-fakt.js** — ohne Banner
+    - Ein Durchlauf je Datenstand
+    - Der Anlass, in fester Rangfolge: das erste, was zutrifft
+    - Die Ergebniszeile: das Band in einer Zeile
+    - Der Court: die gewöhnliche Partie
+    - Die Anzeigetafel: der Tiebreak-Krimi
+    - Die Verteilung: der klare Sieg
+    - Die Wippe: der Außenseitersieg
+    - Die Tabelle vorher und nachher: Spitzenwechsel und Rangsprung
+    - Der Lauf gegen den eigenen Bestwert und die Liga: die Serie
+    - Der gerissene Lauf: der Serienbruch
+    - Die Premiere: zwei, die zum ersten Mal zusammen gewinnen
+    - Der Rollentausch: ein Sieg auf der ungewohnten Seite
+    - Das Duo: der Lauf zu zweit und die gemeinsame Bilanz als Ring
+    - Die Elo-Kurve: die Wende
+    - Jede Begegnung: die Rivalität
+    - Die Medaille: die Auszeichnung und wer sie in der Liga trägt
+    - Der Spieler des Tages: die Tagesbahn und die Elo über den Tag
+    - Die gewöhnliche Partie hat dreizehn Gesichter [§C33]
+    - Die Teamzeile unter dem Kopf: Team A links, Team B rechts
+    - Die vier eines Kopfs nach dem Katalog
+    - Was eine gewöhnliche Partie sagt, das ihr Kopf nicht zeigt
+    - Die Formen: Regel, Daten, Bild und Text
+    - Sechs Formen nur für neue Karten (`v2`)
+    - Die Köpfe des Katalogs
+    - Die Wahl: abwechslungsreich und trotzdem fest
+    - Die Bilder der Formen
+    - Ein Liniendiagramm und eine kleine Rangliste
+    - Die Füße der sieben Fakten
+    - Die Köpfe des Katalogs
+    - Der Elo-Pegel: was der Satz jedem brachte
+    - Die Games-Balken: wer wie viele Games des Satzes holte
+    - Kopf und Fuß je Anlass
+    - Zwei unabhängige Bildebenen je Partie
+    - Wo der Durchlauf anfängt
+    - Der Fuß zeigt, wovon die Schlagzeile spricht
+    - Nie dieselbe Zeichnung zweimal hintereinander [§C33]
+    - Die Zeilen der Partie-Karte [§C33]
+    - Der Kopf zeichnet Team A links und Team B rechts
+    - Die Runde der Vier [§C33]
+    - Das Match [§C33, §1.3]
+- **30c-news-fakt.js**
+  - Das Rennen: die ersten drei als Balken
+  - Das Podest: Platz zwei, eins, drei, die Höhe nach dem Platz
+  - Die Sammlung: jeder Titel ein Feld
+  - Die Sterne: Meistertitel wie am Zeichen [§C26]
+  - Das Tauziehen zweier Spieler
+  - Die Pause: ein Feld je Tag seit der letzten Partie
+  - Die Vitrine: jede Auszeichnung des Katalogs als Feld
+  - Die Medaille: die zuletzt vergebene goldene Auszeichnung
+  - Die Stufe: das Zeichen von jetzt, der Weg, das nächste
+  - Das Ziel: der eigene Stand gegen den Bestwert
+  - Die Seiten: Drive und Revés, um eine gemeinsame Mitte
+  - Die Verteilung der Satzergebnisse 6:0 bis 7:6
+  - Säulen der Spieltage oder Wochen, die gemeinte hervorgehoben
+  - Die Tafel des Monats: jeder Eintrag ein Feld, die Träger daneben
+  - Die Halbzeit: die beiden Seiten des Monats nebeneinander
+  - Das Zählwerk: die runde Partie, wer sie gewonnen hat
+  - Die Meister: je Monat der Stern, das Gesicht, der Abstand
+  - So hoch wie nie: je Monat ein Berg
+  - Das Netz eines Spielers: jeder Partner auf einem Kreis
+  - Ein Duo in Serie: die Kette zwischen zwei Gesichtern
+  - Das Rennen um das Team der Saison: der Verlauf des Monats
+  - 1. Aufwind: die Elo der Sätze als Linie, die vierzehn Tage hell
+  - 2. Über der Erwartung: Siege und Games, je mit ihrer Marke
+  - 3. Form gegen Laufbahn: je Spieler eine Hantel
+  - 5. Chronik einer Laufbahn: die Monate als Streifen
+  - 6. Duo-Chemie: zwei Gesichter, ein Bogen, die Leistung darüber
+  - 7. Rolle: ein Ausschnitt der Seiten-Landkarte [§C44]
+  - 8. Die Liga: die letzten runden Marken als Leiste
+  - 9. Die Serie: jedes Feld ein Sieg, die Bestmarke als Kante
+  - 10. Die Wende: jedes gedrehte Match als Reihe seiner Sätze
+  - 12. Die Spitze einer Seite: das Podest, darüber die Seite
+  - 13. Das erfolgreichste Duo: das Podest der Paare
+  - 14. Ein neues Duo: die gemeinsamen Sätze je Woche
+  - 15/16. Sätze gegeneinander: das Tauziehen und der Abstand
+  - 17. Die Ewige Tafel: das Podest der Karriere-Elo
+  - 18. Der Wettlauf: der Abstand der zwei, Monat für Monat
+  - 19. Das Prestige: das Podest mit den Wappen
+  - 20. Die Spitze des Monats: die Tabelle mit ihrer Woche
+  - 20. Die Spitze des Monats: der Verlauf der Plätze
+  - 21. Gegen den Vormonat: die Plätze beider Monate als Linien
+  - 23. Das Tempo: Sätze je Spieltag, Monat für Monat
+  - 24. Die Auszeichnungen des Monats: je Spieler eine Strichliste
+  - Die Spitze einer Seite: der halbe Court, die Seite hell
+  - Das erfolgreichste Duo: die beiden in einem Ring
+  - Duo-Chemie: der Bogen zwischen den beiden
+  - Ein neues Duo: das Netz der beiden
+  - Gleichauf: das Tauziehen
+  - Die Wende gegeneinander: jeder Satz eine Perle
+  - Die Serie: eine Treppe, die Bestmarke als Kante
+  - Das Tempo: der Tacho der Sätze je Spieltag
+  - Die Rolle: die eigene Hälfte des Courts von hinten
+  - Knappe Sätze: zwei Anzeigetafeln
+  - Die knappen der dreißig Tage: Balken und Kacheln
+  - Woher das Prestige kam: die Bahn der Laufbahn
+  - Das Tempo der Laufbahn: Siege über die ersten N Sätze
+  - Der Weg durch die Leiter: das Prestige seit dem ersten Satz
+  - Die Familien der Bilder [§C33]
 - **30d-news-insignium.js**
   - §11.6e — Die Insignium-Karte des Tages [§C30, §C33]
+    - Die Sätze der Karte
+    - Die Bühne der Karte
+    - Welche Bewegung vorne steht
+    - Die Spur: die ganze Leiter, und wie weit der Tag darauf trägt
+    - Die Verwandlung der Bühne
+    - Die Bühne: das Besonderste des Tages
+    - Die übrigen Bewegungen
+    - Mehrere Bewegungen nebeneinander
+    - Das Blatt
+    - Alte Einzelzeilen werden zur Karte ihres Tages
 - **30e-news-ehrung.js**
   - §11.6f DIE EHRUNG
+    - Was ein Schluss vergibt
+    - Was der Schluss Legendäres vergab
+    - Die größere Ehrung trägt den Tag
+    - Die Ehrung eines Tages
+    - Die Ehrung einer Woche und eines Monats
+    - Die Ehrung einer Woche und eines Monats
+    - Die Säulen
+    - Die Karte eines Tages, einer Woche, eines Monats: knapp
+    - Am Ende des Tages
+    - Ein Zeichen am Ende, groß
+    - Das Blatt
 - **31-news-detail.js**
   - §11.7 — Story-Detail (dynamisch je Typ)
+    - Was unten in Zahlen steht, sagt der Satz oben nicht
+    - Read-State (Bugfix v8.1)
+    - Der Rückblick zur Story
+    - Ein Geruest fuer jedes Blatt
+    - So viele Wappen wie Namen, und alle
+    - Was unter der Bühne einer Partie steht
+    - Das Medaillon
+    - Die Verfolger
+    - Wie weit dahinter, sieht man
+    - Was oben steht, steht unten nicht noch einmal
+    - Die Leiter der Liga im Blatt
+    - Das Insignium im Blatt
+    - Der Spieltag als Bahn
+    - Die Wirkung auf die Laufbahn, gezeichnet
+    - Und sie zeigt, was verloren ging
+    - Woher die Zahl kommt
+    - Die Siegchance als Skala
+    - Die Elo-Wirkung je Spieler
+    - Die Blätter einer Serie [§C33]
+    - Das Blatt einer Rivalität [§C33]
+    - Das Blatt einer Auszeichnung [§C33]
+    - Das Blatt eines Liga-Rekords [§C33]
+    - Der Spieler des Tages [§C33]
+    - Der Endspurt der Saison [§C33]
+    - Ein Wechsel an der Ewigen Tafel als Bild [§C33]
+    - Drei Ebenen, die nicht dasselbe sind [§C32]
+    - Eine Monatschronik wechselt den Halter [§C33]
+    - Die Monatstafel als Bild [§C33]
+    - Die neue Stufe [§C30]
+    - Der Tafel-Moment als Zeitleiste [§C33]
+    - Die Tafel nach Spielern [§C33]
+    - Ein Wappen und eine Zahl [§C33]
+    - Das Spitzenspiel [§C33]
+    - Die runden Marken eines Tages
+    - Der Fun Fact [§C33]
+    - Was unter der Bühne einer Partie steht [§C33]
 - **31a-news-detail-mitte.js**
   - §11.7a — Die Mitte eines Story-Blatts, je Typ
+    - Was der Rekord der Laufbahn bringt [§C34]
 - **31b-news-detail-helfer.js**
   - §11.7b — Detail-Body Helper (v8.1)
 - **32-chronik-katalog.js**
   - §13.1 Der Disziplinen-Katalog
+    - DIE OFFENE KAMMER [§C35]
+    - DIE ANSPRUCHSVOLLE KAMMER [§C35]
+    - Gleichmaessigkeit: drei Fuegungen, kein Koennen [§C35]
+    - Vier neue Schanden [§C35]
+    - Zweite Runde: neun Chroniken mehr [§C39]
+    - Gegen den eigenen Vormonat [§C39]
+    - Besonderheiten gegen das Eigene und gegen die Spitze [§C39]
+    - Schattenseiten gegen das Eigene [§C39]
+    - Wie viel jemand dabei war, gegen die eigenen Monate davor [§C39]
+    - Eine Monatswertung, deklarativ
 - **33-chronik-engine.js**
   - §13.2 Kontext: EIN Pass über die Saison
+    - v9.18: Grundlage für quotenbasierte Titel
+    - v9.19: Kennzahlen, die eine Person beschreiben, nicht ihr Pensum
+    - v9.22: der Erwartungswert als Maßstab für den ganzen Monat
+    - Die Rohsicht eines Spielers auf seinen Monat
+    - Duelle und Partner: was aus gegnerOf und matesOf folgt
+    - Uplift: was ändert sich an einem Partner, wenn ER daneben steht?
   - §13.3a Einfrieren
   - §13.3 Vergabe
   - §13.4 Saisontitel-Historie eines Spielers
 - **34-chronik-rekorde.js**
   - §13.4b DIE CHRONIK: EINE pro Spieler
+    - Die zwei Kammern [§C35]: ein Durchlauf ueber die Rohsicht
+    - Der Abstand zum EIGENEN [§C38]
+    - Folgen, die die Auslosung schreibt [§C35]
   - §13.4c Titelrennen der laufenden Saison
 - **35-chronik-ui.js**
   - §13.5 Anzeigen
   - §13.5b Eine Monatswertung im Detail
+    - Chronik-Bausteine
+    - Die Säulen der Halter [§C27]
+    - Wer die Tafel hält
+    - Bis die Liga so weit ist
+    - Der Kopf einer Kammer sagt, was sie misst und wem sie gehört
+    - Wo der Halter im Feld steht
+    - Die Chronik vor dem ersten Monat [§C39]
   - §13.6 Marken neben dem Namen (Rangliste)
   - §13.7 Avatar-Ring: der Zustand von JETZT
-- **35a-insignium-zeichen.js** — ohne Banner
+- **35a-insignium-zeichen.js**
+  - Werkstoffe
+  - Die Teile
+  - Stufe für Stufe
+  - Eine silberne Leiter mit goldenen Akzenten
+  - Im Dokument eine kurze Adresse statt der Datei
 - **35b-prestige.js**
   - §13.8 PRESTIGE & INSIGNIUM
   - §13.9 Das Zeichen: Insignium und Titelband
   - §13.9b Das Zeichen
+    - Die Zeichnung als Vektor im Dokument [§C30]
   - §13.10 Die Laufbahn: wo stehe ich, und was fehlt
-- **35c-titel-aura.js** — ohne Banner
+    - Die Vitrine [§13.10]
+    - Alle Stufen [§C30]
+    - Die zweite Leiter: die Aura [§C36]
+    - Alle Stufen und die Aura klappen auf
+    - Die Aufschlüsselung
+    - Der Fingerabdruck [§13.11]
+    - Die Vitrine bedienen
+- **35c-titel-aura.js**
 - **36-backup.js**
   - §12.1 — Datei speichern (iOS-tauglich)
   - §12.2 — ZIP (schreiben & lesen), ohne Bibliothek
@@ -191,19 +668,29 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
 
 ## src/css
 
-- **00-tokens.css** — ohne Banner
+- **00-tokens.css**
 - **01-shell.css**
   - §C1 APP SHELL
   - §C2 CONTENT
   - §C3 STAT STRIP
+    - Ein Bedienmuster, mehr nicht
+    - Der Schlitten
+    - Der Saisonwähler
 - **02-ranking.css**
   - §C5 RANK LIST
   - §C25 .
   - §C6 SAISON-ÜBERSICHT REDESIGN
+    - Die Nebenwertungen [§C28]
+    - Das Podest [§C6]
+    - Der Erste als erste Zeile
 - **03-match.css**
   - §C7 MATCH BUILDER
 - **04-awards.css**
   - §C8 AWARDS
+    - Die Kachel [§C8]
+    - Rekorde als Reiter
+    - Wer die Tafel haelt
+    - Die Eröffnung der Rekorde im Feed und im Blatt [§C35]
 - **05-nav-sheet.css**
   - §C10 HISTORY
   - §C11 MODAL / SHEET
@@ -214,37 +701,134 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
   - §C27
 - **06-misc.css**
   - §C15 MISC
+    - Der Glanz [§C25]
   - §C27 .
+    - Der Einblick über einer Rangliste [§C27]
 - **07-icons-profil.css**
   - §C16 ICON SYSTEM
+    - Badge-Detail-Popover (Layer ÜBER Sheet und Story)
+    - Der Zeitungskopf
+    - Der Tageskopf
+    - Breaking ist das Seltenste, also darf es das Lauteste sein
+    - Die Karte des Tages
   - §C27 .
+    - Zwölf Sorten, zwölf Bauformen
+    - Das Rubrikband
+    - Motiv, Winkel und fette Akzente
+    - Der Bilanzbalken
+    - Der Serienlauf
+    - Der Faden [§C33]
+    - Breaking bricht die Spalte
+    - Das Blatt: die Zeilen der Wochen- und Sammelkarte
+    - Der Held im Blatt
+    - Das Medaillon
+    - Der grosse Wert im Blatt
+    - Das Insignium im Blatt
+    - Die Verfolger
+    - Ein Balken wächst, er erscheint nicht
+    - Der Spieltag als Bahn
+    - Die Wirkung auf die Laufbahn
+    - Ein Verlust steht rot da
+    - Die Siegchance als Skala
+    - Die Elo-Wirkung je Spieler
 - **08-highlights.css**
   - §C18 WOCHEN-HIGHLIGHTS (Woche-Ansicht)
 - **09-recap.css**
   - §C20 SEASON RECAP REDESIGN
+    - [§C31] Die Bauteile der Rückblicke
+    - Der Beleg [§C27]
+    - Die Kennzahlen des Duo-Blatts [§C27]
   - §C27 .
+    - Das Feld, die Woche und die Elo eines Tages [§C31]
+    - Jede Begegnung im Direkten Vergleich
+    - Die Grafiken der Rückblicke [§C31]
 - **10-award-sheet.css**
   - §C21 AWARD SHEET REDESIGN (Winner Hero + Liste)
   - §C21 SAISON-POSITIONSVERLAUF
 - **11-chronik.css**
   - §C22 SAISON-TITEL & CHRONIK
   - §C27 .
+    - Der eine Liga-Rekord: eine Karte, keine Liste
+    - Avatar-Status-Ring (§13.7)
 - **12-insignium.css**
   - §C23 INSIGNIUM & TITELBAND
+    - Der Avatar im Wappen [§C27]
+    - Dasselbe Wappen mit Banner [§C27]
+    - Laufbahn-Sheet [§13.10]
   - §C25 .
+    - Alle Stufen [§C30]
+    - Die zweite Leiter: die Aura [§C36]
+    - Die Aura im Wappen [§C36]
 - **13-fingerabdruck.css**
   - §C24 DER FINGERABDRUCK
+    - Das Wasserzeichen
+    - Das große Sechseck
+    - Das Feld darunter
 - **14-farbgesetz.css**
   - §C25 DAS FARBGESETZ
+    - Das Licht kommt vom Zeichen
+    - Die Stufe schreibt die Abschnittskante
+    - 2 · Gold gehört den Titeln
+    - 1 · Die Rangfarbe trägt, was „ich" heißt
+    - 4 · Alles Übrige ist Metall
+    - 3 · Grün und Rot bleiben, wo sie Richtung bedeuten
+    - Der Avatar gehört zum Material
+    - Nachtrag: die drei letzten grünen Inseln im Profil
 - **15-zeichen.css**
   - §C26 DAS ZEICHEN
+    - Das Feuer
+    - Stop-Motion
+    - Das Titelband
+    - Im Profil trägt das Feuer die Rangfarbe
+    - Die Serie in den Formpunkten [§C26]
+    - Das Feuer im Profilkopf
 - **16-spieltag.css**
+  - Die Karten „Am Spieltag" [§C33, §11.6c]
+  - Die Ergebniszeile
+  - Das Spielfeld
+  - Die Anzeigetafel
+  - Die Verteilung
+  - Die Wippe
+  - Die Tabelle vorher und nachher
+  - Die Serienleiter
+  - Die gerissene Kette
+  - Das Duo
+  - Die Medaille
+  - Der Spieler des Tages
+  - Die Elo-Kurve
+  - Jede Begegnung
+  - Die Runde der Vier
+  - Bewegung
+  - Das Band des klaren Siegs
+  - Die Runde im Blatt
+  - Die Formen der gewöhnlichen Partie [§C33]
+  - Die Köpfe des Katalogs
+  - Die Füße des Katalogs
   - §C33
+    - Das Blatt einer Serie
+    - Das Blatt einer Rivalität
+    - Das Blatt einer Auszeichnung
+    - Das Blatt eines Liga-Rekords
   - §C33
   - §C33
   - §C25 .
   - §C33
   - §C30
+    - Spieler des Tages
+    - Endspurt
+    - Die Woche
   - §C33 DAS BILD EINES FUN FACTS
+    - Die acht Fragen [§C33]
+    - Die zweite Reihe der Fragen [§C33]
+    - Jede Frage ihr eigenes Bild [§C33]
+    - Die Ehrung [§11.6f]
+    - Die Ehrung eines Tages, einer Woche, eines Monats: knapp [§11.6f]
 - **17-bewegung.css**
   - §C43 BEWEGUNG
+    - Das Gerüst
+    - Das Kreuz kommt [§C27]
+    - Das Kantenlicht [§C27]
+    - Der Aufbau
+    - Die Vorstellung eines Rückblicks (`_vorstellung`)
+    - Reiter wechseln
+    - Herunterziehen

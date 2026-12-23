@@ -554,7 +554,6 @@ function _ambientTemplatePool(now, pm, nameOf){
   // 22.02." über einer Liga, die am 05.03. begann.
   const abSatz = Math.max(ab, (matches || []).reduce((t, m) => { const x = mts(m); return x <= jetzt && x < t ? x : t; }, Infinity) || ab);
   const pct = x => Math.round(x * 100);
-  const vz = v => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(Math.round(v));
   const wort = (n, eins, viele) => n === 1 ? eins : n + ' ' + viele;
   // Beide Richtungen einer Frage [§C33]: wer am meisten verliert, steht
   // unter derselben Frage wie wer am meisten holt, mit demselben Bild in
@@ -945,7 +944,7 @@ function _ambientTemplatePool(now, pm, nameOf){
       .sort((p, q) => Math.abs(q.a14 - q.aV) - Math.abs(p.a14 - p.aV) || (p.y.pid < q.y.pid ? -1 : 1))[0];
     if(wechsel){
       const x = wechsel.y, N = nameOf(x.pid), L = lage(x.pid), nachDrive = wechsel.a14 > wechsel.aV;
-      const k = nachDrive ? x.dr14 : x.n14 - x.dr14, qv = pct(nachDrive ? wechsel.aV : 1 - wechsel.aV);
+      const qv = pct(nachDrive ? wechsel.aV : 1 - wechsel.aV);
       return {cat:'personal', ic:'sideSwap', prio:5, title:`${N} wechselt die Seite`,
         // Den Anteil der vierzehn Tage zeigt das Bild; der Satz nennt den
         // davor, den das Bild nur als Strich zeigt.

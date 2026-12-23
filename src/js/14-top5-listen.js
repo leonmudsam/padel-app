@@ -137,7 +137,6 @@ function _awLeerHtml(key){
 function showAward(key){
   const R=awardRankings(awPeriod); const pl=awPeriodLabel(); const meta=AWARD_META[key]; if(!meta)return;
   _sheetSetReopen(()=>showAward(key));
-  const tn=ids=>ids.map(pname).join(' & ');
 
   // ── NEUE TEAM-AWARDS v4 ──
   // favoritenschreck verhält sich wie ein Match-Award (zeigt ein konkretes Spiel),
@@ -154,7 +153,6 @@ function showAward(key){
     if(arr&&arr.length){
       const top = arr[0];
       const m = top.m;
-      const winnerSide = m.winner;
       // Die Partie als Bühne [§C27] — dieselbe wie im Blatt der Partie.
       const zeile = key === 'biggest'
         ? datumFmt(m.created_at, 'tmx') + ' · ' + top.diff + ' Games Unterschied'
@@ -200,8 +198,6 @@ function showAward(key){
     const arr = R.rivalryList;
     if(arr && arr.length){
       const top = arr[0];
-      const teamAName = pname(top.idsA[0]) + ' & ' + pname(top.idsA[1]);
-      const teamBName = pname(top.idsB[0]) + ' & ' + pname(top.idsB[1]);
       // Zwei Duos auf der Bühne [§C27]; in der Mitte stehen die Siege
       // gegeneinander, und „führt" steht über dem, der vorn liegt.
       bodyHtml = buehneHtml({a1:top.idsA[0], a2:top.idsA[1], b1:top.idsB[0], b2:top.idsB[1],

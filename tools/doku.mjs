@@ -116,12 +116,35 @@ export function ankerVon(datei){
   return out;
 }
 
+// Die Zwischenüberschriften (`// ── Titel ──`, im CSS `/* ── Titel`) stehen
+// unter ihrem Banner. Der News-Generator hat drei Banner und sechzig
+// Überschriften: wer eine Story suchte, fand hier nur die Datei. Tiefer als
+// zwei Einrückungen beginnt der Ablauf einer Rechnung, keine Stelle, die
+// jemand sucht.
+const UNTER_JS = /^ {0,4}\/\/ ── ?([^§─═].*?) ?─{2,}\s*$/;
+const UNTER_CSS = /^ {0,4}\/\* ── ?([^§─═\[].*?) ?─{2,}/;
+export function abschnitteVon(datei){
+  const js = datei.endsWith('.js'), anker = ankerVon(datei), out = [{k:'', n:'', unter:[]}];
+  let naechster = 0;
+  for(const zeile of lies(datei).split('\n')){
+    const [k, n] = anker[naechster] || [];
+    if(k && (js ? BANNER_JS.test(zeile) : zeile.includes('[' + k + ']') && BANNER_CSS.test(zeile))){
+      out.push({k, n, unter:[]}); naechster++; continue;
+    }
+    const m = zeile.match(js ? UNTER_JS : UNTER_CSS);
+    // Eine Fassung der App („(v8.4)“) sagt beim Suchen nichts.
+    if(m) out[out.length - 1].unter.push(m[1].replace(/ \((?:v[\d., v]+)\)$/, '').trim());
+  }
+  return out;
+}
+
 export function ankerverzeichnis(){
   const z = [
     '# Abschnitte im Code',
     '',
-    'Jede Datei in `src/` mit den Bannern, die sie trägt, in der Reihenfolge',
-    'des Baus. Erzeugt von `node tools/doku.mjs` — nicht von Hand bearbeiten;',
+    'Jede Datei in `src/` mit den Bannern und Zwischenüberschriften, die sie',
+    'trägt, in der Reihenfolge des Baus. Wer eine Stelle sucht, sucht hier ihr',
+    'Wort und dann die Überschrift in der Datei. Erzeugt von `node tools/doku.mjs` — nicht von Hand bearbeiten;',
     'Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,',
     '`§Cnn` bis 24 einer des CSS und ab 25 ein Gesetz in `gesetze/`.',
     '',
@@ -129,9 +152,9 @@ export function ankerverzeichnis(){
   for(const ordner of ['src/js', 'src/css']){
     z.push(`## ${ordner}`, '');
     for(const f of readdirSync(join(ROOT, ordner)).sort()){
-      const a = ankerVon(ordner + '/' + f);
-      z.push(`- **${f}**` + (a.length ? '' : ' — ohne Banner'));
-      for(const [k, n] of a) z.push(`  - ${k}${n ? ' ' + n : ''}`);
+      const [kopf, ...a] = abschnitteVon(ordner + '/' + f);
+      z.push(`- **${f}**`, ...kopf.unter.map(u => `  - ${u}`));
+      for(const {k, n, unter} of a) z.push(`  - ${k}${n ? ' ' + n : ''}`, ...unter.map(u => `    - ${u}`));
     }
     z.push('');
   }

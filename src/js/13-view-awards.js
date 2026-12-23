@@ -110,7 +110,7 @@ function _awardRankingsUncached(period, sid){
     ];
     
     for(let t=0; t<2; t++){
-      const [p1,p2,gf,ga,pos1,pos2,onA] = teams[t];
+      const [p1,p2,gf,ga,,,onA] = teams[t];
       const won = onA ? (m.winner==='A') : (m.winner==='B');
       // ── NEUE AWARDS v3 ──
       // myExp: Wahrscheinlichkeit dieses Teams zu gewinnen (vor dem Match)
@@ -679,7 +679,6 @@ function _computeCarry(ms, snapMap){
 
 function _computeSolo(ms, snapMap, dabei){
   const result={};
-  const allActivePlayers=players.filter(dabei);
   for(let i=0; i<ms.length; i++){
     const m=ms[i];
     const snap=snapMap[m.id]; if(!snap)continue;

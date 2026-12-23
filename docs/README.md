@@ -8,7 +8,7 @@ sich eine Datei geändert, und der Aufruf zieht es nach.
 |---|---|
 | [README.md](../README.md) — Padel Liga | Eine App für eine Padel-Gruppe, immer zwei gegen zwei: Elo, Saisons, Auszeichnungen, Liga-Rekorde, Monatschronik, Insignien und ein Nachrichten-Feed. |
 | [CLAUDE.md](../CLAUDE.md) — Padel Liga — Arbeitsanweisung | Deutschsprachige Einzeldatei-PWA für eine Padel-Gruppe (immer zwei gegen zwei): Elo, Saisons, Auszeichnungen, Rekorde, Chronik, News. |
-| [docs/anker.md](anker.md) — Abschnitte im Code | Jede Datei in `src/` mit den Bannern, die sie trägt, in der Reihenfolge des Baus. |
+| [docs/anker.md](anker.md) — Abschnitte im Code | Jede Datei in `src/` mit den Bannern und Zwischenüberschriften, die sie trägt, in der Reihenfolge des Baus. |
 | [docs/architektur.md](architektur.md) — Herleitung | Die Liga ist ein Dutzend Leute und ein Padel-Court. |
 | [docs/auftrag.md](auftrag.md) — Was der Betreiber dauerhaft will | Wünsche, die über eine einzelne Aufgabe hinaus gelten. |
 | [docs/befunde.md](befunde.md) — Bewusst behaltene Doppelungen und Abweichungen | Was beim Aufräumen gefunden und absichtlich NICHT vereinheitlicht wurde, mit dem Grund. |

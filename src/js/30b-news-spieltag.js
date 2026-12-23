@@ -217,7 +217,6 @@ function _spAnlass(s){
 // Partie und machen sie ohnehin zu einem Bündel mit eigener Schlagzeile.
 function _spAnlassDaten(m, c){
   if(c === undefined) c = _spChance(m);
-  const diff = Math.abs(m.games_a - m.games_b);
   let x;
   if((x = _spPremiereDaten(m))) return {key:'premiere', m, x};
   const wende = _spSieger(m).map(pid => ({pid, n:_newsPleitenVor(pid, m)}))
@@ -2037,7 +2036,7 @@ function _spVisualHash(v){
 // Vorrang: Außenseitersieg, Doppel-Bagel, Tiebreak, klarer Sieg. Ein
 // Doppel-Bagel ist auch ein klarer Sieg, und die Sonderkarte trägt ihn.
 function _spScoreSpezial(m){
-  const c = _spChance(m), diff = Math.abs(m.games_a - m.games_b);
+  const c = _spChance(m);
   if(c != null && c < CHANCE_UPSET) return {key:'aussenseiter', x:{c}};
   if(_spZuNull(m)) return {key:'zunull', x:{}};
   if(partie(m).entscheidTb) return {key:'herz', x:{}};
@@ -2281,7 +2280,6 @@ function _spAnlassSnapshot(m, fakten, scoreKey){
   // und dem Satz, der über ihnen steht (`zeile`). Ohne ihn stand eine
   // Zeichnung ohne jede Erklärung im Fuß: „Zurück" über Alex, der nach 41
   // Tagen wieder spielte, ohne dass die Karte es irgendwo sagte.
-  const diff = Math.abs(m.games_a - m.games_b);
   const plus = (key, rang, data, zeile) => { if(key !== scoreKey) kand.push({key, rang, data, zeile}); };
   const nl = ids => _namenListe(ids.map(_spName));
   const pz = v => Math.max(1, Math.round(v * 100));

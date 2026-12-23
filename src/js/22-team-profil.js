@@ -130,6 +130,14 @@ function showTeam(p1Id,p2Id){
     const serieE = cs > 0 ? (cs === 1 ? 'Sieg in Folge' : 'Siege in Folge')
                  : cs < 0 ? (cs === -1 ? 'Niederlage in Folge' : 'Niederlagen in Folge') : 'keine Serie';
     const lauf = Math.min(12, Math.abs(cs));
+    // Ist der laufende Lauf der längste, stand dieselbe Zahl zweimal in der
+    // Kachel: „11 Siege in Folge“, darunter „am längsten 11 Siege“.
+    const lw = d.longestWinStreak || 0, ll = d.longestLossStreak || 0;
+    const siege = n => n === 0 ? 'noch kein Sieg' : `${n} ${n === 1 ? 'Sieg' : 'Siege'}`;
+    const niederl = n => n === 0 ? 'noch keine Niederlage' : `${n} ${n === 1 ? 'Niederlage' : 'Niederlagen'}`;
+    const serieU = cs > 0 && cs >= lw ? `längste Serie · ${ll ? 'höchstens ' : ''}${niederl(ll)}`
+      : cs < 0 && -cs >= ll ? `längste Serie · ${lw ? 'höchstens ' : ''}${siege(lw)}`
+      : `am längsten ${lw} ${lw === 1 ? 'Sieg' : 'Siege'} · ${ll} ${ll === 1 ? 'Niederlage' : 'Niederlagen'}`;
     kennzahlenHtml = `<div class="duo-kz">
       <div class="duo-kz-k"><div class="duo-kz-w"><b class="${wr >= 50 ? 'auf' : 'ab'}">${wr} %</b><span>Siegquote</span></div>
         <div class="duo-kz-zellen">${zellen}</div>
@@ -142,7 +150,7 @@ function showTeam(p1Id,p2Id){
         <div class="duo-kz-s num">aus ${d.games} ${d.games === 1 ? 'Satz' : 'Sätzen'}, alle Saisons</div></div>
       <div class="duo-kz-k"><div class="duo-kz-w"><b class="${cs > 0 ? 'auf' : cs < 0 ? 'ab' : ''}">${serieZ}</b><span>${serieE}</span></div>
         ${lauf ? `<div class="aw-lauf duo-kz-lauf ${cs > 0 ? 'auf' : 'ab'}">${'<i></i>'.repeat(lauf)}</div>` : ''}
-        <div class="duo-kz-s num">am längsten ${d.longestWinStreak || 0} ${d.longestWinStreak === 1 ? 'Sieg' : 'Siege'} · ${d.longestLossStreak || 0} ${d.longestLossStreak === 1 ? 'Niederlage' : 'Niederlagen'}</div></div>
+        <div class="duo-kz-s num">${serieU}</div></div>
     </div>`;
   }
 
@@ -153,8 +161,6 @@ function showTeam(p1Id,p2Id){
   const POS_LABEL = SEITE_LANG;
   const POS_ICON  = {drive:svgI('posDrive'), reves:svgI('posReves')};
   const POS_COLOR = {drive:'var(--orange)', reves:'var(--blue)'};
-  const pA_side = d.posStats[pA.id].dom;
-  const pB_side = d.posStats[pB.id].dom;
   const isSplit = d.games >= 2 && d.dominantCount === d.swapped; // 50/50
 
   const buildLineupCard = (label, sublabel, p0Pos, px = 58) => {

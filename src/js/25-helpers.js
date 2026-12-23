@@ -306,7 +306,7 @@ const HILFE = {
     'Ein Tippen auf einen Satz zeigt, wie sich die Elo der vier Spieler verändert hat und warum. Dort lässt er sich auch bearbeiten oder löschen.']},
   eingabe: {titel:'Sätze eintragen', absaetze:[
     'Vier Spieler wählen. Links steht Revés, rechts Drive; ⇄ tauscht die Seiten eines Teams.',
-    'Dann die Games eintragen. Über „+ Satz" kommen weitere Sätze dazu, jeder zählt für sich. Ein Satz, der nicht zu Ende gespielt wurde, zählt mit, wenn ein Team vorn liegt.',
+    'Dann die Games eintragen. Über „+ Satz“ kommen weitere Sätze dazu, jeder zählt für sich. Ein Satz, der nicht zu Ende gespielt wurde, zählt mit, wenn ein Team vorn liegt.',
     'Spielen dieselben Paare weiter, gehört der nächste Satz zum selben Match.']},
 };
 function hilfeKnopf(key){

@@ -611,6 +611,9 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
     for(const [n, auf, sc] of FUSS){
       await K(`closeSheet(true);try{closeNewsDetail()}catch(e){};try{closeBadgePopover()}catch(e){};${auf};0`);
       await page.waitForTimeout(800);
+      // Solange das Fenster fährt, trägt der Fuß kein Glas (`faehrt`): unter
+      // Last dauerte das länger als 800 ms, und die Knöpfe galten als deckend.
+      for(let i = 0; i < 40 && await page.evaluate(sc => { const c = document.querySelector(sc); return !!c && c.classList.contains('faehrt'); }, sc); i++) await page.waitForTimeout(100);
       for(const anteil of [0, .5]){
         const f = await page.evaluate(([sc, anteil]) => {
           const c = document.querySelector(sc), bg = c && c.closest('.sheet-bg, .nd-bg, .bp-bg');

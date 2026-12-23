@@ -401,7 +401,7 @@ function vSettings(){
         <button class="btn ghost sm" id="forceReloadBtn" style="width:auto;padding:7px 12px;font-size:11px;flex-shrink:0">Neu laden</button>
       </div>
       <p class="cfg-satz leise" style="margin-top:10px">
-        Neue Fassungen kommen von selbst. Fehlt etwas, hilft „Neu laden".
+        Neue Fassungen kommen von selbst. Fehlt etwas, hilft „Neu laden“.
       </p>
     </div>
     ${/* Die Erklärkarten: wer eine geschlossen hat, holt sie hier zurück.
@@ -459,7 +459,7 @@ function vSettings(){
       ${/* Die Absätze der Einstellungen stehen in 13 px wie jeder lange Text:
            in 11 und 12 px wirkten sie auf dem Telefon kleiner als vorher, seit
            der Browser lange Absätze nicht mehr selbst vergrößert. */''}<p style="font-size:13px;color:var(--ink2);line-height:1.55;margin-top:8px">
-        Änderungen gelten nur für <b style="color:var(--acid)">neue Sätze</b>. „Alle Sätze neu berechnen" gilt auch für alte.
+        Änderungen gelten nur für <b style="color:var(--acid)">neue Sätze</b>. „Alle Sätze neu berechnen“ gilt auch für alte.
         <b style="color:var(--red)">Dabei ändert sich die Elo jedes Satzes.</b>
       </p>
       <button class="btn" id="recalcBtn" style="margin-top:14px;width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px">${svgI('neuRechnen')} Alle Sätze neu berechnen</button>
@@ -579,7 +579,6 @@ function updatePreview(){
   }
   if(!validM()){slot.innerHTML=''; save.disabled=true; return;}
 
-  const p = satzAuswertung(M);
   const{teamA, teamB} = teamsFromM();
   // Jeder Satz ist eine eigene Rechnung [§3.6]; neben der Summe steht,
   // was jeder Satz gebracht hat, in der Reihenfolge der Eingabe.

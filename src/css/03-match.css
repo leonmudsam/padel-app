@@ -27,7 +27,7 @@
   .seiten-tausch svg{width:16px;height:16px}
   .seiten-tausch:active{transform:scale(.9)}
   .netz-mitte.court-netz .line{height:2px;background:repeating-linear-gradient(90deg,var(--line2) 0 4px,transparent 4px 7px)}
-  select,.fld{width:100%;font-family:inherit;font-size:13.5px;background:var(--bg2);
+  select{width:100%;font-family:inherit;font-size:13.5px;background:var(--bg2);
     border:1px solid var(--line);color:var(--ink);padding:12px 11px;border-radius:11px;outline:none;
     appearance:none;-webkit-appearance:none;cursor:pointer;transition:.18s}
   select:focus{border-color:var(--acid2)}
@@ -48,18 +48,7 @@
   .combo-opt:active,.combo-opt.hl{background:var(--surface3)}
   .combo-opt .ce{font-family:'Sometype Mono',monospace;font-size:11px;color:var(--muted)}
   .combo-opt.empty{color:var(--muted);cursor:default;justify-content:center}
-  .input-mode{display:flex;gap:6px;margin-bottom:10px}
-  .input-mode button{flex:1;font-family:inherit;font-size:11px;font-weight:600;color:var(--muted);
-    background:var(--bg2);border:1px solid var(--line);padding:7px;border-radius:9px;cursor:pointer}
-  .input-mode button.on{background:var(--surface3);color:var(--ink)}
 
-  /* eintippbarer Score */
-  .sval-input{font-family:'Archivo Black',sans-serif;font-size:30px;width:54px;text-align:center;
-    background:var(--bg2);border:1px solid var(--acid2);border-radius:10px;color:var(--ink);
-    outline:none;padding:2px 0;-moz-appearance:textfield}
-  .sval-input::-webkit-outer-spin-button,.sval-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-  .sval{cursor:pointer;border-radius:8px;transition:.15s}
-  .sval:active{background:var(--surface3)}
 
   /* Das Netz zwischen den Paaren hieß `.vs-mid` mit dem Wort in `.vs`: die
      Vorstellung blendet jedes `.sheet.show .vs` ein [§C43], und im Blatt
@@ -70,16 +59,6 @@
 
   .score-board{display:flex;align-items:stretch;gap:10px;background:var(--surface);
     border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
-  .score-col{flex:1;text-align:center}
-  .score-col .cl{font-size:10px;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px;font-weight:600}
-  .score-col.A .cl{color:var(--acid)} .score-col.B .cl{color:var(--orange)}
-  .stepper{display:flex;align-items:center;justify-content:center;gap:8px}
-  .stepper button{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);
-    background:var(--surface3);color:var(--ink);font-size:20px;font-weight:700;cursor:pointer;
-    display:grid;place-items:center;transition:.12s;line-height:1}
-  .stepper button:active{transform:scale(.88);background:var(--acid);color:var(--acid-deep)}
-  .stepper .sval{font-family:'Archivo Black',sans-serif;font-size:30px;width:44px;text-align:center}
-  .score-sep{display:flex;align-items:center;font-family:'Archivo Black',sans-serif;color:var(--faint);font-size:20px}
 
   /* preview */
   .preview{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:15px;margin-bottom:12px}
@@ -153,5 +132,3 @@
   .m-anschluss > span{flex:1;min-width:0}
   .m-anschluss b{color:var(--ink)}
   .m-anschluss.aus{border-style:dashed;background:none}
-  .m-anschluss-k{flex:none;font:inherit;font-size:11px;font-weight:700;color:var(--ink);background:var(--surface2);
-    border:1px solid var(--line);border-radius:999px;padding:6px 10px;cursor:pointer}

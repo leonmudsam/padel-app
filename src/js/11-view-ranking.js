@@ -133,12 +133,12 @@ function ligaVorschauHtml(){
   return vorschauHtml('racket', 'So geht es los',
     '',
     [
-      [haken(!fehlt), '1. Spieler anlegen', `Es braucht mindestens <b>vier</b>. Angelegt sind ${n}, sie stehen unter „Gesamt".`],
+      [haken(!fehlt), '1. Spieler anlegen', `Es braucht mindestens <b>vier</b>. Angelegt sind ${n}, sie stehen unter „Gesamt“.`],
       ['court', '2. Sätze eintragen', 'Über das <b>Plus</b> unten rechts: vier Spieler aufstellen, links Revés, rechts Drive. Dann die Games eintragen und speichern.'],
       ['chartBar', '3. Rangliste lesen', `Jeder Satz bringt oder kostet Elo. Saison ist der laufende Monat, Woche geht von Montag bis Sonntag (sie zählt ab dem <b>${WOCHE_MIN_SPIELTAGE}. Spieltag</b>), Gesamt ist die ganze Laufbahn.`],
       // Awards (der Reiter) und Auszeichnungen (die Abzeichen) sind zwei
       // Dinge; hier stand nur „Auszeichnungen" und meinte den Reiter.
-      ['shieldStar', '4. Der Rest füllt sich', 'Awards, Auszeichnungen, Rekorde, Chronik und News kommen von selbst dazu. Das „?" neben der Überschrift erklärt den Reiter.'],
+      ['shieldStar', '4. Der Rest füllt sich', 'Awards, Auszeichnungen, Rekorde, Chronik und News kommen von selbst dazu. Das „?“ neben der Überschrift erklärt den Reiter.'],
     ]);
 }
 function _vRankingCore(){
@@ -636,7 +636,7 @@ function _vRankingCore(){
   // links Silber, rechts Bronze [§C26].
   const hofList=activePlayers().map(p=>({p, globalElo:getGlobalElo(p.id), e:getGlobalElo(p.id), s:_allStats[p.id]||playerStats(p.id)})).sort((a,b)=>rangFolge(_rz(a), _rz(b)));
   const hofTop = hofList.filter(x => x && x.s && x.s.games > 0).slice(0, 3);
-  let hofHtml='', hofPodsHtml='';
+  let hofHtml='';
   if(hofTop.length){
     const METALL = ['gold','silber','bronze'];
     const karte = (entry, platz) => {
@@ -693,16 +693,6 @@ function _vRankingCore(){
     }</div>`;
   }
 
-  // Peak-Elo, Meiste Siege und Beste Siegrate standen hier als drei Karten
-  // über dem Podest — und noch einmal als Kacheln im Awards-Tab. Zweimal
-  // dieselbe Zahl auf zwei Seiten heißt: eine davon ist überflüssig, und die
-  // Ewige Tafel ist die Rangliste, nicht die Bestenliste. Die Kacheln bleiben
-  // dort, wo Bestwerte hingehören.
-  // Die Blätter, die diese Karten einmal geöffnet haben, hingen an
-  // data-toplist — und das vergibt seitdem niemand mehr. Peak-Elo,
-  // Saison-Titel, Meiste Siege und Beste Siegquote waren damit fünf
-  // unerreichbare Ansichten; sie sind entfernt.
-
   return `
     <div class="view-head"><h2>Ewige Tafel ${hilfeKnopf('liga')}</h2><p>Karriere-Elo über ${
       seasons.length} Saison${seasons.length===1?'':'s'} · ${tausender(matches.length)} Sätze</p></div>
@@ -712,7 +702,6 @@ function _vRankingCore(){
       <div class="s"><div class="v num">${tausender(matches.length)}</div><div class="l">Sätze</div></div>
       <div class="s"><div class="v num">${top||'–'}</div><div class="l">Top-Elo</div></div>
     </div>`}
-    ${hofPodsHtml}
     ${metrikLeisteHtml('all')}
     ${list.length ? `<div class="rlist"${bilanzSpalte(list.map(x=>`${x.s.wins}–${x.s.losses}`))}>${rows}</div>` : emptyState('search','Kein Spieler gefunden.')}
     <button class="btn ghost sm knopf-wort" id="addPlayerBtn">+ Spieler anlegen</button>
