@@ -1156,7 +1156,7 @@ const band = J(`[1,2,3,4,5,6,9,12,25,48].map(n => {
   const s = _znSterneSvg(n);
   const pfad = k => (s.split('class="' + k + '" d="')[1]||'').split('"')[0];
   const t = s.match(/<text x="([0-9.]+)"[^>]*>([0-9]+)<[/]text>/);
-  const P = _titelPlaetze(n, ZN_TI_GR, ZN_TI_R, 1.55);
+  const P = _titelPlaetze(n, ZN_TI_GR, ZN_TI_R, 1.55, ZN_TI_BIS);
   return {n, sterne: pfad('zs').split('M').length - 1, facetten: pfad('zs-h').split('M').length - 1,
     breite: +((s.match(/width="([0-9.]+)"/)||[])[1] || 0), hoehe: +((s.match(/height="([0-9.]+)"/)||[])[1] || 0),
     zahl: t ? +t[2] : null, mitte: t ? +t[1] : null,
