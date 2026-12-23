@@ -700,8 +700,8 @@ const _kicker = J(`(()=>{const _m=matches,_p=players,_s=seasons;
   const mk=(id,i,a,b,art)=>({id,a1:'p1',a2:'p2',b1:'p3',b2:'p4',a1_side:'reves',a2_side:'drive',b1_side:'reves',b2_side:'drive',
     ...partieFelder([{a,b,art:art||'n'}]),exp_a:.5,created_at:new Date(2026,7,4,10,i*10).toISOString()});
   const liga=l=>{matches=l.map(([a,b,art],i)=>mk('k'+i,i,a,b,art));invalidateCache();return matches[matches.length-1];};
-  const saeulen=h=>(h.match(/<em>[^<]*<\\/em><\\/span>/g)||[]).map(x=>x.replace(/<[^>]+>/g,'')).join(',');
-  const hell=h=>((h.match(/class="sp-vt-s jetzt"[^>]*><i[^>]*><\\/i><em>([^<]*)</)||[])[1])||'';
+  const saeulen=h=>(h.match(/<em[^>]*>[^<]*<\\/em><\\/span>/g)||[]).map(x=>x.replace(/<[^>]+>/g,'')).join(',');
+  const hell=h=>((h.match(/class="sp-vt-s jetzt"[^>]*>(?:<b[^>]*>[^<]*<\\/b>)?<i[^>]*><\\/i><em[^>]*>([^<]*)</)||[])[1])||'';
   // Kurze Sätze, ein 6:4 und ein 7:5 (derselbe Abstand), ein Match-Tiebreak.
   let m=liga([[6,4],[7,5],[6,4],[2,1],[2,0],[2,1],[10,8,'mtb'],[6,1]]);
   const karte=_spVerteilungBild(_spVerteilungDaten({m})), blatt=_ndVerteilung(m), tag=_ndTagLeiste(m);

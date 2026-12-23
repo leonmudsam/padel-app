@@ -767,7 +767,7 @@ const _FF_FORM = {
         + `<line class="ff-rv-m" x1="0" x2="${W}" y1="${H / 2}" y2="${H / 2}"/>`
         + `<path class="ff-rv-l${b.art === 'wende' ? ' alt' : ''}" d="${pfad(0, ab)}"/>`
         + (ab < n ? `<path class="ff-rv-l" d="${pfad(ab, n)}"/>` : '')
-        + `<circle class="ff-rv-p" cx="${f(X(n))}" cy="${f(Y(v[n]))}" r="3"/></svg>`
+        + `<path class="ff-rv-p" d="M${f(X(n))} ${f(Y(v[n]))}h0"/></svg>`
         // „die letzten 6" stand unter der Schlagzeile „gewinnt 5 der letzten
         // 6 Sätze" [§C33]; die helle Strecke zeigt, welche es sind.
         + `<span class="ff-rv-x num"><span>erster Satz</span><span>zuletzt</span></span></div>`;
@@ -808,8 +808,8 @@ const _FF_FORM = {
       + `<rect class="ff-rv-o" x="0" y="0" width="${W}" height="${H / 2}"/>`
       + `<line class="ff-rv-m" x1="0" x2="${W}" y1="${H / 2}" y2="${H / 2}"/>`
       + `<path class="ff-rv-l" d="${glattPfad(v.map((y, i) => [X(i), Y(y)]))}"/>`
-      + `<circle class="ff-rv-p" cx="${f(X(n))}" cy="${f(Y(v[n]))}" r="3"/></svg>`
-      + `<div class="ff-wl-x num" style="grid-template-columns:repeat(${mon.length},1fr)">${mon.map(x => `<span>${MON[Number(String(x).slice(5, 7)) - 1] || ''}</span>`).join('')}</div></div>`;
+      + `<path class="ff-rv-p" d="M${f(X(n))} ${f(Y(v[n]))}h0"/></svg>`
+      + `<div class="ff-wl-x num">${mon.map(x => `<span>${MON[Number(String(x).slice(5, 7)) - 1] || ''}</span>`).join('')}</div></div>`;
   },
 
   // ── 19. Das Prestige: das Podest mit den Wappen ─────────────────────
@@ -851,10 +851,12 @@ const _FF_FORM = {
     const n = Math.max(...r.flatMap(x => [x[1], x[2]])), W = 260, H = Math.max(70, 14 + n * 9);
     const Y = p => 8 + (p - 1) * (H - 16) / Math.max(1, n - 1), L = 64, R = W - 64, f = x => x.toFixed(1);
     const ich = r.find(x => x[0] === b.p);
+    // Die Punkte sind Striche ohne Länge mit runder Kappe: ein Kreis würde in
+    // der gestreckten Zeichnung zur Ellipse.
     // Die übrigen leise, mit einem Punkt an jedem Ende: als blosse Linien
     // lagen sie wie ein Knäuel hinter der einen, um die es geht.
     const linien = r.filter(x => x[0] !== b.p).map(x => `<path class="ff-vm-o" d="M${L} ${f(Y(x[1]))}L${R} ${f(Y(x[2]))}"/>`
-      + `<circle class="ff-vm-d" cx="${L}" cy="${f(Y(x[1]))}" r="2"/><circle class="ff-vm-d" cx="${R}" cy="${f(Y(x[2]))}" r="2"/>`).join('');
+      + `<path class="ff-vm-d" d="M${L} ${f(Y(x[1]))}h0"/><path class="ff-vm-d" d="M${R} ${f(Y(x[2]))}h0"/>`).join('');
     const pc = y => (y / H * 100).toFixed(2) + '%';
     return `<div class="ff-vm-k"><span>${esc(seasonLabel(b.v))}</span><span>${esc(seasonLabel(b.m))}</span></div>`
       + `<div class="ff-vm"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">`
@@ -1105,7 +1107,7 @@ const _FF_FORM = {
     const bog = (a, z) => { const [x0, y0] = P(a, R), [x1, y1] = P(z, R); return `M${f(x0)} ${f(y0)}A${R} ${R} 0 0 1 ${f(x1)} ${f(y1)}`; };
     const vor = v.map((x, i) => [x, i]).filter(([, i]) => i !== hl);
     const schnell = vor.slice().sort((a, c) => c[0] - a[0])[0];
-    const [nx, ny] = P(v[hl], R - 14), [sx, sy] = schnell ? P(schnell[0], R + 13) : [0, 0];
+    const [nx, ny] = P(v[hl], R - 14), [sx, sy] = schnell ? P(schnell[0], R + 19) : [0, 0];
     return `<div class="ff-tc"><svg viewBox="0 0 200 104" aria-hidden="true">`
       + `<path class="ff-tc-h" d="${bog(lo, hi)}"/><path class="ff-tc-v" d="${bog(lo, v[hl])}"/>`
       + vor.map(([x]) => { const [px, py] = P(x, R + 7); return `<circle class="ff-tc-o" cx="${f(px)}" cy="${f(py)}" r="2.2"/>`; }).join('')

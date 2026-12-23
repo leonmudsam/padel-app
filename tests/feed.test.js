@@ -935,7 +935,7 @@ ok(ruhe.a24 && ruhe.a25 && ruhe.a26 && ruhe.a27 === false,
 // höchstens die besten drei.
 {
   const r = J(`(function(){
-    const pids = players.map(p => p.id), zeilen = h => (h.match(/<tr class=/g) || []).length;
+    const pids = players.map(p => p.id), zeilen = h => (h.match(/class="sp-rl-z/g) || []).length;
     const bild = n => _spWocheBild({pid:pids[0], liste:pids.slice(0, n).map((id, i) => ({id, s:9 - i, n:12, q:75 - i}))});
     const out = {eins:bild(1) === '', fuenf:zeilen(bild(5)), zwei:zeilen(bild(2)),
       kopf:bild(2).indexOf('ab ' + PERIODE_MIN_SIEGE.woche + ' Siegen') >= 0, daten:{null:0, ok:0, falsch:[]}};

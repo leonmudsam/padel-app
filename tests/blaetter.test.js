@@ -910,7 +910,7 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
         return (f.x >= 50) !== (l.anteil >= .5) || (l.staerker === 'atk' && f.y >= null_) || (l.staerker === 'def' && f.y <= null_); }).map(f => pname(f.id));
       const net = _einblickNetz();
       const cls = [...net.matchAll(/class="netz-l ([a-z])"/g)].map(m => m[1]);
-      const teams = [...net.matchAll(/class="netz-t" d="[^"]*" data-team="([^"]+)"/g)].map(m => m[1]);
+      const teams = [...net.matchAll(/class="netz-t"[^>]* data-team="([^"]+)"/g)].map(m => m[1]);
       const soll = teams.map(k => { const [x, y] = k.split('|'); let s = 0, g = 0;
         matches.forEach(m => { const p = partie(m); if(p.winner !== 'A' && p.winner !== 'B') return;
           const onA = [m.a1, m.a2].includes(x) && [m.a1, m.a2].includes(y), onB = [m.b1, m.b2].includes(x) && [m.b1, m.b2].includes(y);
@@ -1079,7 +1079,7 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
           // schmal am Rand der Zeile, und sein Inhalt ragte nach links hinaus.
           if([...a.children].some(c=>[...z.querySelectorAll('.av, b')].some(e=>ueber(R(c),R(e))))) f.push(s.id+' Anlass '+a.textContent.trim()); }
         for(const e of nd.querySelectorAll('.sp-f-n')){ n.namen++; if(e.scrollWidth>e.clientWidth+1) f.push(s.id+' Name '+e.textContent.trim()); }
-        for(const k of nd.querySelectorAll('.sp-ag .sp-kp')){ const r=R(k.closest('.sp-ag-s')||k.closest('.sp-ag'));
+        for(const k of nd.querySelectorAll('.sp-ag .sp-se')){ const r=R(k.closest('.sp-ag'));
           for(const e of k.querySelectorAll('.av')){ n.gesichter++; const q=R(e);
             if(q.left<r.left-1||q.right>r.right+1) f.push(s.id+' Gesicht '+e.textContent.trim()); } }
         // Die Leiste unter dem Ergebnis, das Band des klaren Siegs und die
@@ -1087,7 +1087,7 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
         // Stand, keine Elo auf der Chance.
         for(const k of nd.querySelectorAll('.sp-kl')){ const sm=[...k.querySelectorAll('small, b')]; paare(sm,sm,'Leiste',s.id); }
         for(const b of nd.querySelectorAll('.sp-band')) paare([...b.querySelectorAll('.sp-band-avs')],[...b.querySelectorAll('.sp-band-sc, .sp-band-d')],'Band',s.id);
-        for(const a of nd.querySelectorAll('.sp-ag')){ n.anzeigen++; paare([...a.querySelectorAll('.sp-ag-s .num, .sp-ag-s .av')],[...a.querySelectorAll('.sp-ag-c, .sp-ag-k')],'Anzeige',s.id); }
+        for(const a of nd.querySelectorAll('.sp-ag')){ n.anzeigen++; paare([...a.querySelectorAll('.sp-se .num, .sp-se .av')],[...a.querySelectorAll('.sp-cb, .sp-ag-k')],'Anzeige',s.id); }
         closeNewsDetail(); }
       return JSON.stringify({f:[...new Set(f)],n}); })()`));
     await K('closeSheet(true)');

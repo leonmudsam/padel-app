@@ -17,6 +17,10 @@
     /* Court-Blau: die zweite Farbe der Padel Liga, für Flächen und Linien des
        Platzes. Gelb ist der Ball und bleibt die Farbe von „ich" [§C25]. */
     --court:#2F6FD6; --red:#f0566a; --gold:#f7cf4a; --purple:#a78bfa;
+    /* Dieselben Farben als drei Zahlen, für alles, was durchscheint. */
+    --acid-rgb:228,242,74; --red-rgb:240,86,106; --gold-rgb:247,207,74; --purple-rgb:167,139,250;
+    /* Die Bühne der Zeichnungen [§C33]: dunkler als die Karte. */
+    --buehne:#0d131b;
     /* Die drei Metalle [§C26]. Platz 1, 2, 3 tragen sie überall gleich —
        Rangliste, Podeste, Medaillen, Recap. Vorher stand Silber an fünf
        Stellen in vier Tönen und --bronze war gar nicht erst definiert. */
@@ -24,8 +28,8 @@
     --r:18px; --r-sm:12px;
     /* Die Strichstärke der Zeichen [§C27]. Sie stand an 78 Stellen und in
        13 Werten zwischen 1 und 3,4 — dieselbe Krone war in der Liga dünner
-       als im Blatt. Zeichen ab 18 px setzen --strich:1.75, das Motiv der
-       Stories 1.4, sonst gilt dieser Wert. */
+       als im Blatt. Zeichen ab 18 px setzen --strich:1.75, sonst gilt
+       dieser Wert. */
     --strich:2;
     --safe-top:env(safe-area-inset-top,0px);
     --safe-bot:env(safe-area-inset-bottom,0px);

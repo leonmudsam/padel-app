@@ -36,6 +36,9 @@ Ein neuer dauerhafter Wunsch kommt im selben Commit hierher wie die erste
 - Laufbahn und Prestige sind das spannende System der Liga und sollen im
   Feed vorkommen.
 - Linien in Grafiken sind glatt, nie eckig oder als Treppe [§C27].
+- Köpfe, Füße, Diagramme und Fun-Fact-Bilder folgen einem Muster: dieselbe
+  Bühne, dieselben Bausteine, ruhige Flächen, klare Zahlen. Wer eine neue
+  Zeichnung baut, nimmt sie von dort [§C27].
 - Aufhören und Zurückkommen geht beliebig oft und stimmt überall: Profil,
   Storys, Wertungen, Rekorde. War jemand mindestens eine volle Saison weg,
   steht im Profil, wann [§C40]. Beim Aufhören wie beim Zurückkommen sagen
