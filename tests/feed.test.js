@@ -251,9 +251,11 @@ const glatt = J(`(()=>{
     bahn:()=>rcpEloBahnHtml(ms,pid),
     posv:()=>'<path class="posv" d="'+_posvPfad([{x:0,y:5},{x:10,y:2},{x:20,y:8},{x:30,y:3}])+'"/>',
     beleg:()=>belegVerlaufHtml({labels:['Mai','Jun','Jul','Aug'],reihen:[{name:'a',werte:[3,5,5,9]},{name:'b',werte:[1,4,6,7]}]}),
-    tag:()=>_spTagBild({pid,partien:[{w:1,e:8},{w:0,e:-3},{w:1,e:9},{w:1,e:20}]}),
-    kurve:()=>_spKurveBild({pid,werte:[{v:-5,w:0},{v:-12,w:0},{v:-4,w:1},{v:6,w:1,jetzt:true}],n:3,d:10}),
-    hoch:()=>_spHochBild({pid,kurve:[100,120,115,140,150],elo:150,alt:130,seit:2,monat:''})
+    tag:()=>_spTagBild({pid,art:'tagweg',elo:34,partien:[{w:1,e:8},{w:0,e:-3},{w:1,e:9},{w:1,e:20}]}),
+    hang:()=>_spOccasionBild({key:'hoehe',data:{pid,ref:0,verlauf:[0,22,45,38,61,88]}}),
+    wasser:()=>_spOccasionBild({key:'plus',data:{pid,ref:0,verlauf:[0,-12,-28,-9,-22,-3,18]}}),
+    fluss:()=>_spOccasionBild({key:'kippt',data:{w:pid,l:Object.keys(pmap())[1],s:3,n:5,ab:0,verlauf:[0,-1,-2,-1,0,1]}}),
+    hoch:()=>_spOccasionBild({key:'hoch',data:{pid,kurve:[100,120,115,140,150],elo:150,alt:130,seit:2,monat:''}})
   };
   Object.keys(proben).forEach(k=>{ let h=''; try{ h=proben[k]()||''; }catch(e){ aus.push(k+' Fehler '+e.message); return; }
     if(!h) aus.push(k+' leer'); else if(eckig(h)) aus.push(k+' eckig'); });
@@ -867,11 +869,13 @@ ok(ruhe.a24 && ruhe.a25 && ruhe.a26 && ruhe.a27 === false,
   stand(Infinity, ms('2026-08-28', 10, 0));
   const r = J(`(()=>{const n = re => __roh.filter(s => re.test(s.id)).length;
     const p = players.filter(x => sichtbar(x)).map(x => x.id), b = BADGES.find(x => rarityOf(x.id) === 'rare' && !badgeEinmalig(x.id));
-    const med = _spMedailleBild({id:b.id, name:b.name, ic:b.ic, klasse:'rare', alle:[{pid:p[0], rang:5, naechste:10}],
-      ids:p, traeger:p.slice(0, 3), wiederholung:true, rang:5}).replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ');
+    // Das Bild zeigt das Zeichen und das wievielte Mal, mehr nicht: wie die
+    // Auszeichnung heißt, sagt die Zeile über ihm.
+    const med = [null, 'gross', 'sockel'].map(art => _spOccasionBild({key:'medaille', data:{id:b.id, name:b.name, ic:b.ic, klasse:'rare', alle:[{pid:p[0], rang:5, naechste:10}],
+      ids:p, traeger:p.slice(0, 3), wiederholung:true, rang:5, wer:p[0], art}})).map(h => [...h.matchAll(/<text[^>]*>([^<]*)</g)].map(x => x[1]).join('+')).join(' ');
     return {eh:__roh.filter(s => (s.dataRef||{}).type === 'ehrung').length, ju:n(/^jubilee_/), mw:n(/^milestone_wins_/), med,
       falsch:__roh.filter(s => /, eine (seltene|legendäre) Auszeichnung|das sind \\d+ %/.test(String(s.desc || ''))).map(s => s.id + ': ' + s.desc)};})()`);
-  ok(r.eh > 0 && r.ju > 0 && Array.isArray(r.falsch) && !r.falsch.length && /5\. Mal/.test(r.med || '') && !/ bis zur /.test(r.med || ''),
+  ok(r.eh > 0 && r.ju > 0 && Array.isArray(r.falsch) && !r.falsch.length && r.med === '5× 5× 5×',
     `Ehrung, Jubiläum, Siegmarke und Medaille enden ohne Nachsatz über Klasse, Quote oder nächste Marke (${(r.falsch || []).slice(0, 1).join('') || r.fehler || 'keine'}${/ bis zur /.test(r.med || '') ? ' — Medaille: ' + r.med.trim().slice(0, 120) : ''})`);
 }
 
@@ -935,10 +939,10 @@ ok(ruhe.a24 && ruhe.a25 && ruhe.a26 && ruhe.a27 === false,
 // höchstens die besten drei.
 {
   const r = J(`(function(){
-    const pids = players.map(p => p.id), zeilen = h => (h.match(/class="sp-rl-z/g) || []).length;
-    const bild = n => _spWocheBild({pid:pids[0], liste:pids.slice(0, n).map((id, i) => ({id, s:9 - i, n:12, q:75 - i}))});
+    const pids = players.map(p => p.id), zeilen = h => (h.match(/class="sz-w"/g) || []).length;
+    const bild = n => _spOccasionBild({key:'woche', data:{pid:pids[0], liste:pids.slice(0, n).map((id, i) => ({id, s:9 - i, n:12, q:75 - i}))}});
     const out = {eins:bild(1) === '', fuenf:zeilen(bild(5)), zwei:zeilen(bild(2)),
-      kopf:bild(2).indexOf('ab ' + PERIODE_MIN_SIEGE.woche + ' Siegen') >= 0, daten:{null:0, ok:0, falsch:[]}};
+      kopf:[...bild(2).matchAll(/>(\\d+ %)</g)].map(x => x[1]).join() === '75 %,74 %', daten:{null:0, ok:0, falsch:[]}};
     matches.forEach(m => {
       const d = _spWocheDaten({m, x:{pid:m.a1}});
       if(!d){ out.daten.null++; return; }
@@ -948,7 +952,7 @@ ok(ruhe.a24 && ruhe.a25 && ruhe.a26 && ruhe.a27 === false,
     return out;
   })()`);
   ok(r.eins && r.fuenf === 3 && r.zwei === 2 && r.kopf && r.daten && r.daten.ok > 0 && r.daten.null > 0 && !r.daten.falsch.length,
-    `Die Tabelle der Woche steht erst ab zwei über der Schwelle und zeigt höchstens die besten drei (${r.fehler || JSON.stringify(r).slice(0, 200)})`);
+    `Die Säulen der Woche stehen erst ab zwei über der Schwelle, höchstens die besten drei, jede mit ihrer Quote (${r.fehler || JSON.stringify(r).slice(0, 200)})`);
 }
 
 // ── Der Schluss der Woche: das Zeichen in ihrer Ehrung ──────────────
@@ -1037,6 +1041,35 @@ ok(wz.brk, `Eine erste volle Stufe am Ende der Woche steht im Blatt zuoberst mit
   ok(r.tafel && r.frost,
     `Jeder Eintrag der Tafel trägt die eigenen Spieltage seines Halters, auch aus einer Tafel, die ohne sie eingefroren wurde (${r.fehler || JSON.stringify(r)})`);
 }
+
+// Der Satz nennt, wer vorn liegt. Stand der Führende in Team B, nannte er
+// den anderen.
+{ const letzte = Math.max(...L.matches.map(m => new Date(m.created_at).getTime())); stand(Infinity, letzte + 36e5); }
+const duellS = J(`(function(){
+  const alt = matches, l = [...alt].sort((x, y) => mts(x) - mts(y)), ende = mts(l[l.length - 1]), [a, c, e, b] = activePlayers().map(x => x.id).sort().slice(0, 4);
+  const vorlage = {A:l.filter(m => m.winner === 'A').pop(), B:l.filter(m => m.winner === 'B').pop()};
+  try {
+    matches = l.filter(m => !(matchOf(a, m) && matchOf(b, m))).concat(Array.from({length:50}, (_, i) => ({...vorlage[i % 5 < 3 ? 'B' : 'A'], id:'duell' + i,
+      a1:b, a2:c, b1:a, b2:e, deltas:{}, created_at:new Date(ende - (50 - i) * 6e4).toISOString()}))).sort((x, y) => mts(x) - mts(y));
+    invalidateCache();
+    const s = _buildStories().find(x => x.id === 'rivalry_milestone_' + a + '|' + b + '_50');
+    return {satz:s ? s.desc : '', soll:'30:20 für ' + pmap()[a].name + '.'};
+  } finally { matches = alt; invalidateCache(); }
+})()`);
+ok(String(duellS.satz).endsWith(duellS.soll), 'Der Satz eines runden Duells nennt den, der vorn liegt, egal in welchem Team: ' + JSON.stringify(duellS));
+
+// Die Bilanz unter einem runden Duell zählt bis zu diesem Satz, auch wenn
+// die beiden seitdem weiter gegeneinander spielten.
+const duellK = J(`(function(){
+  const p = activePlayers().map(x => x.id), gegen = (a, b) => matches.filter(m => matchOf(a, m) && matchOf(b, m) && won(a, m) !== won(b, m)).sort((x, y) => mts(x) - mts(y));
+  let paar = null; p.forEach((a, i) => p.slice(i + 1).forEach(b => { const l = gegen(a, b); if(!paar || l.length > paar.l.length) paar = {a, b, l}; }));
+  const n = Math.floor(paar.l.length / 2), html = _newsCardHtmlM2({id:'duell_probe', cat:'rivalry', ic:'swords', title:'Duell', desc:'', when:new Date(mts(paar.l[n - 1])),
+    dataRef:{type:'rivalry_milestone', a:paar.a, b:paar.b, n}}, false, false, '');
+  const z = ((html.match(/class="nf-bil-z">([^]*?)<\\/div>/) || [])[1] || '').match(/<b>\\d+/g) || [];
+  return {n, heute:paar.l.length, summe:z.reduce((s, x) => s + +x.slice(3), 0)};
+})()`);
+ok(duellK.n > 3 && duellK.heute > duellK.n && duellK.summe === duellK.n,
+    'Die Karte eines runden Duells zählt die Bilanz bis zu diesem Satz, nicht bis heute: ' + JSON.stringify(duellK));
 
 console.log(fails ? `\n${fails} von ${checks} CHECKS FEHLGESCHLAGEN` : `\nALLE ${checks} CHECKS BESTANDEN`);
 process.exit(fails ? 1 : 0);

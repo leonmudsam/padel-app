@@ -2267,7 +2267,7 @@ function _buildStories(){
         pairCnt[k].w[sieger] = (pairCnt[k].w[sieger] || 0) + 1;
         if(istStufe(pairCnt[k].n))
           gekreuzt.push({k, n: pairCnt[k].n, ts: mts(m), mid: m.id,
-                         wa: pairCnt[k].w[a] || 0, wb: pairCnt[k].w[b] || 0});
+                         w: {...pairCnt[k].w}});
       }));
     });
     // Über die ganze Ligageschichte reißen viele Paare eine Schwelle: gemessen
@@ -2277,7 +2277,10 @@ function _buildStories(){
     // vor drei Monaten ist keine Nachricht mehr.
     gekreuzt.sort((x, y) => y.ts - x.ts);
     gekreuzt.slice(0, NEWS_LIMITS.rivalryMarke).forEach(g => {
-      const [a, b] = g.k.split('|');
+      // Die Siege gehören zu den Namen im Schlüssel. Sie standen in der Folge
+      // der Teams: hieß der in Team A später im Alphabet der Schlüssel, nannte
+      // der Satz den Verlierer („39:11 für Johannes“ bei elf Siegen).
+      const [a, b] = g.k.split('|'), wa = g.w[a] || 0, wb = g.w[b] || 0;
       stories.push({
         id: 'rivalry_milestone_'+g.k+'_'+g.n,
         cat: 'rivalry',
@@ -2285,10 +2288,10 @@ function _buildStories(){
         // Ein Satz ist kein Duell, und ein Titel ist kein Etikett mit
         // Doppelpunkt: hier stand „100. Duell: A vs B" aus der Kicker-Liga.
         title: `${nameOf(a)} und ${nameOf(b)} spielen den ${g.n}. Satz gegeneinander`,
-        desc: g.wa === g.wb
-          ? `Nach ${g.n} Sätzen gegeneinander steht es ${g.wa}:${g.wb}. Keiner liegt vorn.`
-          : `Nach ${g.n} Sätzen gegeneinander steht es ${Math.max(g.wa, g.wb)}:${Math.min(g.wa, g.wb)} `
-            + `für ${nameOf(g.wa > g.wb ? a : b)}.`,
+        desc: wa === wb
+          ? `Nach ${g.n} Sätzen gegeneinander steht es ${wa}:${wb}. Keiner liegt vorn.`
+          : `Nach ${g.n} Sätzen gegeneinander steht es ${Math.max(wa, wb)}:${Math.min(wa, wb)} `
+            + `für ${nameOf(wa > wb ? a : b)}.`,
         when: new Date(g.ts),
         prio: STORY_PRIO.rivalry_milestone + (g.n >= 200 ? 4 : g.n >= 100 ? 2 : 0),
         dataRef: {type:'rivalry_milestone', a, b, n: g.n, matchId: g.mid}
@@ -2956,7 +2959,7 @@ function _buildStories(){
         // beide Staende gehoeren ihm [§11.0e] —, und faellt das Zeichen unter
         // eine Schwelle, steht auch das da. Die Zeile im Buendel bleibt ohne
         // diesen Satz: dort steht der Verlust einmal in der eigenen Zeile der
-        // Karte und nicht in jeder Meldung (`_newsPrestigeBand`).
+        // Karte und nicht in jeder Meldung (`_tafelBilanz`).
         const _verlierer = (fall === 'dazu'
             ? altPids.filter(id => n.pids.indexOf(id) >= 0)
             : fall === 'uebernommen' ? altPids.filter(id => n.pids.indexOf(id) < 0) : [])

@@ -700,38 +700,40 @@ const _kicker = J(`(()=>{const _m=matches,_p=players,_s=seasons;
   const mk=(id,i,a,b,art)=>({id,a1:'p1',a2:'p2',b1:'p3',b2:'p4',a1_side:'reves',a2_side:'drive',b1_side:'reves',b2_side:'drive',
     ...partieFelder([{a,b,art:art||'n'}]),exp_a:.5,created_at:new Date(2026,7,4,10,i*10).toISOString()});
   const liga=l=>{matches=l.map(([a,b,art],i)=>mk('k'+i,i,a,b,art));invalidateCache();return matches[matches.length-1];};
-  const saeulen=h=>(h.match(/<em[^>]*>[^<]*<\\/em><\\/span>/g)||[]).map(x=>x.replace(/<[^>]+>/g,'')).join(',');
-  const hell=h=>((h.match(/class="sp-vt-s jetzt"[^>]*>(?:<b[^>]*>[^<]*<\\/b>)?<i[^>]*><\\/i><em[^>]*>([^<]*)</)||[])[1])||'';
+  // Die Säulen der Karte: aus den Daten ihres Bilds, wie sie stehen; das Bild
+  // hebt eine hervor und nennt nur sie.
+  const saeulen=d=>_szFrontListe(d).map(x=>x.t||'andere').join(',');
+  const hell=h=>[...h.matchAll(/<text[^>]*>([^<]*)</g)].map(x=>x[1]).join('|');
   // Kurze Sätze, ein 6:4 und ein 7:5 (derselbe Abstand), ein Match-Tiebreak.
   let m=liga([[6,4],[7,5],[6,4],[2,1],[2,0],[2,1],[10,8,'mtb'],[6,1]]);
-  const karte=_spVerteilungBild(_spVerteilungDaten({m})), blatt=_ndVerteilung(m), tag=_ndTagLeiste(m);
-  const r1={karte:saeulen(karte), hell:hell(karte), fuss:((karte.match(/<div class="sp-vt-f">([\\s\\S]*?)<\\/div>/)||[])[1]||'').replace(/<[^>]+>/g,''),
+  const kd=_spVerteilungDaten({m}), karte=_spOccasionBild({key:'verteilung',data:kd}), blatt=_ndVerteilung(m), tag=_ndTagLeiste(m);
+  const r1={karte:saeulen(kd), hell:hell(karte), fuss:kd.so+' von '+kd.gesamt, balken:(karte.match(/class="sz-hoch"/g)||[]).length,
     blatt:(blatt.match(/<b class="num">[^<]*<\\/b><\\/span>/g)||[]).map(x=>x.replace(/<[^>]+>/g,'')).join(','),
     blattHell:/<span class="dies"[^>]*><em class="num">13 %<\\/em><i[^>]*><\\/i><b class="num">6:1</.test(blatt),
     abstand:/Abstand|und mehr/.test(karte+blatt), tagMtb:tag.includes('>10:8<')&&!tag.includes('>1:0<')};
   // Mehr Ergebnisse als Säulen: die seltenen stehen als „andere", dieses bleibt.
   m=liga([[6,4],[6,3],[7,5],[6,1],[3,0],[6,2],[6,0]]);
-  const r2v=saeulen(_spVerteilungBild(_spVerteilungDaten({m})));
+  const r2v=saeulen(_spVerteilungDaten({m}));
   const feld=icPfad('spielfeld'), r=feld.match(/<rect[^>]*width="([\\d.]+)" height="([\\d.]+)"/)||[];
   const disz=id=>(DISZIPLINEN.find(d=>d.id===id)||{}).ic;
   const r2={feldQuer:+r[1]>+r[2], feldKreis:/<circle/.test(feld),
     vert:r1, andere:r2v,
-    ball:_spZaehlwerkBild({wert:100,nurAnlass:true}).includes(icPfad('padelBall')),
+    zaehler:_spOccasionBild({key:'zaehlwerk',data:{wert:100,sieg:false}}).replace(/<[^>]+>/g,' ').replace(/\\s+/g,' ').trim(),
     alt:['ball','abwehrFenster','roleFix'].every(k=>!ICONS[k]&&icPfad(k)&&icPfad(k)===ICONS[ZEICHEN_ALT[k]]),
     seiten:disz('abwehrmauer')+','+disz('dauersturm'),
-    formen:['mosaik','pucks'].filter(k=>k in SP_FORM||k in SP_FORM_BILD).join(',')};
+    formen:['mosaik','pucks'].filter(k=>k in SP_FORM).join(',')};
   matches=_m;players=_p;seasons=_s;invalidateCache();
   return r2;})()`);
 ok(_kicker.feldQuer && !_kicker.feldKreis,
   'Das Zeichen des Spieltags ist ein Padel-Court im Querformat, kein Fußballfeld mit Mittelkreis');
-ok(_kicker.vert.karte === '6:4,2:1,10:8,7:5,6:1,2:0' && _kicker.vert.blatt === _kicker.vert.karte && _kicker.vert.hell === '6:1'
+ok(_kicker.vert.karte === '6:4,2:1,10:8,7:5,6:1,2:0' && _kicker.vert.blatt === _kicker.vert.karte && _kicker.vert.hell === '6:1' && _kicker.vert.balken === 6
   && _kicker.vert.blattHell && !_kicker.vert.abstand,
   `Die Verteilung zeigt in Karte und Blatt die Ergebnisse der Liga, das häufigste zuerst, 6:4 und 7:5 getrennt, dieses hell (${_kicker.vert.karte})`);
-ok(_kicker.vert.fuss.trim() === '1 von 8 Sätzen endete 6:1' && _kicker.andere === '7:5,6:0,6:1,6:2,6:3,andere',
-  `Unter der Karte steht, wie oft die Liga so endete; mehr als sechs Ergebnisse stehen als „andere" (${_kicker.vert.fuss.trim()} · ${_kicker.andere})`);
+ok(_kicker.vert.fuss === '1 von 8' && _kicker.andere === '7:5,6:0,6:1,6:2,6:3,andere',
+  `Die Karte kennt, wie oft die Liga so endete; mehr als sechs Ergebnisse stehen als „andere" (${_kicker.vert.fuss.trim()} · ${_kicker.andere})`);
 ok(_kicker.vert.tagMtb, '„Der Tag" schreibt einen Match-Tiebreak mit seinen Punkten (10:8), nicht als „1:0"');
-ok(_kicker.ball && _kicker.alt,
-  'Das Zählwerk der Liga trägt den Padelball; die alten Kicker-Zeichen gibt es nur noch als Verweis auf ihr Padel-Zeichen');
+ok(/Sätze der Liga$/.test(_kicker.zaehler) && _kicker.alt,
+  'Das Zählwerk der Liga zählt Sätze (' + _kicker.zaehler + '); die alten Kicker-Zeichen gibt es nur noch als Verweis auf ihr Padel-Zeichen');
 ok(_kicker.seiten === 'revesFenster,driveFenster',
   `„Der Dauer-Revés" und „Der Dauer-Drive" zeigen den halben Court mit ihrer Seite (${_kicker.seiten})`);
 ok(_kicker.formen === '',
@@ -1242,16 +1244,15 @@ ok(bogen[0].sterne === 3 && bogen[0].zahl === null && bogen[0].kante === 1
   ok(fund.length === 0, 'Kein „Spieler des Tages", „Duell", „Begegnung" oder „Satzquote" in der App: ' + JSON.stringify([...new Set(fund)]));
 }
 
-// Der Stand in der Kapsel des Elo-Pegels steht in einer Spalte, die sich
-// nach ihrem Inhalt bemisst. Mit Schrift und Abstand in Container-Einheiten
-// (`cqi`) maß Safari die Spalte, bevor die Schrift ihre Größe hatte, und der
-// Stand lag als Ziffernknäuel über der Kapsel. Keine Regel der Kapsel trägt
-// deshalb eine Container-Einheit.
+// Eine Szene misst nicht in Container-Einheiten: mit Schrift und Abstand in
+// `cqi` maß Safari eine Spalte, bevor die Schrift ihre Größe hatte, und der
+// Stand lag als Ziffernknäuel über seiner Kapsel. Eine Szene ist eine
+// Zeichnung mit eigenem Maßstab.
 {
   const css = require('fs').readFileSync(require('./ziel.js'), 'utf8');
-  const regeln = (css.match(/\.sp-sm-m[^{]*\{[^}]*\}/g) || []);
-  ok(regeln.length >= 2 && !regeln.some(r => /cq[iwhb]|container/.test(r)),
-    'Die Kapsel des Elo-Pegels misst Schrift und Abstand nicht in Container-Einheiten: ' + JSON.stringify(regeln.filter(r => /cq/.test(r))));
+  const regeln = (css.match(/\.(?:sz|szk)[-\w. >:]*\{[^}]*\}/g) || []);
+  ok(regeln.length >= 10 && !regeln.some(r => /font[^;]*cq[iwhb]/.test(r)),
+    'Keine Szene setzt ihre Schrift in Container-Einheiten: ' + JSON.stringify(regeln.filter(r => /font[^;]*cq/.test(r)).slice(0, 3)));
 }
 
 // Ein Rückblick mit festem Termin gilt nur an seinem Tag (`AMBIENT_TERMIN`):
@@ -1283,11 +1284,11 @@ ok(bogen[0].sterne === 3 && bogen[0].zahl === null && bogen[0].kante === 1
 {
   let e; try { e = J(`(()=>{const _p=players;players=[{id:'e1',name:'Eins',hidden:false,elo:0}];invalidateCache();
     try{const liste=_prestigeRegelListe(), zeile=(liste.split('data-id="wins200"')[1]||'').split('</div>')[0];
-      const med=_spMedailleBild({id:'wins200',name:'Siegermaschine',ic:'trophy',klasse:'rare',ids:['e1'],traeger:['e1'],alle:[{pid:'e1',rang:1}]})||'';
+      const med=_spOccasionBild({key:'medaille',data:{id:'wins200',name:'Siegermaschine',ic:'trophy',klasse:'rare',ids:['e1'],traeger:['e1'],alle:[{pid:'e1',rang:1}]}})||'';
       const abs=_newsAbschlussHtml([{id:'wins200',name:'Siegermaschine',ic:'trophy',klasse:'rare',spieler:[{pid:'e1',mal:1}]}])||'';
       const ehr=_ehrungLegText({pid:'e1',id:'wins200',name:'Siegermaschine',bis:1})||'';
       return {fn:typeof badgeEinmalig==='function' && badgeEinmalig('wins200') && !badgeEinmalig('champion'),
-        prestige:/einmalig/.test(zeile) && !/Mal −/.test(zeile), medaille:/freigeschaltet/.test(med) && !/ersten/.test(med),
+        prestige:/einmalig/.test(zeile) && !/Mal −/.test(zeile), medaille:/szk-medaille/.test(med) && !/×|ersten|Mal/.test(med),
         abschluss:/frei/.test(abs) && !/ersten/.test(abs), ehrung:!/ersten Mal/.test(ehr)};}
     finally{players=_p;invalidateCache();}})()`); } catch(x) { e = {fehler:String(x).slice(0, 80)}; }
   ok(!!e.fn && !!e.prestige && !!e.medaille && !!e.abschluss && !!e.ehrung,

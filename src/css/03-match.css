@@ -49,7 +49,6 @@
   .combo-opt .ce{font-family:'Sometype Mono',monospace;font-size:11px;color:var(--muted)}
   .combo-opt.empty{color:var(--muted);cursor:default;justify-content:center}
 
-
   /* Das Netz zwischen den Paaren hieß `.vs-mid` mit dem Wort in `.vs`: die
      Vorstellung blendet jedes `.sheet.show .vs` ein [§C43], und im Blatt
      „Satz bearbeiten" griff ihre Regel auf das Wort NETZ. */

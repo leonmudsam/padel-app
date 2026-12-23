@@ -448,8 +448,8 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
         const m = matches.find(x => x.id === s.dataRef.matchId); if(!m) return;
         const kopf = _spBild(s).kopf; host.innerHTML = _newsDetailBody(s); n++;
         const steht = t => new RegExp('(^|[^\\\\d])' + t.replace(/\\+/g, '\\\\+') + '(?!\\\\d)').test(kopf);
-        if(/class="([^"]* )?(sp-feld|sp-ta|sp-sd|sp-wp)[ "]/.test(kopf) || /Chance vorher|Siegchance|% Chance/.test(kopf)){ chanceOben++;
-          if(host.querySelector('.nd-chance')) f.push(s.id + ' Siegchance doppelt'); }
+        const oben = /\\d %</.test(kopf); if(oben) chanceOben++;
+        if(oben === !!host.querySelector('.nd-chance')) f.push(s.id + ' Siegchance doppelt oder nirgends');
         if([m.a1, m.a2, m.b1, m.b2].every(id => steht(_spVz(_newsEloDelta(id, m.id) || 0)))){ eloOben++;
           if([...host.querySelectorAll('.nd-elo')].some(z => !z.querySelector('em'))) f.push(s.id + ' Elo doppelt'); }
         if(host.querySelector('.nd-tl-z small')) f.push(s.id + ' Uhrzeit je Satz');
@@ -491,57 +491,42 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
       return JSON.stringify([...new Set(funde)]); })()`).then(JSON.parse);
     ok(Array.isArray(fremdVs) && !fremdVs.length, `Kein Reiter und nicht „Satz bearbeiten" trägt eine Klasse der Vorstellung (vs, vs-*) ${JSON.stringify(fremdVs.slice(0, 6))}`);
 
-    // ── Der Elo-Pegel, gemessen ───────────────────────────────────────
-    // Der Kopf, der den Elo-Strom ersetzt: je Spieler eine Säule an einer
-    // Nulllinie. Gezeichnet so breit wie auf dem schmalsten Telefon (320 px,
-    // Kopf 223 px), mit Grenzwerten: ±999 und 12:10, ±12.345 und 13:11 —
-    // ein langer Wert wird dort kleiner, nicht breiter [§C27]. Der
-    // Strom stellte die Partner übereinander und ließ Bänder in der Mitte
-    // breiter werden, als die Verlierer abgaben.
-    const pegel = await K(`(async()=>{
-      const p=activePlayers().map(x=>x.id), [a,b,c,e]=p;
-      const st=document.createElement('style');st.textContent='.pegel-test *{animation:none!important;transition:none!important}';document.head.appendChild(st);
-      const faelle=[
-        {n:'6:4, A gewinnt, 320 px',w:243,d:{W:[a,b],L:[c,e],hoch:6,tief:4,aw:true,delta:{[a]:23,[b]:21,[c]:-17,[e]:-17}}},
-        {n:'2:6, B gewinnt, ein Verlierer im Plus, 320 px',w:243,d:{W:[c,e],L:[a,b],hoch:6,tief:2,aw:false,delta:{[a]:-19,[b]:3,[c]:27,[e]:17}}},
-        {n:'12:10 mit ±999, 320 px',w:243,d:{W:[a,b],L:[c,e],hoch:12,tief:10,aw:true,delta:{[a]:999,[b]:998,[c]:-999,[e]:-997}}},
-        {n:'13:11 mit ±12.345, 320 px',w:243,d:{W:[a,b],L:[c,e],hoch:13,tief:11,aw:false,delta:{[a]:12345,[b]:12344,[c]:-12345,[e]:-12343}}}];
-      const fehler=[];
-      for(const f of faelle){
-        const box=document.createElement('div');box.className='pegel-test';box.style.width=f.w+'px';
-        box.innerHTML=_spStromBild(f.d);document.body.appendChild(box);
-        await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-        const fk=box.querySelector('.sp-fk').getBoundingClientRect(), R=el=>el.getBoundingClientRect();
-        const chips=[...box.querySelectorAll('.sp-sm-c')], saeulen=[...box.querySelectorAll('.sp-sm-s')];
-        const m=R(box.querySelector('.sp-sm-m')), nl=R(box.querySelector('.sp-sm-null')).top;
-        const teile=[['Stand',m]].concat(chips.map((x,i)=>['Gesicht '+i,R(x)]),
-          saeulen.map((x,i)=>['Zahl '+i,R(x.querySelector('b'))]),saeulen.map((x,i)=>['Säule '+i,R(x.querySelector('i'))]));
-        for(let i=0;i<teile.length;i++)for(let j=i+1;j<teile.length;j++){const [n1,r1]=teile[i],[n2,r2]=teile[j];
-          if(Math.min(r1.right,r2.right)-Math.max(r1.left,r2.left)>.5&&Math.min(r1.bottom,r2.bottom)-Math.max(r1.top,r2.top)>.5)fehler.push(f.n+': '+n1+' über '+n2);}
-        teile.forEach(([n,r])=>{if(r.left<fk.left-.5||r.right>fk.right+.5)fehler.push(f.n+': '+n+' ragt aus dem Kopf');});
-        const cr=chips.map(R);
-        if(Math.abs(cr[0].top-cr[1].top)>.5||Math.abs(cr[2].top-cr[3].top)>.5)fehler.push(f.n+': ein Paar steht nicht nebeneinander');
-        if(!(cr[1].right<=m.left&&cr[2].left>=m.right))fehler.push(f.n+': die Teams stehen nicht links und rechts vom Stand');
-        const ids=f.d.aw?f.d.W.concat(f.d.L):f.d.L.concat(f.d.W);
-        const hoechste=Math.max(...saeulen.map(x=>R(x.querySelector('i')).height));
-        saeulen.forEach((x,i)=>{const r=R(x.querySelector('i')),v=f.d.delta[ids[i]];
-          if(v>=0?Math.abs(r.bottom-nl)>1.5:Math.abs(r.top-nl)>1.5)fehler.push(f.n+': Säule '+i+' beginnt nicht an der Nulllinie');
-          if((v>=0)!==(r.bottom<=nl+1.5))fehler.push(f.n+': Säule '+i+' zeigt in die falsche Richtung');});
-        if(Math.abs(hoechste-SP_PEGEL_MAX)>1)fehler.push(f.n+': die längste Säule ist '+hoechste+' px hoch');
-        box.remove();
+    // ── Jeder Kopf, gemessen ──────────────────────────────────────────
+    // So breit wie auf dem schmalsten Telefon (320 px), mit Grenzwerten:
+    // 12:10 und 13:11, ±12.345 in der Namenszeile. Team A steht links, auch
+    // wenn B gewann, und nichts liegt auf etwas anderem.
+    const koepfe = await K(`(async()=>{
+      const p=activePlayers().map(x=>x.id), [a,b,c,e]=p, mA=matches.filter(x=>x.winner==='A').pop(), mB=matches.filter(x=>x.winner==='B').pop();
+      const fehler=[], arten=Object.keys(SK_BILD).filter(k=>k!=='feld'&&k!=='aussenseiter'&&k!=='riese');
+      const faelle=[[6,4,true],[6,2,false],[12,10,true],[13,11,false],[6,0,true]];
+      const box=document.createElement('div');box.style.cssText='position:absolute;left:0;top:0;width:274px';document.body.appendChild(box);
+      const R=x=>x.getBoundingClientRect(), mx=x=>R(x).left+R(x).width/2;
+      for(const k of arten) for(const [hoch,tief,aw] of faelle.filter(f=>f[1]===0||!/^(zunull|weste)$/.test(k))){
+        const W=aw?[a,b]:[c,e], L=aw?[c,e]:[a,b], n=k+' '+hoch+':'+tief+(aw?'':' B'), m=aw?mA:mB, delta={[m.a1]:12345,[m.a2]:12344,[m.b1]:-12345,[m.b2]:-12343};
+        box.innerHTML='<div class="nf-card nf-s-spiel" style="content-visibility:visible">'+_spScoreBild({key:k,data:{W,L,A:[a,b],B:[c,e],hoch,tief,aw,pct:53,nr:12345,tag:23,zeit:Date.now(),monat:'September',delta,elo:{[a]:900,[b]:-900,[c]:120,[e]:30},c:.5}},m)+'</div>';
+        document.getAnimations().forEach(x=>{try{x.finish()}catch(_){}});
+        const s=box.querySelector('.sz.sp-kopf'); if(!s){fehler.push(n+': leer');continue;}
+        const w=[...s.querySelectorAll('.sz-g.w')], l=[...s.querySelectorAll('.sz-g.aus')], sr=R(s);
+        if(w.length!==2||l.length!==2){fehler.push(n+': '+w.length+' Sieger, '+l.length+' Verlierer');continue;}
+        // Im Rennen hat Team A die obere Bahn.
+        const wo=k==='rennen'?x=>R(x).top:mx;
+        if(Math.max(...(aw?w:l).map(wo))>=Math.min(...(aw?l:w).map(wo))) fehler.push(n+': Team A steht nicht links');
+        const tx=[...s.querySelectorAll('text')], av=[...s.querySelectorAll('.sz-g .av')];
+        tx.concat(av).forEach((x,i,alle)=>{ const q=R(x); if(q.left<sr.left-.5||q.right>sr.right+.5) fehler.push(n+': '+x.textContent.trim()+' ragt hinaus');
+          if(x.tagName==='text') alle.slice(0,i).forEach(y=>{const r=R(y); if(Math.min(q.right,r.right)-Math.max(q.left,r.left)>1.5&&Math.min(q.bottom,r.bottom)-Math.max(q.top,r.top)>1.5) fehler.push(n+': '+x.textContent+' auf '+y.textContent.trim());}); });
+        av.forEach(x=>tx.forEach(y=>{const q=R(x),r=R(y); if(Math.min(q.right,r.right)-Math.max(q.left,r.left)>1.5&&Math.min(q.bottom,r.bottom)-Math.max(q.top,r.top)>1.5) fehler.push(n+': '+y.textContent+' auf einem Gesicht');}));
+        const nz=box.querySelector('.sp-nz'), nr=R(nz); [...nz.querySelectorAll('b,em')].forEach(x=>{const q=R(x); if(q.left<nr.left-.5||q.right>nr.right+.5) fehler.push(n+': Name ragt hinaus');});
       }
-      st.remove();
-      return fehler;})()`);
-    ok(pegel.length === 0, `Der Elo-Pegel: Paare nebeneinander, Team A links, jede Säule an der Nulllinie in ihrer Richtung, nichts übereinander, auch mit ±12.345${pegel.length ? ' — ' + pegel.slice(0, 4).join(' · ') : ''}`);
+      box.remove();
+      return {fehler:[...new Set(fehler)],n:arten.length*faelle.length};})()`);
+    ok(koepfe.n >= 80 && !koepfe.fehler.length, `Jeder Kopf bei 320 px: Team A links, zwei Sieger hell, zwei Verlierer zurückgenommen, keine Zahl auf einer anderen oder einem Gesicht, auch mit 13:11 und ±12.345 (${koepfe.fehler.slice(0, 4).join(' · ') || koepfe.n + ' Fälle'})`);
 
-    // Die Teamzeile trägt ihre Kante als Rand. Als `box-shadow:inset` zog
-    // Safari auf dem Telefon Haarlinien über und unter die Namen; Chromium
-    // zeichnet sie nicht, gemessen wird deshalb, woraus die Kante besteht.
+    // Die Namenszeile ist Text ohne Kasten. Ihre Kante je Seite zog Safari
+    // auf dem Telefon als Haarlinie über und unter die Namen.
     const kante = await K(`(()=>{const h=document.createElement('div');h.innerHTML=_spTeamZeile(matches[matches.length-1]);document.body.appendChild(h);
-      const [l,,r]=h.querySelectorAll('.sp-nz > span'), sl=getComputedStyle(l), sr=getComputedStyle(r);
-      const x={schatten:sl.boxShadow+' / '+sr.boxShadow, links:sl.borderLeftWidth, rechts:sr.borderRightWidth};h.remove();return x;})()`);
-    ok(kante.schatten === 'none / none' && kante.links === '2px' && kante.rechts === '2px',
-      `Die Kanten der Teamzeile sind Ränder, kein Schatten (${kante.schatten}, ${kante.links}, ${kante.rechts})`);
+      const x=[...h.querySelectorAll('.sp-nz > span')].map(e=>{const s=getComputedStyle(e);return [s.boxShadow,s.borderLeftWidth,s.borderRightWidth,s.backgroundColor].join(' ')});h.remove();return x;})()`);
+    ok(kante.length === 2 && kante.every(x => x === 'none 0px 0px rgba(0, 0, 0, 0)'),
+      `Die Namenszeile ist Text ohne Kasten, Kante und Schatten (${kante.join(' / ')})`);
 
     // ── Die Erklärkarten in einer laufenden Liga ──────────────────────
     // Wer neu dazukommt, findet die Liga voller Sätze vor: die Karten
@@ -686,18 +671,20 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
         bewegt.length ? 'kommt nicht herein: ' + bewegt.join(', ') : ''].filter(Boolean).join('; ');
       ok(!kf, `Das Kreuz in Blatt, Story und Hinweiskarte ist dasselbe: rund, im Ring der Akzentfarbe, und es kommt einmal herein${kf ? ' — ' + kf : ''}`);
     }
-    // Der Pfeil einer Prestige-Bilanz hat die Farbe ihrer Beträge: ein
-    // grüner Pfeil vor goldenen Zahlen war eine Farbe zu viel.
+    // Die Prestige-Bilanz der Tafel: Säule und Betrag haben eine Farbe, Gold
+    // hinauf, Rot hinab. Ein grüner Pfeil vor goldenen Zahlen war eine Farbe
+    // zu viel.
     await K(`(()=>{closeSheet(true);try{closeNewsDetail()}catch(e){};const lb={};lb[players[0].id]={vor:1000,nach:1040};lb[players[1].id]={vor:1000,nach:970};
-      const d=document.createElement('div');d.id='pbTest';d.className='nf-card';d.innerHTML=_newsPrestigeBand({dataRef:{type:'rekord_geholt',laufbahn:lb}});
+      const d=document.createElement('div');d.id='pbTest';d.className='nf-card';d.style.cssText='width:340px;position:relative;z-index:999;content-visibility:visible';d.innerHTML=_tafelBilanz({dataRef:{type:'rekord_geholt',laufbahn:lb}});
       document.body.appendChild(d);return 0;})()`);
-    const pfeil = await page.evaluate(() => {
-      const f = s => { const e = document.querySelector('#pbTest ' + s); return e ? getComputedStyle(e).color : '?'; };
-      const r = {auf:f('.nf-pb-r.auf'), plus:f('.nf-vl.plus em'), ab:f('.nf-pb-r.ab'), minus:f('.nf-vl:not(.plus) em')};
-      document.getElementById('pbTest').remove(); return r;
+    const bilanz = await page.evaluate(() => {
+      const t = [...document.querySelectorAll('#pbTest text.sz-n')].map(e => ({v:e.textContent, f:getComputedStyle(e).fill}));
+      const s = [...document.querySelectorAll('#pbTest .sz-hoch')].map(e => e.classList.contains('um'));
+      const f = v => { const d = document.createElement('i'); d.style.color = 'var(--' + v + ')'; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; };
+      const r = {t, s, gold:f('gold'), rot:f('red')}; document.getElementById('pbTest').remove(); return r;
     });
-    ok(pfeil.auf !== '?' && pfeil.auf === pfeil.plus && pfeil.ab === pfeil.minus,
-      'Der Pfeil der Prestige-Bilanz trägt die Farbe der Beträge daneben, Gold hinauf, Rot hinab', JSON.stringify(pfeil));
+    ok(bilanz.t.map(x => x.v).join() === '+40,−30' && bilanz.t[0].f === bilanz.gold && bilanz.t[1].f === bilanz.rot && bilanz.s.join() === 'false,true',
+      'Die Prestige-Bilanz der Tafel trägt Gold hinauf und Rot hinab, Säule und Betrag', JSON.stringify(bilanz));
     // ── Das Kreuz in der Leiste, der Titel, kein Pfeil zurück ───────────
     // Nach dem ersten Wischen stand in einem langen Blatt nirgends mehr, wessen
     // Profil man liest. Über einem anderen Blatt stand links ein Pfeil mit dessen
@@ -790,9 +777,9 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
       const s = st[0]; if(!s){ zurueck(); return JSON.stringify({f:'keine Tafel-Karte'}); }
       openNewsDetail(s.id);
       const nd = document.getElementById('nd'), box = nd.querySelector('.nd-tsp');
-      const band = document.createElement('div'); band.innerHTML = _newsPrestigeBand(s);
+      const band = document.createElement('div'); band.innerHTML = _tafelBilanz(s);
       const karte = {};
-      band.querySelectorAll('.nf-vl').forEach(b => { karte[b.querySelector('i').textContent] = b.querySelector('em').textContent.replace(/\\s*P$/, ''); });
+      { const w = [...band.querySelectorAll('text.sz-n')], n = [...band.querySelectorAll('text.sz-m')]; w.forEach((x, i) => { karte[n[i].textContent] = x.textContent; }); }
       const gruppen = [...nd.querySelectorAll('.nd-tsp-g')].map(g => { const k = g.querySelector('.nd-tsp-k'); const z = [...g.querySelectorAll('.nd-tsp-z')];
         return {n:k.querySelector('b').textContent, p:((k.querySelector('em') || {}).textContent || '').replace(/\\s*P$/, ''), zeilen:z.length,
           ziel:z.every(x => x.matches('[data-chron],[data-disz],[data-season-table],[data-laufbahn],[data-pid]')),
@@ -810,7 +797,7 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
         z.querySelectorAll('b, small, em').forEach(e => { const r = e.getBoundingClientRect();
           if(r.right > zr.right + .5 || r.left < zr.left - .5) raus.push(e.textContent.slice(0, 30)); }); });
       const out = {box:!!box, gruppen, genannt:[...genannt], karte, raus,
-        alt:{zk:nd.querySelectorAll('.nw-zk').length, hinweis:nd.querySelectorAll('.nw-hinweis').length,
+        alt:{zk:[...nd.querySelectorAll('.nd-tsp-k')].filter(z => /\\d:\\d/.test(z.textContent)).length, hinweis:nd.querySelectorAll('.nw-hinweis').length,
           kacheln:nd.querySelectorAll('.rcp-z-s').length, wirkung:nd.querySelectorAll('.nd-wk').length},
         satz:[...nd.querySelectorAll('.nd-desc')].map(e => e.textContent).filter(t => /Prestige mehr|ordnet die Ewige Tafel/.test(t))};
       closeNewsDetail(); zurueck();
@@ -1072,22 +1059,15 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
       let st=getStoriesCache()||[]; if(!st.length){ _cache._stories=_buildStories()||[]; st=_cache._stories; }
       const R=e=>e.getBoundingClientRect(), ueber=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1;
       const paare=(xs,ys,was,id)=>{ for(const x of xs) for(const y of ys) if(x!==y&&ueber(R(x),R(y))) f.push(id+' '+was+' '+x.textContent.trim().slice(0,14)+' / '+y.textContent.trim().slice(0,14)); };
-      const f=[], n={zeilen:0,namen:0,gesichter:0,anzeigen:0}, nd=document.getElementById('nd');
+      const f=[], n={zeilen:0,szenen:0,gesichter:0,zahlen:0}, nd=document.getElementById('nd');
       const pruef=(wo,s)=>{
         for(const z of wo.querySelectorAll('.sp-rd-p')){ const a=z.querySelector('.sp-rd-a'); if(!a) continue; n.zeilen++;
           // Gemessen werden Zeichen und Wort, nicht der Kasten: der lag
           // schmal am Rand der Zeile, und sein Inhalt ragte nach links hinaus.
           if([...a.children].some(c=>[...z.querySelectorAll('.av, b')].some(e=>ueber(R(c),R(e))))) f.push(s.id+' Anlass '+a.textContent.trim()); }
-        for(const e of wo.querySelectorAll('.sp-f-n')){ n.namen++; if(e.scrollWidth>e.clientWidth+1) f.push(s.id+' Name '+e.textContent.trim()); }
-        for(const k of wo.querySelectorAll('.sp-ag .sp-se')){ const r=R(k.closest('.sp-ag'));
-          for(const e of k.querySelectorAll('.av')){ n.gesichter++; const q=R(e);
-            if(q.left<r.left-1||q.right>r.right+1) f.push(s.id+' Gesicht '+e.textContent.trim()); } }
-        // Die Leiste unter dem Ergebnis, das Band des klaren Siegs und die
-        // Anzeige: keine Aufschrift auf einer anderen, kein Wappen auf dem
-        // Stand, keine Elo auf der Chance.
-        for(const k of wo.querySelectorAll('.sp-kl')){ const sm=[...k.querySelectorAll('small, b')]; paare(sm,sm,'Leiste',s.id); }
-        for(const b of wo.querySelectorAll('.sp-band')) paare([...b.querySelectorAll('.sp-band-avs')],[...b.querySelectorAll('.sp-band-sc, .sp-band-d')],'Band',s.id);
-        for(const a of wo.querySelectorAll('.sp-ag')){ n.anzeigen++; paare([...a.querySelectorAll('.sp-se .num, .sp-se .av')],[...a.querySelectorAll('.sp-cb, .sp-ag-k')],'Anzeige',s.id); } };
+        for(const a of wo.querySelectorAll('.sz')){ n.szenen++; const r=R(a), tx=[...a.querySelectorAll('text')], av=[...a.querySelectorAll('.sz-g .av,.sz-w .av')]; n.zahlen+=tx.length;
+          paare(tx,tx.concat(av),'Szene',s.id);
+          for(const e of av.concat(tx)){ n.gesichter++; const q=R(e); if(q.left<r.left-1||q.right>r.right+1) f.push(s.id+' am Rand '+e.textContent.trim().slice(0,12)); } } };
       for(const s of st){ openNewsDetail(s.id); pruef(nd,s); closeNewsDetail(); }
       // Welche Köpfe im Fenster des Feeds stehen, wechselt; jeder, den die
       // Wahl kennt, wird deshalb einmal in der Breite des Blatts gemessen.
@@ -1100,7 +1080,7 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
     await page.setViewportSize({width:390, height:844});
     ok(!schmal.length, `Bei 320 px passt jede Aufschrift in Profil, Tagesrückblick, Positionen, Tagesrangliste, Chronik, Rekorden, Liga-Chronik, Award-Blatt und Ewiger Tafel in ihren Kasten, und keine Zeile der Tafel liegt unter ihrer Zahl${schmal.length ? ' — ' + schmal.join(' | ') : ''}`);
     ok(!imBlatt.f.length && Object.values(imBlatt.n).every(x => x > 0),
-      `Bei 320 px steht in den Storys kein Anlass auf den Gesichtern, kein Name auf dem Court ist gekürzt, kein Gesicht ragt aus der Anzeige, und in Leiste, Band und Anzeige liegt nichts aufeinander (${JSON.stringify(imBlatt.n)}${imBlatt.f.length ? ' — ' + imBlatt.f.slice(0, 4).join(' | ') : ''})`);
+      `Bei 320 px steht in den Storys kein Anlass auf den Gesichtern, keine Zahl einer Szene liegt auf einer anderen oder einem Gesicht, und nichts ragt über ihren Rand (${JSON.stringify(imBlatt.n)}${imBlatt.f.length ? ' — ' + imBlatt.f.slice(0, 4).join(' | ') : ''})`);
 
     // ── Eine Liga nach dreißig Saisons ────────────────────────────────
     // Die Testliga, dreißig Monate lang wiederholt: so sieht die Liga nach
@@ -1303,10 +1283,10 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
          && String(ins.text).indexOf(aIns.label) >= 0 && aIns.wer.indexOf(ins.namen + ' ') === 0
          && JSON.stringify(a.zeilen.filter(z => z !== aIns)) === JSON.stringify(n.zeilen.filter(z => z !== insZ)),
          'eine gespeicherte Zeile ohne Stand davor und ohne neue Lage bleibt eine Zeile mit dem Zeichen und dem Namen der Stufe', JSON.stringify(a.zeilen));
-      // Der Satz zum Strich steht auf Abruf am Ende [§C45]: unter „Wer was
+      // Wie der Wert sinkt, steht auf Abruf am Ende [§C45]: unter „Wer was
       // geholt hat" stand er vor jeder Kachel, auch für den, der ihn kannte.
-      ok(!/^nw-hinweis/.test(n.nachWer || '') && /Der Strich unter einer Auszeichnung zeigt, wie viel von ihrem Wert zählt\. Die ersten zwei Male zählen voll, danach immer weniger\./.test(n.regel || ''),
-         `der Satz zum Strich steht zugeklappt unter „So wird gezählt“ am Ende, nicht unter „Wer was geholt hat“ (${String(n.regel || n.nachWer || '').slice(0, 90)})`);
+      ok(!/^nw-hinweis/.test(n.nachWer || '') && /Die ersten zwei Male zählt eine Auszeichnung voll, danach immer weniger\./.test(n.regel || ''),
+         `der Satz, wie der Wert sinkt, steht zugeklappt unter „So wird gezählt“ am Ende, nicht unter „Wer was geholt hat“ (${String(n.regel || n.nachWer || '').slice(0, 90)})`);
       const MAL = /^(Erstes Mal|\d+\. Mal|\d+\. und \d+\. Mal|\d+\. bis \d+\. Mal)$/;
       ok(n.mal.length > 5 && n.mal.every(m => MAL.test(m)) && n.mal.some(m => / (und|bis) /.test(m)),
          `das wievielte Mal steht in Worten, nicht als „2.–3. Mal“ (${n.mal.filter(m => !MAL.test(m)).slice(0, 3).join(', ') || n.mal.slice(0, 4).join(', ')})`);
@@ -1315,56 +1295,38 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
       ok(/„5er Serie“/.test(e.betont || '') && /<b>4<\/b>/.test(e.betont || ''),
          `eine Zahl im Namen einer Auszeichnung wird nicht fett gesetzt, die Zahl des Satzes schon (${e.betont})`);
     }
-    // Der letzte Fuß einer Karte steht so weit von ihrer Unterkante wie von
-    // ihren Seiten [§C33]. Vorher lag er auf ihr: die Karte selbst hat keinen
-    // Innenabstand, und die runde Zahl berührte den Rahmen. Die Medaille einer
-    // seltenen Auszeichnung stand 64 × 74 px hoch, größer als jedes Gesicht
-    // der Karte, und eine einzelne runde Zahl links mit leerem Raum darüber.
-    // Die Testliga hat im Fenster keine Medaille; sie wird darum aus einer
-    // seltenen Auszeichnung mit langem Namen in eine Karte gezeichnet.
+    // Der letzte Fuß einer Karte liegt bis an ihre Unterkante, ohne Kasten
+    // [§C33], und was darin steht, hält Abstand: kein Gesicht und keine Zahl
+    // berührt den Rand. Die Testliga hat im Fenster keine Medaille; sie wird
+    // darum aus einer seltenen Auszeichnung mit langem Namen in eine Karte
+    // gezeichnet, dazu eine einzelne runde Zahl.
     {
       await K(`closeSheet(true);_cache._stories=_buildStories();openNewsFeed();
         (()=>{const s=document.getElementById('sheet');const b=BADGES.filter(x=>rarityOf(x.id)==='rare').sort((x,y)=>y.name.length-x.name.length)[0];
-          const p=players.filter(x=>sichtbar(x)).map(x=>x.id);
-          const k=document.createElement('div');k.className='nf-card';k.id='__medaille';
-          k.innerHTML=_spMedailleBild({id:b.id,name:b.name,ic:b.ic,klasse:'rare',alle:[{pid:p[0],rang:5,naechste:10}],ids:p,traeger:p.slice(0,3),wiederholung:true,rang:5})
-            +_spMarkenBild({liste:[{pid:p[1],wert:100,label:'Partie'}]});
-          s.appendChild(k);})();0`);
+          const p=players.filter(x=>sichtbar(x)).map(x=>x.id), probe=(id,h)=>{const k=document.createElement('div');k.className='nf-card';k.id=id;k.innerHTML=h;s.appendChild(k);};
+          probe('__medaille',_spOccasionBild({key:'medaille',data:{id:b.id,name:b.name,ic:b.ic,klasse:'rare',alle:[{pid:p[0],rang:5,naechste:10}],ids:p,traeger:p.slice(0,3),wiederholung:true,rang:5}}));
+          probe('__marke',_spOccasionBild({key:'marken',data:{liste:[{pid:p[1],wert:100,label:'Satz'}]}}));})();0`);
       const f = await page.evaluate(() => {
         const sheet = document.getElementById('sheet'), fehler = [], arten = {};
         sheet.querySelectorAll('.nf-card').forEach(c => { c.style.contentVisibility = 'visible'; });
         document.getAnimations().forEach(a => { try { a.finish(); } catch(e){} });
         sheet.querySelectorAll('.nf-card').forEach(k => {
-          const kinder = [...k.children].filter(e => !/^kl/.test(e.className) && e.getClientRects().length);
-          const letzt = kinder[kinder.length - 1];
-          if(!letzt || !/^sp-/.test(letzt.className)) return;
-          const art = letzt.className.split(' ').find(c => c !== 'sp-fk' && /^sp-/.test(c)) || letzt.className;
+          const letzt = [...k.children].filter(e => !/^kl/.test(e.className) && e.getClientRects().length).pop();
+          if(!letzt || !letzt.matches('.sz')) return;
+          const art = letzt.className.match(/szk-[\w-]+/)[0], wer = (k.dataset.sid || k.id) + ' ' + art, r = letzt.getBoundingClientRect(), m = r.width / 360;
           arten[art] = (arten[art] || 0) + 1;
-          const abstand = k.getBoundingClientRect().bottom - letzt.getBoundingClientRect().bottom;
-          if(abstand < 8) fehler.push((k.dataset.sid || k.id) + ' ' + art + ': ' + abstand.toFixed(1) + ' px bis zur Unterkante');
+          const unten = k.getBoundingClientRect().bottom - k.clientTop - r.bottom;
+          if(Math.abs(unten) > 1) fehler.push(wer + ': ' + unten.toFixed(1) + ' px bis zur Unterkante');
+          // Bei einer Zahl zählt ihre Tinte, nicht der Kasten ihrer Zeile.
+          letzt.querySelectorAll('.av, .sz-z, svg text').forEach(e => { const q = e.getBoundingClientRect(), g = e.tagName === 'text' ? parseFloat(getComputedStyle(e).fontSize) * m * .24 : 0;
+            if(q.width && r.bottom - q.bottom + g < 3) fehler.push(wer + ': „' + e.textContent.trim() + '“ an der Unterkante'); });
         });
-        const m = sheet.querySelector('#__medaille .sp-md-m'), r = m ? m.getBoundingClientRect() : null;
-        if(!r || r.height > 60 || r.width > 52) fehler.push('Medaille ' + (r ? r.width.toFixed(0) + ' × ' + r.height.toFixed(0) + ' px' : 'fehlt'));
-        let eins = 0;
-        // Der Lorbeer und der Meilenstein zeigen dieselbe runde Zahl anders.
-        sheet.querySelectorAll('.nf-card .sp-lo-k, .nf-card .sp-me-w .jetzt > em').forEach(z => { eins++;
-          const a = (z.matches('em') ? z.previousElementSibling : z.closest('.sp-fk')).getBoundingClientRect(), q = z.getBoundingClientRect();
-          if(Math.abs((q.left + q.right - a.left - a.right) / 2) > 4) fehler.push((z.closest('.nf-card').dataset.sid || 'Probe') + ': runde Zahl neben der Mitte'); });
-        sheet.querySelectorAll('.nf-card .sp-zm').forEach(z => {
-          const zeilen = z.querySelectorAll('.sp-zm-z');
-          if(zeilen.length !== 1) return;
-          eins++;
-          const a = z.getBoundingClientRect(), t = [...zeilen[0].children].map(e => e.getBoundingClientRect());
-          const mitte = (Math.min(...t.map(q => q.left)) + Math.max(...t.map(q => q.right))) / 2 - (a.left + a.right) / 2;
-          if(Math.abs(mitte) > 4) fehler.push((z.closest('.nf-card').dataset.sid || 'Probe') + ': runde Zahl ' + mitte.toFixed(1) + ' px neben der Mitte');
-        });
-        document.getElementById('__medaille').remove();
-        return {fehler, arten, eins};
+        const da = ['__medaille', '__marke'].filter(id => { const e = document.getElementById(id), gut = !!e.querySelector('.sz'); e.remove(); return gut; }).length;
+        return {fehler, arten, da};
       });
       await K(`closeSheet(true);0`);
-      ok(Object.keys(f.arten).length >= 4 && f.eins > 1 && !f.fehler.length,
-         `Der letzte Fuß einer Karte steht mindestens 8 px über ihrer Unterkante, die Medaille höchstens 60 px hoch, eine einzelne runde Zahl in der Mitte (${
-           f.fehler.slice(0, 3).join(' | ') || Object.entries(f.arten).map(([a, n]) => a + ' ' + n).join(', ') + ' · ' + f.eins + ' einzelne Zahlen'})`);
+      ok(Object.keys(f.arten).length >= 4 && f.da === 2 && !f.fehler.length,
+        `Der letzte Fuß reicht bis an die Unterkante der Karte, Gesichter und Zahlen darin halten Abstand (${f.fehler.slice(0, 3).join(' · ') || Object.keys(f.arten).length + ' Arten'})`);
     }
     {
     // Wer aus einer Story in ein Profil geht, kommt beim Zurückgehen in
@@ -1601,18 +1563,18 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
       platz.innerHTML = E('_newsCardHtmlM2')(s, false, false);
       const karte = platz.querySelector('.nf-card');
       const z = [...platz.querySelectorAll('.eh-ts .nf-sam-z')].map(el => ({k:el.className,
-        licht:getComputedStyle(el, '::after').animationName, kante:getComputedStyle(el).borderLeftColor}));
+        licht:getComputedStyle(el, '::after').animationName, ton:getComputedStyle(el).backgroundImage}));
       platz.innerHTML = '<div class="nd">' + (E('_ndEhrungBlatt')(s) || {}).mitte + '</div>';
       const b = [...platz.querySelectorAll('.eh-ts-b .nw-tz')].map(el => ({k:el.className,
-        licht:getComputedStyle(el, '::after').animationName, kante:getComputedStyle(el).boxShadow}));
+        licht:getComputedStyle(el, '::after').animationName, ton:getComputedStyle(el.querySelector('.nw-ic')).color}));
       platz.remove();
       return {brk:!!(karte && karte.classList.contains('nf-brk')), z, b};
     });
       const [g, v, r] = hochZeile.z, [bg, bv, br] = hochZeile.b;
-      ok(!hochZeile.brk && hochZeile.z.length === 3 && /hoch/.test(g.k) && g.licht === 'nfSweep' && /247, 207, 74/.test(g.kante)
-         && /hoch/.test(v.k) && v.licht === 'nfSweep' && /164, 138, 196/.test(v.kante) && !/hoch/.test(r.k) && r.licht === 'none',
+      ok(!hochZeile.brk && hochZeile.z.length === 3 && /hoch/.test(g.k) && g.licht === 'nfSweep' && /247, 207, 74/.test(g.ton)
+         && /hoch/.test(v.k) && v.licht === 'nfSweep' && /164, 138, 196/.test(v.ton) && !/hoch/.test(r.k) && r.licht === 'none',
          'Auf der Ehrung trägt die legendäre Zeile Gold und Licht, die erste volle Stufe Violett und Licht, ein Grad nichts, und die Karte keinen Balken: ' + JSON.stringify(hochZeile.z));
-      ok(hochZeile.b.length === 3 && bg.licht === 'nfSweep' && /247, 207, 74/.test(bg.kante) && bv.licht === 'nfSweep' && /164, 138, 196/.test(bv.kante)
+      ok(hochZeile.b.length === 3 && bg.licht === 'nfSweep' && /247, 207, 74/.test(bg.ton) && bv.licht === 'nfSweep' && /164, 138, 196/.test(bv.ton)
          && br.licht === 'none', 'Im Blatt der Ehrung dieselben Zeilen hervorgehoben: ' + JSON.stringify(hochZeile.b));
     }
     // Der Reiter „Woche" steht immer da und sieht aus wie die übrigen; nur
