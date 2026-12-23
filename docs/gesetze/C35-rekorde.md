@@ -7,7 +7,7 @@
 - „Wer die Tafel hält“ zeigt nur, wer einen Rekord hält, höchstens zwölf Säulen, die übrigen als eine Zeile darunter. Jede Säule trägt unten in Gold, was jemand durch Leistung hält (Bestmarke, Können, Form), darüber in Silber seine Fügungen; vorn steht, wer mehr durch Leistung hält (`rekordZaehlung`: `n`, `fueg`). Rechts steht, wie viele Rekorde vergeben sind. Als eine Säule aus allem stand ein Halter von fünf Fügungen neben den Besten der Liga, und bei vielen Spielern füllten gestrichelte Nullen die halbe Leiste.
 - Die Siegquote zählt einmal. Nach dem Niveau fragen nur der beste Monat, der höchste Gipfel, die längste Siegesserie, die Form von jetzt und die beiden Positionen (`NIVEAU` in `tests/umbau/disziplinen`); jeder andere Rekord mit dem Grundwert des Könnens (100) fragt nach dem Abstand zum Eigenen [§C38], nach einer Teilmenge oder nach einer Folge und folgt der Siegquote gemessen mit r unter 0,75.
 - Das Blatt nennt in Zeilen, was der Rekord bringt („Prestige": der Stand des Halters aus `rekordQuelleVon`, darunter die Rechnung, wenn er geteilt oder gestaffelt zählt; ohne Halter der Grundwert „für den, der ihn aufstellt"), den Zeitraum und ab wann jemand gewertet wird („Gewertet ab"). Kacheln „Grundwert" und „Beitrag" und das Wort „Mindestbasis" gibt es dort nicht: es sind Wörter der Rechnung.
-- Die Karte nennt Zeitraum, Grundwert und Mindestbasis (`zeitraum`, `basis`, `mind`) und zeigt, wie weit der Halter vorn liegt (`_rekFeldHtml`, aus `chronicleRang`); der Kopf jeder Kammer sagt in einem Satz, was sie misst (`CHRON_KINDS.satz`). Kein Text beschreibt die App oder eine frühere Rechnung.
+- Die Karte nennt Zeitpunkt und Zeitraum (`zeitraum`) in einer Zeile, Grundwert und Mindestbasis (`basis`, `mind`) stehen im Blatt; sie zeigt, wie weit der Halter vorn liegt (`_rekFeldHtml`, aus `chronicleRang`); der Kopf jeder Kammer sagt in einem Satz, was sie misst (`CHRON_KINDS.satz`). Kein Text beschreibt die App oder eine frühere Rechnung.
 - Ein Rekord hat keine Wertlatte, nur eine Stichprobe (Partien, Spieltage, Wochen, Niederlagen). Was ein Wert von sich aus braucht (erstes Glied, zwei Partien, eine Richtung, die sein Name verspricht: Sprung, Vorsprung, Aufschwung), bleibt; eine Teilmenge, die beschreibt, welche Partien zählen, ist keine Latte. Ein Abstand, der auf null rundet, ist keine Richtung.
 - Was einen ganzen Spieltag beschreibt (der makellose Tag, Kaltstart und Tagesabschluss, der Glanztag, die Fügungen eines Abends), zählt nur Tage, die für den gefragten Stand zu sind (`_tagZu`); ein laufender Tag hat noch keine letzte Partie und keine Tagesquote.
 - Aktuelle Form ist ein festes Endfenster der letzten 15 oder 25 eigenen Sätze (`RF`), ein bis zwei Monate, nie der beste Abschnitt. „Der Lauf" zählt die letzten 25, „Der Höhenflug" vergleicht die letzten 15 mit den 15 davor. Mit 25 und 50 stand ein Rekord der Form in dieser Liga ein halbes Jahr leer. Ein gleitendes Fenster (`fenster`) meldet kein „ausgebaut" und nennt nicht den Wert seines Vorgängers.
@@ -26,7 +26,7 @@
 
 ## Prüfung
 
-`tests/blaetter` liest in jedem Rekord-Blatt zuerst das Prestige und kein „Grundwert", „Beitrag" oder „Mindestbasis"; `tests/padel` (unter 40 Sätzen der Liga kein Rekord, Reiter, Erklärkarte und Blatt nennen das Tor und den Stand der Liga; mit dem 40. Satz vergeben, auch an einen Spieler mit zwei Sätzen; der Kopf zählt erst ab dem Tor; mit dem 40. Satz genau eine Breaking-Karte „Die Rekorde sind eröffnet" ohne die Rekordmeldungen des Tages, mit Tor, Säulen und jedem vergebenen Rekord im Blatt, nicht vorher und nicht nach dem Fenster des Feeds), `tests/umbau/rechnen` (der laufende Tag zählt erst um 23:59), `tests/umbau/disziplinen` (Katalog, Kammern und ihre Zahlen, die Siegquote, die nur das Niveau trägt, Schwellen im Text, offene Rennen, Paare, Fenster, Halterdeckel, Schandtafel, sichtbarer Text), `tests/umbau/ambient` (jede Rekord-Karte gegen den ganzen Katalog), `tests/umbau/blatt` (Kammerfelder und Besitzleiste), `tests/blaetter` (die Besitzleiste: nur Halter, Leistung und Fügung getrennt, nach Leistung geordnet, der Kopf in einer Zeile).
+`tests/langlebig` (unter einem Rekord eine Zeile, der Grundwert nur im Blatt); `tests/blaetter` liest in jedem Rekord-Blatt zuerst das Prestige und kein „Grundwert", „Beitrag" oder „Mindestbasis"; `tests/padel` (unter 40 Sätzen der Liga kein Rekord, Reiter, Erklärkarte und Blatt nennen das Tor und den Stand der Liga; mit dem 40. Satz vergeben, auch an einen Spieler mit zwei Sätzen; der Kopf zählt erst ab dem Tor; mit dem 40. Satz genau eine Breaking-Karte „Die Rekorde sind eröffnet" ohne die Rekordmeldungen des Tages, mit Tor, Säulen und jedem vergebenen Rekord im Blatt, nicht vorher und nicht nach dem Fenster des Feeds), `tests/umbau/rechnen` (der laufende Tag zählt erst um 23:59), `tests/umbau/disziplinen` (Katalog, Kammern und ihre Zahlen, die Siegquote, die nur das Niveau trägt, Schwellen im Text, offene Rennen, Paare, Fenster, Halterdeckel, Schandtafel, sichtbarer Text), `tests/umbau/ambient` (jede Rekord-Karte gegen den ganzen Katalog), `tests/umbau/blatt` (Kammerfelder und Besitzleiste), `tests/blaetter` (die Besitzleiste: nur Halter, Leistung und Fügung getrennt, nach Leistung geordnet, der Kopf in einer Zeile).
 
 ## Herleitung
 
@@ -79,14 +79,14 @@ Siegquote in den letzten 20 Partien" neben „Beste Siegquote als Außenseiter
 über die ganze Laufbahn", also zwei verschiedene Zeitachsen in einer
 Kammer, und wer die Tafel liest, konnte nicht sehen, was gerade gilt und
 was für immer.
-**Die Karte nennt Zeitraum, Grundwert und Mindestbasis** (`zeitraum`,
-`basis`, `mind`). Die Mindestbasis musste der Leser aus dem Bedingungssatz
-heraussuchen, und über welche Strecke gerechnet wird, stand nirgends. Der
-Grundwert steht dabei ausdrücklich als „30 P Basis": er ist NICHT, was
-jemand bekommt — er wird durch die Zahl der Halter geteilt und danach in
-der Wurzelstaffel gedämpft [§C34]. Was der Halter bekommt, zeigt das
-Blatt. Die Zeile steht leise und ohne Rahmen: zwei gerahmte Pillen
-brachen fast immer um und waren lauter als der Wert.
+**Die Karte nennt den Zeitraum** (`zeitraum`): über welche Strecke gerechnet
+wird, stand nirgends. Die Zeile steht leise und ohne Rahmen: zwei gerahmte
+Pillen brachen fast immer um und waren lauter als der Wert. Eine Zeit lang
+stand auch der Grundwert darin, als „30 P Basis": er ist nicht, was jemand
+bekommt — er wird durch die Zahl der Halter geteilt und danach in der
+Wurzelstaffel gedämpft [§C34] —, das Kürzel erklärte niemand, und bei jedem
+Rekord mit Datum brach die Zeile daran um. Was der Halter bekommt und ab
+wann gewertet wird (`mind`), zeigt das Blatt.
 **Die Karte zeigt, wie weit der Halter vorn liegt** (`_rekFeldHtml`). Sie
 nannte seinen Wert und sonst nichts; ob der Zweite knapp dahinter liegt,
 stand erst im Blatt. Jetzt steht der Wert groß in der Farbe der Kammer, und

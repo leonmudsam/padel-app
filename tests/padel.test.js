@@ -951,7 +951,7 @@ const _remis = J(`(()=>{const _m=matches,_p=players,_s=seasons;
   const verlauf=vHistory();
   const abz=matches.reduce((n,m)=>n+badgesEarnedInMatch(m.id).length,0),
     gewoehnlich=matches.reduce((n,m)=>n+badgesEarnedInMatch(m.id).filter(e=>rarityOf(e.badge.id)==='common').length,0),
-    chips=verlauf.split('class="mrow-bd"').slice(1).reduce((n,x)=>n+x.split('mrow-fuss')[0].split('<span title=').length-1,0);
+    chips=verlauf.split('class="mrow-bd"').slice(1).reduce((n,x)=>n+[...x.split('mrow-fuss')[0].matchAll(/<span title="([^"]*)"/g)].reduce((k,t)=>k+t[1].split(', ').length,0),0);
   const r={ok:stand.ok, html:stand.html.replace(/<[^>]+>/g,''), zeilen:matches.length, sieger:matches.map(m=>m.winner).join(''),
     elo:Object.keys(c.res).length, bg:bg.winner, sa:bg.setsA, sb:bg.setsB, title:story.title||'', desc:story.desc||'',
     ohne:(story.dataRef||{}).sieger===null, zuFrueh, verlauf, abz, gewoehnlich, chips};
@@ -975,6 +975,7 @@ ok(_remis.title === 'R1 und R2 trennen sich von R3 und R4 2:2' && _remis.desc ==
 // Im Verlauf stand unter einem Satz nur, was selten war: fast jede
 // Auszeichnung eines Satzes ist gewöhnlich, und unter vier Sätzen mit
 // vierzehn Auszeichnungen stand keine. Jetzt jede, wie in der Kicker-Liga.
+// Je Spieler eine Marke mit allen Zeichen; gezählt werden die Namen darin.
 ok(_remis.gewoehnlich > 0 && _remis.chips === _remis.abz,
   `Der Verlauf zeigt jede Auszeichnung eines Satzes, auch die gewöhnlichen (${_remis.chips} von ${_remis.abz}, ${_remis.gewoehnlich} gewöhnlich)`);
 // Die Erklärkarten holt man in den Einstellungen zurück, auch wenn keine

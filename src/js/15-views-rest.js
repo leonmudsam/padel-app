@@ -239,6 +239,11 @@ function vHistory(){
     // (Zielarbeit, Überholt, Klarer Sieg), und unter Sätzen mit vier
     // Auszeichnungen stand nichts.
     const earned=badgesEarnedInMatch(m.id);
+    // Eine Marke je Spieler mit allen Zeichen darin. Mit einer Marke je
+    // Auszeichnung stand derselbe Name bis zu dreimal nebeneinander, und die
+    // Reihe brach in eine zweite Zeile.
+    const jeKopf=new Map();
+    earned.forEach(e=>{const l=jeKopf.get(e.playerId);if(l)l.push(e.badge);else jeKopf.set(e.playerId,[e.badge]);});
     // Am letzten Satz eines Matches über mehrere Sätze [§1.3] steht dessen
     // Stand; die Sätze davor stehen wie jeder andere.
     const bg=begegnungAm(m);
@@ -251,8 +256,8 @@ function vHistory(){
     // derselben Reihe lief es als erste Pille zwischen den Namen mit und
     // brach bei vielen Auszeichnungen mitten in die zweite Zeile.
     const badgeChips=(matchChip?`<div class="mrow-bd mrow-mz">${matchChip}</div>`:'')
-      +(earned.length?`<div class="mrow-bd">${earned.map(e=>
-      `<span title="${esc(e.badge.name)}">${badgeIc(e.badge,'12px')}<span>${esc(pname(e.playerId).split(' ')[0])}</span></span>`
+      +(earned.length?`<div class="mrow-bd">${[...jeKopf].map(([pid,bs])=>
+      `<span title="${esc(bs.map(b=>b.name).join(', '))}">${bs.map(b=>badgeIc(b,'12px')).join('')}<span>${esc(pname(pid).split(' ')[0])}</span></span>`
     ).join('')}</div>`:'');
     const k=tagKey(mts(m));
     const kopf=k!==tagVorher?`<div class="mtag"><b>${esc(datumFmt(mts(m),'wt'))}</b><span>${esc(datumFmt(mts(m),'tm'))}</span>`
@@ -379,12 +384,12 @@ function vSettings(){
         <button class="btn ghost" id="expSaveBtn" style="width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px">${svgI('sichern')} Sicherung speichern (.json)</button>
         <button class="btn ghost sm" id="expCsvBtn" style="width:100%;font-size:11px">Stattdessen als CSV</button>
       </div>
-      <p style="font-size:13px;color:var(--muted);line-height:1.55;margin-top:12px">
+      <p class="cfg-satz leise" style="margin-top:12px">
         Excel zum Anschauen, die Sicherung zum Wiederherstellen der ganzen Liga.
       </p>
       <div style="height:1px;background:var(--line);margin:14px 0"></div>
       <button class="btn" id="impBackupBtn" style="width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px">${svgI('hochladen')} Datei einspielen</button>
-      <p style="font-size:13px;color:var(--muted);line-height:1.55;margin-top:10px">
+      <p class="cfg-satz leise" style="margin-top:10px">
         .xlsx, .csv oder .json. Nur fehlende Sätze kommen dazu, nichts wird überschrieben.
       </p>
     </div>
@@ -395,7 +400,7 @@ function vSettings(){
         <div style="font-size:12px;color:var(--ink2);font-family:'Sometype Mono',monospace">${BUILD_VERSION}</div>
         <button class="btn ghost sm" id="forceReloadBtn" style="width:auto;padding:7px 12px;font-size:11px;flex-shrink:0">Neu laden</button>
       </div>
-      <p style="font-size:13px;color:var(--muted);line-height:1.55;margin-top:10px">
+      <p class="cfg-satz leise" style="margin-top:10px">
         Neue Fassungen kommen von selbst. Fehlt etwas, hilft „Neu laden".
       </p>
     </div>

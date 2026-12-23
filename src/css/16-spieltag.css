@@ -581,16 +581,20 @@
 .sp-lb-b{position:relative;display:block;height:14px;border-radius:4px;overflow:hidden;
   background:repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 calc(100% / var(--n,10) - 2px),transparent calc(100% / var(--n,10) - 2px) calc(100% / var(--n,10)));
   box-shadow:inset 0 0 0 1px var(--line2)}
-.sp-lb-b i{position:absolute;top:0;bottom:0;left:0;width:var(--r);border-radius:4px;
+/* Der Balken ist so breit wie seine Bahn und um den Rest hinausgeschoben:
+   seine Breite zu bewegen kostete in jedem Bild ein Layout der Karte [§C43]. */
+.sp-lb-b i{position:absolute;inset:0;border-radius:4px;transform:translateX(calc(var(--r) - 100%));
   background:linear-gradient(90deg,#6f9a2c,var(--acid));box-shadow:0 0 12px rgba(228,242,74,.35)}
-.sp-lb-s.re .sp-lb-b i{left:auto;right:0;background:linear-gradient(270deg,#6f9a2c,var(--acid))}
+.sp-lb-s.re .sp-lb-b i{transform:translateX(calc(100% - var(--r)));background:linear-gradient(270deg,#6f9a2c,var(--acid))}
 .sp-lb-s:not(.w) .sp-lb-b i{background:rgba(240,86,106,.45);box-shadow:none}
 .sp-lb-m{padding-bottom:0}
 .sp-lb-m .sp-st{font-size:24px}
 @media (prefers-reduced-motion:no-preference){
   .sp-lb-b i{animation:spLbFuellen 1.1s cubic-bezier(.3,0,.2,1) .25s both}
+  .sp-lb-s.re .sp-lb-b i{animation-name:spLbFuellenRe}
 }
-@keyframes spLbFuellen{from{width:0}}
+@keyframes spLbFuellen{from{transform:translateX(-100%)}}
+@keyframes spLbFuellenRe{from{transform:translateX(100%)}}
 
 /* Das Herzschlagfinale: Paar, Herzschlag, Stand, Herzschlag, Paar. Die
    Paare stehen übereinander, damit dem Herzschlag Platz bleibt. */

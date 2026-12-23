@@ -31,20 +31,8 @@ function positionsListe(pos, spieler){
 // stehen in keiner Rangfolge der aktiven Liga, also trägt die Zeile keinen
 // Platz und kein Metall der ersten drei.
 function positionsBlockHtml(arr, pos, ohneRang){
-  // Ohne Partie auf dieser Seite sagt die Ansicht, was hier stehen wird —
-  // und nicht, was Drive und Revés im Padel sind: das weiß, wer spielt.
-  // Die Erklärung steht auch über einer vollen Liste, bis sie geschlossen
-  // wird: wer neu in die Liga kommt, sieht sonst nur Zahlen. Ein Titel für
-  // beide Seiten: als „Drive · rechts" und „Revés · links" wiederholte er
-  // den Schalter darüber und musste zweimal geschlossen werden. Eine
-  // Schwelle hat die Seite nicht, der erste Satz dort zählt; der Satz (2)
-  // der Erklärkarten [§C27] fällt deshalb weg.
-  const karte = ersatz => ohneRang ? (ersatz || '') : vorschauHtml(pos==='drive'?'posDrive':'posReves',
-    'Die Seiten',
-    `Wer ${pos==='drive'?'rechts':'links'} am stärksten spielt, über alle Saisons. Ein Tippen öffnet das Profil. In den Wert zählen die Siegquote auf der Seite, die Games, die Stärke von Partner und Gegnern und wie oft jemand dort spielt.`,
-    null, '', ersatz);
-  if(!arr.length) return karte(emptyState(pos==='drive'?'posDrive':'posReves', 'Noch niemand auf dieser Seite gewertet.'));
-  return karte('') + `<div class="rlist">${arr.map((x,i)=>{
+  if(!arr.length) return ohneRang ? '' : emptyState(pos==='drive'?'posDrive':'posReves', 'Noch niemand auf dieser Seite gewertet.');
+  return `<div class="rlist"${bilanzSpalte(arr.map(x=>`${x.w}–${x.g-x.w}`))}>${arr.map((x,i)=>{
     const perfChip = x.pAvg>0.08?'<span class="perf-up">▲</span>':x.pAvg<-0.08?'<span class="perf-dn">▼</span>':'';
     // Rechts steht der Wert, nach dem sortiert wird; der Game-Anteil hat
     // seine eigene ruhige Zeile darunter. Die Zahl der Sätze stand dort
@@ -74,6 +62,17 @@ function positionenRuheHtml(){
   return arr.length ? positionsBlockHtml(arr, pos, true) : '';
 }
 
+// Die Erklärkarte steht oben im Reiter wie in jedem anderen [§C27]. Zwischen
+// Wähler und Liste schob sie die Rangliste vom Schalter weg, und mit jedem
+// Tippen auf eine Seite änderte sich ihr erster Satz. Ein Titel für beide
+// Seiten: als „Drive · rechts" und „Revés · links" wiederholte er den
+// Schalter und musste zweimal geschlossen werden. Was Drive und Revés im
+// Padel sind, sagt sie nicht: das weiß, wer spielt. Eine Schwelle hat die
+// Seite nicht, der erste Satz dort zählt.
+function seitenKarteHtml(){
+  return vorschauHtml('posReves', 'Die Seiten',
+    'Wer links und wer rechts am stärksten spielt, über alle Saisons. Ein Tippen öffnet das Profil. In den Wert zählen die Siegquote auf der Seite, die Games, die Stärke von Partner und Gegnern und wie oft jemand dort spielt.');
+}
 function vPositions(){
   // Revés steht links im Umschalter und ist deshalb auch die Vorwahl: wer
   // den Reiter öffnet, sieht zuerst die linke Seite, wie auf dem Platz.
@@ -84,6 +83,7 @@ function vPositions(){
   return `
     ${/* Die Unterzeile nennt den Zeitraum wie in jedem Reiter. „Wer auf welcher
          Seite am stärksten ist" stand hier, in der Erklärkarte und in der Hilfe. */''}<div class="view-head"><h2>Seiten ${hilfeKnopf('seiten')}</h2><p>Über alle Saisons</p></div>
+    ${seitenKarteHtml()}
     ${einblickHtml('rollen')}
     <div class="ui-switch">
       <button data-postoggle="reves" class="${which==='reves'?'on':''}"><span class="pos-chip reves">${svgI('posReves')}${SEITE_LANG.reves}</span></button>

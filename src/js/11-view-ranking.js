@@ -551,7 +551,7 @@ function _vRankingCore(){
         ${saisonWahl}
         ${sichtBar}
         ${duos.length
-          ? `<div class="rlist">${duos.map(duoZeile).join('')}</div>`
+          ? `<div class="rlist"${bilanzSpalte(duos.map(t=>`${t.w}–${t.g-t.w}`))}>${duos.map(duoZeile).join('')}</div>`
           : emptyState('handshake','Noch kein Duo mit 2 gemeinsamen Sätzen.')}`;
     }
 
@@ -563,7 +563,7 @@ function _vRankingCore(){
       ${nebenHtml}
       ${sichtBar}
       ${metrikLeisteHtml(period)}
-      ${ps.length||leerZeile?`<div class="rlist">${leerZeile}${rows}</div>`
+      ${ps.length||leerZeile?`<div class="rlist"${bilanzSpalte(ps.map(x=>`${x.wins}–${x.losses}`))}>${leerZeile}${rows}</div>`
         // Vor dem ersten Satz der Liga stehen statt des leeren Satzes die
         // Schritte zum Anfangen; das Gerüst des Zeitraums darüber bleibt,
         // wie es an jedem Tag steht (Fortschritt, Spieler des Tages, Kacheln).
@@ -714,10 +714,19 @@ function _vRankingCore(){
     </div>`}
     ${hofPodsHtml}
     ${metrikLeisteHtml('all')}
-    ${list.length ? `<div class="rlist">${rows}</div>` : emptyState('search','Kein Spieler gefunden.')}
+    ${list.length ? `<div class="rlist"${bilanzSpalte(list.map(x=>`${x.s.wins}–${x.s.losses}`))}>${rows}</div>` : emptyState('search','Kein Spieler gefunden.')}
     <button class="btn ghost sm knopf-wort" id="addPlayerBtn">+ Spieler anlegen</button>
     ${ligaVorschauHtml()}`;
 
+}
+// Die Bilanz steht in jeder Zeile vor Balken und Quote. Mit der eigenen
+// Breite je Zeile begann der Balken bei „5–9" acht Pixel weiter links als bei
+// „36–14": untereinander gelesen sprang er, und die Quoten standen in keiner
+// Spalte. Die längste Bilanz der Liste gibt allen die Breite (`--bz`, Zeichen
+// der dicktengleichen Schrift).
+function bilanzSpalte(bilanzen){
+  const n = Math.max(0, ...bilanzen.map(b => b.length));
+  return n ? ` style="--bz:${n}ch"` : '';
 }
 function rrow(p, s, i, metric, globalElo, letzte){
   const elo = globalElo !== undefined ? globalElo : Math.round(p.elo);
