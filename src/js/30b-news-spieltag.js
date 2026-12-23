@@ -867,32 +867,35 @@ function _spMedailleBild(d){
 // Die Bahn ist dasselbe Bild wie im Blatt (_ndTagesbahn) [§C27]; die Linie
 // darüber zeigt, wie die Elo des Tages zustande kam. Ab vierundzwanzig
 // Partien werden die Felder schmaler, nicht weniger.
-function _spTagDaten(s){
+function _spTagDaten(s, fest){
   const d = s.dataRef || {}, pid = d.playerId;
   if(!pid) return null;
   const tag = tagKey(s.when);
   const ms = matchesOfPlayer(pid, matches).filter(x => tagKey(mts(x)) === tag);
   let e = 0;
-  return {pid, partien:ms.map(x => ({w:_spGew(x, pid), e:(e += (_newsEloDelta(pid, x.id) || 0))})), elo:e};
+  return {pid, nr:fest ? 0 : _spTagNr(tag), partien:ms.map(x => { const w = _spGew(x, pid), dl = _newsEloDelta(pid, x.id) || 0;
+    return {w, d:dl, e:(e += dl), st:standFuer(x, w), mit:_spMitspieler(x, pid)}; }), elo:e};
 }
 // Die Elo des Tages Partie für Partie: die Kurve in Gold, darunter je Partie
 // ein Kästchen genau unter ihrem Stück der Kurve. Vorher standen die
 // Kästchen links beisammen, und welche Partie zu welchem Knick gehörte, war
 // zu raten.
-function _spTagBild(d){
-  if(!d || !d.partien.length) return '';
+function _spTagKurve(d){
   const pkt = [{e:0}].concat(d.partien), n = pkt.length;
   const lo = Math.min(...pkt.map(p => p.e)), hi = Math.max(...pkt.map(p => p.e));
   const X = i => i * (300 / Math.max(1, n - 1)), Y = v => 8 + (hi - v) / Math.max(1, hi - lo) * 40;
-  const w = d.partien.filter(p => p.w).length, l = d.partien.length - w;
   const linie = glattPfad(pkt.map((p, i) => [X(i), Y(p.e)])), id = 'spt' + _spVisualHash(d.pid + '|' + d.partien.map(p => p.e).join());
-  return `<div class="sp-fk sp-tg"><div class="sp-tg-z"><span><b class="num">${_spZahl(w)}</b> ${w === 1 ? 'Sieg' : 'Siege'}</span>`
-    + `<span><b class="num">${_spZahl(l)}</b> ${l === 1 ? 'Niederlage' : 'Niederlagen'}</span>`
-    + `<span class="re"><b class="num ${d.elo >= 0 ? 'g' : 'r'}">${_spVz(d.elo)}</b> Elo</span></div>`
+  return `<div class="sp-fk sp-tg">${_spTagZeile(d)}`
     + `<div class="sp-tg-g"><svg viewBox="0 0 300 56" preserveAspectRatio="none" aria-hidden="true">${_spVerlaufGrad(id)}`
     + `<path class="sp-tg-f" fill="url(#${id})" d="${linie}L300 56L0 56Z"/><path class="sp-tg-l" d="${linie}"/></svg>`
     + `<i class="sp-tg-p" style="top:${(Y(pkt[n - 1].e) / 56 * 100).toFixed(1)}%"></i></div>`
     + `<div class="sp-tg-b${d.partien.length > 24 ? ' eng' : ''}">${d.partien.map((p, i) => `<i class="${p.w ? 'w' : 'l'}" style="--i:${i}"></i>`).join('')}</div></div>`;
+}
+// Der Spieler des Tages kommt an jedem Spieltag, und jeden Tag war es
+// dieselbe Kurve. Drei Bilder lösen sich ab (Kurve, Säulen, Ring), je
+// Spieltag das nächste; Karte und Blatt zeigen dasselbe [§C27].
+function _spTagBild(d){
+  return d && d.partien.length ? SP_TAG_ART[(d.nr || 0) % SP_TAG_ART.length](d) : '';
 }
 
 // ── Die gewöhnliche Partie hat dreizehn Gesichter [§C33] ─────────────
@@ -1421,12 +1424,34 @@ const SP_FORM = {
     wann:() => ({}),
     daten:F => _spKopfDaten(F),
     text:F => _spKontext(F)},
+  // Das Plakat, das Ticket und die Tafel mit Kreide (`30f-news-bilder.js`):
+  // für jede Partie wahr, aber anders aufgebaut als vier Gesichter um den
+  // Stand.
+  plakat:{rang:10, ic:'crossedSwords', v2:true,
+    wann:() => ({}),
+    daten:F => _spKopfDaten(F),
+    text:F => _spKontext(F)},
+  ticket:{rang:10, ic:'calendar', v2:true,
+    wann:() => ({}),
+    daten:F => Object.assign(_spKopfDaten(F), {nr:F.i + 1, tag:F.tag.length, zeit:mts(F.m)}),
+    text:F => _spKontext(F)},
+  kreide:{rang:10, ic:'chartBar', v2:true,
+    wann:() => ({}),
+    daten:F => _spKopfDaten(F),
+    text:F => _spKontext(F)},
   // Das Herzschlagfinale: im Tiebreak entschieden. Bei den Siegern schlägt
   // der Puls bis zum letzten Ballwechsel hoch, bei den Verlierern läuft er
   // flach aus.
   herz:{rang:58, ic:'nerves', v2:true,
     wann:F => _spKrimi(F.m) ? {} : null,
     daten:F => Object.assign(_spKopfDaten(F), {nr:_spImMonat(F, _spKrimi)}),
+    text:F => ({t:`${_spNl(F.W)} gewinnen im ${partie(F.m).mtb ? 'Match-Tiebreak' : 'Tiebreak'}`,
+      d:`Es ist der ${_spImMonat(F, _spKrimi)}. Satz in diesem Monat, den der Tiebreak entscheidet.`})},
+  // Der zweite Kopf desselben Ausgangs: die Berge zum klaren Sieg, das
+  // Rennen zum knappen (`SP_KOPF_PAAR`).
+  rennen:{rang:58, ic:'nerves', v2:true,
+    wann:F => _spKrimi(F.m) ? {} : null,
+    daten:F => _spKopfDaten(F),
     text:F => ({t:`${_spNl(F.W)} gewinnen im ${partie(F.m).mtb ? 'Match-Tiebreak' : 'Tiebreak'}`,
       d:`Es ist der ${_spImMonat(F, _spKrimi)}. Satz in diesem Monat, den der Tiebreak entscheidet.`})},
   // Der Doppel-Bagel: unter jedem Paar sein Netz. Bei den Siegern leer und
@@ -1642,7 +1667,7 @@ function _spZaehlwerkBild(d){
 // die schwersten zuerst: vier Zeilen sind schon die Höhe eines Kopfs, und
 // jede steht ohnehin als Zeile der Karte oder ihres Blatts.
 // Ein Zähler zeigt eine Menge, keine Ordnungszahl: „450 Partien der Liga".
-const SP_MEHRZAHL = {Sieg:'Siege', Partie:'Sätze', Game:'Games', 'Satz der Liga':'Sätze der Liga'};
+const SP_MEHRZAHL = {Sieg:'Siege', Partie:'Sätze', Satz:'Sätze', Game:'Games', 'Satz der Liga':'Sätze der Liga'};
 function _spMarkenBild(d){
   const l = ((d && d.liste) || []).filter(x => pmap()[x.pid]).slice(0, 4);
   if(!l.length) return '';
@@ -2054,7 +2079,9 @@ function _spZunullBild(d){
     + `</div>` + _spNz(d.W, d.L);
 }
 
-const SP_FORM_BILD = {tacho:_spTachoBild, streu:_spStreuBild, transfer:_spTransferBild,
+const SP_FORM_BILD = {plakat:_spPlakatBild, ticket:_spTicketBild, kreide:_spKreideBild,
+  berge:_spBergeBild, rennen:_spRennenBild, riese:_spRieseBild,
+  tacho:_spTachoBild, streu:_spStreuBild, transfer:_spTransferBild,
   chemie:_spChemieBild, gegner:_spGegnerBild, revanche:_spRevancheBild, gipfel:_spGipfelBild,
   rueckkehr:_spRueckkehrBild, gefaelle:_spGefaelleBild, tagesring:_spTagesringBild, zaehlwerk:_spZaehlwerkBild,
   tauziehen:_spTauziehenBild, muenze:_spMuenzeBild, weste:_spWesteBild,
@@ -2111,7 +2138,12 @@ function _spScoreSpezial(m){
 // eine Bedingung haben. Ob eine zutrifft, sagt ihre Form (`wann`). Das
 // Mosaik der Endstände 10:0 bis 10:9 und die Pucks, die Tore bis zehn
 // zählten, sind mit der Kicker-Liga gegangen.
-const SP_KOPF_GRUND = ['tafel', 'strom', 'balken', 'feld', 'tauziehen', 'tacho', 'muenze', 'gefaelle', 'streu'];
+const SP_KOPF_GRUND = ['plakat', 'tafel', 'strom', 'balken', 'ticket', 'feld', 'tauziehen', 'kreide', 'tacho', 'muenze', 'gefaelle', 'streu'];
+// Drei besondere Ausgänge haben zwei Köpfe, die sich abwechseln: gemessen
+// standen Band und Herzschlag auf je jeder achten Karte und sahen jedes Mal
+// gleich aus.
+const SP_KOPF_PAAR = {deutlich:'berge', herz:'rennen', aussenseiter:'riese'};
+const _spAusgang = k => Object.keys(SP_KOPF_PAAR).find(a => SP_KOPF_PAAR[a] === k) || k;
 function _spScoreKandidaten(m){
   const F = _spFakten(m);
   return SP_KOPF_GRUND.map(key => {
@@ -2197,7 +2229,10 @@ function _spScoreWahl(m){
     FB.scoreBis = j;
     const publiziert = FB.scorePublished.get(x.id);
     if(publiziert) w = {key:publiziert.score.key, x:{}};
-    else if(spezial && !spur.slice(-2).includes(spezial.key)) w = spezial;
+    else if(spezial && !spur.slice(-2).map(_spAusgang).includes(spezial.key)){
+      const zwei = SP_KOPF_PAAR[spezial.key];
+      w = zwei && spur.lastIndexOf(zwei) < spur.lastIndexOf(spezial.key) ? Object.assign({}, spezial, {key:zwei}) : spezial;
+    }
     else w = _spScoreAuswahl(x, spur, FB.scoreDuo, spezial && spezial.key) || spezial
       || {key:'feld', x:{}, rang:SP_FORM.feld.rang};
     FB.scoreWahl.set(x.id, w);
@@ -2210,10 +2245,11 @@ function _spScoreSnapshot(m){
   const w = _spScoreWahl(m), c = _spChance(m);
   const fest = _spFormBasis().scorePublished.get(m.id);
   if(fest) return fest.score;
-  if(w.key === 'aussenseiter') return {key:w.key, data:_spWippeDaten({m, c})};
+  if(_spAusgang(w.key) === 'aussenseiter') return {key:w.key, data:_spWippeDaten({m, c})};
   if(w.key === 'deutlich') return {key:w.key, data:_spZeileDaten(m)};
 
   const F = _spFakten(m);
+  if(w.key === 'berge') return {key:w.key, data:_spKopfDaten(F)};
   return {key:w.key, data:SP_FORM[w.key].daten(F, w.x)};
 }
 // ── Der Fuß zeigt, wovon die Schlagzeile spricht ────────────────────
@@ -2299,14 +2335,18 @@ const SP_FUSS_ZUSTAND = new Set(['serie', 'teamserie', 'duell']);
 // Die Füße der Partien davor, die jüngste zuletzt: veröffentlicht oder in
 // diesem Lauf gewählt. Der Generator friert die Partien deshalb in ihrer
 // zeitlichen Folge ein.
+function _spFussVon(id){
+  const FB = _spFormBasis(), pub = FB.scorePublished && FB.scorePublished.get(id);
+  const o = pub ? pub.occasion : FB.fussWahl && FB.fussWahl.get(id);
+  return o && o.key ? o : null;
+}
 function _spFussSpur(m, n){
-  const FB = _spFormBasis(), B = _spBasis(), bis = B.idx.get(m.id);
+  const B = _spBasis(), bis = B.idx.get(m.id);
   const spur = [];
   for(let j = (bis == null ? -1 : bis - 1); j >= 0 && spur.length < n && bis - j <= 3 * n; j--){
     const id = B.chrono[j].id;
-    const pub = FB.scorePublished && FB.scorePublished.get(id);
-    const k = pub ? (pub.occasion && pub.occasion.key) : (FB.fussWahl && FB.fussWahl.get(id));
-    if(k) spur.unshift(k);
+    const o = _spFussVon(id);
+    if(o) spur.unshift(o.key);
   }
   return spur;
 }
@@ -2314,7 +2354,7 @@ function _spAnlassSnapshot(m, fakten, scoreKey){
   const c = _spChance(m);
   const FB = _spFormBasis();
   if(!FB.fussWahl) FB.fussWahl = new Map();
-  const merke = v => { if(v && v.key) FB.fussWahl.set(m.id, v.key); return v; };
+  const merke = v => { if(v && v.key) FB.fussWahl.set(m.id, v); return v; };
   const F = _spFakten(m), kand = [];
   // Was die Karte als Zeile trägt, mit der Zeichnung dazu. Ein Ereignis
   // steht über allem, was die Partie selbst zeigt (+100); ein Zustand misst
@@ -2367,17 +2407,17 @@ function _spAnlassSnapshot(m, fakten, scoreKey){
   if(rolle) plus('rolle', 30, () => rolle,
     () => `${_spName(rolle.pid)} gewinnt ${rolle.r === 'drive' ? 'rechts' : 'links'}, sonst nur in ${pz(rolle.anteil)} % der Sätze dort`);
   // Ein besonderer Ausgang, den der Kopf nicht zeigt, bleibt als Fuß sichtbar.
-  if(c != null && c < CHANCE_UPSET && scoreKey !== 'aussenseiter')
+  if(c != null && c < CHANCE_UPSET && _spAusgang(scoreKey) !== 'aussenseiter')
     plus('aussenseiter', 40, () => _spWippeDaten({m, c}),
       () => `${nl(_spSieger(m))} gewinnen als Außenseiter, mit ${pz(c)} % Siegchance`);
   // Zeigt der Kopf den Ausgang schon (Herzschlag, Tor zu null), tritt der
   // Fuß dazu zurück wie unter Krimi und Band: über einem Herzschlag stand
   // sonst die Bilanz in engen Partien als zweites Bild desselben Tors.
   if(_spKrimi(m)){ const nv = _spNervenDaten({m, c}), b = nv.zeilen.slice().sort((p, q) => q.w - p.w)[0];
-    plus('nerven', scoreKey === 'krimi' || scoreKey === 'herz' ? 14 : 24, () => nv,
+    plus('nerven', scoreKey === 'krimi' || _spAusgang(scoreKey) === 'herz' ? 14 : 24, () => nv,
       () => `${_spName(b.id)} gewinnt ${_spZahl(b.w)} von ${_spZahl(b.w + b.l)} Sätzen im Tiebreak`); }
   if(partie(m).deutlich){ const vt = _spVerteilungDaten({m});
-    plus('verteilung', scoreKey === 'deutlich' || scoreKey === 'zunull' ? 14 : 24, () => vt,
+    plus('verteilung', _spAusgang(scoreKey) === 'deutlich' || scoreKey === 'zunull' ? 14 : 24, () => vt,
       () => `${_spZahl(vt.so)} von ${_spZahl(vt.gesamt)} Sätzen der Liga ${vt.so === 1 ? 'endete' : 'endeten'} ${vt.dies}`); }
   // Die Zeichnungen aus dem Katalog der Formen. Das Zählwerk und die
   // Rückkehr sind Fakten geworden (Jubiläum, Siegmarke, `rueckkehr`): als
@@ -2403,7 +2443,8 @@ function _spAnlassSnapshot(m, fakten, scoreKey){
   for(const k of gewertet){
     const dd = k.data();
     if(!dd) continue;
-    const v = {key:k.key, data:dd};
+    const art = _spFussArt(m, k.key, dd);
+    const v = {key:k.key, data:art ? Object.assign({}, dd, {art}) : dd};
     if(k.zeigt) v.zeigt = k.zeigt;
     else if(k.zeile){ try { v.zeile = k.zeile(); } catch(e){} }
     return merke(v);
@@ -2420,11 +2461,10 @@ const SP_FUSS_FAMILIE = {kippt:'linie', plus:'linie', hoehe:'linie', monatsbest:
 // Der Fuß der unmittelbar vorigen Partie, veröffentlicht oder in diesem
 // Lauf gewählt; null, wenn sie keinen trug.
 function _spFussVorher(m){
-  const FB = _spFormBasis(), B = _spBasis(), bis = B.idx.get(m.id);
+  const B = _spBasis(), bis = B.idx.get(m.id);
   if(bis == null || bis < 1) return null;
-  const id = B.chrono[bis - 1].id;
-  const pub = FB.scorePublished && FB.scorePublished.get(id);
-  return pub ? ((pub.occasion && pub.occasion.key) || null) : ((FB.fussWahl && FB.fussWahl.get(id)) || null);
+  const o = _spFussVon(B.chrono[bis - 1].id);
+  return o && o.key;
 }
 // ── Die Zeilen der Partie-Karte [§C33] ──────────────────────────────
 // Unter der Schlagzeile (dem Hauptanlass) steht jeder übrige Anlass einmal:
@@ -2530,7 +2570,8 @@ function _spScoreBild(v, m){
   return h.replace(/^<div class="/, '<div class="' + kl) + _spTeamZeile(m);
 }
 // Köpfe, deren Daten schon Seite A und B tragen: sie werden nicht gespiegelt.
-const SP_KOPF_AB = new Set(['deutlich', 'abstand', 'zeile', 'krimi', 'feld', 'tauziehen', 'aussenseiter']);
+const SP_KOPF_AB = new Set(['deutlich', 'abstand', 'zeile', 'krimi', 'feld', 'tauziehen', 'aussenseiter',
+  'plakat', 'ticket', 'kreide', 'berge', 'rennen', 'riese']);
 function _spOccasionBild(v){
   if(!v || !v.key) return '';
   const data = v.data && typeof v.data === 'object'
@@ -2559,8 +2600,9 @@ function _spOccasionBild(v){
   // Gespeicherte Füße ohne `awA` behalten die Sieger links.
   const ab = !!(data && data.awA === false && ['duoserie', 'revanche', 'gegner'].includes(v.key));
   if(ab){ data.ab = true; data.aw = false; }
-  let h = bild[v.key] ? bild[v.key](data) : SP_FORM_BILD[v.key] ? SP_FORM_BILD[v.key](data) : '';
-  if(ab) h = h.replace(/^<div class="/, '<div class="sp-b ');
+  const art = data && SP_FUSS_ART[data.art];
+  let h = (art && art.key === v.key && art.bild(data)) || (bild[v.key] ? bild[v.key](data) : SP_FORM_BILD[v.key] ? SP_FORM_BILD[v.key](data) : '');
+  if(ab && !data.art) h = h.replace(/^<div class="/, '<div class="sp-b ');
   return h.replace(/<div class="sp-lg">[\s\S]*?<\/div>/g, '');
 }
 // Der Satz einer Partie nannte überall dieselben zwei Zahlen — „Die

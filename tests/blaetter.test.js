@@ -1073,22 +1073,28 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
       const R=e=>e.getBoundingClientRect(), ueber=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1;
       const paare=(xs,ys,was,id)=>{ for(const x of xs) for(const y of ys) if(x!==y&&ueber(R(x),R(y))) f.push(id+' '+was+' '+x.textContent.trim().slice(0,14)+' / '+y.textContent.trim().slice(0,14)); };
       const f=[], n={zeilen:0,namen:0,gesichter:0,anzeigen:0}, nd=document.getElementById('nd');
-      for(const s of st){ openNewsDetail(s.id);
-        for(const z of nd.querySelectorAll('.sp-rd-p')){ const a=z.querySelector('.sp-rd-a'); if(!a) continue; n.zeilen++;
+      const pruef=(wo,s)=>{
+        for(const z of wo.querySelectorAll('.sp-rd-p')){ const a=z.querySelector('.sp-rd-a'); if(!a) continue; n.zeilen++;
           // Gemessen werden Zeichen und Wort, nicht der Kasten: der lag
           // schmal am Rand der Zeile, und sein Inhalt ragte nach links hinaus.
           if([...a.children].some(c=>[...z.querySelectorAll('.av, b')].some(e=>ueber(R(c),R(e))))) f.push(s.id+' Anlass '+a.textContent.trim()); }
-        for(const e of nd.querySelectorAll('.sp-f-n')){ n.namen++; if(e.scrollWidth>e.clientWidth+1) f.push(s.id+' Name '+e.textContent.trim()); }
-        for(const k of nd.querySelectorAll('.sp-ag .sp-se')){ const r=R(k.closest('.sp-ag'));
+        for(const e of wo.querySelectorAll('.sp-f-n')){ n.namen++; if(e.scrollWidth>e.clientWidth+1) f.push(s.id+' Name '+e.textContent.trim()); }
+        for(const k of wo.querySelectorAll('.sp-ag .sp-se')){ const r=R(k.closest('.sp-ag'));
           for(const e of k.querySelectorAll('.av')){ n.gesichter++; const q=R(e);
             if(q.left<r.left-1||q.right>r.right+1) f.push(s.id+' Gesicht '+e.textContent.trim()); } }
         // Die Leiste unter dem Ergebnis, das Band des klaren Siegs und die
         // Anzeige: keine Aufschrift auf einer anderen, kein Wappen auf dem
         // Stand, keine Elo auf der Chance.
-        for(const k of nd.querySelectorAll('.sp-kl')){ const sm=[...k.querySelectorAll('small, b')]; paare(sm,sm,'Leiste',s.id); }
-        for(const b of nd.querySelectorAll('.sp-band')) paare([...b.querySelectorAll('.sp-band-avs')],[...b.querySelectorAll('.sp-band-sc, .sp-band-d')],'Band',s.id);
-        for(const a of nd.querySelectorAll('.sp-ag')){ n.anzeigen++; paare([...a.querySelectorAll('.sp-se .num, .sp-se .av')],[...a.querySelectorAll('.sp-cb, .sp-ag-k')],'Anzeige',s.id); }
-        closeNewsDetail(); }
+        for(const k of wo.querySelectorAll('.sp-kl')){ const sm=[...k.querySelectorAll('small, b')]; paare(sm,sm,'Leiste',s.id); }
+        for(const b of wo.querySelectorAll('.sp-band')) paare([...b.querySelectorAll('.sp-band-avs')],[...b.querySelectorAll('.sp-band-sc, .sp-band-d')],'Band',s.id);
+        for(const a of wo.querySelectorAll('.sp-ag')){ n.anzeigen++; paare([...a.querySelectorAll('.sp-se .num, .sp-se .av')],[...a.querySelectorAll('.sp-cb, .sp-ag-k')],'Anzeige',s.id); } };
+      for(const s of st){ openNewsDetail(s.id); pruef(nd,s); closeNewsDetail(); }
+      // Welche Köpfe im Fenster des Feeds stehen, wechselt; jeder, den die
+      // Wahl kennt, wird deshalb einmal in der Breite des Blatts gemessen.
+      const probe=document.createElement('div'), da={}; probe.style.cssText='position:absolute;left:0;top:0;width:296px'; document.body.append(probe);
+      _spBasis().chrono.forEach(m=>{ const v=_spScoreSnapshot(m); if(v&&!da[v.key]) da[v.key]=[v,m]; });
+      for(const k of Object.keys(da)){ probe.innerHTML='<div class="nd-buehne">'+_spScoreBild(...da[k])+'</div>'; document.getAnimations().forEach(a=>{try{a.finish()}catch(e){}}); pruef(probe,{id:'Kopf '+k}); }
+      probe.remove();
       return JSON.stringify({f:[...new Set(f)],n}); })()`));
     await K('closeSheet(true)');
     await page.setViewportSize({width:390, height:844});
@@ -1340,6 +1346,10 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
         const m = sheet.querySelector('#__medaille .sp-md-m'), r = m ? m.getBoundingClientRect() : null;
         if(!r || r.height > 60 || r.width > 52) fehler.push('Medaille ' + (r ? r.width.toFixed(0) + ' × ' + r.height.toFixed(0) + ' px' : 'fehlt'));
         let eins = 0;
+        // Der Lorbeer und der Meilenstein zeigen dieselbe runde Zahl anders.
+        sheet.querySelectorAll('.nf-card .sp-lo-k, .nf-card .sp-me-w .jetzt > em').forEach(z => { eins++;
+          const a = (z.matches('em') ? z.previousElementSibling : z.closest('.sp-fk')).getBoundingClientRect(), q = z.getBoundingClientRect();
+          if(Math.abs((q.left + q.right - a.left - a.right) / 2) > 4) fehler.push((z.closest('.nf-card').dataset.sid || 'Probe') + ': runde Zahl neben der Mitte'); });
         sheet.querySelectorAll('.nf-card .sp-zm').forEach(z => {
           const zeilen = z.querySelectorAll('.sp-zm-z');
           if(zeilen.length !== 1) return;
@@ -1461,15 +1471,15 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
     ok(posv.karte && posv.zu && posv.auf && posv.sid && posv.gewaehlt && posv.offen && posv.titel.includes(posv.label),
       'Ein Tippen auf die Karte der Saison im Positionsverlauf öffnet den Wähler, eine andere Saison zeichnet das Blatt für sie neu: '+JSON.stringify(posv));
     }
-    // In den Einstellungen liegt kein FAB über „Neu laden", und die Leiste
-    // oben ist deckend: vorher schien im unteren Sechstel der Inhalt durch,
+    // In den Einstellungen steht der Knopf zum Eintragen wie überall, und die
+    // Leiste oben ist deckend: vorher schien im unteren Sechstel der Inhalt durch,
     // und beim Scrollen stand „Alle Sätze neu berechnen" hinter dem Logo.
     {
       const r = JSON.parse(await K(`(()=>{ settingsUnlocked=false; tab='settings'; render();
         const fab=getComputedStyle(document.getElementById('fab')).display, cs=getComputedStyle(document.querySelector('.appbar'));
         const a=(cs.backgroundColor.match(/rgba?\\(([^)]+)\\)/)||[,''])[1].split(',').map(Number);
         tab='ranking'; render(); return JSON.stringify({fab, bild:cs.backgroundImage, deckend:a.length===3||a[3]===1}); })()`));
-      ok(r.fab === 'none' && r.bild === 'none' && r.deckend, `In den Einstellungen kein FAB, und die Leiste oben ist deckend (${JSON.stringify(r)})`);
+      ok(r.fab !== 'none' && r.bild === 'none' && r.deckend, `In den Einstellungen steht der Knopf zum Eintragen, und die Leiste oben ist deckend (${JSON.stringify(r)})`);
     }
     // Kein Textfeld unter der Tastatur [§C27]. Die Tastatur ist hier ein
     // sichtbarer Ausschnitt, der 340 px kürzer ist als das Fenster. Ein Feld

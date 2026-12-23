@@ -47,7 +47,7 @@ function _faktBild(s, gross){
   try { h = f(b, d, imTitel) || ''; } catch(e){ h = ''; }
   // Nach unten (`neg`) zeichnet dasselbe Bild in Rot [§C25]: die Klasse
   // gilt auch im Blatt und in der Übersicht, wo keine Karte darum liegt.
-  return h ? `<div class="ff ff-${esc(b.f)}${d.neg ? ' neg' : ''}${gross ? ' gross' : ''}">${h}</div>` : '';
+  return h ? `<div class="ff ff-${esc(b.f)} ${_ffKulisse(b.f)}${d.neg ? ' neg' : ''}${gross ? ' gross' : ''}">${h}</div>` : '';
 }
 
 // ── Das Rennen: die ersten drei als Balken ──────────────────────────────
@@ -1370,3 +1370,13 @@ const FF_FAMILIE = {
   quellen:'quellen', tempolauf:'steigung', weg:'weg',
   tageslauf:'tageslauf', wochentage:'saeulen', zehner:'zehner', skala:'skala', achterbahn:'achterbahn', abstand:'abstand'
 };
+// Der Grund eines Fun Facts folgt seiner Familie: Papier hinter Kurven,
+// Bahnen hinter Balken, Licht hinter Podest und Zeichen, ein Raster hinter
+// Netz und Feldern, der Court hinter den Seiten (`16b-kulissen.css`). Vorher lagen alle auf demselben
+// grauen Kasten.
+const FF_KULISSE = {papier:['kurve','steigung','tageslauf','achterbahn','weg','abstand','saeulen'],
+  bahn:['bahnen','bahn','zehner','skala','quellen','zeitleiste','strecke','tau','tauziehen','kacheln','saetze','stapel','leiste'],
+  licht:['podest','sterne','meister','zeichen','ring','tacho','leiter','bogen','zahl','anzeige','berge','treppe'],
+  raster:['felder','matrix','kalender','monate','netz','plaetze','kette','perlen','punkte','tabelle','seiten','haelfte'],
+  feld:['stangen','landkarte','feld','court']};
+function _ffKulisse(f){ const g = Object.keys(FF_KULISSE).find(x => FF_KULISSE[x].includes(FF_FAMILIE[f])); return g ? 'ffk-' + g : ''; }

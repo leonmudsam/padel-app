@@ -1287,14 +1287,14 @@ function awNeg(key){ const m = AWARD_META[key]; return !!(m && m.cls === 'red');
 // geschafft hat oder ob etwas kaputt ist [§6 „Ein leeres Feld liest sich
 // als Fehler"]; der Satz nennt, was noch fehlt.
 const AW_LEER = {
-  showmaster:'Noch kein Match nach Satzrückstand gewonnen', ice:'Noch kein klarer Satz',
+  showmaster:'Noch kein Match gedreht', ice:'Noch kein klarer Satz',
   scorer:'Noch zu wenige Tiebreaks', worstAtk:'Noch zu wenige Tiebreaks',
   wall:'Noch kein Satz zu Null', worstDef:'Noch kein Satz 0:6 verloren',
   carryKing:'Noch kein Satz mit dem Schwächsten gewonnen', favoritenschreck:'Noch kein Satz gegen ein stärkeres Duo gewonnen',
   underdog:'Noch zu wenige Sätze als Außenseiter', giantSlayer:'Noch zu wenige Sätze gegen Stärkere',
   favoriteLoser:'Noch zu wenige Sätze als Favorit', clutch:'Noch zu wenige knappe Sätze',
   pechvogel:'Noch zu wenige knappe Sätze', luckyCharm:'Noch zu wenige knappe Sätze',
-  weekKing:'Noch keine Woche abgeschlossen', dayKing:'Noch kein Spieltag abgeschlossen'
+  weekKing:'Noch keine Woche vorbei', dayKing:'Noch kein Spieltag vorbei'
 };
 // Die Lage im Feld: jeder Eintrag der Liste als Punkt auf seiner Skala, die
 // Halter hervorgehoben, die Mitte als Strich. „72 %" sagt allein nicht, ob

@@ -9,6 +9,7 @@
 - Jeder Zugriff auf eine Zeichnung geht über `icPfad` (oder `svgI`/`zkHtml`, die ihn rufen). Ein ersetzter Name steht in `ZEICHEN_ALT` und zeigt auf die Zeichnung, die seine Sache jetzt trägt; lebender Code setzt nur heutige Namen.
 - Was der Code wörtlich setzt (Schalter, Kopfzeilen, Rubriken und Filter des Feeds), folgt derselben Regel: der Schalter „Drive“ zeigt die Seite, nicht das Zeichen des Drive-Virtuosen.
 - Ränge sind eine Leiter aus Winkeln (`rang1` bis `rang5`), Seiten der halbe Court von oben mit dem Platz des Spielers (`posDrive` … `posReinReves`), „Der Dauer-Drive“ und „Der Dauer-Revés“ derselbe Court gestrichelt mit der ganzen Seite getönt (`driveFenster`, `revesFenster`).
+- Eine Auszeichnung, die noch fehlt, trägt ihr eigenes Zeichen in Metall auf gestricheltem Grund, kein Schloss.
 - Jedes Zeichen ist eine Padel-Zeichnung: die Rubrik Spieltag ist der Court quer mit Netz, Aufschlaglinien und Mittellinie (`spielfeld`), ein Ball ist der Padelball. Ein Zeichen aus der Kicker-Liga (Fußballfeld, Kickertisch, Stürmer, Pfeife, Ball mit Kreuzlinien) steht nur noch als alter Name in `ZEICHEN_ALT`.
 
 ## Stellen
@@ -17,7 +18,7 @@
 
 ## Prüfung
 
-`tests/umbau/disziplinen` (kein Zeichen mit zwei Bedeutungen über Award, Badge, Disziplin, News, Rang, Ring, Position, Spieltag und Rubrik; jede Familie hat mindestens zwei Träger; jeder Träger nennt ein Zeichen, das es gibt; keine doppelte Zeichnung, kein doppelter Schlüssel; jeder alte Name zeigt auf eine bestehende Zeichnung; jedes wörtlich gesetzte Zeichen steht unter seinem heutigen Namen im Katalog; jede Disziplin hat ihr eigenes Zeichen), `tests/umbau/tafel` (kein Zeichen ohne Aufrufer), `tests/padel` (die Rubrik Spieltag ein Court quer ohne Mittelkreis, das Zählwerk mit dem Padelball, Dauer-Revés und Dauer-Drive mit ihrer Seite, die Kicker-Namen nur in `ZEICHEN_ALT`).
+`tests/umbau/disziplinen` (kein Zeichen mit zwei Bedeutungen über Award, Badge, Disziplin, News, Rang, Ring, Position, Spieltag und Rubrik; jede Familie hat mindestens zwei Träger; jeder Träger nennt ein Zeichen, das es gibt; keine doppelte Zeichnung, kein doppelter Schlüssel; jeder alte Name zeigt auf eine bestehende Zeichnung; jedes wörtlich gesetzte Zeichen steht unter seinem heutigen Namen im Katalog; jede Disziplin hat ihr eigenes Zeichen), `tests/umbau/tafel` (kein Zeichen ohne Aufrufer), `tests/bewegung` (jede Auszeichnung mit eigenem Zeichen, auch eine offene), `tests/padel` (die Rubrik Spieltag ein Court quer ohne Mittelkreis, das Zählwerk mit dem Padelball, Dauer-Revés und Dauer-Drive mit ihrer Seite, die Kicker-Namen nur in `ZEICHEN_ALT`).
 
 ## Herleitung
 

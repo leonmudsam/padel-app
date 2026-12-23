@@ -453,7 +453,7 @@ function showMatchDetail(mid){
   })() : '';
   openSheet(`${blattKopfHtml({ic:'padelBall', titel:'Satz', unter:dateStr(m.created_at) + (_bgZeile ? ' · ' + _bgZeile : '')})}
     ${buehneHtml(m, {zeile: sieger.map(pname).join(' und ') + ' gewinnen'
-      + (chance != null ? ' · Siegchance vorher ' + chance + ' %' : '')})}
+      + (chance != null ? ' · Siegchance vorher ' + chance + '\u00a0%' : '')})}
     <div class="preview" style="margin-top:16px"><div class="delta-list">
       ${line(m.a1,m.a1_side)}${line(m.a2,m.a2_side)}<div class="delta-div"></div>${line(m.b1,m.b1_side)}${line(m.b2,m.b2_side)}
     </div></div>

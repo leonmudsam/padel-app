@@ -266,7 +266,7 @@ function vHistory(){
     return `${kopf}<div class="mrow" data-match="${m.id}">
       <div class="mrow-top">
         ${team([m.a1,m.a2],aWon,false)}
-        <div class="mscore num"><em class="${aWon?'w':''}">${m.games_a}</em><i>:</i><em class="${aWon?'':'w'}">${m.games_b}</em></div>
+        <div class="mscore num${aWon?'':' re'}" style="--n:${Math.round(100*m.games_a/((m.games_a+m.games_b)||1))}"><em class="${aWon?'w':''}">${m.games_a}</em><i>:</i><em class="${aWon?'':'w'}">${m.games_b}</em></div>
         ${team([m.b1,m.b2],!aWon,true)}
       </div>
       <div class="mrow-bot"><div class="mdeltas">${dl([m.a1,m.a2,m.b1,m.b2])}</div></div>
