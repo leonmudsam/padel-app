@@ -51,6 +51,7 @@ const BG = {
   // griffen die drei Tagesmuster fast nie. Drei Sätze tragen schon einen
   // Verlauf (Anfang, Mitte, Ende).
   tag: 3,
+  allwetter: 4,                // Wochentage als Player of the Day
   // Unschlagbar ab drei Sätzen: an einem Tag mit drei langen Sätzen ohne
   // Satzverlust stand nichts, solange die Tagesmuster fünf verlangten.
   unschlagbar: 3,
@@ -118,8 +119,7 @@ function bgTiebreaks(id, m){ const t = teamVon(m, id); return partie(m).tiebreak
 // im Prestige „3. + 4. Mal −18 %". Wer von einer Auszeichnung spricht, fragt
 // hier und schreibt bei einer einmaligen „freigeschaltet“.
 const badgeEinmalig = (() => {
-  const s = new Set(['first_match','games25','games150','games250','wins200','allrounder','reves50','drive50',
-    'allwetter']);
+  const s = new Set(['first_match','games25','games150','games250','wins200','allrounder','reves50','drive50']);
   return id => s.has(id);
 })();
 const BADGES=[
@@ -168,7 +168,7 @@ const BADGES=[
   {id:'clear_win',ic:'thumbsUp',name:'Klares Ding',desc:'Satz mit höchstens einem Viertel der Games für den Gegner gewonnen (6:2 oder klarer)',
     multi:true,count:(id,ms)=>countClearWins(id,ms)},
   {id:'krimi',ic:'thriller',name:'Krimi-Reihe',desc:BG.krimi+' knappe Sätze in Folge, gewonnen oder verloren (Tiebreak, 6:4 oder 7:5)',
-    multi:true,count:(id,ms)=>countKrimiStreaks(id,ms)},
+    multi:true,count:(id,ms)=>serieStand('krimi',id,ms).count},
   // Die Verlängerung ersetzt den Wiederholungstäter: dreimal dasselbe
   // Ergebnis in Folge erzählte nichts über das Spiel, ein 8:6 erzählt einen
   // Satz, der bei 6:6 nicht enden wollte. Sie ist zugleich ein Zittersieg,
@@ -176,25 +176,25 @@ const BADGES=[
   {id:'long_set',ic:'verlaengerung',name:'Verlängerung',desc:'Satz mit mindestens '+LANG_AB+' Games gewonnen ('+LANG_AB+':6 und länger)',
     multi:true,count:(id,ms)=>matchesOfPlayer(id,ms).filter(m=>bgLang(id,m)).length},
   {id:'losing5',ic:'trendCrash',name:'Die Talfahrt',desc:BG.talfahrt+' Sätze in Folge verloren',
-    multi:true,count:(id,ms)=>countLossStreakOccurrences(id,ms,BG.talfahrt)},
+    multi:true,count:(id,ms)=>serieStand('losing5',id,ms).count},
   // Zu Null heißt: ein Satz ohne abgegebenes Game, 6:0 [§1.3].
   {id:'perfect_loss',ic:'dizzy',name:'Bagel kassiert',desc:'Satz 0:6 verloren, ohne ein einziges Game',
     multi:true,count:(id,ms)=>matchesOfPlayer(id,ms).filter(m=>bgZuNull(m)&&!won(id,m)).length},
   {id:'perfect_win',ic:'bagel',name:'Bagel serviert',desc:'Satz zu Null gewonnen (6:0)',
     multi:true,count:(id,ms)=>matchesOfPlayer(id,ms).filter(m=>bgZuNull(m)&&won(id,m)).length},
   {id:'nerves_of_steel',ic:'nerves',name:'Nerven aus Stahl',desc:BG.tbSerie+' Tiebreaks in Folge gewonnen',
-    multi:true,count:(id,ms)=>countNailBiterStreaks(id,ms,BG.tbSerie)},
+    multi:true,count:(id,ms)=>serieStand('nerves_of_steel',id,ms).count},
   {id:'nail_biter',ic:'pinch',name:'Zittersieg',desc:'Satz knapp gewonnen: im Tiebreak, mit einem Game Vorsprung ab '+ZITTER_AB+':'+(ZITTER_AB-1)+' oder in der Verlängerung',
     multi:true,count:(id,ms)=>matchesOfPlayer(id,ms).filter(m=>bgZittersieg(id,m)).length},
   // Serien
   {id:'streak5',ic:'flame',name:BG.serien[0]+'er Serie',desc:BG.serien[0]+' Sätze in Folge gewonnen',
-    multi:true,count:(id,ms)=>countStreakOccurrences(id,ms,BG.serien[0])},
+    multi:true,count:(id,ms)=>serieStand('streak5',id,ms).count},
   {id:'streak10',ic:'flameDouble',name:BG.serien[1]+'er Serie',desc:BG.serien[1]+' Sätze in Folge gewonnen',
-    multi:true,count:(id,ms)=>countStreakOccurrences(id,ms,BG.serien[1])},
+    multi:true,count:(id,ms)=>serieStand('streak10',id,ms).count},
   {id:'streak15',ic:'flameTriple',name:BG.serien[2]+'er Serie',desc:BG.serien[2]+' Sätze in Folge gewonnen',
-    multi:true,count:(id,ms)=>countStreakOccurrences(id,ms,BG.serien[2])},
+    multi:true,count:(id,ms)=>serieStand('streak15',id,ms).count},
   {id:'streak20',ic:'crownFlame',name:BG.serien[3]+'er Serie',desc:BG.serien[3]+' Sätze in Folge gewonnen',
-    multi:true,count:(id,ms)=>countStreakOccurrences(id,ms,BG.serien[3])},
+    multi:true,count:(id,ms)=>serieStand('streak20',id,ms).count},
   // Die einzige Auszeichnung über mehrere Sätze: sie gibt es nur im Match.
   {id:'wall_badge',ic:'wende',name:'Die Wende',desc:'Ersten Satz eines Matches verloren und das Match gewonnen',
     multi:true,count:(id,ms)=>matchesOfPlayer(id,ms).filter(m=>bgWende(id,m)).length},
@@ -225,19 +225,19 @@ const BADGES=[
   {id:'black_day',ic:'schwarzerTag',name:'Schwarzer Tag',desc:'Spieltag mit mindestens '+BG.tag+' Sätzen, alle verloren',
     multi:true,count:(id,ms,bis)=>countBlackDays(id,ms,bis)},
   {id:'krimi_loser',ic:'dramaTear',name:'Krimi-Versager',desc:BG.krimiNied+' knappe Sätze in Folge verloren',
-    multi:true,count:(id,ms)=>countCloseLossStreaks(id,ms,BG.krimiNied)},
+    multi:true,count:(id,ms)=>serieStand('krimi_loser',id,ms).count},
   {id:'untouchable',ic:'dreiSaisons',name:'Untouchable',desc:'3 Saisons in Folge unter den Top-3 abgeschlossen',
     multi:true,count:(id,ms,bis)=>countUntouchable(id,bis)},
   {id:'mr_perfect',ic:'bagel',name:'Bagel-Bäcker',desc:BG.bagelSaison+' Sätze zu Null (6:0) in einer Saison gewonnen',
-    multi:true,count:(id,ms)=>countMrPerfect(id,ms)},
-  {id:'allwetter',ic:'weatherMix',name:'Allwetter',desc:'An 4 verschiedenen Wochentagen Player of the Day geworden',
+    multi:true,count:(id,ms)=>countSaisonZaehler('mr_perfect',id,ms)},
+  {id:'allwetter',ic:'weatherMix',name:'Allwetter',desc:'An '+BG.allwetter+' verschiedenen Wochentagen Player of the Day geworden',
     multi:true,count:(id,ms,bis)=>countAllwetter(id,ms,bis)},
   {id:'godly_streak',ic:'godRay',name:'Tag der Götter',desc:'An 3 eigenen Spieltagen in Folge Player of the Day geworden',
     multi:true,count:(id,ms,bis)=>countGodlyStreak(id,ms,bis)},
   {id:'bitter_loss',ic:'pille',name:'Bittere Pille',desc:'Satz im Tiebreak oder Match-Tiebreak verloren',
     multi:true,count:(id,ms)=>matchesOfPlayer(id,ms).filter(m=>!won(id,m)&&bgZitter(m)).length},
   {id:'mr_disaster',ic:'tripleCrash',name:'Mr. Disaster',desc:BG.bagelSaison+' Sätze 0:6 in einer Saison verloren',
-    multi:true,count:(id,ms)=>countMrDisaster(id,ms)},
+    multi:true,count:(id,ms)=>countSaisonZaehler('mr_disaster',id,ms)},
   {id:'crash_day',ic:'crashDay',name:'Zusammenbruch',desc:'Spieltag mit einem gewonnenen Satz begonnen und mit einem verlorenen beendet (ab '+BG.tag+' Sätzen)',
     multi:true,count:(id,ms,bis)=>countCrashDays(id,ms,bis)},
   {id:'nemesis',ic:'ghost',name:'Angstgegner',desc:BG.angstgegner+' Sätze in Folge gegen denselben Gegner verloren',
@@ -306,7 +306,7 @@ const BADGE_RARITY = {
   unbeatable:      'rare',      // Unschlagbar
   nerves_of_steel: 'rare',      // Nerven aus Stahl
   potw:            'rare',      // Player of the Week
-  allwetter:       'rare',      // Allwetter — einmalige POTD-Wochentagsbreite
+  allwetter:       'rare',      // Allwetter — an so vielen Wochentagen Tagessieger
   // -- COMMON (18) -- 6 bis 12 Halter --
   first_match:     'common',    // Debütant
   games25:         'common',    // Stammgast
@@ -343,9 +343,8 @@ const BADGE_RARITY = {
 // festen Marken melden. Für Prestige zählt unabhängig davon jede positive
 // Auszeichnung nach ihrer Seltenheitsklasse und Anzahl [§13.8].
 //
-// `untouchable` (drei Saisons in Folge Top-3) steht bewusst nicht hier: sie
-// zählt Saisons, aber überlappend — die vierte Saison in Folge wäre eine
-// zweite Auszeichnung für dasselbe.
+// `untouchable` steht nicht hier: sie ist legendär und meldet sich ohnehin
+// bei jeder Vergabe (`_badgeTakt`).
 const BADGE_WUERDE = new Set([
   'champion', 'team_of_season', 'vice_champion',
   'climber_100', 'dominator_400', 'dynasty_600',
@@ -381,7 +380,7 @@ const BADGE_FOLGE = [
   ['dynasty_600', 'dominator_400'], ['streak20', 'streak15'], ['champion', 'team_of_season'],
   ['untouchable', 'award_collector'], ['godly_streak', 'mr_perfect'],
   // selten
-  ['allrounder', 'allwetter'], ['games250', 'wins200'], ['drive50', 'reves50'],
+  ['games250', 'wins200'], ['drive50', 'reves50'], ['allrounder', 'allwetter'],
   ['vice_champion', 'streak10'], ['potw', 'unbeatable'], ['nerves_of_steel', 'krimi'],
   ['perfect_win', 'long_set'],
   // gewöhnlich
@@ -403,6 +402,57 @@ function badgeProfilRang(id){
 function rarityOf(badgeId){ return BADGE_RARITY[badgeId] || 'common'; }
 
 // ─── §7.3 Count-Funktionen für die neuen Badges ──────────────────────
+// ─── Serien: jede volle Strecke zählt ────────────────────────────────
+// Wer eine Serie zweimal voll macht, bekommt ihre Auszeichnung zweimal: sechs
+// Saisons in Folge unter den Top 3 sind zweimal Untouchable, zehn Sätze in
+// Folge zweimal die 5er Serie, einmal die 7er und einmal die 10er. Ein Teil
+// zählte so, die übrigen gaben je Serie eine und warteten auf ihr Ende.
+// `SERIEN` nennt je Auszeichnung, wie lang die Strecke ist und was ein Satz
+// für sie heißt: true verlängert, false bricht ab, null zählt nicht mit.
+// Die Zahl im Profil, der Auslöser je Satz (§7.4) und der laufende Stand im
+// Blatt der Auszeichnung lesen dieselbe Zeile; vorher hatte jede ihre Schleife.
+const SERIEN = {
+  streak5:{ziel:BG.serien[0], art:won}, streak10:{ziel:BG.serien[1], art:won},
+  streak15:{ziel:BG.serien[2], art:won}, streak20:{ziel:BG.serien[3], art:won},
+  losing5:{ziel:BG.talfahrt, art:(id, m) => !won(id, m)},
+  krimi:{ziel:BG.krimi, art:(id, m) => bgKnapp(m)},
+  krimi_loser:{ziel:BG.krimiNied, art:(id, m) => !won(id, m) && bgKnapp(m)},
+  // Sätze ohne Tiebreak lassen die Serie, wie sie ist (undefined).
+  nerves_of_steel:{ziel:BG.tbSerie, art:(id, m) => bgTiebreaks(id, m)[0]},
+};
+function _serieWeiter(z, t){
+  if(t == null) return false;
+  z.lauf = t ? z.lauf + 1 : 0;
+  return !!t;
+}
+// {count} volle Strecken, {lauf} der Stand der offenen, {serie} die ganze Länge.
+function _strecken(liste, art, ziel){
+  const z = {lauf:0}; let count = 0;
+  for(const x of liste) if(_serieWeiter(z, art(x)) && z.lauf % ziel === 0) count++;
+  return {count, lauf:z.lauf % ziel, serie:z.lauf};
+}
+function serieStand(bid, id, ms){
+  const S = SERIEN[bid];
+  return _strecken(matchesOfPlayer(id, ms), m => S.art(id, m), S.ziel);
+}
+// Dasselbe je Saison: zweimal 6:0 in einem Monat ist einmal, viermal zweimal.
+const SAISON_ZAEHLER = {
+  mr_perfect:{ziel:BG.bagelSaison, zahl:(id, m) => bgBagels(id, m).bagelsFor},
+  mr_disaster:{ziel:BG.bagelSaison, zahl:(id, m) => bgBagels(id, m).bagelsAgainst},
+};
+function saisonZaehlerJe(bid, id, ms){
+  const je = Object.create(null), zahl = SAISON_ZAEHLER[bid].zahl;
+  matchesOfPlayer(id, ms).forEach(m => {
+    const n = zahl(id, m); if(!n) return;
+    const sid = (seasonOf(m.created_at) || {}).id;
+    if(sid) je[sid] = (je[sid] || 0) + n;
+  });
+  return je;
+}
+function countSaisonZaehler(bid, id, ms){
+  return Object.values(saisonZaehlerJe(bid, id, ms)).reduce((a, n) => a + Math.floor(n / SAISON_ZAEHLER[bid].ziel), 0);
+}
+
 // Höchststand je Saison und Spieler: {sid → {pid → Elo}}. Leitet sich aus dem
 // vorhandenen Sim-Verlauf ab (eloAfter je Match) — keine zweite Rechenquelle,
 // und weil die Elo bei jedem Monatswechsel zurückgesetzt wird, ist der
@@ -564,20 +614,6 @@ function countEarlyBirdDays(id,ms){
   return c;
 }
 
-// Wie oft n gewonnene Tiebreaks in Folge erreicht wurden. Gezählt wird je
-// Tiebreak, über die Partien hinweg; Sätze ohne Tiebreak ändern die Serie
-// nicht, nur ein verlorener Tiebreak bricht sie. Nach dem Erreichen beginnt
-// die Serie neu (wie countStreakOccurrences).
-function countNailBiterStreaks(id,ms,n){
-  let cur=0,count=0;
-  matchesOfPlayer(id,ms).forEach(m=>{
-    bgTiebreaks(id,m).forEach(sieg=>{
-      if(sieg){ cur++; if(cur>=n){count++;cur=0;} }
-      else cur=0;
-    });
-  });
-  return count;
-}
 
 // Hilfsfunktion: Badge → SVG-Icon-HTML (mit Fallback auf Emoji)
 function badgeIc(b, size){
@@ -819,21 +855,6 @@ function countDayWins(id,allMs,bisMs){
   return _winnerCountsOf(allMs,'day',bisMs)[id]||0;
 }
 
-// ─── Krimi-Reihe: BG.krimi knappe Partien in Folge (Sieg ODER Niederlage) ───
-// Knapp nach §1.3. Sobald erreicht, beginnt die Serie neu → mehrfach erreichbar.
-function countKrimiStreaks(id,ms){
-  const ordered=matchesOfPlayer(id,ms);
-  let cur=0,count=0;
-  ordered.forEach(m=>{
-    if(bgKnapp(m)){
-      cur++;
-      if(cur>=BG.krimi){count++; cur=0;}
-    } else {
-      cur=0;
-    }
-  });
-  return count;
-}
 
 // ─── Klares Ding: deutlicher Sieg nach §1.3 ───
 function countClearWins(id,ms){
@@ -940,19 +961,21 @@ function countOvertake(id,ms){
   return count;
 }
 
-// ─── Award-Sammler: in einer Saison min. 5 POTD UND min. 2 POTW Auszeichnungen ───
-// Pro qualifizierter Saison vergeben (mehrfach über Karriere).
+// ─── Award-Sammler: PERIODE_SAMMLER in einer Saison ──────────────────
+// Je Saison so oft, wie beide Ziele voll sind: vier Tage und zwei Wochen in
+// einem Monat sind zwei.
+function _sammlerMal(potd, potw){
+  return Math.min(Math.floor(potd / PERIODE_SAMMLER.tag), Math.floor(potw / PERIODE_SAMMLER.woche));
+}
 function countAwardCollector(id, matchSubset, bisMs){
   const quelle = Array.isArray(matchSubset) ? matchSubset : matches;
-  // Stabile Saison-Arrays fuer alle Spieler: die Perioden-Sieger haengen
-  // per WeakMap an deren Identitaet und brauchen je Monat nur einen Lauf.
-  const bySeason = getMatchesBySeason(quelle);
-  let count=0;
-  Object.values(bySeason).forEach(seasonMs=>{
-    const potd=countDayWins(id,seasonMs,bisMs);
-    if(potd<PERIODE_SAMMLER.tag) return; // billiger Vorab-Filter
-    const potw=countPeriodWins(id,seasonMs,'week',bisMs);
-    if(potw>=PERIODE_SAMMLER.woche) count++;
+  // Stabile Saison-Arrays für alle Spieler: die Perioden-Sieger hängen
+  // per WeakMap an deren Identität und brauchen je Monat nur einen Lauf.
+  let count = 0;
+  Object.values(getMatchesBySeason(quelle)).forEach(seasonMs => {
+    const potd = countDayWins(id, seasonMs, bisMs);
+    if(potd < PERIODE_SAMMLER.tag) return; // billiger Vorab-Filter
+    count += _sammlerMal(potd, countPeriodWins(id, seasonMs, 'week', bisMs));
   });
   return count;
 }
@@ -967,9 +990,7 @@ function countAwardCollector(id, matchSubset, bisMs){
 // "In Folge" bezieht sich auf chronologische Reihenfolge ABGESCHLOSSENER
 // Saisons. Die laufende Saison wird ausgeschlossen. Sids haben das Format
 // "YYYY-MM" und sind damit lexikographisch chronologisch sortierbar.
-// Counter steigt um 1 pro überlappungsfreier Drei-Saisons-Strecke (also bei
-// 6 Saisons in Folge in Top-3 → counter = 2). Implementation analog zu
-// countStreakOccurrences (separate Serien).
+// Sechs Saisons in Folge sind zwei [§7.3].
 function countUntouchable(id, bisMs){
   return _untouchableLauf(id, bisMs).count;
 }
@@ -982,49 +1003,22 @@ function _untouchableLauf(id, bisMs){
   const curId = currentSeason().id;
   const stand = Number.isFinite(bisMs) ? bisMs : Infinity;
   const sids = Object.keys(rk).filter(s => s !== curId && seasonEnd(s).getTime() <= stand).sort();
-  let cur = 0, count = 0;
-  for(const sid of sids){
-    if(rk[sid] && rk[sid].top3 && rk[sid].top3.has(id)){
-      cur++;
-      if(cur >= 3){ count++; cur = 0; }  // separate Drei-Strecken
-    } else {
-      cur = 0;
-    }
-  }
-  return {count, lauf:cur};
+  return _strecken(sids, sid => !!(rk[sid] && rk[sid].top3 && rk[sid].top3.has(id)), 3);
 }
 
-// Bagel-Bäcker (id mr_perfect): BG.bagelSaison gewonnene Bagel-Sätze (6:0)
-// in EINER Saison. Gezählt werden Sätze, nicht Partien: ein 6:0 6:0 sind
-// zwei. Auch die laufende Saison zählt (wie der Auslöser in §7.4).
-function countMrPerfect(id, matchSubset){
-  return _bagelSaisons(id, matchSubset, 'bagelsFor');
-}
-function _bagelSaisons(id, matchSubset, feld){
-  const quelle = Array.isArray(matchSubset) ? matchSubset : matches;
-  const proSaison = Object.create(null);
-  matchesOfPlayer(id, quelle).forEach(m => {
-    const n = bgBagels(id, m)[feld];
-    if(!n) return;
-    const sid = (seasonOf(m.created_at)||{}).id;
-    if(sid) proSaison[sid] = (proSaison[sid]||0) + n;
-  });
-  let count = 0;
-  for(const sid in proSaison) if(proSaison[sid] >= BG.bagelSaison) count++;
-  return count;
-}
 
-// Allwetter: an mind. 5 verschiedenen Wochentagen je mind. 1× POTD geworden.
-// Karriere-Stat — sobald 5 erreicht, bleibt das Badge dauerhaft erreicht.
-// Counter ist deshalb max. 1 (entweder erreicht oder nicht).
+// Allwetter: an vier verschiedenen Wochentagen Player of the Day geworden.
+// Sind die vier voll, beginnt die nächste Runde mit leeren Tagen [§7.3]; die
+// Auszeichnung gab es vorher einmal in der Laufbahn, und danach zählte kein
+// Tag mehr.
 function countAllwetter(id, matchSubset, bisMs){
-  return _allwetterTage(id, matchSubset, bisMs).size >= 4 ? 1 : 0;
+  return _allwetterLauf(id, matchSubset, bisMs).count;
 }
-// Die Wochentage, an denen ein Spieler Player of the Day war. Auszeichnung
+// Die volle Zahl der Runden und die Wochentage der offenen. Auszeichnung
 // und Fortschritt im Popover lesen beide hier: das Popover zählte den Tag
 // selbst nach und ohne den Tiebreak über die Elo, und bei Gleichstand an
 // Siegen markierte es Wochentage, die die Auszeichnung nicht zählt.
-function _allwetterTage(id, matchSubset, bisMs){
+function _allwetterLauf(id, matchSubset, bisMs){
   const quelle = Array.isArray(matchSubset) ? matchSubset : matches;
   // „Player of the Day" gibt es genau einmal im Code: `_periodWinnerMap`
   // bestimmt den Sieger eines Tages, mit Tiebreak über das Elo-Delta. Hier
@@ -1036,20 +1030,21 @@ function _allwetterTage(id, matchSubset, bisMs){
   // einmal nach der Uhr in UTC ausgeschlossen: um 23:59 zählte der Spieler
   // des Tages, sein Wochentag aber erst ab ein oder zwei Uhr nachts.
   const sieger = _periodWinnerMap(quelle, 'day', bisMs);
-  const wochentage = new Set();
-  for(const tag in sieger){
+  let tage = new Set(), count = 0;
+  for(const tag of Object.keys(sieger).sort()){
     if(sieger[tag] !== id) continue;
     // Der Schlüssel ist 'YYYY-MM-DD' — daraus den Wochentag, ohne Zeitzone.
     const [y, mo, d] = tag.split('-').map(Number);
-    wochentage.add(new Date(y, mo - 1, d).getDay());
+    tage.add(new Date(y, mo - 1, d).getDay());
+    if(tage.size >= BG.allwetter){ count++; tage = new Set(); }
   }
-  return wochentage;
+  return {count, tage};
 }
 
 // Tag der Götter: 3 aufeinanderfolgende EIGENE Spieltage als POTD gewonnen.
 // "Eigene Spieltage" = Tage, an denen der Spieler beteiligt war. Tage, an
 // denen die Liga ohne ihn spielte, BRECHEN die Serie NICHT — sie werden
-// übersprungen. Karriere-aggregiert (separate Drei-Strecken zählen einzeln).
+// übersprungen. Jede volle Strecke zählt [§7.3].
 function countGodlyStreak(id, matchSubset, bisMs){
   return _goetterLauf(id, matchSubset, bisMs).count;
 }
@@ -1065,18 +1060,7 @@ function _goetterLauf(id, matchSubset, bisMs){
   const proTag = matchesByDay(quelle);
   const offen = _periodeOffen('day', bisMs);
   const tage = Object.keys(proTag).filter(d => d !== offen).sort();
-  let cur = 0, count = 0;
-  for(const tag of tage){
-    const dayMs = proTag[tag];
-    if(!dayMs.some(m => matchOf(id, m))) continue;   // Tag ohne ihn → kein Reset
-    if(sieger[tag] === id){
-      cur++;
-      if(cur >= 3){ count++; cur = 0; }              // separate Drei-Strecken zählen einzeln
-    } else {
-      cur = 0;
-    }
-  }
-  return {count, lauf:cur};
+  return _strecken(tage, tag => proTag[tag].some(m => matchOf(id, m)) ? sieger[tag] === id : null, 3);
 }
 
 // Die Länge allein; die Rechnung steht einmal, in longestPlayerStreakInfo.
@@ -1101,23 +1085,6 @@ function longestPlayerStreakInfo(id,ms){
     }
   });
   return {best, peakDate: peakMatch ? peakMatch.created_at : null};
-}
-// Zählt wie oft eine Siegesserie der Länge >= n erreicht wurde (separate Serien)
-function countStreakOccurrences(id,ms,n){
-  const ordered=matchesOfPlayer(id,ms);
-  let cur=0,count=0,awarded=false;
-  ordered.forEach(m=>{
-    if(won(id,m)){cur++;if(cur>=n&&!awarded){count++;awarded=true;}}
-    else {cur=0;awarded=false;}
-  });
-  return count;
-}
-// Zählt wie oft eine Niederlagenserie >= n erreicht wurde
-function countLossStreakOccurrences(id,ms,n){
-  const ordered=matchesOfPlayer(id,ms);
-  let cur=0,count=0,awarded=false;
-  ordered.forEach(m=>{if(!won(id,m)){cur++;if(cur>=n&&!awarded){count++;awarded=true;}}else{cur=0;awarded=false;}});
-  return count;
 }
 // Carry: Sieg wenn dein Mate der schwächste der 4 Spieler im Match war
 // Nutzt globalen Elo-History-Cache für historische Elo-Stände
@@ -1222,29 +1189,7 @@ function countBlackDays(id,ms,bis){
   return count;
 }
 
-// ─── Krimi-Versager: n knappe Niederlagen in Folge ──────────────────
-// Spiegel zu countLossStreakOccurrences, gefiltert auf knappe Niederlagen
-// (§1.3). Ein Sieg ODER eine deutliche Niederlage bricht die Serie.
-function countCloseLossStreaks(id,ms,n){
-  const ordered=matchesOfPlayer(id,ms);
-  let cur=0, count=0, awarded=false;
-  ordered.forEach(m=>{
-    const isLoss = !won(id,m);
-    if(isLoss && bgKnapp(m)){
-      cur++;
-      if(cur>=n && !awarded){ count++; awarded=true; }
-    } else {
-      cur=0; awarded=false;
-    }
-  });
-  return count;
-}
 
-// ─── Mr. Disaster: BG.bagelSaison kassierte Bagels in einer Saison ───
-// Spiegel zum Bagel-Bäcker, mit derselben Zählung.
-function countMrDisaster(id, matchSubset){
-  return _bagelSaisons(id, matchSubset, 'bagelsAgainst');
-}
 
 // ─── Zusammenbruch: Tag mit Sieg gestartet, mit Niederlage beendet, ──
 // ─── min. 3 Matches ──────────────────────────────────────────────────
@@ -1267,36 +1212,25 @@ function countCrashDays(id,ms,bis){
   return count;
 }
 
-// ─── Angstgegner: 5× in Folge gegen denselben Gegner-SPIELER verloren ─
-// Jeder Gegner wird einzeln getrackt (Mate-Wechsel egal). Bei Sieg gegen
-// einen Gegner → dessen Counter wird zurückgesetzt; bei Niederlage gegen
-// ihn → Counter +1. Erreicht der Counter 5 → +1 zum Gesamt-Count, danach
-// muss erst ein Sieg gegen diesen Gegner kommen, bevor erneut gezählt wird.
-// Konsistent zum Match-Trigger: pro Match max. 1 Eintrag, selbst wenn
-// beide Gegner gleichzeitig die Schwelle erreichen (selten).
-function countNemesis(id,ms){
-  const mine=matchesOfPlayer(id,ms);
-  const vsStreak={};  // opponentId → aktueller Niederlagen-Streak
-  const fired={};     // opponentId → schon gefeuert (wartet auf Reset durch Sieg)
-  let count=0;
-  mine.forEach(m=>{
-    const onA=(id===m.a1||id===m.a2);
-    const w=(onA && m.winner==='A')||(!onA && m.winner==='B');
-    const opps=onA?[m.b1,m.b2]:[m.a1,m.a2];
-    if(w){
-      opps.forEach(oId=>{ vsStreak[oId]=0; fired[oId]=false; });
-    } else {
-      let firedThisMatch=false;
-      opps.forEach(oId=>{
-        vsStreak[oId]=(vsStreak[oId]||0)+1;
-        if(vsStreak[oId]>=BG.angstgegner && !fired[oId]){
-          fired[oId]=true;
-          if(!firedThisMatch){ count++; firedThisMatch=true; }
-        }
-      });
-    }
+// ─── Angstgegner: Niederlagen in Folge gegen denselben Gegner ────────
+// Jeder Gegner wird einzeln gezählt, gleich mit welchem Partner; ein Sieg
+// gegen ihn setzt seine Zählung auf null. Auch hier zählt jede volle Strecke
+// [§7.3]. Je Satz höchstens eine Auszeichnung, auch wenn beide Gegner
+// zugleich voll werden, wie beim Auslöser (§7.4).
+function _angstLauf(id, ms, zaehlt){
+  const vs = {}; let count = 0;
+  matchesOfPlayer(id, ms).forEach(m => {
+    const w = won(id, m), voll = (id === m.a1 || id === m.a2 ? [m.b1, m.b2] : [m.a1, m.a2]).filter(o => {
+      if(zaehlt && !zaehlt(o)) return false;
+      vs[o] = w ? 0 : (vs[o] || 0) + 1;
+      return !w && vs[o] % BG.angstgegner === 0;
+    });
+    if(voll.length) count++;
   });
-  return count;
+  return {count, vs};
+}
+function countNemesis(id, ms){
+  return _angstLauf(id, ms).count;
 }
 
 function getCachedBadges(id){
@@ -1371,11 +1305,8 @@ function getBadgeEarnedCache(){
       games:0, wins:0,
       drvG:0, drvW:0,
       revG:0, revW:0,
-      curStreak:0, curLoss:0,
-      // Streak-Awards: werden zurückgesetzt wenn Serie bricht
-      sa5:false, sa10:false, sa15:false, sa20:false,
-      // Loss-Streak-Award: wird zurückgesetzt wenn Sieg kommt
-      la5:false,
+      serie:{},               // Auszeichnung → {lauf} (SERIEN)
+      saison:{},              // "mr_perfect:2026-06" → Zahl (SAISON_ZAEHLER)
       // Tages-Tracker für Unbeatable
       days:{}, // "YYYY-MM-DD" → { g, l }
       // ── Neue Badges ──
@@ -1385,27 +1316,7 @@ function getBadgeEarnedCache(){
       // INNERHALB derselben Saison nicht doppelt zählt.
       eloSeason: null, seasonPeakElo: cfg.start_elo,
       eloFired: {},           // "climber_100:2026-06" → true
-      // Tiebreak-Serie (gewonnene Tiebreaks in Folge)
-      nailStreak: 0,
-      // Krimi-Reihe: aufeinanderfolgende knappe Partien
-      krimiCur: 0,
-      // ── NEUE NEGATIV-BADGES v6 ──
-      // Krimi-Versager: aufeinanderfolgende knappe Niederlagen (Diff ≤ 2)
-      krimiLossCur: 0, krimiLossFired: false,
-      // ── NEUE LEGENDARY-BADGES v7 ──
-      // Bagel-Bäcker: pro Saison gewonnene Bagels zählen, einmal feuern
-      mrPerfectPerSeason: {}, // sid → Bagels in dieser Saison
-      mrPerfectFired: {},     // sid → true (schon gefeuert)
-      // ── NEUE NEGATIV-BADGES v8 ──
-      // Mr. Disaster: pro Saison 0:10-Niederlagen zählen + bei ≥3 einmalig feuern
-      // (Spiegel zu mrPerfect — Saison-Reset implizit durch sid-Wechsel)
-      mrDisasterPerSeason: {},
-      mrDisasterFired: {},
-      // Angstgegner: pro Gegner-Spieler aktueller Niederlagen-Streak + Fired-Flag
-      // Reset des Counters bei Sieg gegen denselben Gegner; Fired-Flag wird
-      // ebenfalls zurückgesetzt, sobald wieder ein Sieg gegen X gelingt.
-      nemesisVs: {},          // oppId → Streak
-      nemesisFired: {},       // oppId → schon gefeuert (wartet auf Reset)
+      nemesisVs: {},          // Gegner → Niederlagen in Folge gegen ihn
       // Comeback-Tag und Zusammenbruch: erstes Ergebnis pro Tag
       firstResOfDay: {},   // "YYYY-MM-DD" → 'W' | 'L'
       // Revanchist: letztes verlorenes Gegner-Team (sortierter String "p1|p2")
@@ -1442,16 +1353,6 @@ function getBadgeEarnedCache(){
       if(pos==='drive'){s.drvG++;if(w)s.drvW++;}
       else            {s.revG++;if(w)s.revW++;}
 
-      if(w){
-        s.curStreak=s.curStreak>0?s.curStreak+1:1;
-        s.curLoss=0;
-        s.la5=false;
-      } else {
-        s.curLoss=s.curLoss>0?s.curLoss+1:1;
-        s.curStreak=0;
-        s.sa5=false; s.sa10=false; s.sa15=false; s.sa20=false;
-      }
-
       if(!s.days[day]) s.days[day]={g:0,l:0};
       s.days[day].g++;
       if(!w) s.days[day].l++;
@@ -1485,36 +1386,17 @@ function getBadgeEarnedCache(){
       if(bgWende(id,m))                             fire('wall_badge');
       if(w  && siegChance<CHANCE_UPSET)                      fire('upset_king');
 
-      // ── Bagel-Bäcker / Mr. Disaster: Bagel-Sätze in DERSELBEN Saison ──
-      // Counter pro Saison (sid YYYY-MM); einmal gefeuert, kein weiterer
-      // Toast für dieselbe Saison — der count() sieht alle Saisons.
-      const bagel=bgBagels(id,m);
-      if(bagel.bagelsFor){
-        const sid = seasonOf(m.created_at).id;
-        s.mrPerfectPerSeason[sid] = (s.mrPerfectPerSeason[sid]||0) + bagel.bagelsFor;
-        if(s.mrPerfectPerSeason[sid] >= BG.bagelSaison && !s.mrPerfectFired[sid]){
-          s.mrPerfectFired[sid] = true;
-          fire('mr_perfect');
-        }
+      // ── Serien und Zähler der Saison: jede volle Strecke [§7.3] ──
+      for(const bid in SERIEN){
+        const z = s.serie[bid] || (s.serie[bid] = {lauf:0});
+        if(_serieWeiter(z, SERIEN[bid].art(id, m)) && z.lauf % SERIEN[bid].ziel === 0) fire(bid);
       }
-
-      if(bagel.bagelsAgainst){
-        const sid = seasonOf(m.created_at).id;
-        s.mrDisasterPerSeason[sid] = (s.mrDisasterPerSeason[sid]||0) + bagel.bagelsAgainst;
-        if(s.mrDisasterPerSeason[sid] >= BG.bagelSaison && !s.mrDisasterFired[sid]){
-          s.mrDisasterFired[sid] = true;
-          fire('mr_disaster');
-        }
+      for(const bid in SAISON_ZAEHLER){
+        const Z = SAISON_ZAEHLER[bid], n = Z.zahl(id, m); if(!n) continue;
+        const sk = bid + ':' + seasonOf(m.created_at).id, vor = s.saison[sk] || 0;
+        s.saison[sk] = vor + n;
+        if(Math.floor((vor + n) / Z.ziel) > Math.floor(vor / Z.ziel)) fire(bid);
       }
-
-      // ── Streak-Badges (nur wenn Schwelle NEU in dieser Serie) ──
-      if(w && s.curStreak>=BG.serien[0] && !s.sa5)  { s.sa5=true;  fire('streak5');  }
-      if(w && s.curStreak>=BG.serien[1] && !s.sa10) { s.sa10=true; fire('streak10'); }
-      if(w && s.curStreak>=BG.serien[2] && !s.sa15) { s.sa15=true; fire('streak15'); }
-      if(w && s.curStreak>=BG.serien[3] && !s.sa20) { s.sa20=true; fire('streak20'); }
-
-      // ── Loss-Streak-Badge ──
-      if(!w && s.curLoss>=BG.talfahrt && !s.la5)   { s.la5=true;  fire('losing5');  }
 
       // ── Carry ──
       const snap=snapMap[m.id];
@@ -1545,14 +1427,6 @@ function getBadgeEarnedCache(){
       // garantiert max. 1 Trigger pro Spieler+Tag (mehr als 1 erstes Match gibt's nicht).
       if(isFirstOfDay && w) fire('early_bird');
 
-      // ── Nerven aus Stahl: BG.tbSerie gewonnene Tiebreaks in Folge ──
-      // Je Tiebreak, über Partien hinweg (wie countNailBiterStreaks). Sätze
-      // ohne Tiebreak ändern die Serie nicht; ein verlorener bricht sie.
-      bgTiebreaks(id,m).forEach(sieg=>{
-        if(sieg){ s.nailStreak++; if(s.nailStreak>=BG.tbSerie){ fire('nerves_of_steel'); s.nailStreak=0; } }
-        else s.nailStreak=0;
-      });
-
       // ── Saison-Elo-Schwellen (je Saison einmal) ──
       // Nutzt den Elo-Stand nach diesem Match aus der zentralen Sim-History.
       // Die Elo wird zum Monatswechsel ohnehin auf start_elo zurückgesetzt —
@@ -1575,50 +1449,16 @@ function getBadgeEarnedCache(){
       // ── Klares Ding: deutlicher Sieg (§1.3) ──
       if(bgKlar(id,m)) fire('clear_win');
 
-      // ── Krimi-Reihe: BG.krimi knappe Partien in Folge ──
-      // Egal ob Sieg oder Niederlage; sobald erreicht → Counter-Reset.
-      const knapp=bgKnapp(m);
-      if(knapp){
-        s.krimiCur++;
-        if(s.krimiCur>=BG.krimi){ fire('krimi'); s.krimiCur=0; }
-      } else {
-        s.krimiCur=0;
-      }
-
-      // ── NEUE NEGATIV-BADGES v6 ──
-      // ── Krimi-Versager: BG.krimiNied knappe Niederlagen in Folge ──
-      // Sieg ODER deutliche Niederlage bricht die Serie. Feuert beim Erreichen,
-      // dann erst wieder nach Reset (krimiLossFired-Flag).
-      if(!w && knapp){
-        s.krimiLossCur++;
-        if(s.krimiLossCur>=BG.krimiNied && !s.krimiLossFired){
-          fire('krimi_loser');
-          s.krimiLossFired=true;
-        }
-      } else {
-        s.krimiLossCur=0;
-        s.krimiLossFired=false;
-      }
-
-
-      // ── Angstgegner: 5× in Folge gegen denselben Gegner-SPIELER verloren ──
-      // Pro Gegner-Spieler aus diesem Match: bei Niederlage Counter +1, bei
-      // Sieg Reset. Max. 1 fire pro Match (analog streak_breaker), auch wenn
-      // beide Gegner gleichzeitig die Schwelle erreichen sollten.
-      const oppPair = onA?[m.b1,m.b2]:[m.a1,m.a2];
-      if(w){
-        oppPair.forEach(oId=>{ s.nemesisVs[oId]=0; s.nemesisFired[oId]=false; });
-      } else {
-        let nemFired=false;
-        oppPair.forEach(oId=>{
-          s.nemesisVs[oId] = (s.nemesisVs[oId]||0) + 1;
-          if(s.nemesisVs[oId]>=BG.angstgegner && !s.nemesisFired[oId]){
-            s.nemesisFired[oId]=true;
-            // oId = der Gegner-Spieler, gegen den zum 5. Mal in Folge verloren
-            // wurde → als Meta mitgeben, damit die News den Angstgegner benennt.
-            if(!nemFired){ fire('nemesis', {oppId: oId}); nemFired=true; }
-          }
+      // ── Angstgegner: jede volle Strecke gegen denselben Gegner ──
+      // Der Gegner und die Länge gehen mit, damit die Karte beides nennt.
+      // Höchstens eine je Satz, auch wenn beide Gegner zugleich voll werden.
+      {
+        let voll=null;
+        (onA?[m.b1,m.b2]:[m.a1,m.a2]).forEach(oId=>{
+          const n = s.nemesisVs[oId] = w ? 0 : (s.nemesisVs[oId]||0) + 1;
+          if(n && n % BG.angstgegner === 0 && !voll) voll={oppId:oId, n};
         });
+        if(voll) fire('nemesis', voll);
       }
 
       // ── Revanchist: ein Match gewonnen gegen das Paar, gegen das man das

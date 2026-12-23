@@ -820,16 +820,17 @@ ok(ruhe.a24 && ruhe.a25 && ruhe.a26 && ruhe.a27 === false,
 }
 
 // ── Eine einmalige Auszeichnung wird freigeschaltet ──────────────────
-// Die Ehrung schrieb für „Allwetter" „holt ‚Allwetter‘ zum ersten Mal",
-// als gäbe es ein zweites [allgemein].
+// Die Ehrung schrieb für eine Laufbahn-Auszeichnung „holt ‚Stammgast‘ zum
+// ersten Mal", als gäbe es ein zweites [allgemein]. „Allwetter" zählt seine
+// Runden und gehört nicht mehr dazu.
 {
   const r = J(`(function(){
-    const pid = players[0].id, nm = pname(pid);
+    const pid = players[0].id, nm = pname(pid), eB = BADGES.find(b => b.id === 'games25');
     const mk = (id, name, bis) => (_ehrungKarte([{pid, summe:5, posten:[{id, name, ic:'medal', klasse:'legendary', mal:1, bis, p:5}]}],
       'probe_' + id, Date.now(), {}) || {}).desc;
-    return {nm, frei:mk('allwetter', 'Allwetter', 1), erst:mk('potd', 'Player of the Day', 1), dritt:mk('potd', 'Player of the Day', 3)};
+    return {nm, frei:mk('games25', eB.name, 1), einmal:badgeEinmalig('games25') && !badgeEinmalig('allwetter'), eName:eB.name, erst:mk('potd', 'Player of the Day', 1), dritt:mk('potd', 'Player of the Day', 3)};
   })()`);
-  ok(r.frei === r.nm + ' schaltet „Allwetter“ frei.' && r.erst === r.nm + ' holt „Player of the Day“ zum ersten Mal.'
+  ok(r.einmal && r.frei === r.nm + ' schaltet „' + r.eName + '“ frei.' && r.erst === r.nm + ' holt „Player of the Day“ zum ersten Mal.'
      && r.dritt === r.nm + ' holt „Player of the Day“ zum 3. Mal.',
     `Die Ehrung schaltet eine einmalige Auszeichnung frei und zählt nur, was sich wiederholt (${r.fehler || r.frei + ' / ' + r.erst + ' / ' + r.dritt})`);
 }

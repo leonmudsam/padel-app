@@ -156,30 +156,30 @@ function _badgeProgress(badgeId, playerId){
       const stats = playerStats(playerId);
       return marke(Math.min(stats.drvW || 0, stats.revW || 0), BG.allrounder, 'Siege auf der schwächeren Seite');
     }
-    case 'mr_perfect':
-    case 'mr_disaster': {
-      // Bagels der laufenden Saison, gewonnen oder kassiert.
-      const feld = badgeId === 'mr_perfect' ? 'bagelsFor' : 'bagelsAgainst';
-      const n = matchesInSeason(currentSeason().id).filter(m => matchOf(playerId, m))
-        .reduce((a, m) => a + bgBagels(playerId, m)[feld], 0);
-      return marke(n, BG.bagelSaison, badgeId === 'mr_perfect' ? 'Bagels in dieser Saison' : 'kassierte Bagels in dieser Saison');
-    }
-    // nemesis: siehe _badgeStreakState — dort als „Aktueller Lauf".
+    // Serien, Angstgegner und die Zähler der Saison: siehe _badgeStreakState.
   }
   return null;
 }
 
-// Aktueller (laufender) Zähler für Serien-Badges, der sich je nach Verlauf
-// wieder zurücksetzt (z. B. „Tiebreaks in Folge"). Anders als _badgeProgress
-// (Bestwert) zeigt das den LEBENDEN Stand bis zur letzten Partie — wie nah
-// der Spieler an der nächsten Auslösung ist. Dieselben Regeln wie die
-// count*-Funktionen; zurück kommt der End-Wert des laufenden Zählers.
-// Rückgabe: {cur, tgt, label, hint} · für Wochentag-Badges {weekdays:Set, tgt,
-// label, kind:'weekday'} · sonst null.
+// Der laufende Stand einer Serie oder eines Zählers der Saison: wie nah die
+// nächste Vergabe ist. Er kommt aus derselben Rechnung wie die Zahl der
+// Auszeichnung [§7.3]; mit eigenen Schleifen zählte er über das Ziel hinaus
+// weiter, wo die Auszeichnung längst neu begonnen hatte. Läuft nur beim
+// Öffnen des Blatts.
+// Rückgabe: {cur, serie, tgt, label, hint} · für Wochentage {weekdays:Set,
+// tgt, label, kind:'weekday'} · sonst null.
+const _SERIE_TEXT = {
+  nerves_of_steel:['gewonnene Tiebreaks in Folge', 'Ein verlorener Tiebreak setzt auf null. Sätze ohne Tiebreak ändern nichts.'],
+  krimi:['knappe Sätze in Folge', 'Ein deutliches Ergebnis setzt auf null.'],
+  krimi_loser:['knappe Niederlagen in Folge', 'Ein Sieg oder ein deutliches Ergebnis setzt auf null.'],
+  losing5:['Niederlagen in Folge', 'Ein Sieg setzt auf null.'],
+  mr_perfect:['Sätze 6:0 gewonnen in dieser Saison', 'Jede Saison beginnt bei null.'],
+  mr_disaster:['Sätze 0:6 verloren in dieser Saison', 'Jede Saison beginnt bei null.'],
+};
 function _badgeStreakState(badgeId, playerId){
   if(badgeId === 'award_collector'){
-    // Laufender Stand der AKTUELLEN Saison; countDayWins/countPeriodWins
-    // zählen nur abgeschlossene Tage und Wochen.
+    // Der Stand der laufenden Saison; der laufende Tag und die laufende Woche
+    // zählen erst, wenn sie zu sind.
     const sid = currentSeason().id;
     const key = 'awColl_'+playerId+'_'+sid+'_'+matches.length+'_'+_cache.version;
     if(!_cache._awColl) _cache._awColl = {};
@@ -190,84 +190,57 @@ function _badgeStreakState(badgeId, playerId){
       res = { potd: countDayWins(playerId, seasonMs), potw: countPeriodWins(playerId, seasonMs, 'week') };
       _cache._awColl[key] = res;
     }
+    const mal = _sammlerMal(res.potd, res.potw);
     return {
       kind:'dual',
       metrics:[
-        {cur:res.potd, tgt:PERIODE_SAMMLER.tag, label:'Tagessiege'},
-        {cur:res.potw, tgt:PERIODE_SAMMLER.woche, label:'Wochensiege'}
+        {cur:res.potd - mal * PERIODE_SAMMLER.tag, tgt:PERIODE_SAMMLER.tag, label:'Tagessiege'},
+        {cur:res.potw - mal * PERIODE_SAMMLER.woche, tgt:PERIODE_SAMMLER.woche, label:'Wochensiege'}
       ],
       // In Worten, ohne „Reset": der Satz stand in Schreibmaschinenschrift und
       // brach mitten in der Aufzählung um.
-      hint:'Beide Ziele in derselben Saison. Mit der nächsten beginnt die Zählung von vorn.'
+      hint:(mal ? `In dieser Saison schon ${mal}× geholt. ` : '') + 'Beide Ziele in derselben Saison. Mit der nächsten beginnt die Zählung von vorn.'
     };
   }
   if(badgeId === 'allwetter'){
-    const weekdays = _allwetterTage(playerId);
-    return {weekdays, tgt:4, label:'Wochentage als Tagessieger', kind:'weekday'};
+    // Die Wochentage der offenen Runde; sind alle beisammen, beginnt die nächste.
+    return {weekdays:_allwetterLauf(playerId).tage, tgt:BG.allwetter, label:'Wochentage als Tagessieger', kind:'weekday'};
   }
 
   if(badgeId === 'untouchable'){
     // Der offene Lauf aus derselben Schleife wie die Zählung (§7.3); die
     // laufende Saison zählt erst, wenn sie zu ist, ihr Platz steht im Satz.
-    // Beide Läufe beginnen nach dreien neu und stehen nie über dem Ziel: der
-    // Hinweis ist deshalb ein ganzer Satz, nicht das Stück, an das „dann
-    // beginnt der nächste" angehängt wird.
     const platz = _bpSaisonPlatz(playerId);
-    return {cur:_untouchableLauf(playerId).lauf, tgt:3, label:'Saisons in Folge in den Top 3',
+    const z = _untouchableLauf(playerId);
+    return {cur:z.lauf, serie:z.serie, tgt:3, label:'Saisons in Folge in den Top 3',
       hint:'Es zählt jede abgeschlossene Saison. Eine außerhalb der Top 3 setzt auf null'
         + (platz ? `. In der laufenden steht ${pname(playerId)} gerade auf Platz ${platz}.` : '.')};
   }
   if(badgeId === 'godly_streak'){
-    return {cur:_goetterLauf(playerId).lauf, tgt:3, label:'Spieltage in Folge als Player of the Day',
+    const z = _goetterLauf(playerId);
+    return {cur:z.lauf, serie:z.serie, tgt:3, label:'Spieltage in Folge als Player of the Day',
       hint:'Ein Spieltag ohne den Titel setzt zurück, ein Spieltag ohne Einsatz nicht.'};
   }
 
-  const ordered = matches.filter(m => matchOf(playerId,m))
-    .sort((a,b) => mts(a)-mts(b));
-
-  switch(badgeId){
-    case 'nerves_of_steel': {
-      let cur = 0;
-      ordered.forEach(m => bgTiebreaks(playerId, m).forEach(sieg => { cur = sieg ? cur + 1 : 0; }));
-      return {cur, tgt:BG.tbSerie, label:'gewonnene Tiebreaks in Folge', hint:'Setzt bei einem verlorenen Tiebreak zurück'};
-    }
-    case 'krimi': {
-      let cur = 0;
-      ordered.forEach(m => { cur = bgKnapp(m) ? cur + 1 : 0; });
-      return {cur, tgt:BG.krimi, label:'knappe Sätze in Folge', hint:'Setzt bei einem deutlichen Ergebnis zurück'};
-    }
-    case 'krimi_loser': {
-      let cur = 0;
-      ordered.forEach(m => { cur = !won(playerId, m) && bgKnapp(m) ? cur + 1 : 0; });
-      return {cur, tgt:BG.krimiNied, label:'knappe Niederlagen in Folge', hint:'Setzt bei einem Sieg oder einem deutlichen Ergebnis zurück'};
-    }
-    case 'losing5': {
-      let cur=0;
-      ordered.forEach(m => { cur = won(playerId,m) ? 0 : cur+1; });
-      return {cur, tgt:BG.talfahrt, label:'Niederlagen in Folge', hint:'Setzt bei einem Sieg zurück'};
-    }
-    case 'streak5': case 'streak10': case 'streak15': case 'streak20': {
-      const tgt = BG.serien[['streak5','streak10','streak15','streak20'].indexOf(badgeId)];
-      let cur=0;
-      ordered.forEach(m => { cur = won(playerId,m) ? cur+1 : 0; });
-      return {cur, tgt, label:'Siege in Folge', hint:'Setzt bei einer Niederlage zurück'};
-    }
-    case 'nemesis': {
-      // Eine Reihe gegen einen Ruheständler läuft nie weiter und reißt nie
-      // [§C40]: für einen Aktiven zählen nur Gegner, die noch spielen.
-      const vs = {}, zaehlt = imRuhestand(playerId) ? sichtbar : ligaAktiv;
-      ordered.forEach(m => {
-        const onA = (playerId===m.a1||playerId===m.a2);
-        const w = (onA && m.winner==='A') || (!onA && m.winner==='B');
-        const opps = (onA ? [m.b1,m.b2] : [m.a1,m.a2]).filter(o => zaehlt(o));
-        if(w) opps.forEach(o => { vs[o] = 0; });
-        else  opps.forEach(o => { vs[o] = (vs[o]||0) + 1; });
-      });
-      const cur = Object.values(vs).reduce((a,b) => a>b?a:b, 0);
-      return {cur, tgt:BG.angstgegner, label:'Niederlagen gegen denselben Gegner in Folge', hint:'Setzt bei einem Sieg gegen diesen Gegner zurück'};
-    }
+  if(badgeId === 'nemesis'){
+    // Der Gegner, gegen den die nächste am nächsten ist, mit Namen. Eine Reihe
+    // gegen einen Ruheständler läuft nie weiter und reißt nie [§C40]: für
+    // einen Aktiven zählen nur Gegner, die noch spielen, sonst stand dort für
+    // immer „3 von 5".
+    const ziel = BG.angstgegner;
+    const vs = _angstLauf(playerId, matches, imRuhestand(playerId) ? sichtbar : ligaAktiv).vs;
+    const o = Object.keys(vs).sort((a, b) => vs[b] % ziel - vs[a] % ziel || vs[b] - vs[a])[0], serie = vs[o] || 0;
+    return {cur:serie % ziel, serie, tgt:ziel, label:'Niederlagen in Folge gegen ' + (serie ? pname(o) : 'denselben Gegner'),
+      hint:'Ein Sieg gegen diesen Gegner setzt auf null.'};
   }
-  return null;
+  const saison = SAISON_ZAEHLER[badgeId], [label, hint] = _SERIE_TEXT[badgeId] || ['Siege in Folge', 'Eine Niederlage setzt auf null.'];
+  if(saison){
+    const n = saisonZaehlerJe(badgeId, playerId, matches)[currentSeason().id] || 0;
+    return {cur:n % saison.ziel, serie:n, tgt:saison.ziel, label, hint, saison:true};
+  }
+  if(!SERIEN[badgeId]) return null;
+  const z = serieStand(badgeId, playerId, matches);
+  return {cur:z.lauf, serie:z.serie, tgt:SERIEN[badgeId].ziel, label, hint};
 }
 
 // Rendert den „Aktueller Lauf"-Abschnitt für ein Kontext-/Serien-Badge.
@@ -308,22 +281,22 @@ function _badgeStreakSectionHtml(badgeId, playerId, rarity){
       <div class="bp-weekdays">${chips}</div>
       <div class="bp-run-label"><span>${have} / ${st.tgt} <span class="bp-prog-target">${esc(st.label)}</span></span></div>`;
   }
-  const cur = st.cur || 0;
+  // Nach jeder vollen Strecke beginnt der Balken neu. Läuft die Serie noch,
+  // sagt der Satz darunter, wie viel davon schon gezählt ist: wer sieben Siege
+  // in Folge hat, liest sonst „2 / 5" und vermisst fünf.
+  const cur = st.cur || 0, serie = st.serie || 0, fertig = serie - cur;
   const pct = Math.round(Math.min(cur / st.tgt, 1) * 100);
-  // Ein Lauf über dem Ziel hat die Auszeichnung schon gebracht und zählt
-  // nur weiter: dort stand „9 / 5 · 100 %", als liefe ein Zähler über, und
-  // nichts sagte, dass der nächste erst nach dem Zurücksetzen beginnt.
-  const erreicht = cur >= st.tgt;
+  const schon = fertig <= 0 ? '' : `${st.saison ? 'In dieser Saison sind es' : 'Die Serie steht bei'} ${serie}, ${cur ? fertig + ' davon' : 'alle'} sind schon gezählt. `;
   return `
-    <div class="bp-section">Aktueller Lauf</div>
+    <div class="bp-section">${st.saison ? 'Aktuelle Saison' : 'Aktueller Lauf'}</div>
     <div class="bp-prog">
       <div class="bp-prog-bar"><div class="bp-prog-fill ${rarity}" style="width:${pct}%"></div></div>
       <div class="bp-prog-label">
-        <span>${erreicht ? cur : cur + ' / ' + st.tgt} <span class="bp-prog-target">${esc(st.label)}</span></span>
-        <span>${erreicht ? 'erreicht' : pct + '\u00A0%'}</span>
+        <span>${cur} / ${st.tgt} <span class="bp-prog-target">${esc(st.label)}</span></span>
+        <span>${pct}\u00A0%</span>
       </div>
     </div>
-    <div class="bp-run-hint">${esc(erreicht ? 'Dieser Lauf ist schon gezählt. ' + st.hint + ', dann beginnt der nächste.' : st.hint)}</div>`;
+    <div class="bp-run-hint">${esc(schon + st.hint)}</div>`;
 }
 
 // Der Platz in der laufenden Saison, wie ihn die Tabelle zeigt (`saisonRang`).

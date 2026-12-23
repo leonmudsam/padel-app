@@ -7604,7 +7604,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.23.82c31d0e';
+const BUILD_VERSION='2026.12.23.d12c5fad';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -17097,6 +17097,7 @@ const BG = {
   bagelSaison: 2,
   angstgegner: 5, serienbrecher: 5,
   tag: 3,
+  allwetter: 4,
   unschlagbar: 3,
   elo: [75, 150, 300],
 };
@@ -17119,8 +17120,7 @@ function bgBagels(id, m){ const t = teamVon(m, id); return t ? partieFuer(m, t) 
 function bgTiebreaks(id, m){ const t = teamVon(m, id); return partie(m).tiebreaks.map(x => x.sieger === t); }
 
 const badgeEinmalig = (() => {
-  const s = new Set(['first_match','games25','games150','games250','wins200','allrounder','reves50','drive50',
-    'allwetter']);
+  const s = new Set(['first_match','games25','games150','games250','wins200','allrounder','reves50','drive50']);
   return id => s.has(id);
 })();
 const BADGES=[
@@ -17160,27 +17160,27 @@ const BADGES=[
   {id:'clear_win',ic:'thumbsUp',name:'Klares Ding',desc:'Satz mit höchstens einem Viertel der Games für den Gegner gewonnen (6:2 oder klarer)',
     multi:true,count:(id,ms)=>countClearWins(id,ms)},
   {id:'krimi',ic:'thriller',name:'Krimi-Reihe',desc:BG.krimi+' knappe Sätze in Folge, gewonnen oder verloren (Tiebreak, 6:4 oder 7:5)',
-    multi:true,count:(id,ms)=>countKrimiStreaks(id,ms)},
+    multi:true,count:(id,ms)=>serieStand('krimi',id,ms).count},
   {id:'long_set',ic:'verlaengerung',name:'Verlängerung',desc:'Satz mit mindestens '+LANG_AB+' Games gewonnen ('+LANG_AB+':6 und länger)',
     multi:true,count:(id,ms)=>matchesOfPlayer(id,ms).filter(m=>bgLang(id,m)).length},
   {id:'losing5',ic:'trendCrash',name:'Die Talfahrt',desc:BG.talfahrt+' Sätze in Folge verloren',
-    multi:true,count:(id,ms)=>countLossStreakOccurrences(id,ms,BG.talfahrt)},
+    multi:true,count:(id,ms)=>serieStand('losing5',id,ms).count},
   {id:'perfect_loss',ic:'dizzy',name:'Bagel kassiert',desc:'Satz 0:6 verloren, ohne ein einziges Game',
     multi:true,count:(id,ms)=>matchesOfPlayer(id,ms).filter(m=>bgZuNull(m)&&!won(id,m)).length},
   {id:'perfect_win',ic:'bagel',name:'Bagel serviert',desc:'Satz zu Null gewonnen (6:0)',
     multi:true,count:(id,ms)=>matchesOfPlayer(id,ms).filter(m=>bgZuNull(m)&&won(id,m)).length},
   {id:'nerves_of_steel',ic:'nerves',name:'Nerven aus Stahl',desc:BG.tbSerie+' Tiebreaks in Folge gewonnen',
-    multi:true,count:(id,ms)=>countNailBiterStreaks(id,ms,BG.tbSerie)},
+    multi:true,count:(id,ms)=>serieStand('nerves_of_steel',id,ms).count},
   {id:'nail_biter',ic:'pinch',name:'Zittersieg',desc:'Satz knapp gewonnen: im Tiebreak, mit einem Game Vorsprung ab '+ZITTER_AB+':'+(ZITTER_AB-1)+' oder in der Verlängerung',
     multi:true,count:(id,ms)=>matchesOfPlayer(id,ms).filter(m=>bgZittersieg(id,m)).length},
   {id:'streak5',ic:'flame',name:BG.serien[0]+'er Serie',desc:BG.serien[0]+' Sätze in Folge gewonnen',
-    multi:true,count:(id,ms)=>countStreakOccurrences(id,ms,BG.serien[0])},
+    multi:true,count:(id,ms)=>serieStand('streak5',id,ms).count},
   {id:'streak10',ic:'flameDouble',name:BG.serien[1]+'er Serie',desc:BG.serien[1]+' Sätze in Folge gewonnen',
-    multi:true,count:(id,ms)=>countStreakOccurrences(id,ms,BG.serien[1])},
+    multi:true,count:(id,ms)=>serieStand('streak10',id,ms).count},
   {id:'streak15',ic:'flameTriple',name:BG.serien[2]+'er Serie',desc:BG.serien[2]+' Sätze in Folge gewonnen',
-    multi:true,count:(id,ms)=>countStreakOccurrences(id,ms,BG.serien[2])},
+    multi:true,count:(id,ms)=>serieStand('streak15',id,ms).count},
   {id:'streak20',ic:'crownFlame',name:BG.serien[3]+'er Serie',desc:BG.serien[3]+' Sätze in Folge gewonnen',
-    multi:true,count:(id,ms)=>countStreakOccurrences(id,ms,BG.serien[3])},
+    multi:true,count:(id,ms)=>serieStand('streak20',id,ms).count},
   {id:'wall_badge',ic:'wende',name:'Die Wende',desc:'Ersten Satz eines Matches verloren und das Match gewonnen',
     multi:true,count:(id,ms)=>matchesOfPlayer(id,ms).filter(m=>bgWende(id,m)).length},
   {id:'carry',ic:'weight',name:'Carry',desc:'Satz mit dem schwächsten der vier Spieler als Partner gewonnen',
@@ -17208,19 +17208,19 @@ const BADGES=[
   {id:'black_day',ic:'schwarzerTag',name:'Schwarzer Tag',desc:'Spieltag mit mindestens '+BG.tag+' Sätzen, alle verloren',
     multi:true,count:(id,ms,bis)=>countBlackDays(id,ms,bis)},
   {id:'krimi_loser',ic:'dramaTear',name:'Krimi-Versager',desc:BG.krimiNied+' knappe Sätze in Folge verloren',
-    multi:true,count:(id,ms)=>countCloseLossStreaks(id,ms,BG.krimiNied)},
+    multi:true,count:(id,ms)=>serieStand('krimi_loser',id,ms).count},
   {id:'untouchable',ic:'dreiSaisons',name:'Untouchable',desc:'3 Saisons in Folge unter den Top-3 abgeschlossen',
     multi:true,count:(id,ms,bis)=>countUntouchable(id,bis)},
   {id:'mr_perfect',ic:'bagel',name:'Bagel-Bäcker',desc:BG.bagelSaison+' Sätze zu Null (6:0) in einer Saison gewonnen',
-    multi:true,count:(id,ms)=>countMrPerfect(id,ms)},
-  {id:'allwetter',ic:'weatherMix',name:'Allwetter',desc:'An 4 verschiedenen Wochentagen Player of the Day geworden',
+    multi:true,count:(id,ms)=>countSaisonZaehler('mr_perfect',id,ms)},
+  {id:'allwetter',ic:'weatherMix',name:'Allwetter',desc:'An '+BG.allwetter+' verschiedenen Wochentagen Player of the Day geworden',
     multi:true,count:(id,ms,bis)=>countAllwetter(id,ms,bis)},
   {id:'godly_streak',ic:'godRay',name:'Tag der Götter',desc:'An 3 eigenen Spieltagen in Folge Player of the Day geworden',
     multi:true,count:(id,ms,bis)=>countGodlyStreak(id,ms,bis)},
   {id:'bitter_loss',ic:'pille',name:'Bittere Pille',desc:'Satz im Tiebreak oder Match-Tiebreak verloren',
     multi:true,count:(id,ms)=>matchesOfPlayer(id,ms).filter(m=>!won(id,m)&&bgZitter(m)).length},
   {id:'mr_disaster',ic:'tripleCrash',name:'Mr. Disaster',desc:BG.bagelSaison+' Sätze 0:6 in einer Saison verloren',
-    multi:true,count:(id,ms)=>countMrDisaster(id,ms)},
+    multi:true,count:(id,ms)=>countSaisonZaehler('mr_disaster',id,ms)},
   {id:'crash_day',ic:'crashDay',name:'Zusammenbruch',desc:'Spieltag mit einem gewonnenen Satz begonnen und mit einem verlorenen beendet (ab '+BG.tag+' Sätzen)',
     multi:true,count:(id,ms,bis)=>countCrashDays(id,ms,bis)},
   {id:'nemesis',ic:'ghost',name:'Angstgegner',desc:BG.angstgegner+' Sätze in Folge gegen denselben Gegner verloren',
@@ -17297,7 +17297,7 @@ const RARITY_ORDER = ['legendary','rare','common','negative'];
 const BADGE_FOLGE = [
   ['dynasty_600', 'dominator_400'], ['streak20', 'streak15'], ['champion', 'team_of_season'],
   ['untouchable', 'award_collector'], ['godly_streak', 'mr_perfect'],
-  ['allrounder', 'allwetter'], ['games250', 'wins200'], ['drive50', 'reves50'],
+  ['games250', 'wins200'], ['drive50', 'reves50'], ['allrounder', 'allwetter'],
   ['vice_champion', 'streak10'], ['potw', 'unbeatable'], ['nerves_of_steel', 'krimi'],
   ['perfect_win', 'long_set'],
   ['games25', 'games150'], ['first_match', 'early_bird'],
@@ -17313,6 +17313,45 @@ function badgeProfilRang(id){
 }
 
 function rarityOf(badgeId){ return BADGE_RARITY[badgeId] || 'common'; }
+
+const SERIEN = {
+  streak5:{ziel:BG.serien[0], art:won}, streak10:{ziel:BG.serien[1], art:won},
+  streak15:{ziel:BG.serien[2], art:won}, streak20:{ziel:BG.serien[3], art:won},
+  losing5:{ziel:BG.talfahrt, art:(id, m) => !won(id, m)},
+  krimi:{ziel:BG.krimi, art:(id, m) => bgKnapp(m)},
+  krimi_loser:{ziel:BG.krimiNied, art:(id, m) => !won(id, m) && bgKnapp(m)},
+  nerves_of_steel:{ziel:BG.tbSerie, art:(id, m) => bgTiebreaks(id, m)[0]},
+};
+function _serieWeiter(z, t){
+  if(t == null) return false;
+  z.lauf = t ? z.lauf + 1 : 0;
+  return !!t;
+}
+function _strecken(liste, art, ziel){
+  const z = {lauf:0}; let count = 0;
+  for(const x of liste) if(_serieWeiter(z, art(x)) && z.lauf % ziel === 0) count++;
+  return {count, lauf:z.lauf % ziel, serie:z.lauf};
+}
+function serieStand(bid, id, ms){
+  const S = SERIEN[bid];
+  return _strecken(matchesOfPlayer(id, ms), m => S.art(id, m), S.ziel);
+}
+const SAISON_ZAEHLER = {
+  mr_perfect:{ziel:BG.bagelSaison, zahl:(id, m) => bgBagels(id, m).bagelsFor},
+  mr_disaster:{ziel:BG.bagelSaison, zahl:(id, m) => bgBagels(id, m).bagelsAgainst},
+};
+function saisonZaehlerJe(bid, id, ms){
+  const je = Object.create(null), zahl = SAISON_ZAEHLER[bid].zahl;
+  matchesOfPlayer(id, ms).forEach(m => {
+    const n = zahl(id, m); if(!n) return;
+    const sid = (seasonOf(m.created_at) || {}).id;
+    if(sid) je[sid] = (je[sid] || 0) + n;
+  });
+  return je;
+}
+function countSaisonZaehler(bid, id, ms){
+  return Object.values(saisonZaehlerJe(bid, id, ms)).reduce((a, n) => a + Math.floor(n / SAISON_ZAEHLER[bid].ziel), 0);
+}
 
 const _seasonPeakSubsetMemo = new WeakMap();
 function seasonPeakElos(matchSubset){
@@ -17442,16 +17481,6 @@ function countEarlyBirdDays(id,ms){
   return c;
 }
 
-function countNailBiterStreaks(id,ms,n){
-  let cur=0,count=0;
-  matchesOfPlayer(id,ms).forEach(m=>{
-    bgTiebreaks(id,m).forEach(sieg=>{
-      if(sieg){ cur++; if(cur>=n){count++;cur=0;} }
-      else cur=0;
-    });
-  });
-  return count;
-}
 
 function badgeIc(b, size){
   size = size || 'inherit';
@@ -17610,19 +17639,6 @@ function countDayWins(id,allMs,bisMs){
   return _winnerCountsOf(allMs,'day',bisMs)[id]||0;
 }
 
-function countKrimiStreaks(id,ms){
-  const ordered=matchesOfPlayer(id,ms);
-  let cur=0,count=0;
-  ordered.forEach(m=>{
-    if(bgKnapp(m)){
-      cur++;
-      if(cur>=BG.krimi){count++; cur=0;}
-    } else {
-      cur=0;
-    }
-  });
-  return count;
-}
 
 function countClearWins(id,ms){
   return matchesOfPlayer(id,ms).filter(m=>bgKlar(id,m)).length;
@@ -17701,15 +17717,16 @@ function countOvertake(id,ms){
   return count;
 }
 
+function _sammlerMal(potd, potw){
+  return Math.min(Math.floor(potd / PERIODE_SAMMLER.tag), Math.floor(potw / PERIODE_SAMMLER.woche));
+}
 function countAwardCollector(id, matchSubset, bisMs){
   const quelle = Array.isArray(matchSubset) ? matchSubset : matches;
-  const bySeason = getMatchesBySeason(quelle);
-  let count=0;
-  Object.values(bySeason).forEach(seasonMs=>{
-    const potd=countDayWins(id,seasonMs,bisMs);
-    if(potd<PERIODE_SAMMLER.tag) return;
-    const potw=countPeriodWins(id,seasonMs,'week',bisMs);
-    if(potw>=PERIODE_SAMMLER.woche) count++;
+  let count = 0;
+  Object.values(getMatchesBySeason(quelle)).forEach(seasonMs => {
+    const potd = countDayWins(id, seasonMs, bisMs);
+    if(potd < PERIODE_SAMMLER.tag) return;
+    count += _sammlerMal(potd, countPeriodWins(id, seasonMs, 'week', bisMs));
   });
   return count;
 }
@@ -17723,48 +17740,24 @@ function _untouchableLauf(id, bisMs){
   const curId = currentSeason().id;
   const stand = Number.isFinite(bisMs) ? bisMs : Infinity;
   const sids = Object.keys(rk).filter(s => s !== curId && seasonEnd(s).getTime() <= stand).sort();
-  let cur = 0, count = 0;
-  for(const sid of sids){
-    if(rk[sid] && rk[sid].top3 && rk[sid].top3.has(id)){
-      cur++;
-      if(cur >= 3){ count++; cur = 0; }
-    } else {
-      cur = 0;
-    }
-  }
-  return {count, lauf:cur};
+  return _strecken(sids, sid => !!(rk[sid] && rk[sid].top3 && rk[sid].top3.has(id)), 3);
 }
 
-function countMrPerfect(id, matchSubset){
-  return _bagelSaisons(id, matchSubset, 'bagelsFor');
-}
-function _bagelSaisons(id, matchSubset, feld){
-  const quelle = Array.isArray(matchSubset) ? matchSubset : matches;
-  const proSaison = Object.create(null);
-  matchesOfPlayer(id, quelle).forEach(m => {
-    const n = bgBagels(id, m)[feld];
-    if(!n) return;
-    const sid = (seasonOf(m.created_at)||{}).id;
-    if(sid) proSaison[sid] = (proSaison[sid]||0) + n;
-  });
-  let count = 0;
-  for(const sid in proSaison) if(proSaison[sid] >= BG.bagelSaison) count++;
-  return count;
-}
 
 function countAllwetter(id, matchSubset, bisMs){
-  return _allwetterTage(id, matchSubset, bisMs).size >= 4 ? 1 : 0;
+  return _allwetterLauf(id, matchSubset, bisMs).count;
 }
-function _allwetterTage(id, matchSubset, bisMs){
+function _allwetterLauf(id, matchSubset, bisMs){
   const quelle = Array.isArray(matchSubset) ? matchSubset : matches;
   const sieger = _periodWinnerMap(quelle, 'day', bisMs);
-  const wochentage = new Set();
-  for(const tag in sieger){
+  let tage = new Set(), count = 0;
+  for(const tag of Object.keys(sieger).sort()){
     if(sieger[tag] !== id) continue;
     const [y, mo, d] = tag.split('-').map(Number);
-    wochentage.add(new Date(y, mo - 1, d).getDay());
+    tage.add(new Date(y, mo - 1, d).getDay());
+    if(tage.size >= BG.allwetter){ count++; tage = new Set(); }
   }
-  return wochentage;
+  return {count, tage};
 }
 
 function countGodlyStreak(id, matchSubset, bisMs){
@@ -17776,18 +17769,7 @@ function _goetterLauf(id, matchSubset, bisMs){
   const proTag = matchesByDay(quelle);
   const offen = _periodeOffen('day', bisMs);
   const tage = Object.keys(proTag).filter(d => d !== offen).sort();
-  let cur = 0, count = 0;
-  for(const tag of tage){
-    const dayMs = proTag[tag];
-    if(!dayMs.some(m => matchOf(id, m))) continue;
-    if(sieger[tag] === id){
-      cur++;
-      if(cur >= 3){ count++; cur = 0; }
-    } else {
-      cur = 0;
-    }
-  }
-  return {count, lauf:cur};
+  return _strecken(tage, tag => proTag[tag].some(m => matchOf(id, m)) ? sieger[tag] === id : null, 3);
 }
 
 function longestPlayerStreak(id,ms){
@@ -17805,21 +17787,6 @@ function longestPlayerStreakInfo(id,ms){
     }
   });
   return {best, peakDate: peakMatch ? peakMatch.created_at : null};
-}
-function countStreakOccurrences(id,ms,n){
-  const ordered=matchesOfPlayer(id,ms);
-  let cur=0,count=0,awarded=false;
-  ordered.forEach(m=>{
-    if(won(id,m)){cur++;if(cur>=n&&!awarded){count++;awarded=true;}}
-    else {cur=0;awarded=false;}
-  });
-  return count;
-}
-function countLossStreakOccurrences(id,ms,n){
-  const ordered=matchesOfPlayer(id,ms);
-  let cur=0,count=0,awarded=false;
-  ordered.forEach(m=>{if(!won(id,m)){cur++;if(cur>=n&&!awarded){count++;awarded=true;}}else{cur=0;awarded=false;}});
-  return count;
 }
 function countCarries(id,ms){
   const snapMap=getSnapMap();
@@ -17897,24 +17864,7 @@ function countBlackDays(id,ms,bis){
   return count;
 }
 
-function countCloseLossStreaks(id,ms,n){
-  const ordered=matchesOfPlayer(id,ms);
-  let cur=0, count=0, awarded=false;
-  ordered.forEach(m=>{
-    const isLoss = !won(id,m);
-    if(isLoss && bgKnapp(m)){
-      cur++;
-      if(cur>=n && !awarded){ count++; awarded=true; }
-    } else {
-      cur=0; awarded=false;
-    }
-  });
-  return count;
-}
 
-function countMrDisaster(id, matchSubset){
-  return _bagelSaisons(id, matchSubset, 'bagelsAgainst');
-}
 
 function countCrashDays(id,ms,bis){
   const mine=matchesOfPlayer(id,ms);
@@ -17933,29 +17883,20 @@ function countCrashDays(id,ms,bis){
   return count;
 }
 
-function countNemesis(id,ms){
-  const mine=matchesOfPlayer(id,ms);
-  const vsStreak={};
-  const fired={};
-  let count=0;
-  mine.forEach(m=>{
-    const onA=(id===m.a1||id===m.a2);
-    const w=(onA && m.winner==='A')||(!onA && m.winner==='B');
-    const opps=onA?[m.b1,m.b2]:[m.a1,m.a2];
-    if(w){
-      opps.forEach(oId=>{ vsStreak[oId]=0; fired[oId]=false; });
-    } else {
-      let firedThisMatch=false;
-      opps.forEach(oId=>{
-        vsStreak[oId]=(vsStreak[oId]||0)+1;
-        if(vsStreak[oId]>=BG.angstgegner && !fired[oId]){
-          fired[oId]=true;
-          if(!firedThisMatch){ count++; firedThisMatch=true; }
-        }
-      });
-    }
+function _angstLauf(id, ms, zaehlt){
+  const vs = {}; let count = 0;
+  matchesOfPlayer(id, ms).forEach(m => {
+    const w = won(id, m), voll = (id === m.a1 || id === m.a2 ? [m.b1, m.b2] : [m.a1, m.a2]).filter(o => {
+      if(zaehlt && !zaehlt(o)) return false;
+      vs[o] = w ? 0 : (vs[o] || 0) + 1;
+      return !w && vs[o] % BG.angstgegner === 0;
+    });
+    if(voll.length) count++;
   });
-  return count;
+  return {count, vs};
+}
+function countNemesis(id, ms){
+  return _angstLauf(id, ms).count;
 }
 
 function getCachedBadges(id){
@@ -18004,21 +17945,12 @@ function getBadgeEarnedCache(){
       games:0, wins:0,
       drvG:0, drvW:0,
       revG:0, revW:0,
-      curStreak:0, curLoss:0,
-      sa5:false, sa10:false, sa15:false, sa20:false,
-      la5:false,
+      serie:{},
+      saison:{},
       days:{},
       eloSeason: null, seasonPeakElo: cfg.start_elo,
       eloFired: {},
-      nailStreak: 0,
-      krimiCur: 0,
-      krimiLossCur: 0, krimiLossFired: false,
-      mrPerfectPerSeason: {},
-      mrPerfectFired: {},
-      mrDisasterPerSeason: {},
-      mrDisasterFired: {},
       nemesisVs: {},
-      nemesisFired: {},
       firstResOfDay: {},
       lastLossOpp: null,
     };
@@ -18049,16 +17981,6 @@ function getBadgeEarnedCache(){
       if(pos==='drive'){s.drvG++;if(w)s.drvW++;}
       else            {s.revG++;if(w)s.revW++;}
 
-      if(w){
-        s.curStreak=s.curStreak>0?s.curStreak+1:1;
-        s.curLoss=0;
-        s.la5=false;
-      } else {
-        s.curLoss=s.curLoss>0?s.curLoss+1:1;
-        s.curStreak=0;
-        s.sa5=false; s.sa10=false; s.sa15=false; s.sa20=false;
-      }
-
       if(!s.days[day]) s.days[day]={g:0,l:0};
       s.days[day].g++;
       if(!w) s.days[day].l++;
@@ -18086,31 +18008,16 @@ function getBadgeEarnedCache(){
       if(bgWende(id,m))                             fire('wall_badge');
       if(w  && siegChance<CHANCE_UPSET)                      fire('upset_king');
 
-      const bagel=bgBagels(id,m);
-      if(bagel.bagelsFor){
-        const sid = seasonOf(m.created_at).id;
-        s.mrPerfectPerSeason[sid] = (s.mrPerfectPerSeason[sid]||0) + bagel.bagelsFor;
-        if(s.mrPerfectPerSeason[sid] >= BG.bagelSaison && !s.mrPerfectFired[sid]){
-          s.mrPerfectFired[sid] = true;
-          fire('mr_perfect');
-        }
+      for(const bid in SERIEN){
+        const z = s.serie[bid] || (s.serie[bid] = {lauf:0});
+        if(_serieWeiter(z, SERIEN[bid].art(id, m)) && z.lauf % SERIEN[bid].ziel === 0) fire(bid);
       }
-
-      if(bagel.bagelsAgainst){
-        const sid = seasonOf(m.created_at).id;
-        s.mrDisasterPerSeason[sid] = (s.mrDisasterPerSeason[sid]||0) + bagel.bagelsAgainst;
-        if(s.mrDisasterPerSeason[sid] >= BG.bagelSaison && !s.mrDisasterFired[sid]){
-          s.mrDisasterFired[sid] = true;
-          fire('mr_disaster');
-        }
+      for(const bid in SAISON_ZAEHLER){
+        const Z = SAISON_ZAEHLER[bid], n = Z.zahl(id, m); if(!n) continue;
+        const sk = bid + ':' + seasonOf(m.created_at).id, vor = s.saison[sk] || 0;
+        s.saison[sk] = vor + n;
+        if(Math.floor((vor + n) / Z.ziel) > Math.floor(vor / Z.ziel)) fire(bid);
       }
-
-      if(w && s.curStreak>=BG.serien[0] && !s.sa5)  { s.sa5=true;  fire('streak5');  }
-      if(w && s.curStreak>=BG.serien[1] && !s.sa10) { s.sa10=true; fire('streak10'); }
-      if(w && s.curStreak>=BG.serien[2] && !s.sa15) { s.sa15=true; fire('streak15'); }
-      if(w && s.curStreak>=BG.serien[3] && !s.sa20) { s.sa20=true; fire('streak20'); }
-
-      if(!w && s.curLoss>=BG.talfahrt && !s.la5)   { s.la5=true;  fire('losing5');  }
 
       const snap=snapMap[m.id];
       if(w && snap){
@@ -18134,11 +18041,6 @@ function getBadgeEarnedCache(){
 
       if(isFirstOfDay && w) fire('early_bird');
 
-      bgTiebreaks(id,m).forEach(sieg=>{
-        if(sieg){ s.nailStreak++; if(s.nailStreak>=BG.tbSerie){ fire('nerves_of_steel'); s.nailStreak=0; } }
-        else s.nailStreak=0;
-      });
-
       const myEloAfter=eloAfter[id];
       if(myEloAfter!==undefined){
         const esid=seasonOf(m.created_at).id;
@@ -18154,38 +18056,13 @@ function getBadgeEarnedCache(){
 
       if(bgKlar(id,m)) fire('clear_win');
 
-      const knapp=bgKnapp(m);
-      if(knapp){
-        s.krimiCur++;
-        if(s.krimiCur>=BG.krimi){ fire('krimi'); s.krimiCur=0; }
-      } else {
-        s.krimiCur=0;
-      }
-
-      if(!w && knapp){
-        s.krimiLossCur++;
-        if(s.krimiLossCur>=BG.krimiNied && !s.krimiLossFired){
-          fire('krimi_loser');
-          s.krimiLossFired=true;
-        }
-      } else {
-        s.krimiLossCur=0;
-        s.krimiLossFired=false;
-      }
-
-
-      const oppPair = onA?[m.b1,m.b2]:[m.a1,m.a2];
-      if(w){
-        oppPair.forEach(oId=>{ s.nemesisVs[oId]=0; s.nemesisFired[oId]=false; });
-      } else {
-        let nemFired=false;
-        oppPair.forEach(oId=>{
-          s.nemesisVs[oId] = (s.nemesisVs[oId]||0) + 1;
-          if(s.nemesisVs[oId]>=BG.angstgegner && !s.nemesisFired[oId]){
-            s.nemesisFired[oId]=true;
-            if(!nemFired){ fire('nemesis', {oppId: oId}); nemFired=true; }
-          }
+      {
+        let voll=null;
+        (onA?[m.b1,m.b2]:[m.a1,m.a2]).forEach(oId=>{
+          const n = s.nemesisVs[oId] = w ? 0 : (s.nemesisVs[oId]||0) + 1;
+          if(n && n % BG.angstgegner === 0 && !voll) voll={oppId:oId, n};
         });
+        if(voll) fire('nemesis', voll);
       }
 
       const mGew=begegnungGewonnen(m,id);
@@ -19566,17 +19443,18 @@ function _badgeProgress(badgeId, playerId){
       const stats = playerStats(playerId);
       return marke(Math.min(stats.drvW || 0, stats.revW || 0), BG.allrounder, 'Siege auf der schwächeren Seite');
     }
-    case 'mr_perfect':
-    case 'mr_disaster': {
-      const feld = badgeId === 'mr_perfect' ? 'bagelsFor' : 'bagelsAgainst';
-      const n = matchesInSeason(currentSeason().id).filter(m => matchOf(playerId, m))
-        .reduce((a, m) => a + bgBagels(playerId, m)[feld], 0);
-      return marke(n, BG.bagelSaison, badgeId === 'mr_perfect' ? 'Bagels in dieser Saison' : 'kassierte Bagels in dieser Saison');
-    }
   }
   return null;
 }
 
+const _SERIE_TEXT = {
+  nerves_of_steel:['gewonnene Tiebreaks in Folge', 'Ein verlorener Tiebreak setzt auf null. Sätze ohne Tiebreak ändern nichts.'],
+  krimi:['knappe Sätze in Folge', 'Ein deutliches Ergebnis setzt auf null.'],
+  krimi_loser:['knappe Niederlagen in Folge', 'Ein Sieg oder ein deutliches Ergebnis setzt auf null.'],
+  losing5:['Niederlagen in Folge', 'Ein Sieg setzt auf null.'],
+  mr_perfect:['Sätze 6:0 gewonnen in dieser Saison', 'Jede Saison beginnt bei null.'],
+  mr_disaster:['Sätze 0:6 verloren in dieser Saison', 'Jede Saison beginnt bei null.'],
+};
 function _badgeStreakState(badgeId, playerId){
   if(badgeId === 'award_collector'){
     const sid = currentSeason().id;
@@ -19589,75 +19467,48 @@ function _badgeStreakState(badgeId, playerId){
       res = { potd: countDayWins(playerId, seasonMs), potw: countPeriodWins(playerId, seasonMs, 'week') };
       _cache._awColl[key] = res;
     }
+    const mal = _sammlerMal(res.potd, res.potw);
     return {
       kind:'dual',
       metrics:[
-        {cur:res.potd, tgt:PERIODE_SAMMLER.tag, label:'Tagessiege'},
-        {cur:res.potw, tgt:PERIODE_SAMMLER.woche, label:'Wochensiege'}
+        {cur:res.potd - mal * PERIODE_SAMMLER.tag, tgt:PERIODE_SAMMLER.tag, label:'Tagessiege'},
+        {cur:res.potw - mal * PERIODE_SAMMLER.woche, tgt:PERIODE_SAMMLER.woche, label:'Wochensiege'}
       ],
-      hint:'Beide Ziele in derselben Saison. Mit der nächsten beginnt die Zählung von vorn.'
+      hint:(mal ? `In dieser Saison schon ${mal}× geholt. ` : '') + 'Beide Ziele in derselben Saison. Mit der nächsten beginnt die Zählung von vorn.'
     };
   }
   if(badgeId === 'allwetter'){
-    const weekdays = _allwetterTage(playerId);
-    return {weekdays, tgt:4, label:'Wochentage als Tagessieger', kind:'weekday'};
+    return {weekdays:_allwetterLauf(playerId).tage, tgt:BG.allwetter, label:'Wochentage als Tagessieger', kind:'weekday'};
   }
 
   if(badgeId === 'untouchable'){
     const platz = _bpSaisonPlatz(playerId);
-    return {cur:_untouchableLauf(playerId).lauf, tgt:3, label:'Saisons in Folge in den Top 3',
+    const z = _untouchableLauf(playerId);
+    return {cur:z.lauf, serie:z.serie, tgt:3, label:'Saisons in Folge in den Top 3',
       hint:'Es zählt jede abgeschlossene Saison. Eine außerhalb der Top 3 setzt auf null'
         + (platz ? `. In der laufenden steht ${pname(playerId)} gerade auf Platz ${platz}.` : '.')};
   }
   if(badgeId === 'godly_streak'){
-    return {cur:_goetterLauf(playerId).lauf, tgt:3, label:'Spieltage in Folge als Player of the Day',
+    const z = _goetterLauf(playerId);
+    return {cur:z.lauf, serie:z.serie, tgt:3, label:'Spieltage in Folge als Player of the Day',
       hint:'Ein Spieltag ohne den Titel setzt zurück, ein Spieltag ohne Einsatz nicht.'};
   }
 
-  const ordered = matches.filter(m => matchOf(playerId,m))
-    .sort((a,b) => mts(a)-mts(b));
-
-  switch(badgeId){
-    case 'nerves_of_steel': {
-      let cur = 0;
-      ordered.forEach(m => bgTiebreaks(playerId, m).forEach(sieg => { cur = sieg ? cur + 1 : 0; }));
-      return {cur, tgt:BG.tbSerie, label:'gewonnene Tiebreaks in Folge', hint:'Setzt bei einem verlorenen Tiebreak zurück'};
-    }
-    case 'krimi': {
-      let cur = 0;
-      ordered.forEach(m => { cur = bgKnapp(m) ? cur + 1 : 0; });
-      return {cur, tgt:BG.krimi, label:'knappe Sätze in Folge', hint:'Setzt bei einem deutlichen Ergebnis zurück'};
-    }
-    case 'krimi_loser': {
-      let cur = 0;
-      ordered.forEach(m => { cur = !won(playerId, m) && bgKnapp(m) ? cur + 1 : 0; });
-      return {cur, tgt:BG.krimiNied, label:'knappe Niederlagen in Folge', hint:'Setzt bei einem Sieg oder einem deutlichen Ergebnis zurück'};
-    }
-    case 'losing5': {
-      let cur=0;
-      ordered.forEach(m => { cur = won(playerId,m) ? 0 : cur+1; });
-      return {cur, tgt:BG.talfahrt, label:'Niederlagen in Folge', hint:'Setzt bei einem Sieg zurück'};
-    }
-    case 'streak5': case 'streak10': case 'streak15': case 'streak20': {
-      const tgt = BG.serien[['streak5','streak10','streak15','streak20'].indexOf(badgeId)];
-      let cur=0;
-      ordered.forEach(m => { cur = won(playerId,m) ? cur+1 : 0; });
-      return {cur, tgt, label:'Siege in Folge', hint:'Setzt bei einer Niederlage zurück'};
-    }
-    case 'nemesis': {
-      const vs = {}, zaehlt = imRuhestand(playerId) ? sichtbar : ligaAktiv;
-      ordered.forEach(m => {
-        const onA = (playerId===m.a1||playerId===m.a2);
-        const w = (onA && m.winner==='A') || (!onA && m.winner==='B');
-        const opps = (onA ? [m.b1,m.b2] : [m.a1,m.a2]).filter(o => zaehlt(o));
-        if(w) opps.forEach(o => { vs[o] = 0; });
-        else  opps.forEach(o => { vs[o] = (vs[o]||0) + 1; });
-      });
-      const cur = Object.values(vs).reduce((a,b) => a>b?a:b, 0);
-      return {cur, tgt:BG.angstgegner, label:'Niederlagen gegen denselben Gegner in Folge', hint:'Setzt bei einem Sieg gegen diesen Gegner zurück'};
-    }
+  if(badgeId === 'nemesis'){
+    const ziel = BG.angstgegner;
+    const vs = _angstLauf(playerId, matches, imRuhestand(playerId) ? sichtbar : ligaAktiv).vs;
+    const o = Object.keys(vs).sort((a, b) => vs[b] % ziel - vs[a] % ziel || vs[b] - vs[a])[0], serie = vs[o] || 0;
+    return {cur:serie % ziel, serie, tgt:ziel, label:'Niederlagen in Folge gegen ' + (serie ? pname(o) : 'denselben Gegner'),
+      hint:'Ein Sieg gegen diesen Gegner setzt auf null.'};
   }
-  return null;
+  const saison = SAISON_ZAEHLER[badgeId], [label, hint] = _SERIE_TEXT[badgeId] || ['Siege in Folge', 'Eine Niederlage setzt auf null.'];
+  if(saison){
+    const n = saisonZaehlerJe(badgeId, playerId, matches)[currentSeason().id] || 0;
+    return {cur:n % saison.ziel, serie:n, tgt:saison.ziel, label, hint, saison:true};
+  }
+  if(!SERIEN[badgeId]) return null;
+  const z = serieStand(badgeId, playerId, matches);
+  return {cur:z.lauf, serie:z.serie, tgt:SERIEN[badgeId].ziel, label, hint};
 }
 
 const _WEEKDAY_ABBR = ['Mo','Di','Mi','Do','Fr','Sa','So'];
@@ -19694,19 +19545,19 @@ function _badgeStreakSectionHtml(badgeId, playerId, rarity){
       <div class="bp-weekdays">${chips}</div>
       <div class="bp-run-label"><span>${have} / ${st.tgt} <span class="bp-prog-target">${esc(st.label)}</span></span></div>`;
   }
-  const cur = st.cur || 0;
+  const cur = st.cur || 0, serie = st.serie || 0, fertig = serie - cur;
   const pct = Math.round(Math.min(cur / st.tgt, 1) * 100);
-  const erreicht = cur >= st.tgt;
+  const schon = fertig <= 0 ? '' : `${st.saison ? 'In dieser Saison sind es' : 'Die Serie steht bei'} ${serie}, ${cur ? fertig + ' davon' : 'alle'} sind schon gezählt. `;
   return `
-    <div class="bp-section">Aktueller Lauf</div>
+    <div class="bp-section">${st.saison ? 'Aktuelle Saison' : 'Aktueller Lauf'}</div>
     <div class="bp-prog">
       <div class="bp-prog-bar"><div class="bp-prog-fill ${rarity}" style="width:${pct}%"></div></div>
       <div class="bp-prog-label">
-        <span>${erreicht ? cur : cur + ' / ' + st.tgt} <span class="bp-prog-target">${esc(st.label)}</span></span>
-        <span>${erreicht ? 'erreicht' : pct + '\u00A0%'}</span>
+        <span>${cur} / ${st.tgt} <span class="bp-prog-target">${esc(st.label)}</span></span>
+        <span>${pct}\u00A0%</span>
       </div>
     </div>
-    <div class="bp-run-hint">${esc(erreicht ? 'Dieser Lauf ist schon gezählt. ' + st.hint + ', dann beginnt der nächste.' : st.hint)}</div>`;
+    <div class="bp-run-hint">${esc(schon + st.hint)}</div>`;
 }
 
 function _bpSaisonPlatz(playerId){
@@ -22712,7 +22563,7 @@ function _buildStories(){
       const _nemOpp = (ev.badge.id === 'nemesis' && ev.meta && ev.meta.oppId) ? ev.meta.oppId : null;
       let _bdesc;
       if(_nemOpp){
-        _bdesc = `5 Pleiten in Folge gegen ${nameOf(_nemOpp)}.`;
+        _bdesc = `${ev.meta.n || 5} Pleiten in Folge gegen ${nameOf(_nemOpp)}.`;
       } else if(ev.badge.id === 'games250'){
         _bdesc = `${nameOf(ev.playerId)} hat ${_spEigene(ev.playerId, badgeMatches.get(ev.matchId)).length} Sätze auf dem Court gespielt.`;
       } else if(ev.badge.id === 'wins200'){
