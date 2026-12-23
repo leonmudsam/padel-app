@@ -567,6 +567,26 @@ function _ndMitteRoh(s){
             sub:seasonLabel(x[0]), ton:CHRONIK_STUFE_TON[x[1]] || 'silver', attr:x[4] ? `data-disz="${esc(x[4] + '|' + x[0])}"` : ''})).join('')) : '';
         }
         if(ff.f === 'marke' && ff.art === 'prestige') return pm[ff.p] ? `<div class="nd-section">Der Stand am Zeichen</div>` + _newsInsigniumBlock(ff.p) : '';
+        // Die Gewohnheiten: die Sätze hinter jeder Quote. Das Bild zeigt den
+        // Anteil, hier steht, aus wie vielen Sätzen er kommt.
+        const zeilen = (kopf, z) => z.length ? zone(`<div class="nd-section">${esc(kopf)}</div>` + z.map(([l, w, zusatz]) =>
+          `<div class="nd-stat-row"><div class="nd-stat-label">${esc(l)}${zusatz ? `<small>${esc(zusatz)}</small>` : ''}</div><div class="nd-stat-val">${esc(w)}</div></div>`).join('')) : '';
+        if(ff.f === 'tageslauf') return zeilen('Siege nach der Stelle im Spieltag', (ff.z || []).map((x, i) =>
+          [['Erster Satz', 'Zweiter Satz', 'Dritter Satz', 'Ab dem vierten Satz'][i], `${x[1]} von ${x[0]}`]));
+        if(ff.f === 'wochentage') return zeilen('Siege nach Wochentag', (ff.z || []).filter(x => x[1]).map(x =>
+          [['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'][x[0]], `${x[2]} von ${x[1]}`, x[3] === 1 ? 'an einem Spieltag' : `an ${x[3]} Spieltagen`]));
+        if(ff.f === 'zehner') return zeilen('Gewonnen im nächsten Satz', [['Nach einer Niederlage', ff.n], ['Nach einem Sieg', ff.s]]
+          .filter(x => x[1]).map(([l, z]) => [l, `${z[1]} von ${z[0]}`]))
+          + (pm[ff.p] ? zone(`<div class="nd-section">Die letzten zehn Sätze von ${esc(nameOf(ff.p))}</div>` + _ndFaktLauf(ff.p, s)) : '');
+        if(ff.f === 'skala'){
+          const r = (ff.z || []).filter(x => pm[x[0]] && x[1]).map(x => ({id:x[0], q:Math.round(x[2] / x[1] * 100), w:x[2], n:x[1]})).sort((x, y) => y.q - x.q);
+          return liste('Alle Partner', r.map(x => ({id:x.id, wert:x.q, zahl:x.q + '\u00a0%', neben:`${x.w} von ${x.n}`})),
+            {kopf:['Siegquote', 'Siege'], max:100, hervor:ff.a});
+        }
+        if(ff.f === 'achterbahn') return zeilen('Spieltag für Spieltag', (ff.t || []).map(x =>
+          [String(x[0]), (x[1] > 0 ? '+' : x[1] < 0 ? '−' : '±') + Math.abs(x[1]) + ' Elo']));
+        if(ff.f === 'abstand') return zeilen('Rückstand auf den Führenden', (ff.mon || []).slice().reverse().map(x =>
+          [String(seasonLabel(x[0])), `${x[1]} und ${x[2]} Elo`, 'Zweiter und Dritter']));
         if(zahlenJe){
           let z = null; try { z = zahlenJe(ff); } catch(e){ z = null; }
           // Was Schlagzeile, Bild und Satz darüber schon sagen, steht hier

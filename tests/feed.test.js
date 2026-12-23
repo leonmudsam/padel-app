@@ -148,7 +148,8 @@ K(`(()=>{const h=new Map(simulateEloWithSliders(matches).history.map(x=>[x.match
 const FF_FRAGEN = ['form_aufwind','form_erwartung','form_laufbahn','chronik_reihe','duo_chemie','rolle_seite','liga_marke',
   'form_serie','form_wende','spieler_knapp','seite_spitze','duo_spitze','duo_neu','duell_gleichauf','duell_wende','gesamt_tafel',
   'gesamt_wettlauf','gesamt_prestige','saison_stand','saison_vormonat','liga_ergebnisse','liga_tempo','auszeichnung_monat',
-  'titel_meister','form_gipfel','partner_netz','duo_lauf','duo_saison','prestige_quellen','laufbahn_tempo','laufbahn_weg','knapp_monat'];
+  'titel_meister','form_gipfel','partner_netz','duo_lauf','duo_saison','prestige_quellen','laufbahn_tempo','laufbahn_weg','knapp_monat',
+  'tag_stelle','wochentag','reaktion','partner_skala','elo_schwankung','liga_abstand'];
 const ffs = J(`(()=>{const pm=pmap(), nameOf=pid=>(pm[pid]||{}).name||'?';
   const falsch=[], countdown=[], absolut=[], gesehen=new Set(), pool=new Set(), karte_satz=[], doppelt=[], blatt=[], ohneWeg=[], ecken=[], formen={}; let karten=0;
   // Eine Linie durch drei und mehr Punkte aus lauter Strecken ist eckig.
@@ -294,6 +295,98 @@ const stv = J(`(()=>{const pm=pmap(), nameOf=pid=>(pm[pid]||{}).name||'?', f=[];
   return {f, n};})()`);
 ok(Array.isArray(stv.f) && !stv.f.length && stv.n > 0,
   `Der Stand des Monats zeigt den Verlauf der Plätze bis zum Tag der Karte, vorn den Genannten (${stv.n} Karten${(stv.f || []).length ? ' — ' + stv.f.slice(0, 3).join(' · ') : ''})`);
+
+// ── Die Gewohnheiten, nachgezählt ────────────────────────────────────
+// Sechs Fragen: die Stelle im Spieltag, der Wochentag, nach Siegen und
+// nach Niederlagen, zwei Partner im Vergleich, das Auf und Ab der Elo und
+// der Abstand vorn. Jede Zahl der Bilder wird aus den Sätzen selbst neu
+// gezählt, an jedem zweiten Tag, in beiden Richtungen.
+const gewohnt = J(`(function(){
+  // Unabhängig von der Rechnung im Generator: jede Zahl der sechs Bilder
+  // noch einmal aus den Sätzen selbst.
+  const pm = pmap(), nameOf = id => (pm[id] || {}).name || '?', TAG = 864e5, f = [], n = {};
+  const KEYS = ['tag_stelle', 'wochentag', 'reaktion', 'partner_skala', 'elo_schwankung', 'liga_abstand'];
+  const sieger = m => partie(m).winner;
+  const vier = m => [m.a1, m.a2, m.b1, m.b2];
+  const gew = (m, id) => (sieger(m) === 'A') === (m.a1 === id || m.a2 === id);
+  const mit = (m, id) => m.a1 === id ? m.a2 : m.a2 === id ? m.a1 : m.b1 === id ? m.b2 : m.b1;
+  const q = z => z[0] ? z[1] / z[0] : 0, gleich = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  for(let t = new Date(2026, 3, 10, 15, 30).getTime(); t <= new Date(2026, 7, 26, 15, 30).getTime(); t += 2 * TAG){
+    const alle = matches.filter(m => mts(m) <= t && (sieger(m) === 'A' || sieger(m) === 'B')).sort((a, b) => mts(a) - mts(b));
+    _ambientTemplatePool(new Date(t), pm, nameOf).filter(x => KEYS.includes(x.key)).forEach(x => [false, true].forEach(neg => {
+      let r = null; try { r = x.make(() => neg ? 0 : .99, () => false, !neg); } catch(e){ f.push(x.key + ': ' + e.message); return; }
+      if(!r) return;
+      const b = r.dataRef.bild, tag = x.key + ' ' + new Date(t).toISOString().slice(0, 10) + ' ' + nameOf(b.p), rot = !!b.neg;
+      n[x.key + (rot ? ' tief' : '')] = (n[x.key + (rot ? ' tief' : '')] || 0) + 1;
+      const mein = b.p ? alle.filter(m => vier(m).includes(b.p)) : [], halb = mein.filter(m => mts(m) >= t - 182 * TAG);
+      const tage = [...new Set(halb.map(m => tagKey(m.created_at)))].map(k => halb.filter(m => tagKey(m.created_at) === k));
+      const zaehl = l => [l.length, l.filter(m => gew(m, b.p)).length];
+      if(x.key === 'tag_stelle'){
+        const z = [0, 1, 2, 3].map(i => zaehl(tage.flatMap(d => i < 3 ? d.slice(i, i + 1) : d.slice(3))));
+        const vz = rot ? -1 : 1, rest = z.filter((_, i) => i !== b.hl).map(y => vz * (q(z[b.hl]) - q(y)));
+        if(!gleich(z, b.z) || b.q !== Math.round(q(zaehl(halb)) * 100)) f.push(tag + ': ' + JSON.stringify(b.z) + ' statt ' + JSON.stringify(z));
+        if(Math.min(...rest) < .08 - 1e-9 || z.some(y => y[0] < 8)) f.push(tag + ' hebt sich nicht ab');
+      }
+      if(x.key === 'wochentag'){
+        const wd = m => (new Date(mts(m)).getDay() + 6) % 7, zeile = i => { const l = halb.filter(m => wd(m) === i); return [i].concat(zaehl(l), new Set(l.map(m => tagKey(m.created_at))).size); };
+        if(!b.z.every(y => gleich(y, zeile(y[0])))) f.push(tag + ': ' + JSON.stringify(b.z));
+        const d = q(zaehl(halb.filter(m => wd(m) === b.hl))) - q(zaehl(halb.filter(m => wd(m) !== b.hl)));
+        if((rot ? -d : d) < .1) f.push(tag + ' ohne Abstand ' + d.toFixed(2));
+      }
+      if(x.key === 'reaktion'){
+        const nach = w => { const l = tage.flatMap(d => d.filter((m, i) => i && gew(d[i - 1], b.p) === w)); return zaehl(l); };
+        if(!gleich(b.n, nach(false)) || !gleich(b.s, nach(true))) f.push(tag + ': ' + JSON.stringify([b.n, b.s]) + ' statt ' + JSON.stringify([nach(false), nach(true)]));
+        if((q(b.n) > q(b.s)) !== (b.hl === 0) || /^Nach einer Niederlage/.test(r.title) !== (b.hl === 0)) f.push(tag + ' Titel passt nicht zum Bild');
+      }
+      if(x.key === 'partner_skala'){
+        if(!b.z.every(y => gleich(y.slice(1), zaehl(mein.filter(m => mit(m, b.p) === y[0]))))) f.push(tag + ': ' + JSON.stringify(b.z));
+        const v = id => q(b.z.find(y => y[0] === id).slice(1));
+        if(v(b.a) - v(b.b) < .25 || !r.title.startsWith('Mit ' + nameOf(b.a)) || !r.title.endsWith(nameOf(b.b))) f.push(tag + ': ' + r.title);
+        if(/mehr als doppelt/.test(r.title) && v(b.a) < 2 * v(b.b)) f.push(tag + ' übertreibt: ' + r.title);
+      }
+      if(x.key === 'elo_schwankung'){
+        const l = tage.filter(d => mts(d[d.length - 1]) >= t - 30 * TAG).slice(-12).map(d => Math.round(d.reduce((s, m) => s + (Number((m.deltas || {})[b.p]) || 0), 0)));
+        if(!gleich(b.t.map(y => y[1]), l)) f.push(tag + ': ' + JSON.stringify(b.t) + ' statt ' + JSON.stringify(l));
+        if(!l.some(v => v > 0) || !l.some(v => v < 0)) f.push(tag + ' geht nur in eine Richtung');
+      }
+      const s = {id:'ambient_t', cat:r.cat, ic:r.ic, title:r.title, desc:r.desc, when:new Date(t), dataRef:Object.assign({type:'ambient', sub:x.key}, r.dataRef)};
+      if(!(_faktBild(s, false) || '').includes('ff-' + b.f)) f.push(tag + ' ohne Bild');
+    }));
+  }
+  return {f:[...new Set(f)].slice(0, 6), n};
+})()`);
+ok(Array.isArray(gewohnt.f) && !gewohnt.f.length && ['tag_stelle', 'tag_stelle tief', 'wochentag', 'wochentag tief', 'reaktion', 'partner_skala', 'elo_schwankung', 'liga_abstand'].every(k => gewohnt.n[k] > 0),
+  `Die Gewohnheiten zählen richtig: Stelle, Wochentag, Reaktion, Partner und Schwankung (${(gewohnt.f || [gewohnt.fehler]).join(' · ') || JSON.stringify(gewohnt.n)})`);
+// Der Abstand vorn vergleicht mit demselben Tag der Monate davor, an
+// einer gebauten Liga mit bekannten Abständen.
+const abstand = J(`(function(){
+  const alt = matches, f = [];
+  try {
+    const ids = players.filter(p => !p.hidden).slice(0, 4).map(p => p.id);
+    // Vier Spieler, vier Monate, je fünf Sätze bis zum 10.: der Abstand am
+    // selben Tag ist 40, 50, 40 zum Zweiten und 60, 80, 50 zum Dritten. Was im
+    // März nach dem Tag der Karte kam, zählt nicht mit.
+    const bau = april => { let i = 0; const ms = [];
+      const monat = (mo, d, je) => { for(let j = 0; j < 5; j++) ms.push(Object.assign({}, alt[0], {id:'ab' + i++, a1:ids[0], a2:ids[1], b1:ids[2], b2:ids[3],
+        created_at:new Date(2025, mo, d, 18, j * 10).toISOString(), deltas:Object.fromEntries(ids.map((id, k) => [id, je[k]]))})); };
+      monat(0, 10, [12, 4, 0, -16]); monat(1, 10, [14, 4, -2, -16]); monat(2, 10, [10, 2, 0, -12]); monat(2, 25, [-9, -1, 0, 10]); monat(3, 10, april);
+      matches = ms; invalidateCache();
+      const pm = pmap(), nameOf = id => (pm[id] || {}).name || '?';
+      return tag => { const x = _ambientTemplatePool(new Date(2025, 3, tag, 15, 5), pm, nameOf).find(y => y.key === 'liga_abstand'); return x ? x.make(() => 0) : 'fehlt'; }; };
+    const eng = bau([5, 4, 3, -12])(12), b = eng && eng.dataRef && eng.dataRef.bild || {};
+    if(b.f !== 'abstand' || b.art !== 'eng' || JSON.stringify(b.hl) !== JSON.stringify(ids.slice(0, 3))) f.push('eng: ' + JSON.stringify(eng));
+    if(JSON.stringify((b.mon || []).map(x => x.slice(1))) !== '[[40,60],[50,80],[40,50],[5,10]]') f.push('Abstände ' + JSON.stringify(b.mon));
+    if(b.f){ const h = _faktBild({id:'ab', title:eng.title, when:new Date(2025, 3, 12), dataRef:Object.assign({type:'ambient', sub:'liga_abstand'}, eng.dataRef)}, false) || '';
+      if(ids.slice(0, 3).some(id => h.indexOf('data-pid="' + id + '"') < 0)) f.push('Gesichter fehlen'); }
+    const weit = bau([30, 4, 0, -34]);
+    if(!/^So klar wie .+ führte /.test((weit(12) || {}).title || '') || (weit(12).dataRef.bild || {}).art !== 'weit') f.push('weit: ' + JSON.stringify(weit(12)));
+    if(weit(28) || weit(5)) f.push('Karte am Rand des Monats');
+    if(bau([10, 2, 0, -12])(12)) f.push('zieht ohne Abweichung');
+  } catch(e){ f.push(e.message); }
+  finally { matches = alt; invalidateCache(); }
+  return {f};
+})()`);
+ok(Array.isArray(abstand.f) && !abstand.f.length, `Der Abstand vorn vergleicht jeden Monat bis zum selben Tag und steht nur, wenn er auffällt (${(abstand.f || [abstand.fehler]).join(' · ') || 'stimmt'})`);
 
 // ── Die Meister nach Jahren der Liga ────────────────────────────────
 // Das Bild zeigt die letzten sechs Monate und fasst die davor in einem
@@ -488,12 +581,12 @@ ok(standTraeger.titel_meister && standTraeger.titel_meister.length && standTraeg
   `Meistertitel und Reihe der Chronik tragen ihren Stand (${[...new Set([].concat(standTraeger.titel_meister || [], standTraeger.chronik_reihe || []))].slice(0, 4).join(' · ')})`);
 
 // ── Fun Facts nach unten [§C33] ──────────────────────────────────────
-// Acht Fragen tragen beide Richtungen mit demselben Bild (`zweiseitig`).
+// Zehn Fragen tragen beide Richtungen mit demselben Bild (`zweiseitig`).
 // Vorher zeigte der Feed nur, wer zulegt: wer die meiste Elo verlor, stand
 // nie da. Geprüft an jedem Tag der Testliga mit einem Los, das die Richtung
-// nach unten nimmt, wo es sie gibt: jede der acht zieht, rot (Karte, Bild,
+// nach unten nimmt, wo es sie gibt: jede der zehn zieht, rot (Karte, Bild,
 // `_newsIstNegativ`) und mit einem Titel nach unten; mit `ohneNeg` nie.
-const NEG_FRAGEN = ['form_aufwind','form_erwartung','form_laufbahn','duo_chemie','form_wende','spieler_knapp','saison_vormonat','knapp_monat'];
+const NEG_FRAGEN = ['form_aufwind','form_erwartung','form_laufbahn','duo_chemie','form_wende','spieler_knapp','saison_vormonat','knapp_monat','tag_stelle','wochentag'];
 const negR = J(`(()=>{const pm=pmap(), nameOf=id=>(pm[id]||{}).name||'?', gesehen={}, falsch=[], gesperrt=[], beispiele=[];
   for(let t=new Date(2026,2,10,15,30).getTime(); t<=new Date(2026,7,26,15,30).getTime(); t+=86400000)
     _ambientTemplatePool(new Date(t), pm, nameOf).forEach(x=>{ let r=null, z=null;
@@ -510,7 +603,7 @@ const negR = J(`(()=>{const pm=pmap(), nameOf=id=>(pm[id]||{}).name||'?', gesehe
     });
   return {gesehen, falsch:[...new Set(falsch)].slice(0,5), gesperrt:[...new Set(gesperrt)], beispiele};})()`);
 ok(NEG_FRAGEN.every(k => (negR.gesehen || {})[k] > 0) && Object.keys(negR.gesehen || {}).every(k => NEG_FRAGEN.includes(k)),
-  `Acht Fragen ziehen auch nach unten, sonst keine (${JSON.stringify(negR.gesehen)})`);
+  `Zehn Fragen ziehen auch nach unten, sonst keine (${JSON.stringify(negR.gesehen)})`);
 ok(negR.falsch && !negR.falsch.length && negR.gesperrt && !negR.gesperrt.length,
   `Ein Fun Fact nach unten ist rot, sagt es im Titel und bleibt aus, wenn die Richtung gesperrt ist (${(negR.falsch || []).concat(negR.gesperrt || []).join(' · ') || (negR.beispiele || []).slice(0, 2).join(' · ')})`);
 // ── Die knappen der dreißig Tage, nachgezählt ────────────────────────

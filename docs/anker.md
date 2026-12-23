@@ -316,6 +316,13 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
     - 9. Die Serie: wer die eigene Bestmarke erreicht
     - 10. Die Wende: wer Matches nach dem ersten Satz noch dreht
     - 11b. Die knappen Siege und Niederlagen der dreißig Tage
+    - Der Spieltag eines Spielers: ein Gang für fünf Fragen
+    - Der Satz des Tages, den jemand am häufigsten gewinnt
+    - Der Wochentag, an dem jemand am meisten gewinnt
+    - Nach einer Niederlage und nach einem Sieg
+    - Zwei Partner im Vergleich
+    - Rauf und runter: wessen Elo am stärksten schwankt
+    - Wie eng es vorn zugeht: dieser Monat gegen die Monate davor
     - 12. Die Spitze einer Seite: die Seiten-Rangliste [§C44]
     - 13. Das erfolgreichste Duo: die Spitze der Teams-Liste
     - 14. Ein neues Duo: zwei, die neuerdings zusammen spielen
@@ -520,6 +527,12 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
   - Die Rolle: die eigene Hälfte des Courts von hinten
   - Knappe Sätze: zwei Anzeigetafeln
   - Die knappen der dreißig Tage: Balken und Kacheln
+  - Die Stelle im Spieltag: vier Punkte auf der Höhe ihrer Quote
+  - Die Wochentage: je Tag eine Säule
+  - Nach Niederlagen und nach Siegen: je zehn Punkte
+  - Die Partner auf einer Skala
+  - Die Achterbahn: die Elo von Spieltag zu Spieltag
+  - Der Abstand vorn: dieser Monat gegen die Monate davor
   - Woher das Prestige kam: die Bahn der Laufbahn
   - Das Tempo der Laufbahn: Siege über die ersten N Sätze
   - Der Weg durch die Leiter: das Prestige seit dem ersten Satz
@@ -821,6 +834,7 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
     - Die acht Fragen [§C33]
     - Die zweite Reihe der Fragen [§C33]
     - Jede Frage ihr eigenes Bild [§C33]
+  - §C33 : sechs Bilder mit derselben Legende.
     - Die Ehrung [§11.6f]
     - Die Ehrung eines Tages, einer Woche, eines Monats: knapp [§11.6f]
 - **17-bewegung.css**

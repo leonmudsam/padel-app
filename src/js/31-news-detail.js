@@ -286,7 +286,15 @@ const _ND_FF_WEGE = {
   tacho:() => [['reiter', 'history']],
   anzeige:b => [['profil', b.p]],
   knappreihe:b => [['profil', b.p]],
-  haelfte:() => [['reiter', 'positions', 'rollen']]
+  haelfte:() => [['reiter', 'positions', 'rollen']],
+  // Die Gewohnheiten: ins Profil dessen, von dem sie erzählen, der Abstand
+  // vorn in die Rangliste des Monats.
+  tageslauf:b => [['profil', b.p], ['reiter', 'history']],
+  wochentage:b => [['profil', b.p], ['reiter', 'history']],
+  zehner:b => [['profil', b.p]],
+  skala:b => [['profil', b.p], ['reiter', 'teams']],
+  achterbahn:b => [['profil', b.p], ['reiter', 'ranking']],
+  abstand:b => [['reiter', 'ranking'], ['profil', (b.hl || [])[0]]]
 };
 // Die Wege der Formen, deren Blatt seine Mitte selbst zeichnet
 // (`_ndFaktBlatt`: die Halbzeit ihre Spitze und Chroniken, die übrigen die
