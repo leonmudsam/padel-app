@@ -2440,7 +2440,11 @@ steht der Stand vor der Glaswand des Courts (`_skZunull`), die Zahl der
 Sieger aus Metall, die Null als leerer Umriss, und am Boden liegt je Game
 ein Ball. Schlagzeile und Zeichen folgen (`_badgeTitel`, `_badgeZeichen`):
 „… lassen kein Game zu“ statt „… holen ‚Bagel serviert‘“. Die Auszeichnung
-behält ihren Namen im Profil und im Blatt.
+behält ihren Namen im Profil und im Blatt. Die Bälle lagen dort nur; jetzt
+kommt der letzte von den Siegern, knallt ans Glas, fällt hinter der Zahl
+herunter und rollt zu den anderen, und beim Einschlag zieht Licht über das
+Glas. Der Stand liegt dafür auf einer eigenen Lage (`_szLage`): was sich
+bewegt, ist ein HTML-Teil, nie ein Stück des SVG [§C43].
 
 **Lose Sterne sahen aus wie ein Fehler.** Zwei Bilder der Fun Facts zeigten
 Meistertitel als goldene Sterne neben oder über einem nackten Gesicht. Am

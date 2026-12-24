@@ -6200,9 +6200,17 @@
 .sz-br{transform:translate(7px,1px) rotate(3deg);transform-origin:180px 132px}
 
 .sz-strich{fill:none;stroke-width:3;stroke-linecap:round}
+.sz-lage{position:absolute;inset:0;pointer-events:none}
+.sz-lage > svg{display:block;width:100%;height:100%}
 .sz-netz{stroke-width:.9}
 .sz-glas{position:absolute;overflow:hidden;pointer-events:none}
 .sz-glas::before{content:"";position:absolute;top:0;bottom:0;left:0;width:30%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.2) 45%,rgba(255,255,255,.2) 55%,transparent);transform:translateX(-140%) skewX(-16deg)}
+.sz-ball{position:absolute;width:var(--g);height:var(--g);margin:calc(var(--g)/-2) 0 0 calc(var(--g)/-2)}
+.sz-ball > svg{position:absolute;left:-150%;top:-150%;width:400%;height:400%}
+.sz-ball::before{content:"";position:absolute;top:10%;bottom:10%;right:50%;width:18cqi;border-radius:50% 0 0 50%;opacity:0;transform-origin:100% 50%;background:linear-gradient(90deg,transparent,rgba(var(--acid-rgb),.35) 55%,rgba(255,255,255,.8))}
+:is(.sz-ball,.sz-schatten){--ri:1}
+:is(.sz-ball,.sz-schatten).um{--ri:-1}
+.sz-treffer{position:absolute;width:var(--g);height:var(--g);margin:calc(var(--g)/-2) 0 0 calc(var(--g)/-2);border-radius:50%;opacity:0;border:.5cqi solid #fff;box-shadow:0 0 5cqi 1.2cqi rgba(143,188,255,.5);background:radial-gradient(circle,rgba(255,255,255,.8),rgba(143,188,255,.4) 40%,transparent 72%)}
 .sz.sp-kopf{margin:0}
 .nf-card .sp-nz,.nd .sp-nz{display:flex;justify-content:space-between;gap:16px;margin:0;padding:7px 14px 0;background:none;box-shadow:none;border-radius:0;
   font:500 13px/1.4 'Space Grotesk',sans-serif;color:var(--muted)}
@@ -6281,7 +6289,11 @@
   .r-schweb .sz-g > .av{animation:ruheSchweb 5s ease-in-out calc(1.2s + var(--rd) + var(--i,0)*.7s) infinite}
   .r-waage .sz-g.w > .av{animation:ruheSchweb 5.4s ease-in-out calc(1.2s + var(--rd)) infinite}
   .r-waage .sz-g:not(.w) > .av{animation:ruheSinkt 5.4s ease-in-out calc(1.2s + var(--rd)) infinite}
-  .sz-glas::before{animation:ruheGlas 6.8s cubic-bezier(.45,.05,.4,1) 1.5s infinite}
+  .sz-ball{animation:ruheBall 6.8s linear .75s infinite backwards}
+  .sz-ball::before{animation:ruheSchweif 6.8s linear .75s infinite}
+  .sz-schatten{animation:ruheSchatten 6.8s linear .75s infinite backwards}
+  .sz-treffer{animation:ruheTreffer 6.8s linear .75s infinite}
+  .sz-glas::before{animation:ruheGlas 6.8s cubic-bezier(.45,.05,.4,1) 1.15s infinite}
   .r-zerren .sz-g > .av{animation:ruheRuck 4.4s cubic-bezier(.4,0,.3,1) calc(1.3s + var(--rd)) infinite}
 }
 @keyframes ruheRing{0%{opacity:0;transform:scale(1)}5%{opacity:.6}36%,100%{opacity:0;transform:scale(1.5)}}
@@ -6294,6 +6306,13 @@
 @keyframes ruheSinkt{0%,100%{transform:translateY(0)}50%{transform:translateY(2px)}}
 @keyframes ruheRuck{0%,46%,100%{transform:translateX(0)}12%{transform:translateX(-2.4px)}26%{transform:translateX(1.7px)}}
 @keyframes ruheGlas{34%,100%{transform:translateX(360%) skewX(-16deg)}}
+@keyframes ruheBall{0%{opacity:0;transform:translate(calc(var(--ri)*-41.4cqi),-23.5cqi) rotate(calc(var(--ri)*-14deg)) scale(1.35);animation-timing-function:cubic-bezier(.2,.4,.7,1)}1%{opacity:1}
+  2.9%{transform:translate(calc(var(--ri)*-17.4cqi),-28.2cqi) rotate(0deg) scale(1.08);animation-timing-function:cubic-bezier(.3,0,.8,.7)}5.4%{transform:translate(calc(var(--ri)*4.5cqi),-19.3cqi) rotate(calc(var(--ri)*24deg)) scale(.78);animation-timing-function:cubic-bezier(.4,0,.9,.6)}
+  12%{transform:translate(calc(var(--ri)*2.6cqi),0) rotate(calc(var(--ri)*-60deg)) scale(1);animation-timing-function:cubic-bezier(.1,.5,.5,1)}14.6%{transform:translate(calc(var(--ri)*1.5cqi),-3.8cqi) rotate(calc(var(--ri)*-120deg)) scale(1);animation-timing-function:cubic-bezier(.5,0,.9,.5)}
+  17.2%{transform:translate(calc(var(--ri)*.6cqi),0) rotate(calc(var(--ri)*-180deg)) scale(1);animation-timing-function:ease-out}24%{transform:translate(0,0) rotate(calc(var(--ri)*-360deg)) scale(1)}24.01%,96%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+@keyframes ruheSchweif{0%{opacity:0;transform:scaleX(0)}1%{opacity:1}3%,4.6%{opacity:1;transform:scaleX(var(--ri))}6%,100%{opacity:0;transform:scaleX(calc(var(--ri)*.3))}}
+@keyframes ruheSchatten{0%,8%{opacity:0;transform:translateX(calc(var(--ri)*3.4cqi))}12%{opacity:1;transform:translateX(calc(var(--ri)*2.6cqi))}14.6%{opacity:.5;transform:translateX(calc(var(--ri)*1.5cqi))}17.2%{opacity:1;transform:translateX(calc(var(--ri)*.6cqi));animation-timing-function:ease-out}24%,96%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+@keyframes ruheTreffer{0%,5%{opacity:0;transform:scale(.5)}5.6%{opacity:1;transform:scale(.8);animation-timing-function:cubic-bezier(.1,.7,.4,1)}14%,100%{opacity:0;transform:scale(1.9)}}
 @keyframes szDa{from{opacity:0;transform:scale(.55)}}
 @keyframes szAn{from{opacity:0}}
 @keyframes szHoch{from{opacity:0;transform:translateY(22px)}}
@@ -6962,7 +6981,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.24.6ad3fa6f';
+const BUILD_VERSION='2026.12.24.1170ee40';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -31373,9 +31392,9 @@ function _skFeld(d, l){
   return _szene('feld', [2, 131], `<path d="M14 12H346V120H14Z" fill="url(#szTi)" stroke="var(--line2)" stroke-width="1.8"/><path d="M42 12V120M318 12V120M42 66H106M254 66H318" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="1.6"/><path d="M180 6V38M180 94V126" stroke="var(--ink2)" stroke-width="2.6" stroke-linecap="round"/>`
     + _szSchein(l.X(88), 66, 84, 'A') + _skStand(l, 180, 81, 42), s.map((x, i) => [x.id, p[i][0], p[i][1], 46, x.w ? 'w' : 'aus']));
 }
-function _skBall(x, y, R, i){
+function _skBall(x, y, R, nur){
   const r = _sz1;
-  return `<g class="sz-spur" style="--i:${i}"><ellipse cx="${r(x)}" cy="${r(y + R)}" rx="${r(R * 1.05)}" ry="${r(R * .3)}" fill="#000" opacity=".5"/><circle cx="${r(x)}" cy="${r(y)}" r="${R}" fill="url(#szBu)"/><path d="M${r(x - R * .92)} ${r(y - R * .3)}Q${r(x - R * .1)} ${r(y + R * .1)} ${r(x - R * .28)} ${r(y + R * .95)}M${r(x + R * .3)} ${r(y - R * .95)}Q${r(x + R * .16)} ${r(y - R * .12)} ${r(x + R * .96)} ${r(y + R * .2)}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="${r(R * .17)}"/></g>`;
+  return (nur === true ? '' : `<ellipse cx="${r(x)}" cy="${r(y + R)}" rx="${r(R * 1.05)}" ry="${r(R * .3)}" fill="#000" opacity=".5"/>`) + (nur === false ? '' : `<circle cx="${r(x)}" cy="${r(y)}" r="${R}" fill="url(#szBu)"/><path d="M${r(x - R * .92)} ${r(y - R * .3)}Q${r(x - R * .1)} ${r(y + R * .1)} ${r(x - R * .28)} ${r(y + R * .95)}M${r(x + R * .3)} ${r(y - R * .95)}Q${r(x + R * .16)} ${r(y - R * .12)} ${r(x + R * .96)} ${r(y + R * .2)}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="${r(R * .17)}"/>`);
 }
 function _skZunull(d, l){
   const x0 = 91, x1 = 269, o = 18, m = 40, u = 114, s = 22, r = _sz1, feld = [6, 152], b = 360 + 2 * SZ_RAND;
@@ -31385,15 +31404,17 @@ function _skZunull(d, l){
     if(z > a) netz += `M${r(x + a * s)} ${r(y(a))}L${r(x + z * s)} ${r(y(z))}`;
   }
   const stab = (x, y, w, h, q) => `<rect x="${r(x)}" y="${r(y)}" width="${r(w)}" height="${r(h)}" rx="${r(Math.min(w, h) / 2)}" fill="url(#szM${q})"/>`, n = Math.min(10, l.hoch), dx = Math.min(21, 150 / n);
+  const ort = i => 180 + (i - (n - 1) / 2) * dx, letzter = l.aw ? n - 1 : 0, um = l.aw ? '' : ' um';
   const zahl = (x, t, art) => `<text class="sz-n" x="${l.X(x)}" y="${l.hoch > 9 ? 100 : 109}" font-size="${l.hoch > 9 ? 50 : 78}" text-anchor="middle" ${art}>${t}</text>`;
   return _szene('zunull', feld, `<path d="M${x0} ${u}H${x1}L404 158H-44Z" fill="url(#szHa)"/><path d="M180 ${u}V158M58 130H302" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.6"/>`
     + `<path d="M${x0} ${m}L16 22L-20 146L${x0} ${u}ZM${x1} ${m}L344 22L380 146L${x1} ${u}Z" fill="var(--blue)" fill-opacity=".06"/><path d="M${x0} ${o}L30 -6M${x1} ${o}L330 -6M${x0} ${m}L16 22M${x1} ${m}L344 22M${x0} ${u}L-20 146M${x1} ${u}L380 146" fill="none" stroke="var(--gold)" stroke-opacity=".34" stroke-width="2.4"/>`
     + `<path d="M${x0} ${m}H${x1}V${u}H${x0}Z" fill="url(#szGl)"/><path class="sz-netz" d="${netz}" fill="none" stroke="#fff" stroke-opacity=".2"/><path d="M${r(x0 + (x1 - x0) / 3)} ${o}V${u}M${r(x1 - (x1 - x0) / 3)} ${o}V${u}" stroke="var(--gold)" stroke-opacity=".28" stroke-width="1.8"/>` + _szSchein(180, 78, 100, 'G')
     + `<g class="sz-rahmen">${stab(x0 - 3, o - 3, 6, u - o + 6, 'g')}${stab(x1 - 3, o - 3, 6, u - o + 6, 'g')}${stab(x0 - 3, o - 3, x1 - x0 + 6, 6, 'q')}${stab(x0, m - 1.6, x1 - x0, 3.2, 'q')}</g>`
-    + `<g class="sz-ziel">${zahl(143, _spZahl(l.hoch), 'fill="url(#szZi)" stroke="#2c1d04" stroke-width="5" stroke-linejoin="round" paint-order="stroke"')}${zahl(219, '0', 'fill="var(--buehne)" fill-opacity=".35" stroke="var(--ink2)" stroke-opacity=".7" stroke-width="1.8"')}</g><g fill="var(--ink2)" fill-opacity=".8"><circle cx="${l.X(181)}" cy="70" r="4.2"/><circle cx="${l.X(181)}" cy="96" r="4.2"/></g>`
-    + Array.from({length:n}, (_, i) => _skBall(180 + (i - (n - 1) / 2) * dx, 137, 7, i)).join(''),
+    + Array.from({length:n}, (_, i) => i === letzter ? '' : `<g class="sz-spur" style="--i:${i}">${_skBall(ort(i), 137, 7)}</g>`).join(''),
     _skPaar(l, true, 28, 45, 50, 31, 47).concat(_skPaar(l, false, 340, 38, 42, -30, 38)),
-    `<i class="sz-glas" style="left:${r((x0 + SZ_RAND) / b * 100)}%;width:${r((x1 - x0) / b * 100)}%;top:${r((m - feld[0]) / (feld[1] - feld[0]) * 100)}%;height:${r((u - m) / (feld[1] - feld[0]) * 100)}%"></i>`);
+    `<i class="sz-glas" style="left:${r((x0 + SZ_RAND) / b * 100)}%;width:${r((x1 - x0) / b * 100)}%;top:${r((m - feld[0]) / (feld[1] - feld[0]) * 100)}%;height:${r((u - m) / (feld[1] - feld[0]) * 100)}%"></i><i class="sz-treffer" style="${_szOrt(l.X(250), 62, feld, 34)}"></i>` + _szLage('sz-schatten' + um, feld, _skBall(ort(letzter), 137, 7, false))
+    + `<i class="sz-ball${um}" style="${_szOrt(ort(letzter), 137, feld, 14)}"><svg viewBox="-28 -28 56 56" aria-hidden="true">${_skBall(0, 0, 7, true)}</svg></i>`
+    + _szLage('sz-ziel', feld, `${zahl(143, _spZahl(l.hoch), 'fill="url(#szZi)" stroke="#2c1d04" stroke-width="5" stroke-linejoin="round" paint-order="stroke"')}${zahl(219, '0', 'fill="var(--buehne)" fill-opacity=".35" stroke="var(--ink2)" stroke-opacity=".7" stroke-width="1.8"')}<g fill="var(--ink2)" fill-opacity=".8"><circle cx="${l.X(181)}" cy="70" r="4.2"/><circle cx="${l.X(181)}" cy="96" r="4.2"/></g>`));
 }
 
 const SK_BILD = {
@@ -31451,6 +31472,9 @@ function _szene(cls, h, svg, g, mehr){
     + (g || []).filter(x => x && pm[x[0]]).map(([id, x, y, gr, kl], i) => kl === 'ins' ? _szWappen(id, x, y, h, gr) :
       `<span class="sz-g${kl ? ' ' + kl : ''}" style="${_szOrt(x, y, h, gr)};--i:${i}">${_spChip(id)}</span>`).join('')
     + (mehr || '') + `</div></div>`;
+}
+function _szLage(kl, [o, u], svg){
+  return `<i class="sz-lage ${kl}"><svg viewBox="${-SZ_RAND} ${_sz1(o)} ${360 + 2 * SZ_RAND} ${_sz1(u - o)}" aria-hidden="true">${svg}</svg></i>`;
 }
 function _szMitTitel(html, titel){
   const [t, z] = titel || [];

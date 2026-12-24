@@ -66,6 +66,12 @@ function _szene(cls, h, svg, g, mehr){
       `<span class="sz-g${kl ? ' ' + kl : ''}" style="${_szOrt(x, y, h, gr)};--i:${i}">${_spChip(id)}</span>`).join('')
     + (mehr || '') + `</div></div>`;
 }
+// Eine Lage über der Szene, im selben Maß wie ihre Zeichnung: was sich als
+// Ganzes bewegt (ein Netz) oder vor etwas Bewegtem steht (der Stand). Das
+// SVG steckt in einem HTML-Teil, und nur dieses bewegt sich [§C43].
+function _szLage(kl, [o, u], svg){
+  return `<i class="sz-lage ${kl}"><svg viewBox="${-SZ_RAND} ${_sz1(o)} ${360 + 2 * SZ_RAND} ${_sz1(u - o)}" aria-hidden="true">${svg}</svg></i>`;
+}
 // DIE AUFSCHRIFT [§C33]: links, was das Bild zeigt, rechts, wie man es liest.
 // Ein geteiltes Feld mit „14" und „6" war die Bilanz zweier Spieler, eine
 // Zahl mit Balken die Elo eines Monats, und keins von beiden sagte es. Jeder
