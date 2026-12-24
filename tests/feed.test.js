@@ -972,7 +972,7 @@ const wz = J(`(()=>{const e=__roh.find(x=>x.id==='ehrung_der_woche_2026-03-02'),
     brk:e?(()=>{const e2=Object.assign({},e,{dataRef:JSON.parse(JSON.stringify(d))}), q=e2.dataRef.wochenschluss[0];
       q.fall='auf'; delete q.wieder; q.nach.stufe+=1; q.nach.grad=0; q.text='Clara erreicht den '+INSIGNIEN[q.nach.stufe].name;
       const b=String((_ndEhrungBlatt(e2)||{}).mitte||'');
-      return /^<div class="nd-section">Am Ende der Woche<\\/div><div class="eh-zb brk"><div class="nf-brk-band">[\\s\\S]*?BREAKING[\\s\\S]*?ni-b ni-auf/.test(b)
+      return /^<div class="nd-section">Am Ende der Woche<\\/div><div class="eh-zb brk brk-viol"><div class="ni-b ni-auf[\\s\\S]*?<div class="eh-zb-s"><b><span class="nf-brk-m">/.test(b)
         && b.indexOf('Wer was geholt hat')>b.indexOf('eh-zb brk') && !_isBreaking(e2) && !/nf-brk/.test(_newsCardHtmlM2(e2,false,false,''));})():false};})()`);
 ok(!wz.karte && wz.zeile === 'insignium:grad' && /^Clara steigt auf Reif II/.test(wz.text) && wz.html && wz.blatt,
   `Der neue Grad aus dem Schluss der Woche steht in Karte und Blatt ihrer Ehrung, ohne eigene Zeichen-Karte (${wz.fehler || wz.text || JSON.stringify(wz)})`);

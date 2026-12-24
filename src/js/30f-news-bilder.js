@@ -160,9 +160,19 @@ function _skFeld(d, l){
 }
 // Zu Null: der Bagel ist die Null.
 function _skZunull(d, l){
-  const bx = l.X(222);
-  return _szene('zunull', [18, 138], _szSchein(bx, 78, 92, 'G') + `<circle class="sz-ziel" cx="${bx}" cy="78" r="28" fill="none" stroke="var(--gold)" stroke-width="17"/>`
-    + _szT(l.X(134), 101, 66, _spZahl(l.hoch), 'var(--acid)', 'middle') + _szT(l.X(170), 95, 42, ':', 'var(--muted)', 'middle'), _skPaar(l, true, 34, 52, 48, 38, 50).concat(_skPaar(l, false, 332, 52, 42, -20, 50)));
+  // Er steht auf dem Court, hinter ihm das Netz: ein Reif mit Licht, Schatten
+  // und Körnern. Vorher war es ein einfarbiger Kreis neben einer Ziffer, und
+  // der seltenste Satz der Liga trug die schlichteste Zeichnung.
+  const bx = l.X(224), zx = l.X(130), r = _sz1;
+  const koerner = [[-64, 1], [-38, -2], [-12, 2], [18, -1], [48, 1], [150, 2], [178, -2], [206, 1], [236, -1]].map(([w, a]) => { const b = (w - 90) * Math.PI / 180, x = bx + Math.cos(b) * (31 + a), y = 78 + Math.sin(b) * (31 + a);
+    return `<path d="M${r(x - 1.7)} ${r(y - 1)}l3.4 2" transform="rotate(${w} ${r(x)} ${r(y)})"/>`; }).join('');
+  return _szene('zunull', [16, 146], `<path d="M96 98H264L388 146H-28Z" fill="url(#szCo)"/><g fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="1.5"><path d="M180 98V146M60 112H300"/></g>`
+    + `<g class="sz-netz" fill="none" stroke="#fff" stroke-opacity=".13"><path d="${Array.from({length:21}, (_, i) => `M${84 + i * 9.6} 74V108`).join('')}${[82, 90, 98, 106].map(y => `M84 ${y}H276`).join('')}"/><path d="M82 74Q180 78 278 74" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/><path d="M82 70V110M278 70V110" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/></g>`
+    + _szSchein(bx, 78, 96, 'G') + `<ellipse cx="${bx}" cy="122" rx="32" ry="5" fill="#000" opacity=".45"/><ellipse cx="${bx}" cy="126" rx="26" ry="9" fill="url(#szSp)"/>`
+    + `<g class="sz-ziel" fill="none"><circle cx="${bx}" cy="78" r="31" stroke="#4d3507" stroke-width="22"/><circle cx="${bx}" cy="77.4" r="31" stroke="url(#szMr)" stroke-width="18.6"/><circle cx="${bx}" cy="77.4" r="22.6" stroke="#4d3507" stroke-opacity=".55" stroke-width="2"/>`
+    + `<path d="M${r(bx - 30.4)} 61.6A34.6 34.6 0 0 1 ${r(bx + 8)} 43.8" stroke="#fff" stroke-opacity=".75" stroke-width="3.4" stroke-linecap="round"/><g stroke="#fff6d8" stroke-width="2.3" stroke-linecap="round">${koerner}</g></g>`
+    + `<g class="sz-satt">${_szT(zx, 104, 74, _spZahl(l.hoch), 'var(--acid)', 'middle')}</g>` + _szT(l.X(172), 96, 42, ':', 'var(--ink2)', 'middle'),
+    _skPaar(l, true, 32, 48, 50, 34, 50).concat(_skPaar(l, false, 334, 48, 42, -22, 50)), `<i class="sz-glanz" style="${_szOrt(bx, 77.4, [16, 146], 80.6)}"></i>`);
 }
 
 // Welche Zeichnung zu welcher Form gehört. `krimi`, `zeile`, `abstand`,

@@ -1251,7 +1251,8 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
             zeilen:teil.flatMap(x => [...x.querySelectorAll('.nw-zeile.nw-tz')]).map(z => ({label:(z.querySelector('.nw-label') || {}).textContent || '',
               wer:(z.querySelector('.nw-tz-t small') || {}).textContent || '', zeichen:!!z.querySelector('.nd-tz-z svg'),
               ziel:z.getAttributeNames().filter(a => a.indexOf('data-') === 0).join(',')})),
-            buehnen:teil.filter(x => x.classList.contains('eh-zb')).map(x => ({text:(x.querySelector('.eh-zb-s b') || {}).textContent || '',
+            buehnen:teil.filter(x => x.classList.contains('eh-zb')).map(x => ({text:((x.querySelector('.eh-zb-s b') || {}).lastChild || {}).textContent || '',  // vor dem Satz steht die Marke
+             
               brk:x.classList.contains('brk'), zeichen:!!x.querySelector('.ni-sz svg')})),
             nachWer:w >= 0 && k[w + 1] ? k[w + 1].className + '|' + k[w + 1].textContent : '',
             regel:k.length && k[k.length - 1].matches('details.bl-regel:not([open])') ? k[k.length - 1].textContent : '',
@@ -1466,44 +1467,45 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
          `Kein Textfeld unter der Tastatur: auf der Seite ${r.seite.join('–')} px, im Blatt ${r.blatt.join('–')} px, sichtbar bis ${r.vh} px, das Blatt ${r.unten} über dem Rand`);
     }
 
-    // Breaking einer Insignium-Karte trägt Lila, die Farbe ihrer Sorte, nicht
-    // Rot [§C25]: Rot heißt auf dieser Karte Rückfall, und die erste volle
-    // Stufe las sich auf den ersten Blick wie ein Abstieg. Gemessen an Band,
-    // Rahmen, Punkt und Schein der Hülle; jedes andere Breaking bleibt rot.
     {
       await K(`closeSheet(true)`);
-      const r = await page.evaluate(() => {
-        const E = window.__perfEval;
-        const basis = E('_buildStories()')[0];
-        const mk = (typ, extra) => Object.assign({}, basis, {id: 'brkfarbe-' + typ,
-          dataRef: Object.assign({}, basis.dataRef || {}, {type: typ}, extra || {})});
-        const zug = {art: 'auf', wieder: false, pid: basis.dataRef && basis.dataRef.pid,
-          vor: {stufe: 3, ebene: 3}, nach: {stufe: 4, ebene: 1}};
-        const platz = document.createElement('div');
-        platz.className = 'nf-liste';
+      // Die ganze Karte war rot gerahmt und breiter als jede andere, auch wo nur
+      // eine von vier Meldungen Breaking war [§C33]. Betont ist genau eine
+      // Stelle: der Block der Schlagzeile, wenn sie der Anlass ist, sonst seine
+      // eine Zeile. Die Karte selbst steht wie jede andere.
+      const brk = await page.evaluate(() => {
+        const E = window.__k ? (c => window.__k.eval(c)) : window.__perfEval;
+        const basis = E('_buildStories()')[0], pid = E('players[0].id');
+        const platz = document.createElement('div'); platz.className = 'nf-feed'; platz.style.width = '360px';
         document.getElementById('main').appendChild(platz);
-        const messen = s => {
-          platz.innerHTML = E('_newsCardHtmlM2')(s, false, false);
-          const aussen = platz.firstElementChild;
-          const karte = aussen.matches('.nf-card') ? aussen : aussen.querySelector('.nf-card');
-          const cs = (el, pe) => el ? getComputedStyle(el, pe) : {};
-          return {brk: karte.classList.contains('nf-brk'), ins: karte.classList.contains('nf-s-ins'),
-            band: cs(karte.querySelector('.nf-brk-band')).backgroundImage || '',
-            rahmen: cs(karte).borderTopColor || '',
-            punkt: cs(karte.querySelector('.nf-brk-punkt')).backgroundColor || '',
-            schein: aussen.classList.contains('nf-brk-hof') ? cs(aussen, '::before').boxShadow : ''};
+        const mess = (typ, extra, titel) => {
+          const s = Object.assign({}, basis, {id:'brk-' + typ, title:titel || basis.title, dataRef:Object.assign({}, basis.dataRef || {}, {type:typ, teile:null}, extra || {})});
+          platz.innerHTML = '<div class="nf-card nf-s-spiel"></div>' + E('_newsCardHtmlM2')(s, false, false);
+          const [vgl, k] = platz.children, cs = (el, p) => el ? getComputedStyle(el, p) : {}, m = [...k.querySelectorAll('.nf-brk-m')], ort = m[0] && m[0].closest('.brk'), c = cs(k);
+          return {marken:m.length, ort:ort ? (ort.matches('.nf-gr') ? 'kopf' : 'zeile') : '', text:ort ? ort.textContent.replace(/\s+/g, ' ').trim() : '', stellen:k.querySelectorAll('.brk').length,
+            breit:Math.abs(k.getBoundingClientRect().width - vgl.getBoundingClientRect().width) < .5, rahmen:c.borderTopWidth + ' ' + c.outlineStyle, schein:/(^|\) )-?\d+px -?\d+px [1-9]\d*px/.test(c.boxShadow) && !/inset/.test(c.boxShadow),
+            grund:cs(ort).backgroundImage || '', licht:cs(ort, '::after').animationName || '', farbe:cs(m[0]).backgroundColor || '', rubrik:(k.querySelector('.nf-rub') || {}).textContent || ''};
         };
-        const ins = messen(mk('insignium_tag', {zuege: [zug]}));
-        const rot = messen(mk('streak_record'));
-        platz.remove();
-        return {ins, rot};
+        const teil = (titel, extra) => Object.assign({titel, typ:'win_streak', ic:'flame', id:'t' + titel, pids:[pid]}, extra || {});
+        const legende = {typ:'badge_unlocked', ic:'crown', brk:true};
+        const o = {kopf:mess('badge_unlocked', {rarity:'legendary', matchId:null}), serie:mess('streak_record', {matchId:null}),
+          zeichen:mess('insignium_tag', {zuege:[{art:'auf', wieder:false, pid, vor:{stufe:3, grad:3}, nach:{stufe:4, grad:0}}], matchId:null}),
+          zeile:mess('sammel', {quelle:'tafel', breaking:true, matchId:null, teile:[teil('Der Hauptanlass'), teil('Die Legende', legende), teil('Noch etwas')]}, 'Der Hauptanlass'),
+          haupt:mess('sammel', {quelle:'tafel', breaking:true, matchId:null, teile:[teil('Die Legende', legende), teil('Der andere Anlass')]}, 'Die Legende'),
+          ohne:mess('win_streak', {matchId:null})};
+        platz.remove(); return o;
       });
-      const lila = v => /167, 139, 250/.test(v) && !/240, 86, 106/.test(v);
-      const rot = v => /240, 86, 106/.test(v) && !/167, 139, 250/.test(v);
-      const f = () => ['band', 'rahmen', 'punkt', 'schein'];
-      ok(r.ins.brk && r.ins.ins && f().every(k => lila(r.ins[k])),
-         'Breaking einer Insignium-Karte trägt Lila in Band, Rahmen, Punkt und Schein, kein Rot: ' + JSON.stringify(r.ins));
-      ok(r.rot.brk && f().every(k => rot(r.rot[k])), 'jedes andere Breaking bleibt rot: ' + JSON.stringify(r.rot));
+      const brkAlle = ['kopf', 'serie', 'zeichen', 'zeile', 'haupt'].map(k => brk[k]);
+      ok(brkAlle.every(x => x.marken === 1 && x.stellen === 1) && brk.ohne.marken === 0 && brk.ohne.stellen === 0,
+         'jede Breaking-Karte trägt die Marke genau einmal, eine andere keine', JSON.stringify(brkAlle.map(x => [x.marken, x.stellen])));
+      ok(brk.kopf.ort === 'kopf' && brk.haupt.ort === 'kopf' && brk.zeile.ort === 'zeile' && /Die Legende/.test(brk.zeile.text) && !/Hauptanlass|Noch etwas/.test(brk.zeile.text),
+         'sie steht an der Schlagzeile, wenn die der Anlass ist, sonst an seiner Zeile und nur dort', JSON.stringify([brk.haupt.ort, brk.zeile.text]));
+      ok(brkAlle.every(x => x.breit && /^0px/.test(x.rahmen) && !x.schein && !/BREAKING/i.test(x.rubrik)),
+         'die Karte selbst steht so breit wie jede andere, ohne Rahmen und Schein, und ihr Kopf nennt ihre Sorte', JSON.stringify(brkAlle.map(x => [x.breit, x.rahmen, x.schein, x.rubrik])));
+      ok(brkAlle.every(x => x.licht === 'nfSweep') && /247, 207, 74/.test(brk.kopf.grund) && /255, 138, 76/.test(brk.serie.grund) && /167, 139, 250/.test(brk.zeichen.grund) && !/240, 86, 106/.test(brk.zeichen.grund),
+         'die Stelle trägt die Farbe ihrer Sache und ein Licht: Gold, Orange, am Insignium Violett', JSON.stringify(brkAlle.map(x => x.grund.slice(0, 60))));
+      ok(brk.kopf.farbe === 'rgb(214, 58, 82)' && brk.zeichen.farbe === 'rgb(124, 92, 230)',
+         'die Marke ist rot, am Insignium violett: Rot hieße dort Rückfall [§C25]', brk.kopf.farbe + ' / ' + brk.zeichen.farbe);
     }
   // Der Tag des Feeds läuft klein oben links in der Leiste mit: erst wenn
   // ein Tageskopf unter ihr verschwindet, dann immer der letzte davon, auch
@@ -1566,7 +1568,7 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
       const b = [...platz.querySelectorAll('.eh-ts-b .nw-tz')].map(el => ({k:el.className,
         licht:getComputedStyle(el, '::after').animationName, ton:getComputedStyle(el.querySelector('.nw-ic')).color}));
       platz.remove();
-      return {brk:!!(karte && karte.classList.contains('nf-brk')), z, b};
+      return {brk:!!(karte && karte.querySelector('.nf-brk-m')), z, b};
     });
       const [g, v, r] = hochZeile.z, [bg, bv, br] = hochZeile.b;
       ok(!hochZeile.brk && hochZeile.z.length === 3 && /hoch/.test(g.k) && g.licht === 'nfSweep' && /247, 207, 74/.test(g.ton)
