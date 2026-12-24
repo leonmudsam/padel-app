@@ -909,7 +909,8 @@ const _ligaSpitze = _ls('lead_change', s => /^2026-11-11/.test(s.d.dayKey || '')
 ok(/^(Q5 und Q6|Q6 und Q5) teilen sich die Tabellenspitze$/.test(_ligaSpitze.title || '') && /^Beide stehen mit \d+ Elo oben\. Vorher stand dort Q\d\./.test(_ligaSpitze.desc || ''),
   `Gleichauf oben ist eine geteilte Spitze (${_ligaSpitze.title} / ${_ligaSpitze.desc})`);
 const _klar = _ligaStories.find(s => s.id === 'spiel_91ad55b7') || {};
-ok(_klar.title === 'Q1 und Q2 setzen ein klares Zeichen' && _klar.desc === 'Im Match steht es 2:1 für Q1 und Q2, 15:12 in Games.',
+// Die Schlagzeile wechselt je Tag, der Satz darunter bleibt der Stand.
+ok(/^(Q1 und Q2 setzen ein klares Zeichen|Klarer Satz für Q1 und Q2|Q1 und Q2 geben nur (ein Game|\d Games) ab)$/.test(_klar.title || '') && _klar.desc === 'Im Match steht es 2:1 für Q1 und Q2, 15:12 in Games.',
   `Unter einem besonderen Ausgang steht der Stand im Match in Sätzen (${_klar.title} / ${_klar.desc})`);
 const _neuDuo = _ls('ambient', s => /bilden ein neues Duo/.test(s.title) && s.id < 'ambient_2026-12-09');
 const _stand = _ls('ambient', s => s.id.indexOf('ambient_2026-11-12') === 0)[0] || {};
@@ -923,10 +924,18 @@ ok(_chron.some(s => /Das bringt Prestige: Q\d \+\d+/.test(s.desc)) && !_chron.so
 // „5 Tage Pause" nach dem 25.11. im Feed, bei einer Liga, die etwa fünf
 // Tage im Monat spielt und deren Spieltage sechs bis acht Tage auseinander
 // liegen.
-// Gleichauf an der Spitze führen beide, wenn der Monat seine Tabelle hat.
-const _start = _ls('season_start')[0] || {};
-ok(/^(Q5 und Q6|Q6 und Q5) führen gemeinsam mit \d+ Elo\. Gewertet sind/.test(_start.desc || ''),
-  `Gleichauf führen beide, wenn der Monat seine Tabelle hat (${_start.desc})`);
+// Storys über Plätze gibt es ab zehn Sätzen im Monat, von denen jeder der
+// nötigen Spieler drei gespielt hat. Mit zwanzig blieb der halbe Monat ohne
+// sie. Eine Karte, die das meldet, gibt es nicht; eine gespeicherte tritt
+// zurück.
+{
+  const r = J(`(()=>{ const alt = matches, sid = currentSeason().id, m0 = matchesInSeason(sid)[0] || matches[0], t0 = +new Date(seasonOf(m0.created_at).start || m0.created_at);
+    const p = players.slice(0, 6).map(x => x.id), satz = i => ({...m0, id:'rf' + i, a1:p[i % 6], a2:p[(i + 1) % 6], b1:p[(i + 2) % 6], b2:p[(i + 3) % 6], created_at:new Date(+new Date(m0.created_at) + i * 6e4).toISOString()});
+    const frei = n => { matches = Array.from({length:n}, (_, i) => satz(i)); invalidateCache(); return _storyRangFrei(seasonOf(m0.created_at).id).frei; };
+    try { return {neun:frei(9), zehn:frei(10)}; } finally { matches = alt; invalidateCache(); } })()`);
+  ok(r.neun === false && r.zehn === true && !_ls('season_start').length && J(`_storyWiderrufen({dataRef:{type:'season_start'}})`) === true,
+    `Storys über Plätze gibt es ab dem zehnten Satz, und keine Karte meldet es (${JSON.stringify(r)})`);
+}
 const _pausen = _ls('dry_spell').map(s => s.title);
 ok(_pausen.join() === 'Die Liga pausiert seit 11 Tagen',
   `Die Pause meldet sich erst ab zehn Tagen, als Satz (${_pausen.join(' / ') || 'keine'})`);
@@ -1058,17 +1067,20 @@ ok(J(`[1].every(n=>!_badgeTakt('common',n)) && [5,10,25].every(n=>_badgeTakt('co
 // viermal „spielt nach 18 Tagen wieder". Zehn kurze Sätze sind dagegen kein
 // langer Tag.
 setNow(new Date('2026-11-20T20:00:00Z').getTime());
-const _gruppe = J(`(()=>{const _m=matches,_p=players,_s=seasons;
+const _gruppeStories = liga => J(`(()=>{const _m=matches,_p=players,_s=seasons;
   players=['G1','G2','G3','G4','K1','K2','K3','K4'].map(id=>({id,name:id,hidden:false,elo:0,drive:.5,created_at:'2026-11-01T09:00:00Z'}));seasons=[];
   const z=(id,t,a,b,s)=>Object.assign({id,created_at:t,a1:a[0],a2:a[1],b1:b[0],b2:b[1],a1_side:'reves',a2_side:'drive',b1_side:'reves',b2_side:'drive',deltas:{},exp_a:.5},partieFelder([{a:s[0],b:s[1],art:'n'}]));
   const G1=['G1','G2'],G2=['G3','G4'],K1=['K1','K2'],K2=['K3','K4'];
   matches=[z('g0','2026-11-01T17:00:00Z',G1,G2,[6,4]),z('k0','2026-11-19T17:00:00Z',K1,K2,[6,4])];
   [[6,3],[6,4],[3,6],[6,2],[4,6],[7,5]].forEach((s,i)=>matches.push(z('g'+(i+1),'2026-11-20T1'+(i+2)+':00:00Z',G1,G2,s)));
   for(let i=0;i<10;i++) matches.push(z('k'+(i+1),'2026-11-20T17:'+String(10+i*4).padStart(2,'0')+':00Z',K1,K2,i%2?[1,2]:[2,1]));
+  // Eine Pause ist es erst, wenn die Liga währenddessen weiterspielt.
+  if(${liga}) matches.push(z('kv','2026-11-10T17:00:00Z',K1,K2,[6,4]));
   invalidateCache();_cache._stories=[];
   const st=_buildStories().map(s=>({t:(s.dataRef||{}).type,title:s.title,desc:s.desc,mid:(s.dataRef||{}).matchId}));
   matches=_m;players=_p;seasons=_s;invalidateCache();_cache._stories=[];
   return st.filter(s=>s.t==='tagesmarathon'||s.t==='rueckkehr');})()`);
+const _gruppe = _gruppeStories(true), _ligaPause = _gruppeStories(false).filter(s => s.t === 'rueckkehr');
 setNow(new Date(2026, 7, 26, 18, 40).getTime());
 const _lang = _gruppe.filter(s => s.t === 'tagesmarathon');
 ok(_lang.length === 1 && _lang[0].mid === 'g6' && _lang[0].title === 'G1, G2, G3 und G4 bestreiten den 6. Satz des Tages'
@@ -1077,6 +1089,7 @@ ok(_lang.length === 1 && _lang[0].mid === 'g6' && _lang[0].title === 'G1, G2, G3
 const _zurueck = _gruppe.filter(s => s.t === 'rueckkehr').map(s => s.title).sort();
 ok(_zurueck.join(' / ') === 'G1 und G2 gewinnen nach 18 Tagen Pause / G3 und G4 spielen nach 18 Tagen wieder',
   `Wer zusammen pausiert, kehrt in einer Meldung zurück (${_zurueck.join(' / ') || 'keine'})`);
+ok(!_ligaPause.length, `Hat die Liga in der Zeit nur an einem Tag gespielt, ist es keine Rückkehr (${_ligaPause.map(s => s.title).join(' / ') || 'keine Meldung'})`);
 
 // ── Was die Liga betrifft, steht in der Liga, nicht auf einem Gerät ──
 // Ein Profilbild und die Regler lagen bei einem abgelehnten Speichern still

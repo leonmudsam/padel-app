@@ -508,9 +508,7 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
         const s=box.querySelector('.sz.sp-kopf'); if(!s){fehler.push(n+': leer');continue;}
         const w=[...s.querySelectorAll('.sz-g.w')], l=[...s.querySelectorAll('.sz-g.aus')], sr=R(s);
         if(w.length!==2||l.length!==2){fehler.push(n+': '+w.length+' Sieger, '+l.length+' Verlierer');continue;}
-        // Im Rennen hat Team A die obere Bahn.
-        const wo=k==='rennen'?x=>R(x).top:mx;
-        if(Math.max(...(aw?w:l).map(wo))>=Math.min(...(aw?l:w).map(wo))) fehler.push(n+': Team A steht nicht links');
+        if(Math.max(...(aw?w:l).map(mx))>=Math.min(...(aw?l:w).map(mx))) fehler.push(n+': Team A steht nicht links');
         const tx=[...s.querySelectorAll('text')], av=[...s.querySelectorAll('.sz-g .av')];
         tx.concat(av).forEach((x,i,alle)=>{ const q=R(x); if(q.left<sr.left-.5||q.right>sr.right+.5) fehler.push(n+': '+x.textContent.trim()+' ragt hinaus');
           if(x.tagName==='text') alle.slice(0,i).forEach(y=>{const r=R(y); if(Math.min(q.right,r.right)-Math.max(q.left,r.left)>1.5&&Math.min(q.bottom,r.bottom)-Math.max(q.top,r.top)>1.5) fehler.push(n+': '+x.textContent+' auf '+y.textContent.trim());}); });

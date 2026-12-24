@@ -406,10 +406,13 @@ function _wochenschlussZeichen(schlussMs){
 // dabei waren. Die gebrauchte Spielerzahl wächst mit der Liga, bleibt aber
 // zwischen vier und sechs — in einer Liga aus zwölf Leuten sind sechs
 // regelmäßige Spieler eine Tabelle, in einer aus fünf sind es vier.
-// Gezählt in Sätzen: zwanzig Sätze sind zwei, drei Spieltage, und wer mit
-// fünf Sätzen dabei war, hat mehr als ein Match gespielt.
-const STORY_RANG_MIN_PARTIEN = 20;
-const STORY_RANG_MIN_EINSAETZE = 5;
+// Gezählt in Sätzen: zehn Sätze sind ein, zwei Spieltage. Mit zwanzig blieb
+// der halbe Monat ohne eine Story über Plätze. Und mit fünf Sätzen je Spieler
+// hielte die zweite Bedingung die erste auf: zehn Sätze haben vierzig
+// Plätze, im Dezember standen sechs Spieler nach dem zehnten Satz noch
+// nicht alle bei fünf. Drei sind ein Spieltag.
+const STORY_RANG_MIN_PARTIEN = 10;
+const STORY_RANG_MIN_EINSAETZE = 3;
 function _storyRangFrei(sid, bisMs){
   let ms = [];
   try { ms = matchesInSeason(sid) || []; } catch(e){ ms = []; }
@@ -420,8 +423,7 @@ function _storyRangFrei(sid, bisMs){
   const aktiv = Object.keys(je).length;
   const gebraucht = Math.max(4, Math.min(6, Math.ceil(aktiv * 0.75)));
   const genug = Object.keys(je).filter(x => je[x] >= STORY_RANG_MIN_EINSAETZE).length;
-  return {frei: ms.length >= STORY_RANG_MIN_PARTIEN && genug >= gebraucht,
-          partien: ms.length, aktiv, genug, gebraucht};
+  return {frei: ms.length >= STORY_RANG_MIN_PARTIEN && genug >= gebraucht};
 }
 
 // ─── Die Gruppe entsteht vor dem Breaking ────────────────────────────
