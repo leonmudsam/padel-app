@@ -32,7 +32,7 @@
      anläuft. */
   .news-toast{position:absolute;right:60px;top:calc(var(--safe-top) + 56px);z-index:45;
     display:none;cursor:pointer;user-select:none;color:var(--ink);white-space:normal;
-    max-width:min(264px,calc(100vw - 24px));padding:8px 14px 8px 8px;border-radius:14px;
+    max-width:min(264px,calc(100vw - 24px));padding:8px 14px 8px 8px;border-radius:var(--r-sm);
     background:#141a10;border:1px solid rgba(228,242,74,.26);box-shadow:0 14px 32px -10px rgba(0,0,0,.8);
     opacity:0;pointer-events:none;
     transform-origin:calc(100% - var(--nt-arrow,18px) - 5px) -6px;transform:translateY(-4px) scale(.82);
@@ -51,7 +51,7 @@
      Blatt zweimal, und ein Funke über der Ecke blitzte zweimal auf — neben
      dem Licht um den Hinweis, dem Ring der Pille und ihrer Zahl war das zu
      viel für wenige Sekunden, und der Funke las sich als Kreuz. */
-  .nh-ic{flex:0 0 auto;position:relative;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;
+  .nh-ic{flex:0 0 auto;position:relative;display:grid;place-items:center;width:34px;height:34px;border-radius:var(--r-xs);
     background:var(--acid);color:#0f1409}
   .nh-blatt{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;
     stroke-linecap:round;stroke-linejoin:round}
@@ -79,13 +79,13 @@
      kommt als alles andere. Erzeugt von tools/symbol.cjs aus
      src/icon-quelle.png; icon.png bleibt das Symbol des Telefons. */
   .logo-mark{background:#000 url("data:image/webp;base64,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") center/cover no-repeat}
-  .logo-mark{position:relative;width:38px;height:38px;border-radius:11px;flex-shrink:0;overflow:hidden}
+  .logo-mark{position:relative;width:38px;height:38px;border-radius:var(--r-xs);flex-shrink:0;overflow:hidden}
   .logo-txt{min-width:0}
   .logo-txt h1{font-family:'Archivo Black',sans-serif;font-size:16px;line-height:1;
     text-transform:uppercase;letter-spacing:-.01em;white-space:nowrap}
   .logo-txt .sub{font-size:10px;color:var(--muted);letter-spacing:.18em;text-transform:uppercase;margin-top:3px}
   .lock-btn{
-    flex-shrink:0;width:42px;height:42px;border-radius:13px;border:1px solid var(--line);
+    flex-shrink:0;width:42px;height:42px;border-radius:var(--r-sm);border:1px solid var(--line);
     background:var(--surface);color:var(--ink2);display:grid;place-items:center;cursor:pointer;
     font-size:17px;transition:.2s;
   }
@@ -122,6 +122,15 @@
   .kopf-info{display:inline-grid;place-items:center;width:26px;height:26px;margin-left:6px;vertical-align:4px;
     border:1px solid var(--line2);border-radius:50%;background:none;color:var(--muted);cursor:pointer}
   .kopf-info .ic,.kopf-info svg{width:14px;height:14px}
+  /* Eine kleine Fläche ist größer zu treffen, als sie aussieht [§C27]: das
+     „?" maß 26 px, ein Grad der Laufbahn 22 mal 19, und der Daumen traf
+     daneben. Die Leisten, die seitlich rollen, tragen dafür Luft über und
+     unter ihren Knöpfen. */
+  .kopf-info,.saisonwahl button,.nf-chip-f,.posv-refresh,.lb-k-grad button,.rek-halt-z,.seiten-tausch{position:relative}
+  .kopf-info::before,.saisonwahl button::before,.nf-chip-f::before,.posv-refresh::before,.lb-k-grad button::before,.rek-halt-z::before,.seiten-tausch::before{
+    content:"";position:absolute;inset:-7px 0}
+  .kopf-info::before,.posv-refresh::before,.seiten-tausch::before{inset:-8px}
+  .lb-k-grad button::before{inset:-9px -3px}
   /* Die Hilfe sagt dieselben Fakten wie die Erklärkarte des Reiters und
      steht in derselben Größe; mit 13 px stand sie kleiner als die Karte. */
   .pos-info p{font-size:14px;line-height:1.5;color:var(--ink2);margin:0 0 10px}
@@ -129,9 +138,10 @@
   /* Die Zahlen hinter der Einstufung im Profil [§C44]: je Zeile Sturm und
      Abwehr nebeneinander, damit der Abstand gegen die Erwartung abzulesen ist. */
   .pos-info-tab{display:grid;grid-template-columns:1fr auto auto;gap:6px 14px;align-items:baseline;
-    margin:0 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;
+    margin:0 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-sm);
     font-family:'Sometype Mono',monospace;font-size:12px;color:var(--ink2);text-align:right}
   .pos-info-tab .l{text-align:left;color:var(--muted)}
+  .pos-info-tab .nw{white-space:nowrap}
 
   .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:14px}
 
@@ -164,11 +174,11 @@
      dieser App die Farbe des Bedienens. Gold gehört Titeln und Rekorden
      [§C25] und hat auf einem Knopf nichts verloren. */
   .ui-switch,.ui-tabs{display:flex;gap:2px;background:var(--bg2);
-    border:1px solid var(--line);border-radius:13px;padding:3px;
+    border:1px solid var(--line);border-radius:var(--r-sm);padding:3px;
     margin-bottom:12px;position:relative;--n:2;--i:0}
   .ui-switch button,.ui-tabs button{flex:1 1 0;min-width:0;
     font-family:inherit;font-size:13px;font-weight:700;
-    padding:9px 6px 11px;border:0;border-radius:10px;background:transparent;
+    padding:9px 6px 11px;border:0;border-radius:var(--r-xs);background:transparent;
     color:var(--muted);cursor:pointer;white-space:nowrap;position:relative;z-index:1;
     overflow:hidden;text-overflow:ellipsis;
     display:flex;align-items:center;justify-content:center;gap:5px;
@@ -203,7 +213,7 @@
      100% ist hier die eigene Segmentbreite, die Lücke kommt dazu. */
   .ui-switch:not(.roll)::before{top:3px;bottom:3px;left:3px;width:var(--seg);
     transform:translateX(calc(var(--i) * (100% + 2px)));
-    border-radius:10px;background:linear-gradient(180deg,var(--surface3),var(--surface2));
+    border-radius:var(--r-xs);background:linear-gradient(180deg,var(--surface3),var(--surface2));
     box-shadow:inset 0 0 0 1px var(--line2),0 4px 14px -6px rgba(0,0,0,.8)}
   /* Der Strich des äußeren Wählers sitzt unten im Schlitten. */
   .ui-switch:not(.roll)::after{content:"";position:absolute;bottom:6px;z-index:2;height:2px;
@@ -255,10 +265,10 @@
      darunter zu unterscheiden. Monospace, damit „Sep 26" und „Mai 26"
      gleich breit sind und die Reihe beim Wechseln nicht springt. */
   .saisonwahl{display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
-    margin:0 0 12px;padding:1px 2px 3px}
+    margin:-7px 0 6px;padding:8px 2px 9px}
   .saisonwahl::-webkit-scrollbar{display:none}
   .saisonwahl button{flex:0 0 auto;display:flex;align-items:center;gap:5px;
-    padding:5px 9px;border:1px solid transparent;border-radius:9px;
+    padding:5px 9px;border:1px solid transparent;border-radius:var(--r-xs);
     background:none;cursor:pointer;color:var(--faint);
     font-family:'Sometype Mono',monospace;font-size:10.5px;font-weight:700;
     letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;

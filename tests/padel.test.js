@@ -953,7 +953,7 @@ const _remis = J(`(()=>{const _m=matches,_p=players,_s=seasons;
   const verlauf=vHistory();
   const abz=matches.reduce((n,m)=>n+badgesEarnedInMatch(m.id).length,0),
     gewoehnlich=matches.reduce((n,m)=>n+badgesEarnedInMatch(m.id).filter(e=>rarityOf(e.badge.id)==='common').length,0),
-    chips=verlauf.split('class="mrow-bd"').slice(1).reduce((n,x)=>n+[...x.split('mrow-fuss')[0].matchAll(/<span title="([^"]*)"/g)].reduce((k,t)=>k+t[1].split(', ').length,0),0);
+    chips=[...verlauf.matchAll(/<span class="mrow-bd" title="([^"]*)"/g)].reduce((k,t)=>k+t[1].split(', ').length,0);
   const r={ok:stand.ok, html:stand.html.replace(/<[^>]+>/g,''), zeilen:matches.length, sieger:matches.map(m=>m.winner).join(''),
     elo:Object.keys(c.res).length, bg:bg.winner, sa:bg.setsA, sb:bg.setsB, title:story.title||'', desc:story.desc||'',
     ohne:(story.dataRef||{}).sieger===null, zuFrueh, verlauf, abz, gewoehnlich, chips};
@@ -964,11 +964,11 @@ setNow(new Date(2026, 7, 26, 18, 40).getTime());
 _remis.chip = ((_remis.verlauf.match(/<span class="mrow-match">.*?<\/svg><\/span>([^<]*)<\/span>/) || [])[1]) || '';
 ok(_remis.ok && _remis.html === 'Unentschieden 2:2 in Sätzen · 19:19 Games' && _remis.zeilen === 4 && _remis.sieger === 'ABAB' && _remis.elo === 4,
   `Die Eingabe nimmt ein 2:2 an und speichert vier Sätze mit je einem Sieger und Elo (${_remis.html} / ${_remis.zeilen} Zeilen ${_remis.sieger})`);
-// Das Match steht in einer eigenen Zeile über den Auszeichnungen; in
-// derselben Reihe lief es als erste Pille zwischen den Namen mit.
-const _mz = (_remis.verlauf.match(/<div class="mrow-bd mrow-mz">([\s\S]*?)<\/div>\s*<div class="mrow-bd">/) || [])[1] || '';
-ok((_mz.match(/<span class="mrow-match">/g) || []).length === 1 && !_mz.includes('title='),
-  'Im Verlauf steht das Match in einer eigenen Zeile über den Auszeichnungen');
+// Das Match steht in einer eigenen Zeile unter den beiden Paaren; in einer
+// Reihe mit den Auszeichnungen lief es als erste Pille zwischen ihnen mit.
+ok((_remis.verlauf.match(/<span class="mrow-match">/g) || []).length === 1 && /<\/div>\s*<span class="mrow-match">[\s\S]*?<\/span>\s*<\/div>/.test(_remis.verlauf)
+  && !/class="mrow-bd"[^>]*><span class="mrow-match"/.test(_remis.verlauf),
+  'Im Verlauf steht das Match in einer eigenen Zeile unter den beiden Paaren');
 ok(_remis.bg === null && _remis.sa === 2 && _remis.sb === 2 && _remis.chip === 'Match 2:2 · unentschieden',
   `Das Match hat keinen Sieger, der Verlauf nennt es unentschieden (${_remis.bg} / ${_remis.chip})`);
 ok(_remis.title === 'R1 und R2 trennen sich von R3 und R4 2:2' && _remis.desc === '6:2, 2:6, 7:5 und 4:6, zusammen 19:19 Games.'
@@ -1723,14 +1723,19 @@ const SICHERN = async () => {
   const [b1, b2, n1, b3] = JSON.parse(b);
   ok(b1.best && b1.best.mid === 'b' && b1.worst && b1.worst.mid === 'c',
     'Bester und schwächster Partner erst ab fünf gemeinsamen: ' + JSON.stringify(b1));
+  // Dasselbe Duo stand als drittbestes und als drittschlechtestes von fünf da [§C37].
+  const plaetze = JSON.parse(K(`JSON.stringify([1, 2, 3, 4, 5, 6, 12].map(n => {
+    const l = Array.from({length:n}, (_, i) => ({ids:['a' + i, 'b' + i], w:i, g:20}));
+    return l.filter(x => awRang('worstTeam', {worstTeam:l}, y => y === x)).length; }))`));
+  ok(plaetze.join() === '1,1,1,2,2,3,3', 'Platz 2 und 3 zählen nur in der vorderen Hälfte einer Wertung: ' + plaetze.join(' '));
   ok(!b2.best && !b2.worst && b2.n === 1, 'Mit nur einem Kandidaten gibt es weder besten noch schwächsten Partner: ' + JSON.stringify(b2));
   ok(n1.nemesis && n1.nemesis.oid === 'a' && n1.favorite && n1.favorite.oid === 'b',
     'Angstgegner und Lieblingsgegner nach derselben Schwelle: ' + JSON.stringify(n1));
   ok(!b3.best && !b3.worst && b3.n === 2, 'Mit gleicher Quote bei allen ist keiner der beste und keiner der schwächste: ' + JSON.stringify(b3));
   // Eine leere Karte zeigte nur „–“.
   const leer = require('fs').readFileSync(require('./ziel.js'), 'utf8');
-  ok(leer.includes('noch keiner') && leer.includes('nur einer') && leer.includes('const leerBez'),
-    'Eine leere Beziehungskarte sagt, woran es liegt und ab wann sie sich füllt');
+  ok(leer.includes('noch keiner') && leer.includes('Einziger Partner') && leer.includes('Einziger Gegner') && leer.includes('const leerBez'),
+    'Kommt nur einer in Frage, steht er mit Namen da; eine leere Beziehungskarte sagt, woran es liegt');
   // Der Rekord „makellose Spieltage" hielten mit 0 % acht Spieler gemeinsam.
   const m = K(`(() => { const d = DISZIPLINEN.find(x => x.allzeit && String(x.allzeit.val).includes('perfDays'));
     return d ? JSON.stringify([d.allzeit.val({bigDays:13, perfDays:0}), d.allzeit.val({bigDays:10, perfDays:2})]) : 'null'; })()`);

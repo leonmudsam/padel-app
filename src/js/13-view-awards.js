@@ -414,7 +414,7 @@ function _awardRankingsUncached(period, sid){
         pct: p.g / denom              // Sortier-Wert
       };
     })
-    .sort((a,b) => b.pct - a.pct);
+    .sort((a,b) => b.pct - a.pct || b.g - a.g);
   
   // ═══ CLUTCH ═══
   const clutchList=Object.entries(agg.clutch).filter(([,v])=>v.g>=AW_MIN.enge)
@@ -601,7 +601,7 @@ function _awardRankingsUncached(period, sid){
         pct: r.g / denom              // Sortier-Wert: Quote der Rivalität
       };
     })
-    .sort((a,b) => b.pct - a.pct);
+    .sort((a,b) => b.pct - a.pct || b.g - a.g);
 
   // ════════════════════════════════════════════════════════════════════
   // FILTER für ALLE Award-Listen (zentral, konsistent)
@@ -802,7 +802,7 @@ function _computeZirkus(ms){
       return { ...z, g, pct: g>0 ? z.v / g : 0 };
     })
     .filter(z => z.g >= AW_MIN.teamPleiten && z.v >= 1)
-    .sort((a,b) => b.pct - a.pct);
+    .sort((a,b) => b.pct - a.pct || b.g - a.g);
 }
 
 function _computeBarstelle(ms){
@@ -1001,7 +1001,6 @@ function _vAwardsCore(){
     html += `<div class="aw-sect gold">
       <span class="aw-sect-dot"></span>
       <span>Award-Sammler</span>
-      <span class="aw-sect-line"></span>
     </div>
     <div class="podest">${_slot(1,false)}${_slot(0,true)}${_slot(2,false)}</div>`;
   }
@@ -1012,7 +1011,6 @@ function _vAwardsCore(){
     html += `<div class="aw-sect ${iconCol}">
       <span class="aw-sect-dot"></span>
       <span>${title}</span>
-      <span class="aw-sect-line"></span>
     </div>` + awVitrineHtml(cards, iconCol);
   };
   // Eine Kachel je Award. OHNE_LEER: eine Serie, die gerade niemand hat,
@@ -1202,6 +1200,8 @@ const AWARD_META={
 //   gegner   zwei Spieler, die sich gegenüberstehen — kein Duo
 const _awPz = v => Math.round(v * 100) + '\u00A0%';
 const _awN = (n, eins, viele) => n === 1 ? eins : viele;
+// „Als Gegner" entscheidet bei gleicher Quote die Zahl der Duelle: drei von
+// drei standen als Erzfeinde vor sieben von sieben, und beide hießen Platz 1.
 const _awSieger = x => x.m.winner === 'A' ? [x.m.a1, x.m.a2] : [x.m.b1, x.m.b2];
 const AW_WERT = {
   wins:        {l:R=>R.winsList, s:x=>x.v, z:x=>x.v, e:x=>_awN(x.v,'Satz gewonnen','Sätze gewonnen'), b:x=>'aus '+x.g+' Sätzen'},
@@ -1213,19 +1213,19 @@ const AW_WERT = {
                 b:x=>x.v+' von '+x.n+' als Player of the Week', f:x=>x.q},
   dayKing:     {l:R=>R.dayKingList||[], s:x=>Math.round(x.q*1000), z:x=>_awPz(x.q), e:()=>'der eigenen Spieltage',
                 b:x=>x.v+' von '+x.n+' als Player of the Day', f:x=>x.q},
-  mvt:         {l:R=>R.mvt, s:x=>Math.round(x.v), z:x=>(Math.round(x.v)>=0?'+':'−')+Math.abs(Math.round(x.v)), e:()=>'Elo zusammen', b:x=>x.g+' Sätze zusammen'},
+  mvt:         {l:R=>R.mvt, s:x=>Math.round(x.v), z:x=>mitVorz(Math.round(x.v)), e:()=>'Elo zusammen', b:x=>x.g+' Sätze zusammen'},
   bestDuo:     {l:R=>R.bestDuo, s:x=>x.g, z:x=>x.g, e:()=>'Sätze zusammen', b:x=>x.w+' davon gewonnen', gilt:x=>x.g>=2},
   unstoppable: {l:R=>R.unstoppableList, s:x=>x.v, z:x=>x.v, e:x=>_awN(x.v,'Satz in Folge gewonnen','Sätze in Folge gewonnen'), lauf:true},
   concreteWall:{l:R=>R.concreteWallList, s:x=>-Math.round(x.v*1000), z:x=>_awPz(x.v), e:()=>'der Games abgegeben', b:x=>'aus '+x.g+' Sätzen zusammen', f:x=>x.v},
   luckyCharm:  {l:R=>R.luckyCharmList, s:x=>Math.round(x.v*1000), z:x=>_awPz(x.v), e:()=>'knappe Sätze gewonnen', b:x=>x.wins+' von '+x.games, f:x=>x.v},
   giantSlayer: {l:R=>R.giantSlayerList, s:x=>Math.round(x.v*1000), z:x=>_awPz(x.v), e:()=>'Siegquote gegen Stärkere', b:x=>x.wins+' von '+x.games+' Sätzen gewonnen', f:x=>x.v},
   favoritenschreck:{l:R=>R.favoritenschreckList, s:x=>x.v, z:x=>x.v, e:()=>'Elo überwunden', b:x=>standFuer(x.m)+' am '+datumFmt(x.m.created_at, 'tmx')},
-  rivalry:     {l:R=>R.rivalryList, ids:x=>[...x.idsA, ...x.idsB], s:x=>Math.round(x.pct*1000), z:x=>_awPz(x.pct), e:()=>'als Gegner', b:x=>x.g+' Sätze gegen\u00ADeinander', f:x=>x.pct},
+  rivalry:     {l:R=>R.rivalryList, ids:x=>[...x.idsA, ...x.idsB], s:x=>Math.round(x.pct*1000)+x.g/1e4, z:x=>_awPz(x.pct), e:()=>'als Gegner', b:x=>x.g+' Sätze gegen\u00ADeinander', f:x=>x.pct},
   scorer:      {l:R=>R.scorer, s:x=>Math.round(x.avg*1000), z:x=>_awPz(x.avg), e:()=>'Tiebreaks gewonnen', b:x=>x.v+' von '+x.g+' Tiebreaks', f:x=>x.avg},
   wall:        {l:R=>R.wall, s:x=>x.v, z:x=>x.v, e:x=>_awN(x.v,'Satz zu Null','Sätze zu Null'), b:x=>'in '+x.g+' Sätzen', gilt:x=>x.v>=1},
   ice:         {l:R=>R.iceList, s:x=>x.v, z:x=>x.v, e:x=>_awN(x.v,'klarer Satz','klare Sätze'), b:()=>'6:2 oder klarer', gilt:x=>x.v>=1},
-  plusMinus:   {l:R=>R.plusMinusList, s:x=>Math.round(x.v*10), z:x=>{ const v=Math.round(x.v*10)/10; return 'Ø '+(v>=0?'+':'−')+komma(Math.abs(v), 1); }, e:()=>'Game-Bilanz je Satz', b:x=>x.gf+':'+x.ga+' aus '+x.g+' Sätzen', f:x=>x.v},
-  endgegner:   {l:R=>R.endgegner, gegner:true, s:x=>Math.round(x.pct*1000), z:x=>_awPz(x.pct), e:()=>'als Gegner', b:x=>x.g+' Sätze gegen\u00ADeinander', f:x=>x.pct},
+  plusMinus:   {l:R=>R.plusMinusList, s:x=>Math.round(x.v*10), z:x=>{ const v=Math.round(x.v*10)/10; return 'Ø '+mitVorz(v, 1); }, e:()=>'Game-Bilanz je Satz', b:x=>x.gf+':'+x.ga+' aus '+x.g+' Sätzen', f:x=>x.v},
+  endgegner:   {l:R=>R.endgegner, gegner:true, s:x=>Math.round(x.pct*1000)+x.g/1e4, z:x=>_awPz(x.pct), e:()=>'als Gegner', b:x=>x.g+' Sätze gegen\u00ADeinander', f:x=>x.pct},
   clutch:      {l:R=>R.clutchList, s:x=>Math.round(x.wr*100), z:x=>_awPz(x.wr), e:()=>'Siegquote in knappen Sätzen', b:x=>x.w+' von '+x.g+' knappen Sätzen gewonnen', f:x=>x.wr},
   carryKing:   {l:R=>R.carryList, s:x=>x.v, z:x=>x.v, e:x=>_awN(x.v,'Satz mit dem Schwächsten gewonnen','Sätze mit dem Schwächsten gewonnen'), gilt:x=>x.v>=1},
   solo:        {l:R=>R.soloList, s:x=>Math.round(x.wr*100), z:x=>_awPz(x.wr), e:()=>'Siegquote als Stärkster', b:x=>x.w+' von '+x.g+' Sätzen gewonnen', f:x=>x.wr},
@@ -1266,13 +1266,15 @@ function awTop(key, R){
 }
 // Der Platz eines Eintrags (0-basiert, gleichauf teilt) unter den ersten
 // drei — oder null. Dieselbe Zählung für Profil, Duo-Blatt und Award-Blatt.
+// Platz 2 und 3 zählen nur in der vorderen Hälfte der Wertung: unter fünf
+// Duos stand dasselbe Paar als drittbestes und als drittschlechtestes da.
 function awRang(key, R, trifft){
-  const l = awListe(key, R), w = AW_WERT[key];
+  const l = awListe(key, R), w = AW_WERT[key], haelfte = Math.floor(l.length / 2);
   let rang = 1;
   for(let i = 0; i < Math.min(l.length, 10); i++){
     if(w.einzeln) rang = i + 1;
     else if(i > 0 && w.s(l[i]) !== w.s(l[i-1])) rang = i + 1;
-    if(rang > 3) break;
+    if(rang > 3 || (rang > 1 && rang > haelfte)) break;
     if(trifft(l[i])) return {rang:rang - 1, x:l[i]};
   }
   return null;

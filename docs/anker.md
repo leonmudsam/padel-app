@@ -158,7 +158,7 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
 - **15-views-rest.js**
   - §5.4 VIEW: TEAMS
   - §5.5 VIEW: HISTORY (Match-Liste mit Filter)
-    - Die Partie im Verlauf [§C27]
+    - Die Karte eines Satzes im Verlauf [§C27]
   - §5.6 VIEW: MATCH-EINGABE
   - §5.7 VIEW: SETTINGS
   - §5.8 MATCH PREVIEW & SAVE-LOGIK
@@ -729,7 +729,6 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
 - **05-nav-sheet.css**
   - §C10 HISTORY
   - §C11 MODAL / SHEET
-  - §C27 .
   - §C12 BOTTOM NAV
   - §C13 FAB
   - §C14 TOAST
@@ -803,7 +802,7 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
   - §C25 DAS FARBGESETZ
     - Eine Fläche für alles, was einen Ton trägt [§C27]
     - Das Licht kommt vom Zeichen
-    - Eine Linie unter jeder Überschrift
+    - Die Linie jeder Überschrift
     - 2 · Gold gehört den Titeln
     - 1 · Die Rangfarbe trägt, was „ich" heißt
     - 4 · Alles Übrige ist Metall

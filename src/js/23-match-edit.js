@@ -19,7 +19,7 @@ function showEditMatch(mid){
   const drin=new Set([m.a1,m.a2,m.b1,m.b2]);
   const zuSpaet=id=>!drin.has(id)&&imRuhestandAm(id,mts(m));
   const opts=sel=>`<option value="">Spieler…</option>`+
-    [...players].filter(p=>!zuSpaet(p.id)).sort((a,b)=>sortElo(b)-sortElo(a)).map(p=>`<option value="${p.id}" ${E[sel]===p.id?'selected':''}>${esc(p.name)} · ${showElo(p)}</option>`).join('');
+    [...players].filter(p=>!zuSpaet(p.id)).sort((a,b)=>sortElo(b)-sortElo(a)).map(p=>`<option value="${p.id}" ${E[sel]===p.id?'selected':''}>${esc(p.name)} · ${mitMinus(showElo(p))}</option>`).join('');
   const slot=(t,n)=>`<div class="slot ${SLOT_SEITE[n]}"><div class="slot-seite">${SEITE_LANG[SLOT_SEITE[n]]}</div>
     <div class="psel"><select data-ep="${t}${n}">${opts(t+n)}</select></div></div>`;
   const haelfte=t=>`<div class="team-block ${t}"><div class="team-label">Team ${t}

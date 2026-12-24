@@ -66,7 +66,7 @@
    [§C33] in Rot, wer an diesem Tag am meisten verloren hat, und was der
    Schluss eines Zeitraums vergab [§11.0e] im Ton der Klasse [§C25] — Gold
    legendär, Violett selten. */
-.nf-gegen,.nd-gegen,.nf-abs{--zr:var(--red-rgb);position:relative;display:flex;align-items:center;gap:9px;padding:8px 11px;border-radius:10px;
+.nf-gegen,.nd-gegen,.nf-abs{--zr:var(--red-rgb);position:relative;display:flex;align-items:center;gap:9px;padding:8px 11px;border-radius:var(--r-xs);
   font-size:11.5px;line-height:1.35;color:var(--muted);background:rgba(var(--zr),.08)}
 .nf-gegen{margin:8px 10px 10px}
 .nd-gegen{margin:0 0 8px;cursor:pointer}
@@ -209,7 +209,7 @@
 /* ── Das Blatt einer Partie [§C33] ──────────────────────────────────── */
 /* Die Bühne: die Zeichnung der Karte, in einer Fläche, die in der Farbe der
    Sorte schimmert. Darunter nur Zeichnungen, ohne Sätze darüber. */
-.nd-buehne{position:relative;margin:0 0 16px;padding:14px;border-radius:16px;overflow:hidden;
+.nd-buehne{position:relative;margin:0 0 16px;padding:14px;border-radius:var(--r);overflow:hidden;
   background:linear-gradient(160deg,rgba(var(--story-rgb,var(--acid-rgb)),.1),transparent 60%),var(--surface);
   border:1px solid rgba(var(--story-rgb,var(--acid-rgb)),.2)}
 /* Kopf und Fuß der Karte reichen bis an die Kante; die Namen dazwischen
@@ -222,7 +222,7 @@
    Haarlinie dazwischen. Vorher hatte jeder seinen eigenen Bau: Kästen je
    Zeile, eine Liste mit Rahmen, Zeilen ohne Fläche, farbige Streifen links —
    ein Blatt sah aus wie aus fünf Apps zusammengesetzt. */
-.nd-gr,.nw-liste,.nd-pzl,.nd > .nd-bk,.nd-li,.nd-auf,.nd-tsp-g,.eh-p,.nd > .sz,.nd > .sp-rd-tafel,.sp-rms,.nd-rd{background:var(--bg2);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.nd-gr,.nw-liste,.nd-pzl,.nd > .nd-bk,.nd-li,.nd-auf,.nd-tsp-g,.eh-p,.nd > .sz,.nd > .sp-rd-tafel,.sp-rms,.nd-rd{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r-sm);overflow:hidden}
 :is(.nd-gr,.nw-liste,.nd-pzl,.nd > .nd-bk) > * + *{border-top:1px solid var(--line)}
 .nd-gr:is(.nd-chance,.nd-vw) > * + *{border-top:0}
 .nd-auf{display:grid;grid-template-columns:1fr 1fr}
@@ -246,7 +246,7 @@
 .nd-lf i.w{background:rgba(var(--acid-rgb),.75)}
 .nd-lf i.dies{box-shadow:0 0 0 1.5px var(--bg),0 0 0 2.5px var(--ink)}
 .nd-tl{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
-.nd-tl-z{display:flex;flex-direction:column;align-items:center;padding:4px 5px;border-radius:7px;background:var(--surface2);min-width:40px}
+.nd-tl-z{display:flex;flex-direction:column;align-items:center;padding:4px 5px;border-radius:var(--r-chip);background:var(--surface2);min-width:40px}
 .nd-tl-z b{font-size:11px;color:var(--ink2)}
 .nd-tl-z.dies{box-shadow:inset 0 0 0 1.5px var(--story,var(--acid))}
 .nd-tl-z.dies b{color:var(--ink)}
@@ -274,8 +274,8 @@
 .nd-sr-z span{font:600 9px 'Sometype Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:4px}
 .nd-sr-z em{font-style:normal;font-size:13px;font-weight:600;color:var(--ink);margin-top:3px}
 .nd-sr-duo{display:flex;flex:0 0 auto}
-.nd-sr-duo .av{--av:46px;width:46px;height:46px;font-size:14px;box-shadow:0 0 0 2px var(--surface)}
-.nd-sr-duo .av+.av{margin-left:-12px}
+.nd-sr-duo .av{--av:42px;width:42px;height:42px;font-size:14px}
+.nd-sr-duo .av+.av{margin-left:var(--duo)}
 .nd-sr .nf-ser{margin-top:12px;padding:0;border-top:0}
 .nd-sr-d{display:flex;justify-content:space-between;margin-top:6px;font-size:9px;color:var(--muted)}
 .nd-pz{display:grid;grid-template-columns:44px auto auto auto minmax(0,1fr);align-items:center;gap:7px;padding:8px 13px;cursor:pointer}
@@ -294,7 +294,7 @@
 .nd-bk-b i{display:block;height:100%;border-radius:4px;background:rgba(var(--story-rgb,228,242,74),.75)}
 .nd-bk-z > b{font-size:11.5px;color:var(--ink)}
 .nd-zg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:6px}
-.nd-zg-p{padding:9px;border-radius:11px;background:var(--surface);display:flex;flex-direction:column;gap:6px;cursor:pointer}
+.nd-zg-p{padding:9px;border-radius:var(--r-xs);background:var(--surface);display:flex;flex-direction:column;gap:6px;cursor:pointer}
 .nd-zg-n{display:flex;align-items:center;gap:6px;font-size:12px;min-width:0}
 .nd-zg-n b{font-weight:600;color:var(--ink);overflow-wrap:anywhere}
 .nd-zg-r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 6px;align-items:center}
@@ -340,7 +340,7 @@
 .nd-bd-w > span{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
 .nd-bd-w b{font-size:12px;font-weight:600;color:var(--ink)}
 .nd-tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:6px;margin-bottom:6px}
-.nd-tg > span{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;border-radius:9px;background:var(--surface);opacity:.38;cursor:pointer}
+.nd-tg > span{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;border-radius:var(--r-xs);background:var(--surface);opacity:.38;cursor:pointer}
 .nd-tg > span.hat{opacity:1}
 .nd-tg > span.dies{box-shadow:inset 0 0 0 1.5px var(--story,var(--purple))}
 .nd-tg .av{--av:24px;width:24px;height:24px;font-size:9px}
@@ -372,10 +372,10 @@
 .nd-rk-ic{display:block;margin-bottom:2px}
 .nd-rk-m{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
 .nd-rk-m span{font:600 9px 'Sometype Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
-  padding:3px 7px;border-radius:99px;box-shadow:inset 0 0 0 1px var(--line2)}
+  padding:3px 7px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line2)}
 /* Tafel und Profil einer Monatschronik: Gesicht, Name, Ebenen, Wert. */
 .nd-ce{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:9px;padding:8px 10px;margin-bottom:5px;
-  border-radius:11px;background:var(--surface);cursor:pointer}
+  border-radius:var(--r-xs);background:var(--surface);cursor:pointer}
 .nd-ce > .av{--av:30px;width:30px;height:30px;font-size:10.5px}
 .nd-ce-t{display:flex;flex-direction:column;min-width:0}
 .nd-ce-t b{font-size:12.5px;color:var(--ink)}
@@ -401,7 +401,7 @@
 /* Die Leiter einer Marke: davor erreicht, diese in Gold, die nächste offen. */
 .nd-ml{display:flex;align-items:center;justify-content:center;gap:0}
 .nd-ml > i{flex:0 1 22px;height:2px;background:rgba(194,201,208,.3)}
-.nd-ml > span{display:grid;place-items:center;min-width:44px;height:28px;padding:0 8px;border-radius:99px;
+.nd-ml > span{display:grid;place-items:center;min-width:44px;height:28px;padding:0 8px;border-radius:999px;
   background:var(--surface2);font-size:11px;color:var(--ink2)}
 .nd-ml > span.jetzt{background:rgba(247,207,74,.16);box-shadow:inset 0 0 0 1.5px var(--gold),0 0 16px -4px rgba(247,207,74,.7);color:var(--gold)}
 .nd-ml > span.naechst{background:transparent;box-shadow:inset 0 0 0 1px var(--line2);color:var(--muted)}
@@ -434,7 +434,7 @@
 .nd-ts-m small{font-size:10px;color:var(--muted)}
 /* Die runden Marken eines Tages als Kacheln. */
 .nd-bm{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
-.nd-bm-k{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 8px;border-radius:14px;text-align:center;
+.nd-bm-k{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 8px;border-radius:var(--r-sm);text-align:center;
   background:var(--surface2);cursor:pointer}
 .nd-bm-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:var(--purple);
   box-shadow:inset 0 0 0 1.5px rgba(167,139,250,.5);background:rgba(167,139,250,.1)}
@@ -498,7 +498,7 @@
    die Spalte mit dem Eintrag zusammenzudrücken. */
 .nd-tz-w{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;row-gap:3px;max-width:150px}
 .nd-tz-f > .av{--av:22px;width:22px;height:22px;font-size:8.5px;box-shadow:0 0 0 2px var(--bg2)}
-.nd-tz-f + .nd-tz-f{margin-left:-6px}
+.nd-tz-f + .nd-tz-f{margin-left:var(--duo)}
 .nd-tz-f.aus{opacity:.45}
 .nd-tz-pf{width:16px;height:10px;margin:0 3px}
 .nd-tz-pf path{fill:none;stroke:var(--gold);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -540,7 +540,7 @@
 .nd-tsp-w{padding:12px 13px 8px}
 .nd-tsp-w .nd-is-g{margin:0}
 /* Das Zeichen einer Zeile in der Farbe seiner Art, wie die Punkte der Bühne. */
-.nd-tsp-z > .nw-ic{flex:0 0 30px;width:30px;height:30px;border-radius:9px;
+.nd-tsp-z > .nw-ic{flex:0 0 30px;width:30px;height:30px;border-radius:var(--r-xs);
   background:rgba(247,207,74,.13);color:var(--gold)}
 .nd-tsp-z > .nw-ic svg{width:16px;height:16px}
 .nd-tsp-z > .nw-ic.ta-chr{background:transparent;box-shadow:inset 0 0 0 1.5px rgba(247,207,74,.6)}
@@ -563,7 +563,7 @@
 .nd-mo-k > small{font-size:10.5px;color:var(--muted);margin-top:3px;align-self:start}
 .nd-mo .nd-bk{margin:0}
 .nd-mo-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin-bottom:6px}
-.nd-mo-z{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px;padding:7px 8px;border-radius:10px;
+.nd-mo-z{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px;padding:7px 8px;border-radius:var(--r-xs);
   background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}
 .nd-mo-z > i{display:flex;color:var(--gold)}
 .nd-mo-z > i svg{width:15px;height:15px}
@@ -592,7 +592,7 @@
 /* Die Verwandlung liegt auf einer Lichtbahn, die altes und neues Zeichen
    verbindet. */
 .ni-sz{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;min-width:0}
-.ni-sz::before{content:"";position:absolute;left:12%;right:12%;top:50%;height:22px;margin-top:-11px;border-radius:11px;
+.ni-sz::before{content:"";position:absolute;left:12%;right:12%;top:50%;height:22px;margin-top:-11px;border-radius:var(--r-xs);
   background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--purple) 18%,transparent) 45%,transparent)}
 .ni-ab .ni-sz::before{background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--red) 14%,transparent) 55%,transparent)}
 /* Altes Zeichen und Pfeil geben auf schmalen Telefonen nach, das neue nie:
@@ -689,7 +689,7 @@
 .eh-zb-s{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 2px;min-width:0}
 .eh-zb-s b{font-size:15px;font-weight:700;color:var(--ink);line-height:1.25;min-width:0}
 .eh-zb-s .num{flex:0 0 auto;font-size:12px;color:var(--purple)}
-.eh-zb.brk{position:relative;overflow:hidden;padding:0 10px 12px;border-radius:16px;
+.eh-zb.brk{position:relative;overflow:hidden;padding:0 10px 12px;border-radius:var(--r);
   border:1.5px solid rgba(var(--brk-rgb),.55);
   background:radial-gradient(220px 130px at 8% 112%,rgba(var(--brk-rgb),.16),transparent 68%),
     linear-gradient(168deg,rgba(var(--brk-rgb),.09),transparent 46%);
@@ -722,7 +722,7 @@
 .nd-is-p{font-size:12px;color:var(--muted)}
 .nd-is-p b{color:var(--ink);font-size:13px}
 .nd-is-wd{font:600 9px 'Sometype Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
-  padding:3px 8px;border-radius:99px;box-shadow:inset 0 0 0 1px var(--line2)}
+  padding:3px 8px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line2)}
 /* Mehrere Bewegungen eines Tages stehen nebeneinander, jede mit Zeichen,
    Gesicht und Lage; bei 360 px passen drei in eine Reihe, mehr brechen um. */
 .nd-is-viele{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:12px 10px}
@@ -798,7 +798,7 @@
 .nd-es-gap b{font-size:11px;color:var(--ink)}
 /* ── Die Woche ─────────────────────────────────────────────────────── */
 .nd-wo{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
-.nd-wo-z{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--surface);cursor:pointer}
+.nd-wo-z{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px;align-items:center;padding:8px 10px;border-radius:var(--r-xs);background:var(--surface);cursor:pointer}
 .nd-wo-z .sp-chips .av{--av:26px;width:26px;height:26px;font-size:9.5px;box-shadow:0 0 0 2px var(--surface)}
 .nd-wo-t{display:flex;flex-direction:column;min-width:0}
 .nd-wo-t b{font-size:12.5px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
@@ -872,7 +872,7 @@
   .ff-dl-n .ff-nm:last-child{text-align:right}
 
   .ff-duo{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}
-  .ff-duo-k{display:flex;gap:5px}
+  .ff-duo-k{display:flex;gap:var(--duo)}
   .ff-duo-k .av{--av:26px}
   .ff-duo-m{display:flex;flex-direction:column;min-width:0}
   .ff-duo-n{display:flex;flex-wrap:wrap;gap:4px;align-items:baseline}
@@ -1019,7 +1019,7 @@
      unter dem Podium heraus; Platz 2 lief bei 40 px knapp über. Die Stufen
      bleiben gleichmäßig (14 px), sodass die Rangfolge lesbar bleibt. */
   .ff-pd-s em{font-style:normal;align-self:stretch;display:flex;flex-direction:column;align-items:center;
-    justify-content:flex-start;gap:2px;padding:7px 4px 4px;border-radius:7px 7px 0 0;
+    justify-content:flex-start;gap:2px;padding:7px 4px 4px;border-radius:var(--r-chip) var(--r-chip) 0 0;
     background:linear-gradient(180deg,var(--surface3),var(--surface2));height:58px}
   .ff-pd-s.p1 em{height:72px;background:linear-gradient(180deg,rgba(var(--story-rgb),.34),rgba(var(--story-rgb),.08))}
   .ff-pd-s.p3 em{height:44px}
@@ -1286,7 +1286,7 @@
   /* Das Podest der Duos: zwei Gesichter je Stufe, die Namen untereinander. */
   .ff-pd-duo .ff-duo-k .av{--av:24px}
   .ff-pd-duo .p1 .ff-duo-k .av{--av:28px;box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px rgb(var(--story-rgb))}
-  .ff-pd-duo .ff-duo-k .av+.av{margin-left:-7px}
+  .ff-pd-duo .p1 .ff-duo-k{gap:9px}  /* zweimal der Ring und ein Spalt */
   .ff-pd-n{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;max-width:100%}
   .ff-pd-n .ff-nm{font-size:11px;line-height:1.15}
   .ff-pd-s:not(.p1) .ff-pd-n .ff-nm{color:var(--muted);font-weight:500}
@@ -1384,7 +1384,7 @@
   /* Die Insignium-Leiter: die höchste Stufe oben, jede eine Sprosse weiter. */
   .ff-il{display:flex;flex-direction:column;gap:4px}
   .ff-il-z{display:flex;align-items:center;gap:8px;min-width:0;margin-left:calc(var(--e,0) * 12px);padding:3px 8px 3px 3px;
-    border-radius:9px;background:var(--surface2);border:1px solid var(--line)}
+    border-radius:var(--r-xs);background:var(--surface2);border:1px solid var(--line)}
   .ff-il-z.ziel{background:none;border-style:dashed;opacity:.75}
   .ff-il-i{flex:0 0 34px;height:34px;display:flex}
   .ff-il-i svg{width:34px;height:34px}
@@ -1458,7 +1458,7 @@
   .ff-pr-k>span{display:flex;align-items:center;gap:5px}
   .ff-pr-k .ff-nm{white-space:nowrap;font-size:11px}
   .ff-pr-k .av{--av:20px}
-  .ff-pr-r{display:flex;align-items:stretch;gap:1px;min-width:0;padding:2px 0;border-radius:7px;
+  .ff-pr-r{display:flex;align-items:stretch;gap:1px;min-width:0;padding:2px 0;border-radius:var(--r-chip);
     background:linear-gradient(180deg,transparent calc(50% - .5px),var(--line) calc(50% - .5px),var(--line) calc(50% + .5px),transparent calc(50% + .5px))}
   .ff-pr-c{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;position:relative;padding:3px 0}
   .ff-pr-c i{display:block;width:min(100%,8px);aspect-ratio:1;border-radius:50%;background:var(--muted);opacity:.38}
@@ -1482,7 +1482,7 @@
   .ff.gross .ff-tr{height:92px}
   /* Die Meister: je Monat eine Spalte mit Stern, Gesicht und Elo. */
   .ff-ms{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px}
-  .ff-ms-c{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;text-align:center;padding:6px 2px;border-radius:9px;opacity:.6}
+  .ff-ms-c{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;text-align:center;padding:6px 2px;border-radius:var(--r-xs);opacity:.6}
   .ff-ms-c.hl{opacity:1;background:linear-gradient(180deg,rgba(var(--gold-rgb),.16),rgba(var(--gold-rgb),.03));box-shadow:inset 0 0 0 1px rgba(var(--gold-rgb),.3)}
   .ff-ms-c>small{font-size:9px;letter-spacing:.08em;text-transform:uppercase}
   .ff-ms-c>svg{width:14px;height:14px;fill:var(--gold);stroke:none}
@@ -1566,9 +1566,9 @@
   .ff-hf{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:3px;height:104px;padding-top:7px;margin-top:2px}
   .ff-hf-n{position:absolute;left:-2px;right:-2px;top:0;height:3px;border-radius:2px;
     background:repeating-linear-gradient(90deg,var(--ink2) 0 3px,transparent 3px 6px);opacity:.7}
-  .ff-hf-b{position:relative;border:1px solid var(--line2);border-top:none;border-radius:0 0 9px 9px;
+  .ff-hf-b{position:relative;border:1px solid var(--line2);border-top:none;border-radius:0 0 var(--r-xs) var(--r-xs);
     background:rgba(238,242,247,.03);overflow:visible}
-  .ff-hf-b>i{position:absolute;left:0;right:0;bottom:0;border-radius:0 0 8px 8px;background:var(--surface3)}
+  .ff-hf-b>i{position:absolute;left:0;right:0;bottom:0;border-radius:0 0 var(--r-chip) var(--r-chip);background:var(--surface3)}
   .ff-hf-b.gut>i{background:color-mix(in srgb,var(--acid) 32%,transparent);box-shadow:inset 0 2px 0 var(--acid)}
   .ff-hf-b.schwach>i{background:color-mix(in srgb,var(--red) 30%,transparent);box-shadow:inset 0 2px 0 var(--red)}
   .ff-hf-b>u{position:absolute;left:4px;right:4px;height:0;border-top:1.5px dashed var(--ink);opacity:.75}
@@ -1591,7 +1591,7 @@
   .ff-kr-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:rgb(var(--story-rgb))}
   .ff-kr-bar b{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:1px;background:var(--ink)}
   .ff-kr{display:flex;flex-wrap:wrap;gap:5px}
-  .ff-kr span{display:inline-flex;flex-direction:column;align-items:center;gap:1px;min-width:40px;padding:4px 6px;border-radius:7px;
+  .ff-kr span{display:inline-flex;flex-direction:column;align-items:center;gap:1px;min-width:40px;padding:4px 6px;border-radius:var(--r-chip);
     background:rgba(var(--story-rgb),.12);box-shadow:inset 0 0 0 1px rgba(var(--story-rgb),.4)}
   .ff-kr span b{font-size:13px;line-height:1.1;color:var(--ink)}
   .ff-kr span small{font-size:10px;line-height:1.1;color:var(--muted)}
@@ -1694,7 +1694,7 @@
   .ff-kr-leg .g::before{width:14px;height:5px;border-radius:3px;background:rgb(var(--story-rgb))}
   .ff-kr-leg .l::before{width:2px;height:11px;border-radius:1px;background:var(--ink)}
   .ff-az{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
-  .ff-az-t{display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 8px 9px;border-radius:9px;
+  .ff-az-t{display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 8px 9px;border-radius:var(--r-xs);
     background:var(--surface2);border:1px solid var(--line);min-width:0}
   .ff-az-t.hl{background:rgba(var(--hl-rgb),.07);border-color:rgba(var(--hl-rgb),.45)}
   .ff-az-t small{letter-spacing:.12em;text-transform:uppercase;font-size:9px}
@@ -1814,7 +1814,7 @@
    Ewigen Tafel: dieselbe Form für eine andere Zahl las sich als dieselbe
    Nachricht. */
 .eh-buehne{--fuge:14px;position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;
-  gap:5px var(--fuge);margin:2px 4px 0;padding:10px 6px 9px;border-radius:14px;min-width:0;container-type:inline-size;
+  gap:5px var(--fuge);margin:2px 4px 0;padding:10px 6px 9px;border-radius:var(--r-sm);min-width:0;container-type:inline-size;
   background:radial-gradient(120% 90% at 50% 100%,color-mix(in srgb,var(--purple) 14%,transparent),transparent 62%),
     linear-gradient(180deg,color-mix(in srgb,var(--purple) 6%,transparent),transparent 72%);
   border:1px solid color-mix(in srgb,var(--purple) 22%,transparent)}

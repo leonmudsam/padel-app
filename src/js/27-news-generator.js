@@ -1089,7 +1089,7 @@ function _buildStories(){
     // Für das Ende einer Pleitenserie und die Rückkehr: die Niederlagen in
     // Folge je Spieler und je Duo, der letzte Sieg, die letzte Partie.
     const pleiten = {}, duoPleiten = {}, letzterSieg = {}, duoSieg = {}, zuletzt = {};
-    const vz = v => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(Math.round(v));
+    const vz = v => mitVorz(Math.round(v));
     const quote = (s, n) => Math.round(100 * s / Math.max(1, n));
     // Die beste Siegquote der Woche, bei Gleichstand mehr Siege — ab der
     // Mindestzahl des Player of the Week. Hier stand eine eigene Fünf: als
