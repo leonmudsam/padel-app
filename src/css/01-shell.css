@@ -126,10 +126,10 @@
      „?" maß 26 px, ein Grad der Laufbahn 22 mal 19, und der Daumen traf
      daneben. Die Leisten, die seitlich rollen, tragen dafür Luft über und
      unter ihren Knöpfen. */
-  .kopf-info,.saisonwahl button,.nf-chip-f,.posv-refresh,.lb-k-grad button,.rek-halt-z,.seiten-tausch{position:relative}
-  .kopf-info::before,.saisonwahl button::before,.nf-chip-f::before,.posv-refresh::before,.lb-k-grad button::before,.rek-halt-z::before,.seiten-tausch::before{
+  .kopf-info,.saisonwahl button,.nf-chip-f,.lb-k-grad button,.rek-halt-z,.seiten-tausch{position:relative}
+  .kopf-info::before,.saisonwahl button::before,.nf-chip-f::before,.lb-k-grad button::before,.rek-halt-z::before,.seiten-tausch::before{
     content:"";position:absolute;inset:-7px 0}
-  .kopf-info::before,.posv-refresh::before,.seiten-tausch::before{inset:-8px}
+  .kopf-info::before,.seiten-tausch::before{inset:-8px}
   .lb-k-grad button::before{inset:-9px -3px}
   /* Die Hilfe sagt dieselben Fakten wie die Erklärkarte des Reiters und
      steht in derselben Größe; mit 13 px stand sie kleiner als die Karte. */

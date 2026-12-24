@@ -53,6 +53,7 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
   - §2.9 SEITEN-KLASSIFIZIERUNG (7 Stufen)
 - **05b-recap-teile.js**
   - Die Bahn des Lichtlaufs [§C27]
+  - Kapitel, Karten und der Weg dazwischen [§C31]
   - Das Feld eines Zeitraums [§C31]
   - Die Woche eines Spielers
   - Die Elo eines Tages als Linie
@@ -83,6 +84,7 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
     - Das Ergebnis im Stand
 - **07-positionsverlauf.js**
   - §3.7 SAISON-POSITIONSVERLAUF (§C21 UI)
+    - Die Farbe einer Linie ist die des Gesichts
 - **07b-rueckblick.js**
   - §3.8 WOCHEN- UND TAGESRÜCKBLICK
     - Die Laufbahn einer Woche ohne die Titel des Monats [§C31]
@@ -195,12 +197,14 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
 - **18a-badge-popover.js**
   - §8.5 Eine Auszeichnung im Detail (Popover über dem Blatt)
 - **18b-abschied.js**
+  - Der Weg der Laufbahn [§C40]
 - **19-bilanzen.js**
   - §9.1 BILANZEN-SHEET (Partner-Liste)
 - **20-bind.js**
   - §10.1 BIND (globaler Click-Dispatcher)
 - **21-head-to-head.js**
   - §9.2 HEAD-TO-HEAD PROFIL SHEET
+    - Das Paar: Kopf, Leiste, Zeile [§C27]
     - Jede Begegnung als Balken [§C27]
 - **22-team-profil.js**
   - §9.3 TEAM PROFIL SHEET
@@ -476,6 +480,7 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
   - Die Sterne: Meistertitel wie am Zeichen [§C26]
   - Das Tauziehen zweier Spieler
   - Die Pause: ein Feld je Tag seit der letzten Partie
+  - Die Spitze des Monats: der Erste, der Zweite, der Abstand
   - Die Vitrine: jede Auszeichnung des Katalogs als Feld
   - Die Medaille: die zuletzt vergebene goldene Auszeichnung
   - Die Stufe: das Zeichen von jetzt, der Weg, das nächste
@@ -576,6 +581,7 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
     - Der Tag
     - Was nur hier so aussieht: Court, Seiten, Sätze
     - Welche Szene zu welchem Anlass gehört
+    - Was über jedem Fuß steht
 - **30h-news-tag.js**
   - §11.6i — Die Bilder des Tages: Spieler des Tages, Ehrung, Tafel
     - Der Spieler des Tages
@@ -742,6 +748,7 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
     - Badge-Detail-Popover (Layer ÜBER Sheet und Story)
     - Der Zeitungskopf
     - Der Tageskopf
+    - Eine Fläche, eine Bühne
     - Breaking ist das Seltenste, also darf es das Lauteste sein
     - Die Karte des Tages
   - §C27 .
@@ -769,10 +776,11 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
   - §C18 WOCHEN-HIGHLIGHTS (Woche-Ansicht)
 - **09-recap.css**
   - §C20 SEASON RECAP REDESIGN
+    - Kapitel und Karten [§C31]
     - [§C31] Die Bauteile der Rückblicke
     - Der Beleg [§C27]
+    - Zwei Leute: Duo-Blatt und direkter Vergleich [§C27]
     - Die Kennzahlen des Duo-Blatts [§C27]
-  - §C27 .
     - Das Feld, die Woche und die Elo eines Tages [§C31]
     - Jede Begegnung im Direkten Vergleich
     - Die Grafiken der Rückblicke [§C31]

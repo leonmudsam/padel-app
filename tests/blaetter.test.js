@@ -82,11 +82,11 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
       for(const [a, b] of paare){
         E(`closeSheet(true); showH2H('${a}','${b}')`);
         const s = blatt();
-        if(!s || !s.querySelector('.rrow')) continue;
+        if(!s || !s.querySelector('.paar-zeile')) continue;
         n++;
-        const t = s.innerText, h = s.innerHTML, wer = E(`pname('${a}') + '/' + pname('${b}')`);
+        const t = s.innerText, wer = E(`pname('${a}') + '/' + pname('${b}')`);
         if((t.match(/\bvs\b/g) || []).length !== 1) f.push(wer + ': die Namen zweimal');
-        if(/>Als (Team|Gegner)<\/span>\s*<span[^>]*>[^<]*\d/.test(h)) f.push(wer + ': Zahl neben dem Kopf');
+        if([...s.querySelectorAll('.rcp-section')].some(k => /^Als (Team|Gegner)/.test(k.textContent.trim()) && /\d/.test(k.textContent))) f.push(wer + ': Zahl neben dem Kopf');
         if(uhr.test(t)) f.push(wer + ': Uhrzeit in der Liste');
         const g = E(`h2hDetail('${a}','${b}').asOppForA.g`), bg = s.querySelector('.h2h-bg');
         if(bg){
@@ -1426,7 +1426,7 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
       if(anders) anders.click();await warte(500);
       const on=sheet.querySelector('.posv-wahl [data-posvsaison].on');
       r.gewaehlt=!!on&&on.dataset.posvsaison===r.sid;
-      r.titel=(sheet.querySelector('.posv-info-sub')||sheet.querySelector('.posv-empty')||{}).textContent||'';
+      r.titel=(sheet.querySelector('.posv-info-text')||sheet.querySelector('.posv-empty')||{}).textContent||'';
       r.label=r.sid?seasonLabel(r.sid):'';
       r.offen=!!feld()&&!feld().hidden;
       closeSheet(true);return r;})()`);

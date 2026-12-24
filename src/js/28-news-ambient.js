@@ -1082,7 +1082,7 @@ function _ambientTemplatePool(now, pm, nameOf){
   // Rangliste steht. Vorher zeigte sie die Tabelle selbst, die man beim
   // Öffnen der App ohnehin als Erstes sieht. Gespeichert werden die ersten
   // fünf und die Genannten; `N` ist das ganze Feld, damit die Achse stimmt.
-  // Die Farben wie im Verlauf: nach der sortierten Kennung (`POSV_COLORS`).
+  // Die Farben wie im Verlauf (`posvFarben`).
   // Wer im Monat gespielt hat, steht darin, auch nach dem Karriereende
   // [§C40]: der Monat gehört ihm.
   const monatsVerlauf = (sid, hl) => {
@@ -1104,10 +1104,9 @@ function _ambientTemplatePool(now, pm, nameOf){
         .sort((a, b) => b.elo - a.elo || b.w - a.w || nameOf(a.id).localeCompare(nameOf(b.id), 'de'))
         .forEach((x, k) => { (pos[x.id] || (pos[x.id] = new Array(D).fill(0)))[tag - 1] = k + 1; });
     }
-    const ende = Object.keys(pos).sort((a, b) => pos[a][D - 1] - pos[b][D - 1]), alle = Object.keys(pos).sort();
-    const farbe = id => POSV_COLORS[alle.indexOf(id) % POSV_COLORS.length];
+    const ende = Object.keys(pos).sort((a, b) => pos[a][D - 1] - pos[b][D - 1]), farbe = posvFarben(ende);
     return {f:'posv', sid, N:ende.length, D, st:[...st].sort((a, b) => a - b), hl:hl || [],
-      r:ende.filter((id, k) => k < 5 || (hl || []).includes(id)).map(id => [id, pos[id], farbe(id)])};
+      r:ende.filter((id, k) => k < 5 || (hl || []).includes(id)).map(id => [id, pos[id], farbe[id]])};
   };
   // Der Monat im Satz ohne Jahr, wenn es das Jahr des Slots ist: „im
   // August 2026" stand zweimal in einem Satz von zwölf Wörtern.
