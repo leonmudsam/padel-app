@@ -25,10 +25,10 @@ function showEditMatch(mid){
   const haelfte=t=>`<div class="team-block ${t}"><div class="team-label">Team ${t}
     <button class="seiten-tausch" data-etausch="${t}" title="Seiten tauschen" aria-label="Seiten von Team ${t} tauschen">${svgI('sideSwap')}</button></div>
     <div class="court-h">${slot(t,1)}${slot(t,2)}</div></div>`;
-  openSheet(`${blattKopfHtml({ic:'edit', titel:'Satz bearbeiten', unter:'Änderungen lösen eine Neuberechnung aus'})}
+  openSheet(`${blattKopfHtml({ic:'edit', titel:'Satz bearbeiten', unter:'Danach rechnet sich die Elo neu'})}
     <div class="builder court" style="margin-top:16px">
       ${haelfte('A')}
-      <div class="netz-mitte court-netz"><span class="line"></span><span class="netz-wort">NETZ</span><span class="line"></span></div>
+      <div class="netz-mitte court-netz"><span class="line"></span><span class="netz-wort">Netz</span><span class="line"></span></div>
       ${haelfte('B')}
     </div>
     <div id="eSatzSlot" class="score-board saetze" style="margin-top:12px">${satzEditorHtml(E)}</div>

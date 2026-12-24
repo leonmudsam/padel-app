@@ -137,13 +137,23 @@ Ein neuer dauerhafter Wunsch kommt im selben Commit hierher wie die erste
 - In Storys steht entweder das ganze Zeichen (Avatar, Insignium, Sterne)
   oder nur der Avatar, je nachdem, was an der Stelle passt
   [§C26](gesetze/C26-das-zeichen.md).
-- Seltene Anlässe wie zu null haben die hochwertigsten Bilder
+- Seltene Anlässe wie zu null haben die hochwertigsten Bilder; ein Satz 6:0
+  zeigt keinen Bagel
   [§C33](gesetze/C33-feed.md).
 - Jeder Fuß einer Karte sagt, was er zeigt [§C33](gesetze/C33-feed.md).
 - Kein Bild ist nur Schmuck um eine Zahl: Kopf und Fuß zeigen etwas über
   den Satz, das man auf einen Blick versteht [§C33](gesetze/C33-feed.md).
 - Karten im Feed sind kompakt, die Ehrung von Tag und Woche besonders; die
   Zeichnungen bleiben dabei lesbar [§C33](gesetze/C33-feed.md).
+- Der Stil des dritten Entwurfs gilt für die ganze App: ruhige Flächen ohne
+  Rahmen, zusammengehörige Listen auf einer Fläche, zwei Schriften in
+  normaler Schreibweise, Bewegung beim Ankommen und leises Licht danach.
+  Anordnung und Formen bleiben. Zwei Dinge daraus sind gestrichen: kein
+  Konfetti beim Speichern, keine aufsteigenden Punkte im Profil
+  [§C46](gesetze/C46-ein-stil.md), [§C43](gesetze/C43-bewegung.md).
+  Er gilt in jeder Seite, jedem Reiter, Blatt, Popup, Profil und Rückblick.
+- Das Aufploppen der Karten gefällt, aber es läuft sauber: einmal, ohne
+  Flackern, ohne leere Karten und ohne Sprung bei einer Berührung.
 - Nach dem Aufbau steht keine Karte im Feed still: kleine, nicht störende
   Bewegungen, ohne dass etwas ruckelt [§C43](gesetze/C43-bewegung.md).
 - Im Feed führt ein schwebender Pfeil unten in der Mitte zur ältesten

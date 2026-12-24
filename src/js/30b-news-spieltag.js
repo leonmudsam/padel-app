@@ -49,8 +49,12 @@
 
 // Eine Zahl mit Tausenderpunkt: aus 21:27 wird mit den Jahren 2.100:2.700.
 // Einmal gebaut, wie `datumFmt`.
-const _SP_ZAHL = new Intl.NumberFormat('de-DE');
-function _spZahl(n){ return _SP_ZAHL.format(Math.abs(Math.round(Number(n) || 0))); }
+// Punkte erst ab fünf Stellen, wie `tausender`: die Karte der Rückkehr schrieb
+// „1.405 Prestige“, das Profil daneben „1405“.
+// Steht die Zahl in einer Reihe, sagt `groesste`, wie die Reihe schreibt:
+// „9000“ neben „10.000“ las sich wie zwei verschiedene Angaben.
+const _SP_ZAHL = {min2:new Intl.NumberFormat('de-DE', {useGrouping:'min2'}), immer:new Intl.NumberFormat('de-DE')};
+function _spZahl(n, groesste = 0){ return _SP_ZAHL[groesste >= 1e4 ? 'immer' : 'min2'].format(Math.abs(Math.round(Number(n) || 0))); }
 function _spVz(v){
   if(v == null) return '';
   return (v > 0 ? '+' : v < 0 ? '−' : '±') + _spZahl(v);
@@ -1055,7 +1059,7 @@ const SP_FORM = {
       const z = vor[vor.length - 1];
       return {W:F.W, L:F.L, hoch:F.hoch, tief:F.tief, n:vor.length + 1, zuletzt:z ? mts(z) : null};
     },
-    text:F => ({t:`${_spNl(F.W)} lassen kein Game zu`, d:`${F.satz} gegen ${_spNl(F.L)} — ein Satz zu Null.`})},
+    text:F => ({t:`${_spNl(F.W)} lassen kein Game zu`, d:`${F.satz} gegen ${_spNl(F.L)}, ein Satz zu Null.`})},
   // Die Uhr des Tages: ab der sechsten Partie eines Tages, jede als Strich
   // auf dem Zifferblatt, diese hell.
   uhr:{rang:24, ic:'clock', v2:true,
@@ -1151,7 +1155,7 @@ const SP_FORM = {
     wann:F => _spZuNull(F.m) ? {} : null,
     daten:F => Object.assign(_spKopfDaten(F), {nr:_spImMonat(F, _spZuNull),
       monat:seasonLabel(tagKey(mts(F.m)).slice(0, 7)).split(' ')[0]}),
-    text:F => ({t:`${_spNl(F.W)} lassen kein Game zu`, d:`${F.satz} gegen ${_spNl(F.L)} — ein Satz zu Null.`})},
+    text:F => ({t:`${_spNl(F.W)} lassen kein Game zu`, d:`${F.satz} gegen ${_spNl(F.L)}, ein Satz zu Null.`})},
   // Der Court: wer auf welcher Seite stand. Er bleibt der Rückfall und
   // erzählt dann, wie oft sich genau diese beiden Duos schon trafen.
   feld:{rang:8, ic:'court',
@@ -2081,7 +2085,7 @@ function _spMatchStreifen(d){
 function _newsMatchHtml(s, isRead){
   const d = s.dataRef || {};
   return `<div class="nf-card nf-s-spiel nf-runde nf-match nfc-${esc(s.cat || 'fun')}${isRead ? ' read' : ''}" data-sid="${esc(s.id)}">
-    <div class="nf-top"><span class="nf-rub"><i>${svgI('spielfeld')}</i><b>DAS MATCH</b></span>
+    <div class="nf-top"><span class="nf-rub"><i>${svgI('spielfeld')}</i><b>Das Match</b></span>
       <span class="nf-when">${esc(_newsUhrzeit(s.when))}${isRead ? '' : '<span class="nf-dot"></span>'}</span></div>
     <div class="nf-gr"><div class="nf-gr-r"><div class="nf-h">${esc(s.title)}</div><div class="nf-d">${_newsBetont(s.desc || '')}</div></div>
       <span class="nf-chev">${svgI('chevron')}</span></div>
@@ -2173,7 +2177,7 @@ function _newsRundeHtml(s, isRead){
   const d = s.dataRef || {};
   const ps = d.matchIds || [];
   return `<div class="nf-card nf-s-spiel nf-runde nfc-${esc(s.cat || 'fun')}${isRead ? ' read' : ''}" data-sid="${esc(s.id)}">
-    <div class="nf-top"><span class="nf-rub"><i>${svgI('users')}</i><b>DIE RUNDE</b></span>
+    <div class="nf-top"><span class="nf-rub"><i>${svgI('users')}</i><b>Die Runde</b></span>
       <span class="nf-when">${esc(_newsUhrzeit(s.when))}${isRead ? '' : '<span class="nf-dot"></span>'}</span></div>
     <div class="nf-gr"><div class="nf-gr-r"><div class="nf-h">${esc(s.title)}</div><div class="nf-d">${_newsBetont(s.desc || '')}</div></div>
       <span class="nf-chev">${svgI('chevron')}</span></div>

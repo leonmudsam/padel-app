@@ -459,7 +459,7 @@ const ok = (c, msg, det) => {
     const mit = K('insigniumSvg("zn-test")');
     document.body.innerHTML = '<div id="app"><main style="padding:14px 15px">'
       + '<div class="podest"><div class="pod-karte gold erster">'
-      +   '<div class="pod-platz num">01</div>'
+      +   '<div class="pod-platz num">1</div>'
       +   K('insAvWrap("zn-test", ' + JSON.stringify(av)
             + ', {px:92, band:true, pos:1, feuer:1, titel:1, klasse:"pod-av"})')
       +   '<div class="pod-name">Test</div><div class="pod-wert num">400</div>'

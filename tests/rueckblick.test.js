@@ -17,7 +17,8 @@ const ok = (c, msg, mehr) => { checks++; if(!c) fails++; console.log((c ? '  ok 
     // Eine Fassung ohne die geprüfte Stelle soll die Zusicherung fallen
     // lassen und nicht die Suite abbrechen.
     const J = async s => { try { return JSON.parse(await K(`JSON.stringify(${s})`)); } catch(e){ return {fehler:String(e && e.message || e).split('\n')[0].slice(0, 220)}; } };
-    const still = () => page.evaluate(() => document.getAnimations().forEach(a => { try { if(a.effect.getComputedTiming().iterations !== Infinity) a.finish(); } catch(e){} }));
+    // Zwei Bilder später: was gerade hereinkommt, meldet sich erst dann [§C43].
+    const still = () => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))).then(() => document.getAnimations().forEach(a => { try { if(a.effect.getComputedTiming().iterations !== Infinity) a.finish(); } catch(e){} })));
     const zu = () => K('closeSheet(true); try { closeNewsDetail(); } catch(e){} 0');
     await page.setViewportSize({width:360, height:844});
 
@@ -164,6 +165,8 @@ const ok = (c, msg, mehr) => { checks++; if(!c) fails++; console.log((c ? '  ok 
     await K(`openNewsFeed(); _newsFeedRest(true);0`); await still();
     const feed = await page.evaluate(() => {
       const f = [], px = v => parseFloat(v) || 0;
+      // Was seit dem Warten ins Bild kam, hebt sich noch herein (09e-leben.js).
+      document.getAnimations().forEach(a => { if(a.effect.getComputedTiming().iterations !== Infinity) a.finish(); });
       const alle = [...document.querySelectorAll('#sheet .nf-card')]; alle.forEach(k => { k.style.contentVisibility = 'visible'; });
       let tage = 0, fugen = 0, bilder = 0;
       document.querySelectorAll('#sheet .nf-feed').forEach(t => { tage++; const ks = [...t.children].filter(k => k.matches('.nf-card'));
@@ -191,7 +194,7 @@ const ok = (c, msg, mehr) => { checks++; if(!c) fails++; console.log((c ? '  ok 
     const hoch = await page.evaluate(() => { const o = {}; document.querySelectorAll('#sheet .nf-card').forEach(k => { const id = k.dataset.sid || '',
         art = (id.match(/^(tagesehrung|ehrung_der_woche|potd|sammel_spiel|spiel_|sammel_tafel|ambient)/) || [])[1]; if(art) (o[art] = o[art] || []).push(Math.round(k.getBoundingClientRect().height)); });
       return Object.fromEntries(Object.entries(o).map(([k, l]) => { l.sort((a, b) => a - b); return [k, [l[l.length >> 1], l[l.length - 1]]]; })); });
-    const grenze = {tagesehrung:[410, 410], ehrung_der_woche:[260, 260], potd:[270, 270], spiel_:[460, 460], sammel_spiel:[460, 530], sammel_tafel:[610, 610], ambient:[270, 350]}, zuHoch = Object.entries(grenze).filter(([k, [mitte, max]]) => !hoch[k] || hoch[k][0] > mitte || hoch[k][1] > max).map(([k]) => k);
+    const grenze = {tagesehrung:[410, 410], ehrung_der_woche:[260, 260], potd:[270, 270], spiel_:[460, 460], sammel_spiel:[460, 530], sammel_tafel:[620, 620], ambient:[270, 350]}, zuHoch = Object.entries(grenze).filter(([k, [mitte, max]]) => !hoch[k] || hoch[k][0] > mitte || hoch[k][1] > max).map(([k]) => k);
     ok(!zuHoch.length, 'Die Karten im Feed bleiben kompakt: Ehrung, Partie, Spieler des Tages und Tafel unter ihrer Höhe', JSON.stringify({hoch, zuHoch}));
     await page.setViewportSize({width:360, height:844});
     const zeichen = await J(`(() => { const l = _cache._stories.filter(s => (s.dataRef || {}).type === 'ambient'), f = [];

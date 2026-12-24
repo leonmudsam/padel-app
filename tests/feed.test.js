@@ -60,7 +60,7 @@ ok(e1.e && !e1.potdEhrung && e1.gleich && e1.prio && e1.folge === 1,
 const k1 = J(`(()=>{const p=__roh.find(x=>x.id==='potd_${D1}'), e=__roh.find(x=>x.id==='tagesehrung_${D1}');
   return {e:e?_newsCardHtmlM2(e,false,false,''):'', p:p?_newsCardHtmlM2(p,false,false,''):'', b:e?String((_ndEhrungBlatt(e)||{}).mitte||''):''};})()`);
 ok(/Am Ende des Tages/.test(k1.e || '') && /Der letzte Ball/.test(k1.e || '') && /Am Ende des Tages/.test(k1.b || '')
-   && /EHRUNG DES TAGES|Ehrung des Tages/.test(k1.e || '') && !/Ehrung des Tages|nf-eht/.test(k1.p || ''),
+   && /Ehrung des Tages/.test(k1.e || '') && !/Ehrung des Tages|nf-eht/.test(k1.p || ''),
   'Karte und Blatt der Ehrung des Tages zeigen, was das Ende des Tages ändert, die Karte des Spielers des Tages keine Ehrung');
 
 // ── Ein Sonntag: die größere Ehrung trägt den Tag ───────────────────

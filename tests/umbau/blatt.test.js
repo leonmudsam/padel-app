@@ -6392,15 +6392,13 @@ return JSON.stringify(funde,null,1);
         document.body.appendChild(fr);
         fr.querySelectorAll('.pp-bmini').forEach(b => { farbe[b.classList[1]] = getComputedStyle(b).color; });
         fr.remove();
-        const kanten = [...sh.querySelectorAll('.pp-sec-title')].filter(e => { const c = getComputedStyle(e, '::after');
-          return !/repeating-linear-gradient/.test(c.backgroundImage) || parseFloat(c.height) < 2; })
+        const kanten = [...sh.querySelectorAll('.pp-sec-title')].filter(e => getComputedStyle(e, '::after').content !== 'none')
           .map(e => e.textContent.trim().replace(/\\s+/g, ' ').slice(0, 24));
         const stufen = INSIGNIEN.map(x => { const r = document.createElement('div');
           r.className = 'pp-root st-' + x.key; r.style.cssText = '--ak:#fff;--ak-rgb:255,255,255';
           r.innerHTML = '<div class="pp-sec-title"><div class="l"><h4>x</h4></div></div>';
           document.body.appendChild(r);
-          const c = getComputedStyle(r.firstChild, '::after');
-          const ok = /repeating-linear-gradient/.test(c.backgroundImage) && parseFloat(c.height) >= 2;
+          const ok = getComputedStyle(r.firstChild, '::after').content === 'none';
           r.remove(); return ok ? '' : x.key; }).filter(Boolean);
         const leiste = sh.querySelector('#ppH2HBtn .pp-mit');
         const kinder = leiste ? [...leiste.children] : [];
@@ -6436,8 +6434,8 @@ return JSON.stringify(funde,null,1);
      'die Auszeichnungen im Profil stehen in Gold, Lila, Grau und Rot nach ihrer Klasse',
      JSON.stringify(p3.farbe));
   ok(p3.kanten.length === 0 && p3.stufen.length === 0,
-     'unter jeder Überschrift des Profils liegt die gestrichelte Kante, auf jeder Stufe',
-     JSON.stringify({ohne:p3.kanten, stufen:p3.stufen}));
+     'keine Überschrift des Profils trägt eine Linie, auf keiner Stufe',
+     JSON.stringify({mit:p3.kanten, stufen:p3.stufen}));
   // Die echten Partien reichen über weniger als sechs Monate; drei Monate
   // davor stehen deshalb je eine Kopie einer Partie des Spielers, nur für
   // diese Prüfung, danach ist der Bestand wieder der alte.
@@ -6507,8 +6505,8 @@ return JSON.stringify(funde,null,1);
       const rel = alle('.pp-r-rich').filter(r => r.querySelector('.stat .v'));
       const geteilt = alle('.chron-one .shared');
       const out = {
-        rand:anim(sh.querySelector('.pp-header .pp-rand i')),
-        randDa:getComputedStyle(sh.querySelector('.pp-header .pp-rand') || document.body).display,
+        randEndlos:document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('.pp-header')
+          && /^(ppRand|leb)/.test(a.animationName || '') && a.effect.getTiming().iterations === Infinity).length,
         kurve:anim(sh.querySelector('.pp-spark path[stroke]')),
         laenge:(sh.querySelector('.pp-spark path[stroke]') || {getAttribute:()=>''}).getAttribute('pathLength'),
         ping:anim(sh.querySelector('.pp-spark .pp-ping')),
@@ -6541,10 +6539,10 @@ return JSON.stringify(funde,null,1);
     })())`));
   });
   const pl = await lebt();
-  ok(pl.rand === 'ppRandLauf' && pl.kurve === 'ppKurve' && pl.laenge === '1' && pl.ping === 'ppPing'
+  ok(pl.randEndlos === 0 && pl.kurve === 'ppKurve' && pl.laenge === '1' && pl.ping === 'ppPing'
      && /^(\d+)\/\1$/.test(pl.form) && pl.monat === 'ppAtem' && pl.rang === 'ppRangRing',
-     'im Profil läuft das Licht am Rand, die Kurve zeichnet sich, die Form springt auf, Monat und Rang atmen',
-     JSON.stringify({rand:pl.rand, kurve:pl.kurve, laenge:pl.laenge, ping:pl.ping, form:pl.form, monat:pl.monat, rang:pl.rang}));
+     'im Profil läuft kein Licht am Rand, die Kurve zeichnet sich, die Form springt auf, Monat und Rang atmen',
+     JSON.stringify({rand:pl.randEndlos, kurve:pl.kurve, laenge:pl.laenge, ping:pl.ping, form:pl.form, monat:pl.monat, rang:pl.rang}));
   ok(pl.titel.length > 0 && pl.titel.every(n => n === 'glanzZug') && pl.rekorde.length > 0 && pl.rekorde.every(n => n === 'glanzZug')
      && pl.schatten.every(n => n === 'ohne') && pl.platz1.every(n => n === 'glanzZug') && pl.andereSaison === 0
      && pl.legendaer.length > 0 && pl.legendaer.every(n => n === 'glanzZug') && pl.andereAuszeichnung === 0,

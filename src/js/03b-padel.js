@@ -93,7 +93,7 @@ function saetzeAuswerten(saetze){
   saetze.forEach((s, i) => {
     const w = satzSieger([s.a, s.b], s.art);
     sieger.push(w);
-    if(s.art !== 'open' && !w) fehler = fehler || `Satz ${i + 1} braucht einen Sieger — oder als nicht beendet markieren.`;
+    if(s.art !== 'open' && !w) fehler = fehler || `Satz ${i + 1} hat noch keinen Sieger. Zu Ende eintragen oder als nicht beendet markieren.`;
     if(w === 'A') setsA++; else if(w === 'B') setsB++;
     if(s.art === 'mtb'){
       if(w === 'A') gamesA++; else if(w === 'B') gamesB++;
@@ -115,7 +115,7 @@ function saetzeAuswerten(saetze){
   let winner = setsA > setsB ? 'A' : setsB > setsA ? 'B'
     : setsA + setsB > 0 ? null : gamesA > gamesB ? 'A' : gamesB > gamesA ? 'B' : null;
   if(!saetze.length) fehler = fehler || 'Mindestens einen Satz eintragen.';
-  else if(!winner && setsA + setsB === 0) fehler = fehler || 'Gleichstand in Games — einen Satz beenden oder einen Match-Tiebreak eintragen.';
+  else if(!winner && setsA + setsB === 0) fehler = fehler || 'Gleichstand in Games. Einen Satz beenden oder einen Match-Tiebreak eintragen.';
   const beendet = saetze.filter(s => s.art !== 'open');
   const ersterSieger = sieger.find(x => x);
   const letzterIdx = (() => { for(let i = sieger.length - 1; i >= 0; i--) if(sieger[i]) return i; return -1; })();

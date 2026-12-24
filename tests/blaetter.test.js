@@ -85,7 +85,7 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
         if(!s || !s.querySelector('.paar-zeile')) continue;
         n++;
         const t = s.innerText, wer = E(`pname('${a}') + '/' + pname('${b}')`);
-        if((t.match(/\bvs\b/g) || []).length !== 1) f.push(wer + ': die Namen zweimal');
+        if(t.replace(/\s+/g, ' ').split(E(`pname('${a}') + ' gegen ' + pname('${b}')`)).length !== 2) f.push(wer + ': die Namen zweimal');
         if([...s.querySelectorAll('.rcp-section')].some(k => /^Als (Team|Gegner)/.test(k.textContent.trim()) && /\d/.test(k.textContent))) f.push(wer + ': Zahl neben dem Kopf');
         if(uhr.test(t)) f.push(wer + ': Uhrzeit in der Liste');
         const g = E(`h2hDetail('${a}','${b}').asOppForA.g`), bg = s.querySelector('.h2h-bg');
@@ -594,9 +594,6 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
     for(const [n, auf, sc] of FUSS){
       await K(`closeSheet(true);try{closeNewsDetail()}catch(e){};try{closeBadgePopover()}catch(e){};${auf};0`);
       await page.waitForTimeout(800);
-      // Solange das Fenster fährt, trägt der Fuß kein Glas (`faehrt`): unter
-      // Last dauerte das länger als 800 ms, und die Knöpfe galten als deckend.
-      for(let i = 0; i < 40 && await page.evaluate(sc => { const c = document.querySelector(sc); return !!c && c.classList.contains('faehrt'); }, sc); i++) await page.waitForTimeout(100);
       for(const anteil of [0, .5]){
         const f = await page.evaluate(([sc, anteil]) => {
           const c = document.querySelector(sc), bg = c && c.closest('.sheet-bg, .nd-bg, .bp-bg');
@@ -612,14 +609,14 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
           const hs = k.map(b => b.getBoundingClientRect().height);
           const hoch = Math.max(...hs) - Math.min(...hs) > 1 || Math.max(...hs) > 64 || k.some(b => b.scrollWidth > b.clientWidth + 1)
             ? k.map((b, j) => (b.textContent.trim() || 'Kreuz') + ' ' + Math.round(hs[j])) : [];
-          // Der Fuß ist Glas: hinter ihm steht kein Band, und ein Knopf ohne
-          // eigene Farbe lässt den Inhalt darunter durchscheinen. Ein
-          // deckender Verlauf ließ das Blatt an dieser Stelle zu Ende
-          // aussehen, obwohl darunter noch Abschnitte kamen.
+          // Die Knöpfe sind deckend und ohne Unschärfe; hinter ihnen dämpft ein
+          // kurzer Verlauf den Inhalt, ohne ihn zu verdecken. Ein deckender ließ
+          // das Blatt an dieser Stelle zu Ende aussehen, obwohl darunter noch
+          // Abschnitte kamen; ohne ihn las man zwischen den Knöpfen halbe Wörter.
           const fs = getComputedStyle(fu), alpha = c => { if(c === 'transparent') return 0; let m = c.match(/\/\s*([\d.]+)(%?)\s*\)\s*$/); if(m) return m[2] ? m[1] / 100 : +m[1]; m = c.match(/^rgba\([^,]+,[^,]+,[^,]+,\s*([\d.]+)\)/); return m ? +m[1] : 1; };
-          const band = fs.backgroundImage !== 'none' || alpha(fs.backgroundColor) > 0 ? 'Band hinter dem Fuß' : '';
-          const dicht = k.filter(b => /ghost|gefahr/.test(b.className)).filter(b => { const bs = getComputedStyle(b);
-            return alpha(bs.backgroundColor) > .7 || !/blur/.test(bs.backdropFilter || bs.webkitBackdropFilter || ''); })
+          const vb = getComputedStyle(fu, '::before').backgroundImage, dämpft = [...vb.matchAll(/(?:\/ |, )(0\.\d+)\)/g)].map(m => +m[1]).some(x => x > .7 && x < .95);
+          const band = fs.backgroundImage !== 'none' || alpha(fs.backgroundColor) > 0 ? 'Band hinter dem Fuß' : !dämpft ? 'kein Verlauf hinter dem Fuß: ' + vb : '';
+          const dicht = k.filter(b => { const bs = getComputedStyle(b); return alpha(bs.backgroundColor) < 1 || bs.backdropFilter !== 'none'; })
             .map(b => b.textContent.trim() || 'Kreuz');
           // Das Randlicht eines Fensters läuft über dem Fuß: darunter brach es dort ab.
           let unter = '';
@@ -631,7 +628,7 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
           return {zwei:k.length === 2 && k[1] === zuK && k[1].textContent.trim() === 'Schließen', f:[
             zuK && k.length > 2 ? 'mehr als ein Weg neben Schließen: ' + k.map(b => b.textContent.trim() || 'Kreuz').join(', ') : '',
             aus.length ? 'verdeckt: ' + aus.join(', ') : '', hoch.length ? 'ungleich oder abgeschnitten: ' + hoch.join(', ') : '',
-            band, unter, dicht.length ? 'deckender Knopf: ' + dicht.join(', ') : '',
+            band, unter, dicht.length ? 'durchscheinender Knopf: ' + dicht.join(', ') : '',
             // Trägt der Fuß den Weg hinaus, steht oben kein zweites Kreuz.
             fu.querySelector('[data-zu]') && [...c.querySelectorAll('.sheet-zu')].some(x => x.getClientRects().length) ? 'Kreuz oben und Schließen unten' : '',
             // Eine Story behält ihr Kreuz oben rechts, auch über „Schließen“.
@@ -740,20 +737,18 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
       'Der Stift des Profils steht in der Leiste links neben dem Kreuz, rund, gleich groß und auf gleicher Höhe, und öffnet das Bearbeiten',
       JSON.stringify({akt, aktBearb}));
     await K(`closeSheet(true);0`);
-    // ── Beim Hereinfahren trägt der Fuß kein Glas ────────────────────
+    // ── Der Fuß trägt nie Glas ───────────────────────────────────────
     // Safari zeichnete die Unschärfe der Knöpfe im skalierenden Popover kurz
     // versetzt: die Knöpfe klappten beim Öffnen nach unten aus [§C43].
     const glas = async auf => { await K(`(()=>{closeSheet(true);try{closeNewsDetail()}catch(e){};try{closeBadgePopover()}catch(e){};${auf};return 0})()`);
-      const sofort = await page.evaluate(() => { const b = document.querySelector('.bp-bg.show > #bp > .blatt-fuss:last-of-type .btn.ghost, .nd-bg.show > #nd > .blatt-fuss:last-of-type .btn.ghost');
+      const sieh = () => page.evaluate(() => { const b = document.querySelector('.bp-bg.show > #bp > .blatt-fuss:last-of-type .btn.ghost, .nd-bg.show > #nd > .blatt-fuss:last-of-type .btn.ghost');
         return b ? getComputedStyle(b).backdropFilter : 'kein Knopf'; });
-      await page.waitForTimeout(600);
-      const dann = await page.evaluate(() => { const b = document.querySelector('.bp-bg.show > #bp > .blatt-fuss:last-of-type .btn.ghost, .nd-bg.show > #nd > .blatt-fuss:last-of-type .btn.ghost');
-        return b ? getComputedStyle(b).backdropFilter : 'kein Knopf'; });
-      return {sofort, dann}; };
+      const sofort = await sieh(); await page.waitForTimeout(600);
+      return {sofort, dann:await sieh()}; };
     const glasBp = await glas(`showBadgePopover(BADGES[0].id, players[0].id)`);
     const glasNd = await glas(`openNewsDetail(getStoriesCache()[0].id)`);
-    ok([glasBp, glasNd].every(g => g.sofort === 'none' && /blur/.test(g.dann)),
-      'Beim Öffnen von Popover und Story trägt der Fuß noch kein Glas, sobald das Fenster steht, trägt er es',
+    ok([glasBp, glasNd].every(g => g.sofort === 'none' && g.dann === 'none'),
+      'Der Fuß von Popover und Story trägt beim Öffnen und danach kein Glas',
       JSON.stringify({glasBp, glasNd}));
     await K(`(()=>{try{closeNewsDetail()}catch(e){};try{closeBadgePopover()}catch(e){};return 0})()`);
     // ── Die Tafel nach Spielern [§C33] ───────────────────────────────
@@ -1261,7 +1256,7 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
         const p = st.find(x => (x.dataRef||{}).type === 'potd');
         return JSON.stringify({neu:lies(String((_ndEhrungBlatt(s) || {}).mitte || '')), alt:lies(String((_ndEhrungBlatt(alt) || {}).mitte || '')),
           karte:_newsCardHtmlM2(s, false, false, '').replace(/<[^>]+>/g, ' '), kopf:_newsRubrik('badge', s), desc:s.desc,
-          ts:s.dataRef.tagesschluss, potd:p ? p.desc : '', betont:_newsBetont('Clara holt „5er Serie“ zum 4. Mal.')}); })()`));
+          ts:s.dataRef.tagesschluss, potd:p ? p.desc : '', betont:_newsBetont('Clara holt „5er Serie“ zum 4. Mal. Die Karriere-Elo steht bei −90.')}); })()`));
       const n = e.neu || {secs:[], zeilen:[], mal:[]}, ts = e.ts || [];
       ok(n.secs.indexOf('Am Ende des Tages') >= 0 && /Am Ende des Tages/.test(e.karte || '')
          && !/Schluss/.test(n.text || '') && !/Schluss/.test(e.karte || ''),
@@ -1289,10 +1284,10 @@ const ATTR = /(?:style|d|width|height|x|y|cx|cy|r|points|transform|viewBox)="[^"
       const MAL = /^(Erstes Mal|\d+\. Mal|\d+\. und \d+\. Mal|\d+\. bis \d+\. Mal)$/;
       ok(n.mal.length > 5 && n.mal.every(m => MAL.test(m)) && n.mal.some(m => / (und|bis) /.test(m)),
          `das wievielte Mal steht in Worten, nicht als „2.–3. Mal“ (${n.mal.filter(m => !MAL.test(m)).slice(0, 3).join(', ') || n.mal.slice(0, 4).join(', ')})`);
-      ok(e.kopf === 'EHRUNG DES TAGES' && !/\bdabei\b/.test(e.desc || ''),
+      ok(e.kopf === 'Ehrung des Tages' && !/\bdabei\b/.test(e.desc || ''),
          `über dem Blatt steht „${e.kopf}“ wie auf der Karte, der Satz darunter ohne „dabei“ (${e.desc})`);
-      ok(/„5er Serie“/.test(e.betont || '') && /<b>4<\/b>/.test(e.betont || ''),
-         `eine Zahl im Namen einer Auszeichnung wird nicht fett gesetzt, die Zahl des Satzes schon (${e.betont})`);
+      ok(/„5er Serie“/.test(e.betont || '') && /<b>4<\/b>/.test(e.betont || '') && /<b>−90<\/b>/.test(e.betont || ''),
+         `eine Zahl im Namen einer Auszeichnung wird nicht fett gesetzt, die Zahl des Satzes schon, ein Minus mit ihr (${e.betont})`);
     }
     // Der letzte Fuß einer Karte liegt bis an ihre Unterkante, ohne Kasten
     // [§C33], und was darin steht, hält Abstand: kein Gesicht und keine Zahl

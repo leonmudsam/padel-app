@@ -157,7 +157,7 @@ function showTeam(p1Id,p2Id){
   // ─── HÖHEPUNKTE UND DIE LETZTEN ───
   // Jede Zeile nennt ihren Tag; die Überraschung stand als einzige ohne ihn
   // da und nannte nur die Erwartung.
-  const gegen = m => { const a = [m.a1, m.a2], wir = a.includes(p1Id) && a.includes(p2Id); return 'vs ' + esc((wir ? [m.b1, m.b2] : a).map(pname).join(' & ')); };
+  const gegen = m => { const a = [m.a1, m.a2], wir = a.includes(p1Id) && a.includes(p2Id); return 'gegen ' + esc((wir ? [m.b1, m.b2] : a).map(pname).join(' & ')); };
   const hoehe = (e, art) => { if(!e) return '';
     const [wort, ic, kl] = {win:['Höchster Sieg', 'explosion', 'auf'], upset:['Größte Überraschung', 'tornado', 'lila'], loss:['Schlimmste Niederlage', 'skull', 'ab']}[art];
     return paarZeileHtml({m:e.m, won:art !== 'loss', ic, name:`<em class="paar-h ${kl}">${wort}</em>${gegen(e.m)}`, stand:e.score, ton:art === 'loss' ? 'ab' : 'auf',
@@ -197,7 +197,7 @@ function showMatchDetail(mid){
   // in anderer Schrift, Größe und Laufweite als die Abschnitte daneben.
   const earnedHtml=earned.length?`
     ${blattAbschnittHtml('abzeichen', 'Auszeichnungen in diesem Satz')}
-    <div style="display:flex;flex-direction:column;gap:5px">
+    <div class="rlist">
       ${(()=>{
         // Eine Zeile je Spieler, nicht je Auszeichnung: fünf Marken zweier
         // Spieler standen als fünf Karten untereinander, und derselbe Name
@@ -206,7 +206,7 @@ function showMatchDetail(mid){
         const jeSpieler = new Map();
         earned.forEach(e => { if(!jeSpieler.has(e.playerId)) jeSpieler.set(e.playerId, []);
           jeSpieler.get(e.playerId).push(e.badge); });
-        return [...jeSpieler].map(([pid, bs]) => `<div class="rrow" style="padding:10px 13px;cursor:default;align-items:flex-start">
+        return [...jeSpieler].map(([pid, bs]) => `<div class="rrow" style="padding:11px 14px;cursor:default;align-items:flex-start">
           <div class="rmid"><div class="rname" style="font-size:13px">${esc(pname(pid))}</div>
             <div style="display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:5px">${bs.map(b => {
               const color = (RARITY_META[rarityOf(b.id)]||{}).color || 'var(--ink2)';
@@ -339,31 +339,31 @@ function showMatchDetail(mid){
       // stand „undefined" statt der Rechnung.
       return factors.map(f=>`<div class="ea-posten" style="display:flex;justify-content:space-between;align-items:center;padding:3px 0;font-size:11px">
         <div><span style="color:var(--ink)">${f.label}</span> <span style="color:var(--muted);font-size:10px">${f.desc}</span></div>
-        <span class="ea-wert" style="font-family:'Sometype Mono',monospace;font-weight:700;color:${f.val>=0?'var(--acid)':'var(--red)'}">${sign(f.val)}</span>
+        <span class="ea-wert" style="font-weight:700;color:${f.val>=0?'var(--acid)':'var(--red)'};font-variant-numeric:tabular-nums">${sign(f.val)}</span>
       </div>`).join('');
       };
       const aufA=id===m.a1||id===m.a2;
       const factorRows=b.saetze&&b.saetze.length>1
         ? b.saetze.map(x=>{
             const st=x.satz?(aufA?x.satz[0]+':'+x.satz[1]:x.satz[1]+':'+x.satz[0]):'';
-            return `<div class="ea-satz" style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;color:var(--ink2);margin-top:8px;padding-top:6px;border-top:1px dashed var(--line)">
+            return `<div class="ea-satz" style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--ink2);margin-top:8px;padding-top:6px;border-top:1px solid var(--haar)">
               <span>Satz ${x.satzNr}${st?' · '+st:''}</span>
-              <span style="font-family:'Sometype Mono',monospace;color:${x.finalDelta>=0?'var(--acid)':'var(--red)'}">${sign(x.finalDelta)}</span>
+              <span style="color:${x.finalDelta>=0?'var(--acid)':'var(--red)'};font-variant-numeric:tabular-nums">${sign(x.finalDelta)}</span>
             </div>${faktorZeilen(x)}`;
           }).join('')
         : faktorZeilen(b);
       // Gespeichert ist das Delta vom Tag der Partie; die Faktoren rechnen mit
       // den Einstellungen von heute. Stehen sie mehr als eine Elo auseinander,
       // sagt die Zeile, was damals verbucht wurde.
-      const divergeNote=rowDiverged?`<div class="ea-heute" style="font-size:10px;color:var(--gold);margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);font-family:'Sometype Mono',monospace">Verbucht wurden ${dbDeltas[id]>=0?'+':'−'}${Math.abs(dbDeltas[id])} mit den Einstellungen vom Tag des Satzes</div>`:'';
+      const divergeNote=rowDiverged?`<div class="ea-heute" style="font-size:12px;color:var(--gold);margin-top:6px;padding-top:6px;border-top:1px solid var(--haar);font-variant-numeric:tabular-nums">Verbucht wurden ${dbDeltas[id]>=0?'+':'−'}${Math.abs(dbDeltas[id])} mit den Einstellungen vom Tag des Satzes</div>`:'';
       // Unter dem Stand die Siegchance, wie sie überall heißt. Hier stand
       // „K=1,0 · Erw. 47,5 %“: der Name einer Rechengröße und eine Abkürzung.
-      return `<div class="ea-spieler" style="background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:12px;margin-top:8px">
+      return `<div class="ea-spieler" style="background:var(--surface);box-shadow:var(--licht);border-radius:var(--r);padding:12px;margin-top:8px">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
           <span style="font-weight:700;font-size:13px">${esc(pname(id))}</span>
           <span class="ea-summe" data-elo="${headerDelta}" style="font-family:'Archivo Black',sans-serif;font-size:15px;color:${headerDelta>=0?'var(--acid)':'var(--red)'}">${sign(headerDelta)}</span>
         </div>
-        <div style="font-size:10px;color:var(--muted);margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid var(--line)">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid var(--haar)">
           <div style="display:flex;justify-content:space-between">
             <span>${seasonBefore} → ${seasonAfter}</span>
             <span>Siegchance ${komma((b.expected*100),1)}\u00A0%</span>
@@ -373,7 +373,7 @@ function showMatchDetail(mid){
         ${divergeNote}
       </div>`;
     }).join('');
-    const banner=anyDiverged?`<div style="background:rgba(247,207,74,.08);border:1px solid rgba(247,207,74,.3);border-radius:var(--r-xs);padding:10px 12px;margin-top:10px;font-size:11.5px;color:var(--gold);line-height:1.5">
+    const banner=anyDiverged?`<div style="background:rgba(247,207,74,.08);border-radius:var(--r-xs);padding:10px 12px;margin-top:10px;font-size:12px;color:var(--gold);line-height:1.5">
       Verbucht wurde, was am Tag des Satzes galt; die Zeilen darunter rechnen mit den heutigen Einstellungen. <b>Alle Sätze neu berechnen</b> in den Einstellungen bringt beides zusammen.
     </div>`:'';
     slot.innerHTML=`${blattAbschnittHtml('chartBar', 'Elo-Analyse')}${banner}${rows}`;

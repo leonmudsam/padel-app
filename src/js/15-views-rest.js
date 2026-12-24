@@ -54,14 +54,9 @@ function vTeams(nurErgebnis=false){
   const arr=showBest?sorted:[...sorted].reverse();
 
 
-  // Top-3 Akzente (Gold/Silber/Bronze) — Border + Rang-Kachel-Hintergrund
-  // Dieselben drei Metalle wie in der Rangliste [§C26]: Gold, Silber, Bronze.
-  // Platz 3 trug vorher Orange — das gehört jetzt allein der Siegesserie.
-  const TOP=[
-    {border:'rgba(247,207,74,.45)', bg:'#f7cf4a', fg:'#1d1700'},
-    {border:'rgba(194,201,208,.38)',bg:'#C2C9D0', fg:'#1a1f1c'},
-    {border:'rgba(192,132,87,.36)', bg:'#C08457', fg:'#241205'}
-  ];
+  // Die Ziffer der ersten drei in Gold, Silber und Bronze, dieselben Metalle
+  // wie in der Rangliste [§C26].
+  const TOP=['var(--gold)','var(--silber)','var(--bronze)'];
 
   const pm=pmap();
 
@@ -109,10 +104,9 @@ function vTeams(nurErgebnis=false){
     
     const isTop=showBest&&i<3&&!_tq&&!ohneRang;
     const top=isTop?TOP[i]:null;
-    const borderColor=top?top.border:'var(--line)';
     // Der Platz als Zahl in Gold, Silber und Bronze, wie in der Liga [§C27];
     // hier stand er in einer gefüllten Kachel.
-    const rankBlock=ohneRang?'':`<div style="width:24px;text-align:center;font-family:'Archivo Black',sans-serif;font-size:${top?17:14}px;color:${top?top.bg:'var(--faint)'};flex-shrink:0">${i+1}</div>`;
+    const rankBlock=ohneRang?'':`<div style="width:24px;text-align:center;font-family:'Archivo Black',sans-serif;font-size:${top?17:14}px;color:${top?top:'var(--faint)'};flex-shrink:0">${i+1}</div>`;
     
     // Die Bilanz als Balken: Siege links in Grün, Niederlagen rechts in Rot
     // [§C25]. Die Zeile nannte „26–4" als Zahl, und ob ein Duo knapp oder
@@ -122,7 +116,7 @@ function vTeams(nurErgebnis=false){
     // App; mit dem Bindestrich stand „-3“ schmaler und tiefer als „+3“.
     // Gleichstand ist ±0 und nicht „+0“, ein einzelnes Game steht in der
     // Einzahl: die Zeile las „+0 Games“ und „−1 Games“.
-    return `<div class="rrow tm-row${top ? ' tm-top' : ''}" data-team="${esc(t.ids.join('|'))}" style="--tm-rand:${borderColor}">
+    return `<div class="rrow tm-row${top ? ' tm-top' : ''}" data-team="${esc(t.ids.join('|'))}">
       <div class="tm-zeile">
         ${rankBlock}
         ${duoAvHtml(t.ids,28)}
@@ -256,11 +250,11 @@ function vHistory(){
   // ═══ PAGINIERUNGS-CONTROLS ═══
   const paginationControls = totalPages > 1 ? `
     <div style="display:flex;align-items:center;gap:8px;margin-top:16px;padding-bottom:20px;width:100%">
-      <button class="btn ghost sm" id="prevPageBtn" style="flex:1;min-width:0;padding:10px 8px;white-space:nowrap" ${currentPage===0?'disabled':''}>← Vorher</button>
-      <div style="flex-shrink:0;color:var(--muted);font-size:11px;font-family:'Sometype Mono',monospace;text-align:center;padding:0 2px;white-space:nowrap">
+      <button class="btn ghost sm" id="prevPageBtn" style="flex:1;min-width:0;padding:10px 8px;white-space:nowrap" ${currentPage===0?'disabled':''}>Zurück</button>
+      <div style="flex-shrink:0;color:var(--muted);font-size:12px;text-align:center;padding:0 2px;white-space:nowrap;font-variant-numeric:tabular-nums">
         <b style="color:var(--ink)">${currentPage+1}</b> / <b style="color:var(--ink)">${totalPages}</b>
       </div>
-      <button class="btn ghost sm" id="nextPageBtn" data-historymax="${totalPages-1}" style="flex:1;min-width:0;padding:10px 8px;white-space:nowrap" ${currentPage>=(totalPages-1)?'disabled':''}>Weiter →</button>
+      <button class="btn ghost sm" id="nextPageBtn" data-historymax="${totalPages-1}" style="flex:1;min-width:0;padding:10px 8px;white-space:nowrap" ${currentPage>=(totalPages-1)?'disabled':''}>Weiter</button>
     </div>
   ` : '';
 
@@ -301,7 +295,7 @@ function vMatch(){
     <div class="view-head"><h2>Sätze eintragen ${hilfeKnopf('eingabe')}</h2><p>Aufstellen, Sätze eintragen, speichern</p></div>
     <div class="builder court">
       ${haelfte('A')}
-      <div class="netz-mitte court-netz"><span class="line"></span><span class="netz-wort">NETZ</span><span class="line"></span></div>
+      <div class="netz-mitte court-netz"><span class="line"></span><span class="netz-wort">Netz</span><span class="line"></span></div>
       ${haelfte('B')}
     </div>
     <div id="chanceSlot"></div>
@@ -374,7 +368,7 @@ function vSettings(){
     <div class="card" style="margin-top:14px">
       <div class="mini-label">Stand der App</div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px">
-        <div style="font-size:12px;color:var(--ink2);font-family:'Sometype Mono',monospace">${BUILD_VERSION}</div>
+        <div style="font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums">${BUILD_VERSION}</div>
         <button class="btn ghost xs" id="forceReloadBtn">Neu laden</button>
       </div>
       <p class="cfg-satz leise" style="margin-top:10px">
@@ -412,7 +406,7 @@ function vSettings(){
     ${gruppe('Länge des Satzes',
       sl('cfgGewEins','Satz bis 1 Game',c.eins,5,100,' %','','So viel zählt ein Satz, den der Sieger mit 1 Game gewinnt.')
       + sl('cfgGewDrei','Satz bis 3 Games',c.drei,20,100,' %','','So viel zählt ein Satz, den der Sieger mit 3 Games gewinnt. Mit 6 Games zählt er voll.')
-      + sl('cfgGewUeber6','Je Game über 6',c.ueber6,0,50,' %','','7:5 und 7:6 dauern länger und bringen so viel mehr, höchstens 150 %.')
+      + sl('cfgGewUeber6','Je Game über 6',c.ueber6,0,50,' %','','7:5 und 7:6 dauern länger und bringen so viel mehr, höchstens 150&nbsp;%.')
       + sl('cfgTbAusgleich','Ausgleich im Tiebreak',c.tb,0,100,' %','','So viel weniger verliert, wer einen Satz über 6 verliert.'))}
     ${gruppe('Ergebnis',
       sl('cfgWinBoost','Mehr für Siege',c.winBoost,100,140,' %','','Ein gewonnener Satz bringt mehr, als ein verlorener kostet.')
@@ -431,7 +425,7 @@ function vSettings(){
       sl('cfgUdElo','Sieg gegen Stärkere',c.udElo,0,100,' %','','Je größer der Elo-Abstand, desto mehr bringt der Sieg. Kostet nie etwas.')
       + sl('cfgUdGames','Weniger gespielt',c.udGames,0,100,' %','','Wer in der Saison weniger Sätze hat als die Gegner, bekommt mehr. Kostet nie etwas.')
       + sl('cfgLowEloLossDamp','Schutz für Schwächere',c.lowDamp,0,100,' %','','Wer unter dem Elo-Schnitt der vier liegt, verliert weniger.'))}
-    <div class="card" style="margin-top:14px;border:1px solid rgba(228,242,74,.18);background:linear-gradient(155deg,rgba(228,242,74,.06),var(--surface) 80%)">
+    <div class="card" style="margin-top:14px;background:linear-gradient(155deg,rgba(228,242,74,.06),var(--surface) 80%)">
       <div class="mini-label" style="color:var(--acid);display:flex;align-items:center;gap:6px">${svgI('info')}Wirkung der Regler</div>
       ${/* Die Absätze der Einstellungen stehen in 13 px wie jeder lange Text:
            in 11 und 12 px wirkten sie auf dem Telefon kleiner als vorher, seit
@@ -447,7 +441,7 @@ function vSettings(){
       <div class="mini-label">Ausgeblendete Spieler</div>
       <div style="display:flex;flex-direction:column;gap:4px;margin-top:10px">
         ${players.filter(p=>p.hidden).map(p=>`
-          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--haar)">
             <div style="display:flex;align-items:center;gap:10px">
               ${avGr(p, 32)}
               <span style="font-weight:600">${esc(p.name)}</span>

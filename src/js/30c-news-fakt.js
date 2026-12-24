@@ -673,7 +673,7 @@ const _FF_FORM = {
     const n = l.length;
     const knoten = l.map(([v, t], i) => {
       const neu = v === b.m, offen = neu && !b.erreicht;
-      const oben = offen ? `noch ${_spZahl(b.m - b.n)}` : neu && imTitel && imTitel(v) ? '' : _spZahl(v);
+      const oben = offen ? `noch ${_spZahl(b.m - b.n)}` : neu && imTitel && imTitel(v) ? '' : _spZahl(v, l[n - 1][0]);
       return `<span class="ff-ll-n${neu ? (offen ? ' offen' : ' neu') : ''}" style="--k:${i}">`
         + `<b class="num">${oben}</b><i></i><small class="num">${t ? mj(t) : 'in Sicht'}</small></span>`;
     }).join('');
