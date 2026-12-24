@@ -184,6 +184,7 @@ function openNewsDetail(sid){
       const [art, x, y] = String(el.dataset.ffWeg).split('|');
       if(art === 'duo'){ _ndWeiter(() => showTeam(x, y)); return; }
       if(art === 'h2h'){ _ndWeiter(() => showH2H(x, y)); return; }
+      if(art === 'ausz'){ _ndWeiter(() => showPlayerBadges(x)); return; }
       if(art === 'posv'){ _ndWeiter(() => showPositionHistory(x || undefined)); return; }
       if(art === 'recap'){
         const se = (seasons || []).find(z => z.id === x);
@@ -234,8 +235,8 @@ const _ND_FF_WEGE = {
   // Zeilen um, und das Gesicht im Bild öffnet das Profil ohnehin.
   chemie:b => [['duo', b.a + '|' + b.b]],
   landkarte:() => [['reiter', 'positions', 'rollen']],
-  ligaband:() => [['reiter', 'ranking']],
-  ligaleiste:() => [['reiter', 'ranking']],
+  ligaband:() => [['reiter', 'history']],
+  ligaleiste:() => [['reiter', 'history']],
   // Die zweite Reihe [§C33]: jede zum Teil der App, aus dem ihre Zahl kommt.
   serie:b => [['profil', b.p]],
   wende:b => [['profil', b.p]],
@@ -256,7 +257,11 @@ const _ND_FF_WEGE = {
   vormonat:b => [['recap', b.v]],
   ergebnisse:() => [['reiter', 'history']],
   tempo:() => [['reiter', 'history']],
-  awmonat:() => [['reiter', 'awards', 'awards']],
+  // Der Knopf hält das Wort des Titels: „holt die meisten Auszeichnungen"
+  // führte zu den Awards, und die sind etwas anderes. Eine runde Zahl der
+  // Liga führt zu allen Sätzen, nicht in die Rangliste des Monats. „Zu den
+  // Auszeichnungen“ wäre zu lang: „Schließen“ rutschte darunter.
+  awmonat:b => [['ausz', ((b.r || [])[0] || [])[0]], ['profil', ((b.r || [])[0] || [])[0]]],
   rekordziel:b => [['chron', b.id], ['profil', b.p]],
   // Jede Frage ihr eigenes Bild [§C33]: derselbe Weg wie die Form, die es
   // vorher trug.
@@ -318,6 +323,7 @@ function _newsWeiterKnoepfe(s){
       const prim = i === 0;
       if(w[0] === 'profil') return pm[w[1]] ? {label:'Zum Profil', ic:'user', prim, attr:`data-pid="${esc(w[1])}"`} : null;
       if(w[0] === 'laufbahn') return pm[w[1]] ? {label:'Zur Laufbahn', ic:'leiterAuf', prim, attr:`data-laufbahn="${esc(w[1])}"`} : null;
+      if(w[0] === 'ausz') return pm[w[1]] ? {label:'Auszeichnungen', ic:'medal', prim, attr:`data-ff-weg="${esc('ausz|' + w[1])}"`} : null;
       if(w[0] === 'duo') return w[1].split('|').every(id => pm[id]) ? {label:'Zum Duo', ic:'duo', prim, attr:`data-ff-weg="${esc('duo|' + w[1])}"`} : null;
       if(w[0] === 'h2h') return w[1].split('|').every(id => pm[id]) ? {label:'Zum Vergleich', ic:'swords', prim, attr:`data-ff-weg="${esc('h2h|' + w[1])}"`} : null;
       if(w[0] === 'recap') return (seasons || []).some(z => z.id === w[1])
@@ -326,8 +332,8 @@ function _newsWeiterKnoepfe(s){
       if(w[0] === 'chron') return CHRONICLE_BY_ID[w[1]] ? {label:'Zum Rekord', ic:'trophy', prim, attr:`data-chron="${esc(w[1])}"`} : null;
       const ziel = {ranking:['Zur Rangliste', 'chartBar'], chronik:['Zur Chronik', 'scroll'],
         rollen:['Zur Seiten-Landkarte', 'sideSwap'], gesamt:['Zur Ewigen Tafel', 'crown'],
-        drive:['Zur Seite', 'posDrive'], reves:['Zur Seite', 'posReves'], teams:['Zu den Teams', 'duo'],
-        history:['Zum Verlauf', 'verlauf'], awards:['Zu den Awards', 'trophy']}[w[2] || w[1]];
+        drive:['Zur Drive-Rangliste', 'posDrive'], reves:['Zur Revés-Rangliste', 'posReves'], teams:['Zu den Teams', 'duo'],
+        history:['Zum Verlauf', 'verlauf']}[w[2] || w[1]];
       return ziel ? {label:ziel[0], ic:ziel[1], prim, attr:`data-ff-weg="${esc(['reiter', w[1], w[2] || ''].join('|'))}"`} : null;
     };
     const k = f(b).map(knopf).filter(Boolean);

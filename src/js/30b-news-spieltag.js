@@ -73,12 +73,6 @@ function _spPasst(ids, n, ganz){
 }
 function _spChip(id){ const p = pmap()[id]; return p ? avHtml(p, '', {}) : ''; }
 function _spChips(ids){ return `<span class="sp-chips">${ids.map(_spChip).join('')}</span>`; }
-// ── Das Muster jeder Zeichnung ───────────────────────────────────────
-// Der Verlauf unter einer Kurve: oben ihre Farbe, unten nichts. Eine
-// gleichmäßige Fläche las sich als Kasten unter der Linie.
-function _spVerlaufGrad(id, um){
-  return `<defs><linearGradient id="${id}" class="sp-vg" x1="0" y1="${um ? 1 : 0}" x2="0" y2="${um ? 0 : 1}"><stop offset="0"/><stop offset="1"/></linearGradient></defs>`;
-}
 function _spSeite(m, id){ return (m.a1 === id || m.a2 === id) ? 'A' : 'B'; }
 function _spGew(m, id){ return _spSeite(m, id) === m.winner; }
 function _spTeam(m, s){ return s === 'A' ? [m.a1, m.a2] : [m.b1, m.b2]; }
@@ -1239,71 +1233,7 @@ function _spFormBild(m){
 }
 // Ein Zähler zeigt eine Menge, keine Ordnungszahl: „450 Partien der Liga".
 const SP_MEHRZAHL = {Sieg:'Siege', Partie:'Sätze', Satz:'Sätze', Game:'Games', 'Satz der Liga':'Sätze der Liga'};
-// ── Ein Liniendiagramm und eine kleine Rangliste ────────────────────
-// Für die Fakten des Katalogs [§C33]. Links die Achse mit runden Werten,
-// unten Anfang und Ende, eine Bezugslinie mit ihrem Wert, am Ende Punkt und
-// Wert; die Achse weicht der Bezugslinie aus. Über und unter ihr zwei
-// Farben, wo sie eine Richtung trennt [§C25]. Die Schrift steht in neun
-// Einheiten: die Zeichnung ist 244 breit und auf dem schmalsten Telefon
-// 216 px, darin bleibt sie über 8 px.
-// Ein runder Schritt für höchstens vier Abstände, bei jeder Spanne: eine
-// feste Reihe bis 500 legte bei 14 000 Elo Spanne fünfzehn Werte
-// übereinander.
-function _spSchritt(span){
-  const p = Math.pow(10, Math.floor(Math.log10(Math.max(1, span / 4))));
-  return [1, 2, 2.5, 5, 10].map(k => k * p).find(s => span / s <= 4) || 10 * p;
-}
-function _spLinie(v, o){
-  const W = 244, H = 80, OB = 8, UN = 16, n = v.length - 1;
-  const f = o.fmt || (y => (y < 0 ? '−' : '') + _spZahl(y)), r = x => x.toFixed(1);
-  let lo = Math.min(...v, o.ref != null ? o.ref : Infinity, o.lo != null ? o.lo : Infinity);
-  let hi = Math.max(...v, o.ref != null ? o.ref : -Infinity, o.hi != null ? o.hi : -Infinity);
-  if(hi === lo){ hi += 1; lo -= 1; }
-  const st = _spSchritt(hi - lo); lo = Math.floor(lo / st) * st; hi = Math.ceil(hi / st) * st;
-  // Die Ränder wachsen mit der längsten Beschriftung: mit festen Rändern
-  // ragte „12.345:12.344" rechts aus der Karte und „−12.000" links.
-  const ende = String(o.ende != null ? o.ende : f(v[n]));
-  const LI = Math.max(32, 8 + 5.6 * Math.max(String(f(lo)).length, String(f(hi)).length));
-  const RE = Math.max(38, 12 + 6.2 * ende.length);
-  const X = i => LI + i * (W - LI - RE) / Math.max(1, n), Y = y => OB + (hi - y) * (H - OB - UN) / (hi - lo);
-  const ticks = [];
-  for(let y = lo; y <= hi + 1e-9; y += st) if(o.ref == null || Math.abs(Y(y) - Y(o.ref)) >= 10) ticks.push(y);
-  // Glatt durch die Punkte [`glattPfad`]; ein Stück ab dem Punkt `k` ist
-  // dieselbe Kurve von dort an, nicht eine Strecke darüber: der letzte
-  // Satz und der Aufwind lagen sonst eckig auf der runden Linie.
-  const d = glattPfad(v.map((y, i) => [X(i), Y(y)]));
-  const ab = k => 'M' + r(X(k)) + ' ' + r(Y(v[k])) + d.split(/(?=[CL])/).slice(k + 1).join('');
-  const basis = o.ref != null ? o.ref : lo, id = 'spl' + _spVisualHash(v.join() + '|' + o.ref + '|' + (o.x || []).join());
-  const flaeche = `${d}L${r(X(n))} ${r(Y(basis))}L${r(X(0))} ${r(Y(basis))}Z`;
-  // Der Verlauf läuft von der Kurve zur Bezugslinie aus, darunter gespiegelt.
-  const grad = _spVerlaufGrad(id + 'g');
-  const fl = o.zwei
-    ? `<clipPath id="${id}o"><rect x="0" y="0" width="${W}" height="${r(Y(o.ref))}"/></clipPath>`
-      + `<clipPath id="${id}u"><rect x="0" y="${r(Y(o.ref))}" width="${W}" height="${H}"/></clipPath>`
-      + `<g class="sp-ln-neg">${_spVerlaufGrad(id + 'n', true)}</g>${grad}`
-      + `<path class="sp-ln-f" fill="url(#${id}g)" clip-path="url(#${id}o)" d="${flaeche}"/><path class="sp-ln-f neg" fill="url(#${id}n)" clip-path="url(#${id}u)" d="${flaeche}"/>`
-      + `<path class="sp-ln-l" clip-path="url(#${id}o)" d="${d}"/><path class="sp-ln-l neg" clip-path="url(#${id}u)" d="${d}"/>`
-    : `${grad}<path class="sp-ln-f" fill="url(#${id}g)" d="${flaeche}"/><path class="sp-ln-l" pathLength="1" d="${d}"/>`;
-  const ey = Math.min(H - UN - 1, Math.max(OB + 7, Y(v[n]) + 3.5));
-  // Passen Anfang und Ende unten nicht nebeneinander, steht nur das Ende:
-  // „24.628. Duell" und „24.689. Duell" lagen sonst übereinander.
-  const [xa, xe] = [String((o.x || [])[0] || ''), String((o.x || [])[1] || '')];
-  const anfang = 5.4 * (xa.length + xe.length) + 10 <= X(n) - LI;
-  return `<svg class="sp-ln-s" viewBox="0 0 ${W} ${H}" aria-hidden="true">`
-    + ticks.map(y => `<line class="sp-ln-g" x1="${LI}" x2="${W - RE}" y1="${r(Y(y))}" y2="${r(Y(y))}"/>`
-      + `<text class="sp-ln-t" x="${LI - 5}" y="${r(Y(y) + 3)}">${esc(f(y))}</text>`).join('')
-    + (o.ref != null ? `<line class="sp-ln-r" x1="${LI}" x2="${W - RE}" y1="${r(Y(o.ref))}" y2="${r(Y(o.ref))}"/>`
-      + `<text class="sp-ln-t ref" x="${LI - 5}" y="${r(Y(o.ref) + 3)}">${esc(f(o.ref))}</text>` : '')
-    + fl
-    + (o.letzt && n > 0 ? `<path class="sp-ln-l letzt" d="${ab(n - 1)}"/>` : '')
-    + (o.ab && o.ab.k >= 0 && o.ab.k < n ? `<path class="${o.ab.kl}-fl" d="${ab(o.ab.k)}L${r(X(n))} ${r(Y(basis))}L${r(X(o.ab.k))} ${r(Y(basis))}Z"/>`
-      + `<path class="${o.ab.kl}-hl" d="${ab(o.ab.k)}"/>` : '')
-    + (o.fahne ? `<path class="sp-ln-fahne" d="M${r(X(n))} ${r(Y(v[n]) - 5)}v-13l9 3.5-9 3.5"/>` : '')
-    + `<circle class="sp-ln-p${o.zwei && v[n] < o.ref ? ' neg' : ''}" cx="${r(X(n))}" cy="${r(Y(v[n]))}" r="4"/>`
-    + `<text class="sp-ln-w" x="${r(X(n) + 8)}" y="${r(ey)}">${esc(ende)}</text>`
-    + (anfang ? `<text class="sp-ln-x" x="${LI}" y="${H - 3}">${esc(xa)}</text>` : '')
-    + `<text class="sp-ln-x re" x="${r(X(n))}" y="${H - 3}">${esc(xe)}</text></svg>`;
-}
+// ── Eine kleine Rangliste ────────────────────────────────────────────
 // Platz, Gesicht, Name und Werte in einer Zeile, darunter über die ganze
 // Breite der Balken bis `max`, wahlweise mit einem Strich für den Schnitt.
 // Als Spalte zwischen Name und Wert blieb dem Balken ein Viertel der Karte,

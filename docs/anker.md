@@ -442,7 +442,6 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
     - Der Pfeil zur ältesten ungelesenen Story [§C33]
 - **30b-news-spieltag.js**
   - §11.6c — Die Karten „Am Spieltag" [§C33]
-    - Das Muster jeder Zeichnung
     - Ein Durchlauf je Datenstand
     - Der Anlass, in fester Rangfolge: das erste, was zutrifft
     - Die Ergebniszeile: das Band in einer Zeile
@@ -469,7 +468,7 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
     - Sechs Formen nur für neue Karten (`v2`)
     - Die Köpfe des Katalogs
     - Die Wahl: abwechslungsreich und trotzdem fest
-    - Ein Liniendiagramm und eine kleine Rangliste
+    - Eine kleine Rangliste
     - Die Füße der sieben Fakten
     - Kopf und Fuß je Anlass
     - Zwei unabhängige Bildebenen je Partie

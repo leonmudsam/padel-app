@@ -51,10 +51,6 @@
 .sp-fk em.g,.sp-fk b.g,.sp-fk i.g{color:var(--acid)}
 .sp-fk em.r,.sp-fk b.r,.sp-fk i.r{color:var(--red)}
 /* ── Die Köpfe ── */
-/* Der Verlauf unter jeder Kurve (`_spVerlaufGrad`). */
-.sp-vg stop{stop-color:var(--fa,var(--acid));stop-opacity:.24}
-.sp-vg stop + stop{stop-opacity:0}
-.sp-ln-neg .sp-vg stop{stop-color:var(--red)}
 
 /* ── Die Füße ── */
 /* Die Zeile des Fußes: die letzte der Liste, in derselben Form wie jede
@@ -87,22 +83,7 @@
 .nf-abs > i{font-style:normal;font-size:11.5px;font-weight:600;white-space:nowrap;flex:0 0 auto;color:rgb(var(--zr))}
 .nf-abs .zk{flex:0 0 auto}
 
-/* Die Füße der sieben Fakten: Kurve (`_spLinie`) und Rangliste
-   (`_spRangliste`). Über und unter der Bezugslinie Grün und Rot, weil dort
-   eine Richtung getrennt wird; sonst Metall [§C25]. */
-.sp-ln-s{display:block;width:100%;height:auto;overflow:visible}
-.sp-ln-g{stroke:rgba(255,255,255,.06);stroke-width:1}
-.sp-ln-r{stroke:rgba(255,255,255,.34);stroke-width:1;stroke-dasharray:3 3}
-.sp-ln-t{font:500 8.2px 'Space Grotesk',system-ui,sans-serif;fill:var(--muted);text-anchor:end;font-variant-numeric:tabular-nums}
-.sp-ln-t.ref{fill:var(--ink2)}
-.sp-ln-x{font:500 8.2px 'Space Grotesk',system-ui,sans-serif;fill:var(--muted);font-variant-numeric:tabular-nums}
-.sp-ln-x.re{text-anchor:end}
-.sp-ln-l{fill:none;stroke:var(--fa);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
-.sp-ln-l.neg{stroke:var(--red)}
-.sp-ln-l.letzt{stroke:var(--acid);stroke-width:2.6}
-.sp-ln-p{fill:var(--fa);stroke:var(--buehne);stroke-width:2}.sp-ln-p.neg{fill:var(--red)}
-.sp-ln-w{font:700 9.5px 'Space Grotesk',system-ui,sans-serif;fill:var(--ink);font-variant-numeric:tabular-nums}
-.sp-ln-fahne{fill:var(--acid);stroke:var(--acid);stroke-width:1.2;stroke-linejoin:round}
+/* Die Rangliste im Blatt eines Fun Facts (`_spRangliste`). */
 .sp-rl{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px 14px;font-size:12px;color:var(--ink2)}
 .sp-rl > small{font-size:11.5px;color:var(--muted);text-align:right}
 /* Kopf und Zeilen teilen sich die Spalten; der Kopf rückt an die Zeilen. */
@@ -110,7 +91,9 @@
 .sp-rl-z{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:center;row-gap:6px}
 .sp-rl-z > .num:first-child,.sp-rl-z > .av,.sp-rl-n{grid-row:1;grid-column:1}
 .sp-rl-z > .num:first-child{font:500 10.5px 'Space Grotesk',system-ui,sans-serif;color:var(--muted);font-variant-numeric:tabular-nums}
-.sp-rl-z > .av{margin-left:20px}
+/* Ohne Größe zog das Raster das Gesicht über die ganze Spalte: ein flaches
+   Oval hinter dem Namen. */
+.sp-rl-z > .av{--av:24px;margin-left:20px}
 .sp-rl-n{padding-left:50px;min-width:0;overflow-wrap:break-word;line-height:1.25}
 .sp-rl-z > b,.sp-rl-z > em{grid-row:1;text-align:right;font:600 11.5px 'Space Grotesk',system-ui,sans-serif;font-style:normal;font-variant-numeric:tabular-nums}
 .sp-rl-z > b{grid-column:2;color:var(--ink)}
@@ -200,15 +183,11 @@
     animation:spDa .35s ease-out both;animation-delay:calc(var(--i,0) * 35ms)}
   /* Balken aus ihrer Achse. */
   .sp-rl-b i{transform-origin:left;animation:spX .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 30ms)}
-  /* Linien von links. */
-  .sp-ln-l,.sp-ln-f{animation:spDa .6s ease-out .2s both}
   /* Der Punkt am Ende. */
-  .sp-ln-p{transform-box:fill-box;transform-origin:center;animation:spPunkt .4s cubic-bezier(.3,1.6,.5,1) .75s both}
   }
 @keyframes spDa{from{opacity:0}}
 @keyframes spY{from{transform:scaleY(0)}}
 @keyframes spX{from{transform:scaleX(0)}}
-@keyframes spPunkt{from{transform:scale(0);opacity:0}}
 /* ── Das Blatt einer Partie [§C33] ──────────────────────────────────── */
 /* Die Bühne: die Zeichnung der Karte, in einer Fläche, die in der Farbe der
    Sorte schimmert. Darunter nur Zeichnungen, ohne Sätze darüber. */
@@ -813,7 +792,7 @@
   /* Dieselbe Fläche wie unter einer Partie (16b-szenen.css), im Ton ihrer
      Familie. Aufschriften stehen in der Schrift der Sätze. */
   .ff{--muted:#87958c;--faint:#87958c;position:relative;padding:14px 14px 12px}
-  .ff.gross{padding:2px;background:none}
+  .ff.gross{padding:2px}
   .ff .av{--av:22px;flex-shrink:0}
   /* Wer gemeint ist [§C33]: der Genannte eines Bilds (`.hl`) trägt einen
      hellen Ring und seinen Namen voll, die übrigen Gesichter treten einen
@@ -1045,6 +1024,9 @@
 
   .ff-zw-m>span.ff-zw-p{display:flex;align-items:center;gap:6px}
   .nd-ff{padding:12px}
+  /* Das Licht des Bilds reicht bis an den Rand seiner Fläche: mit dem
+     Abstand außen endete es zwölf Pixel davor, als Kasten im Kasten. */
+  .nd .nd-ff > .ff{margin:-12px;padding:14px}
   .nd-ff .ff{margin:0}
   /* Der Satz eines Fun Facts steht im Blatt unter der Bühne [§C33]: zwei bis
      drei Sätze, ein langer Absatz nicht unter 13 px. */
@@ -1796,9 +1778,6 @@
   .nd-ff-z .rcp-z-s{padding:10px 7px;display:flex;flex-direction:column;align-items:center;gap:6px}
   .nd-ff-z .rcp-z-l{margin-top:0}
   .nd-ff-z .nd-stat-label small{font-size:11px}
-  /* Die Köpfe der Spalten in 9 px brechen zwischen ihren Wörtern um, statt
-     die Tabelle auf 288 px über den Rand zu schieben („Karriere-Elo"). */
-  .nd-ff-z .sp-rl th{font-size:11px;white-space:normal;vertical-align:bottom;line-height:1.2}
   .nd-ff-z .rcp-zeile-n{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal}
   .nd-ff-z .rcp-zeile-s{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal}
   @media (prefers-reduced-motion:no-preference){

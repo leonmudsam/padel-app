@@ -701,9 +701,9 @@ const _kicker = J(`(()=>{const _m=matches,_p=players,_s=seasons;
     ...partieFelder([{a,b,art:art||'n'}]),exp_a:.5,created_at:new Date(2026,7,4,10,i*10).toISOString()});
   const liga=l=>{matches=l.map(([a,b,art],i)=>mk('k'+i,i,a,b,art));invalidateCache();return matches[matches.length-1];};
   // Die Säulen der Karte: aus den Daten ihres Bilds, wie sie stehen; das Bild
-  // hebt eine hervor und nennt nur sie.
+  // hebt eine hervor und nennt zu jeder Ergebnis und Anzahl.
   const saeulen=d=>_szFrontListe(d).map(x=>x.t||'andere').join(',');
-  const hell=h=>[...h.matchAll(/<text[^>]*>([^<]*)</g)].map(x=>x[1]).join('|');
+  const hell=h=>[...h.matchAll(/<text[^>]*fill="var\\(--acid\\)"[^>]*>([^<]*)</g)].map(x=>x[1]).join('|');
   // Kurze Sätze, ein 6:4 und ein 7:5 (derselbe Abstand), ein Match-Tiebreak.
   let m=liga([[6,4],[7,5],[6,4],[2,1],[2,0],[2,1],[10,8,'mtb'],[6,1]]);
   const kd=_spVerteilungDaten({m}), karte=_spOccasionBild({key:'verteilung',data:kd}), blatt=_ndVerteilung(m), tag=_ndTagLeiste(m);
@@ -726,7 +726,7 @@ const _kicker = J(`(()=>{const _m=matches,_p=players,_s=seasons;
   return r2;})()`);
 ok(_kicker.feldQuer && !_kicker.feldKreis,
   'Das Zeichen des Spieltags ist ein Padel-Court im Querformat, kein Fußballfeld mit Mittelkreis');
-ok(_kicker.vert.karte === '6:4,2:1,10:8,7:5,6:1,2:0' && _kicker.vert.blatt === _kicker.vert.karte && _kicker.vert.hell === '6:1' && _kicker.vert.balken === 6
+ok(_kicker.vert.karte === '6:4,2:1,10:8,7:5,6:1,2:0' && _kicker.vert.blatt === _kicker.vert.karte && _kicker.vert.hell === '1|6:1' && _kicker.vert.balken === 6
   && _kicker.vert.blattHell && !_kicker.vert.abstand,
   `Die Verteilung zeigt in Karte und Blatt die Ergebnisse der Liga, das häufigste zuerst, 6:4 und 7:5 getrennt, dieses hell (${_kicker.vert.karte})`);
 ok(_kicker.vert.fuss === '1 von 8' && _kicker.andere === '7:5,6:0,6:1,6:2,6:3,andere',

@@ -246,8 +246,6 @@ const glatt = J(`(()=>{
     || [...h.matchAll(/<path\\b([^>]*)>/g)].some(m=>/ class="/.test(m[1]) && /^M[\\d. -]+(L[\\d. -]+){2,}Z?$/.test(((m[1].match(/ d="([^"]*)"/)||[])[1]||'').trim()));
   const pid=Object.keys(pmap())[0], ms=(matches||[]).filter(m=>[m.a1,m.a2,m.b1,m.b2].includes(pid)).slice(-30), aus=[];
   const proben={
-    linie:()=>_spLinie([0,12,8,30,22,41],{ref:0,letzt:true,x:['a','b']}),
-    ab:()=>_spLinie([0,5,3,20,35],{ref:5,ab:{k:1,kl:'ff-af'}}),
     bahn:()=>rcpEloBahnHtml(ms,pid),
     posv:()=>'<path class="posv" d="'+_posvPfad([{x:0,y:5},{x:10,y:2},{x:20,y:8},{x:30,y:3}])+'"/>',
     beleg:()=>belegVerlaufHtml({labels:['Mai','Jun','Jul','Aug'],reihen:[{name:'a',werte:[3,5,5,9]},{name:'b',werte:[1,4,6,7]}]}),

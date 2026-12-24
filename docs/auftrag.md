@@ -140,7 +140,9 @@ Ein neuer dauerhafter Wunsch kommt im selben Commit hierher wie die erste
 - Seltene Anlässe wie zu null haben die hochwertigsten Bilder; ein Satz 6:0
   zeigt keinen Bagel
   [§C33](gesetze/C33-feed.md).
-- Jeder Fuß einer Karte sagt, was er zeigt [§C33](gesetze/C33-feed.md).
+- Jeder Fuß einer Karte sagt, was er zeigt, und gibt genug Zusammenhang: um
+  wen es geht, was die Zahl zählt und womit sie sich vergleicht. Der Stil
+  der Zeichnungen bleibt dabei [§C33](gesetze/C33-feed.md).
 - Der Fuß wiederholt den Stand des Satzes nicht groß. Steht er dort noch
   einmal, dann klein und neben dem, was der Kopf nicht sagt
   [§C33](gesetze/C33-feed.md).
