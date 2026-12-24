@@ -6253,10 +6253,9 @@
 .sz-br{transform:translate(7px,1px) rotate(3deg);transform-origin:180px 132px}
 
 .sz-strich{fill:none;stroke-width:3;stroke-linecap:round}
-.sz-netz{stroke-width:1}
-.sz-satt text{paint-order:stroke;stroke:rgba(8,11,16,.62);stroke-width:7px;stroke-linejoin:round}
-.sz-glanz{position:absolute;width:var(--g);height:var(--g);margin:calc(var(--g)/-2) 0 0 calc(var(--g)/-2);border-radius:50%;opacity:0;
-  background:conic-gradient(from 0deg,transparent 0 76%,rgba(255,255,255,.6) 90%,transparent);-webkit-mask:radial-gradient(circle,transparent 0 54%,#000 55% 68%,transparent 69%);mask:radial-gradient(circle,transparent 0 54%,#000 55% 68%,transparent 69%)}
+.sz-netz{stroke-width:.9}
+.sz-glas{position:absolute;overflow:hidden;pointer-events:none}
+.sz-glas::before{content:"";position:absolute;top:0;bottom:0;left:0;width:30%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.2) 45%,rgba(255,255,255,.2) 55%,transparent);transform:translateX(-140%) skewX(-16deg)}
 .sz.sp-kopf{margin:0}
 .nf-card .sp-nz,.nd .sp-nz{display:flex;justify-content:space-between;gap:16px;margin:0;padding:7px 14px 0;background:none;box-shadow:none;border-radius:0;
   font:500 13px/1.4 'Space Grotesk',sans-serif;color:var(--muted)}
@@ -6310,11 +6309,13 @@
   .sz-pendel{transform-origin:104px -4px;animation:szPendel 1s ease-out both}
   .sz-z.pendel{transform-origin:50% -15.7cqi;animation:szPendel 1s ease-out both}
   .sz-woge{animation:szWoge 1s ease-out both}
+  .sz-netz{animation:szAn .6s ease-out .25s both}
+  .sz-rahmen{animation:szRunter .5s cubic-bezier(.2,1.2,.4,1) both}
   .sz-netz{animation:szAn .6s ease-out .1s both}
 }
 .sz-r{position:absolute;display:none;pointer-events:none;--rt:var(--acid-rgb)}
 .sz:is(.szk-komet,.szk-treppe,.szk-umlauf) .sz-r{--rt:255,140,80}
-.sz:is(.szk-thron,.szk-saeulen,.szk-stein,.szk-tuer,.szk-sonne,.szk-lampen,.szk-tagweg,.szk-ehvorn,.szk-tafeleiner,.szk-bilanz,.szk-strang) .sz-r{--rt:var(--gold-rgb)}
+.sz:is(.szk-zunull,.szk-thron,.szk-saeulen,.szk-stein,.szk-tuer,.szk-sonne,.szk-lampen,.szk-tagweg,.szk-ehvorn,.szk-tafeleiner,.szk-bilanz,.szk-strang) .sz-r{--rt:var(--gold-rgb)}
 .szk-riss .sz-r{--rt:var(--red-rgb)}
 @media (prefers-reduced-motion:no-preference){
   .sz-r{display:block}
@@ -6333,7 +6334,7 @@
   .r-schweb .sz-g > .av{animation:ruheSchweb 5s ease-in-out calc(1.2s + var(--rd) + var(--i,0)*.7s) infinite}
   .r-waage .sz-g.w > .av{animation:ruheSchweb 5.4s ease-in-out calc(1.2s + var(--rd)) infinite}
   .r-waage .sz-g:not(.w) > .av{animation:ruheSinkt 5.4s ease-in-out calc(1.2s + var(--rd)) infinite}
-  .sz-glanz{animation:ruheGlanz 6.4s ease-in-out 1.4s infinite}
+  .sz-glas::before{animation:ruheGlas 6.8s cubic-bezier(.45,.05,.4,1) 1.5s infinite}
   .r-zerren .sz-g > .av{animation:ruheRuck 4.4s cubic-bezier(.4,0,.3,1) calc(1.3s + var(--rd)) infinite}
 }
 @keyframes ruheRing{0%{opacity:0;transform:scale(1)}5%{opacity:.6}36%,100%{opacity:0;transform:scale(1.5)}}
@@ -6345,7 +6346,7 @@
 @keyframes ruheSchweb{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
 @keyframes ruheSinkt{0%,100%{transform:translateY(0)}50%{transform:translateY(2px)}}
 @keyframes ruheRuck{0%,46%,100%{transform:translateX(0)}12%{transform:translateX(-2.4px)}26%{transform:translateX(1.7px)}}
-@keyframes ruheGlanz{0%{opacity:0;transform:rotate(-90deg)}8%{opacity:1}34%{opacity:1}44%,100%{opacity:0;transform:rotate(300deg)}}
+@keyframes ruheGlas{34%,100%{transform:translateX(360%) skewX(-16deg)}}
 @keyframes szDa{from{opacity:0;transform:scale(.55)}}
 @keyframes szAn{from{opacity:0}}
 @keyframes szHoch{from{opacity:0;transform:translateY(22px)}}
@@ -6667,7 +6668,7 @@
 <svg id="insDefs" aria-hidden="true" focusable="false"
   style="position:absolute;width:0;height:0;overflow:hidden"></svg>
 <svg id="szDefs" aria-hidden="true" focusable="false"
-  style="position:absolute;width:0;height:0;overflow:hidden"><defs><linearGradient id="szMr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:#fff3c4;stop-opacity:1"/><stop offset="0.3" style="stop-color:var(--gold);stop-opacity:1"/><stop offset="0.68" style="stop-color:#c58f1f;stop-opacity:1"/><stop offset="1" style="stop-color:#6b4a0b;stop-opacity:1"/></linearGradient><linearGradient id="szSp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--gold);stop-opacity:0.34"/><stop offset="1" style="stop-color:var(--gold);stop-opacity:0"/></linearGradient><linearGradient id="szCo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--blue);stop-opacity:0"/><stop offset="0.62" style="stop-color:var(--blue);stop-opacity:0.24"/><stop offset="1" style="stop-color:var(--blue);stop-opacity:0"/></linearGradient><radialGradient id="szLA"><stop offset="0" style="stop-color:var(--acid);stop-opacity:0.2"/><stop offset="0.5" style="stop-color:var(--acid);stop-opacity:0.07"/><stop offset="1" style="stop-color:var(--acid);stop-opacity:0"/></radialGradient><radialGradient id="szLG"><stop offset="0" style="stop-color:var(--gold);stop-opacity:0.2"/><stop offset="0.5" style="stop-color:var(--gold);stop-opacity:0.07"/><stop offset="1" style="stop-color:var(--gold);stop-opacity:0"/></radialGradient><radialGradient id="szLO"><stop offset="0" style="stop-color:var(--orange);stop-opacity:0.2"/><stop offset="0.5" style="stop-color:var(--orange);stop-opacity:0.07"/><stop offset="1" style="stop-color:var(--orange);stop-opacity:0"/></radialGradient><radialGradient id="szLR"><stop offset="0" style="stop-color:var(--red);stop-opacity:0.2"/><stop offset="0.5" style="stop-color:var(--red);stop-opacity:0.07"/><stop offset="1" style="stop-color:var(--red);stop-opacity:0"/></radialGradient><radialGradient id="szLS"><stop offset="0" style="stop-color:var(--ink2);stop-opacity:0.2"/><stop offset="0.5" style="stop-color:var(--ink2);stop-opacity:0.07"/><stop offset="1" style="stop-color:var(--ink2);stop-opacity:0"/></radialGradient><radialGradient id="szLV"><stop offset="0" style="stop-color:var(--purple);stop-opacity:0.2"/><stop offset="0.5" style="stop-color:var(--purple);stop-opacity:0.07"/><stop offset="1" style="stop-color:var(--purple);stop-opacity:0"/></radialGradient><radialGradient id="szLB"><stop offset="0" style="stop-color:var(--blue);stop-opacity:0.2"/><stop offset="0.5" style="stop-color:var(--blue);stop-opacity:0.07"/><stop offset="1" style="stop-color:var(--blue);stop-opacity:0"/></radialGradient><linearGradient id="szAq"><stop offset="0" style="stop-color:var(--acid);stop-opacity:0"/><stop offset="1" style="stop-color:var(--acid)"/></linearGradient><linearGradient id="szGq"><stop offset="0" style="stop-color:var(--gold);stop-opacity:0"/><stop offset="1" style="stop-color:var(--gold)"/></linearGradient><linearGradient id="szOq"><stop offset="0" style="stop-color:var(--orange);stop-opacity:0"/><stop offset="1" style="stop-color:var(--orange)"/></linearGradient><linearGradient id="szBA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--acid);stop-opacity:0.22"/><stop offset="1" style="stop-color:var(--acid);stop-opacity:0.04"/></linearGradient><linearGradient id="szBG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--gold);stop-opacity:0.22"/><stop offset="1" style="stop-color:var(--gold);stop-opacity:0.04"/></linearGradient><linearGradient id="szBO" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--orange);stop-opacity:0.22"/><stop offset="1" style="stop-color:var(--orange);stop-opacity:0.04"/></linearGradient><linearGradient id="szBR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--red);stop-opacity:0.22"/><stop offset="1" style="stop-color:var(--red);stop-opacity:0.04"/></linearGradient><linearGradient id="szBS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--ink2);stop-opacity:0.13"/><stop offset="1" style="stop-color:var(--ink2);stop-opacity:0.04"/></linearGradient><linearGradient id="szBV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--purple);stop-opacity:0.22"/><stop offset="1" style="stop-color:var(--purple);stop-opacity:0.04"/></linearGradient><linearGradient id="szBB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--blue);stop-opacity:0.22"/><stop offset="1" style="stop-color:var(--blue);stop-opacity:0.04"/></linearGradient><linearGradient id="szFR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--red);stop-opacity:0.2"/><stop offset="1" style="stop-color:var(--red);stop-opacity:0"/></linearGradient><linearGradient id="szFA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--acid);stop-opacity:0.2"/><stop offset="1" style="stop-color:var(--acid);stop-opacity:0"/></linearGradient><linearGradient id="szFV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--purple);stop-opacity:0.2"/><stop offset="1" style="stop-color:var(--purple);stop-opacity:0"/></linearGradient><linearGradient id="szFO" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--orange);stop-opacity:0.2"/><stop offset="1" style="stop-color:var(--orange);stop-opacity:0"/></linearGradient><linearGradient id="szFG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--gold);stop-opacity:0.2"/><stop offset="1" style="stop-color:var(--gold);stop-opacity:0"/></linearGradient><linearGradient id="szFB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--blue);stop-opacity:0.24"/><stop offset="1" style="stop-color:var(--blue);stop-opacity:0.05"/></linearGradient><linearGradient id="szAz" gradientUnits="userSpaceOnUse" x1="30" y1="0" x2="330" y2="0"><stop offset="0" style="stop-color:var(--acid);stop-opacity:0.1"/><stop offset="1" style="stop-color:var(--acid)"/></linearGradient><linearGradient id="szSz" gradientUnits="userSpaceOnUse" x1="30" y1="0" x2="330" y2="0"><stop offset="0" style="stop-color:var(--ink2);stop-opacity:0.1"/><stop offset="1" style="stop-color:var(--ink2)"/></linearGradient><linearGradient id="szRA" gradientUnits="userSpaceOnUse" x1="30" y1="0" x2="330" y2="0"><stop offset="0" style="stop-color:var(--red);stop-opacity:1"/><stop offset="1" style="stop-color:var(--acid)"/></linearGradient><linearGradient id="szWA" gradientUnits="userSpaceOnUse" x1="30" y1="0" x2="330" y2="0"><stop offset="0" style="stop-color:var(--blue);stop-opacity:1"/><stop offset="1" style="stop-color:var(--acid)"/></linearGradient><linearGradient id="szVA" gradientUnits="userSpaceOnUse" x1="30" y1="0" x2="330" y2="0"><stop offset="0" style="stop-color:var(--purple);stop-opacity:1"/><stop offset="1" style="stop-color:var(--acid)"/></linearGradient><linearGradient id="szAzr" gradientUnits="userSpaceOnUse" x1="330" y1="0" x2="30" y2="0"><stop offset="0" style="stop-color:var(--acid);stop-opacity:0.1"/><stop offset="1" style="stop-color:var(--acid)"/></linearGradient><linearGradient id="szLT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--gold);stop-opacity:0.3"/><stop offset="1" style="stop-color:var(--gold);stop-opacity:0"/></linearGradient><linearGradient id="szW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--surface3)"/><stop offset="1" style="stop-color:var(--surface)"/></linearGradient><linearGradient id="szTi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A3047"/><stop offset="1" stop-color="#121F2E"/></linearGradient><clipPath id="szCl"><path d="M0 0H188L172 30L192 52L168 78L186 104L174 132H0Z"/></clipPath><clipPath id="szCr"><path d="M360 0H188L172 30L192 52L168 78L186 104L174 132H360Z"/></clipPath></defs></svg>
+  style="position:absolute;width:0;height:0;overflow:hidden"><defs><linearGradient id="szMg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#6d4f0e;stop-opacity:1"/><stop offset="0.2" style="stop-color:#c9992b;stop-opacity:1"/><stop offset="0.36" style="stop-color:#fff0b8;stop-opacity:1"/><stop offset="0.56" style="stop-color:var(--gold);stop-opacity:1"/><stop offset="1" style="stop-color:#6b4d0c;stop-opacity:1"/></linearGradient><linearGradient id="szMq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:#6d4f0e;stop-opacity:1"/><stop offset="0.2" style="stop-color:#c9992b;stop-opacity:1"/><stop offset="0.36" style="stop-color:#fff0b8;stop-opacity:1"/><stop offset="0.56" style="stop-color:var(--gold);stop-opacity:1"/><stop offset="1" style="stop-color:#6b4d0c;stop-opacity:1"/></linearGradient><linearGradient id="szZi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe6"/><stop offset=".42" style="stop-color:var(--gold)"/><stop offset=".56" stop-color="#b77f12"/><stop offset="1" stop-color="#ffe9a0"/></linearGradient><linearGradient id="szGl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfe6ff" stop-opacity=".2"/><stop offset=".5" stop-color="#8fbcff" stop-opacity=".07"/><stop offset="1" stop-color="#cfe6ff" stop-opacity=".13"/></linearGradient><linearGradient id="szHa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b62c9" stop-opacity=".55"/><stop offset="1" stop-color="#17366f" stop-opacity=".15"/></linearGradient><radialGradient id="szBu" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fdffd9"/><stop offset=".32" style="stop-color:var(--acid)"/><stop offset=".72" stop-color="#a5b321"/><stop offset="1" stop-color="#5a640d"/></radialGradient><radialGradient id="szLA"><stop offset="0" style="stop-color:var(--acid);stop-opacity:0.2"/><stop offset="0.5" style="stop-color:var(--acid);stop-opacity:0.07"/><stop offset="1" style="stop-color:var(--acid);stop-opacity:0"/></radialGradient><radialGradient id="szLG"><stop offset="0" style="stop-color:var(--gold);stop-opacity:0.2"/><stop offset="0.5" style="stop-color:var(--gold);stop-opacity:0.07"/><stop offset="1" style="stop-color:var(--gold);stop-opacity:0"/></radialGradient><radialGradient id="szLO"><stop offset="0" style="stop-color:var(--orange);stop-opacity:0.2"/><stop offset="0.5" style="stop-color:var(--orange);stop-opacity:0.07"/><stop offset="1" style="stop-color:var(--orange);stop-opacity:0"/></radialGradient><radialGradient id="szLR"><stop offset="0" style="stop-color:var(--red);stop-opacity:0.2"/><stop offset="0.5" style="stop-color:var(--red);stop-opacity:0.07"/><stop offset="1" style="stop-color:var(--red);stop-opacity:0"/></radialGradient><radialGradient id="szLS"><stop offset="0" style="stop-color:var(--ink2);stop-opacity:0.2"/><stop offset="0.5" style="stop-color:var(--ink2);stop-opacity:0.07"/><stop offset="1" style="stop-color:var(--ink2);stop-opacity:0"/></radialGradient><radialGradient id="szLV"><stop offset="0" style="stop-color:var(--purple);stop-opacity:0.2"/><stop offset="0.5" style="stop-color:var(--purple);stop-opacity:0.07"/><stop offset="1" style="stop-color:var(--purple);stop-opacity:0"/></radialGradient><radialGradient id="szLB"><stop offset="0" style="stop-color:var(--blue);stop-opacity:0.2"/><stop offset="0.5" style="stop-color:var(--blue);stop-opacity:0.07"/><stop offset="1" style="stop-color:var(--blue);stop-opacity:0"/></radialGradient><linearGradient id="szAq"><stop offset="0" style="stop-color:var(--acid);stop-opacity:0"/><stop offset="1" style="stop-color:var(--acid)"/></linearGradient><linearGradient id="szGq"><stop offset="0" style="stop-color:var(--gold);stop-opacity:0"/><stop offset="1" style="stop-color:var(--gold)"/></linearGradient><linearGradient id="szOq"><stop offset="0" style="stop-color:var(--orange);stop-opacity:0"/><stop offset="1" style="stop-color:var(--orange)"/></linearGradient><linearGradient id="szBA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--acid);stop-opacity:0.22"/><stop offset="1" style="stop-color:var(--acid);stop-opacity:0.04"/></linearGradient><linearGradient id="szBG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--gold);stop-opacity:0.22"/><stop offset="1" style="stop-color:var(--gold);stop-opacity:0.04"/></linearGradient><linearGradient id="szBO" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--orange);stop-opacity:0.22"/><stop offset="1" style="stop-color:var(--orange);stop-opacity:0.04"/></linearGradient><linearGradient id="szBR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--red);stop-opacity:0.22"/><stop offset="1" style="stop-color:var(--red);stop-opacity:0.04"/></linearGradient><linearGradient id="szBS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--ink2);stop-opacity:0.13"/><stop offset="1" style="stop-color:var(--ink2);stop-opacity:0.04"/></linearGradient><linearGradient id="szBV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--purple);stop-opacity:0.22"/><stop offset="1" style="stop-color:var(--purple);stop-opacity:0.04"/></linearGradient><linearGradient id="szBB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--blue);stop-opacity:0.22"/><stop offset="1" style="stop-color:var(--blue);stop-opacity:0.04"/></linearGradient><linearGradient id="szFR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--red);stop-opacity:0.2"/><stop offset="1" style="stop-color:var(--red);stop-opacity:0"/></linearGradient><linearGradient id="szFA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--acid);stop-opacity:0.2"/><stop offset="1" style="stop-color:var(--acid);stop-opacity:0"/></linearGradient><linearGradient id="szFV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--purple);stop-opacity:0.2"/><stop offset="1" style="stop-color:var(--purple);stop-opacity:0"/></linearGradient><linearGradient id="szFO" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--orange);stop-opacity:0.2"/><stop offset="1" style="stop-color:var(--orange);stop-opacity:0"/></linearGradient><linearGradient id="szFG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--gold);stop-opacity:0.2"/><stop offset="1" style="stop-color:var(--gold);stop-opacity:0"/></linearGradient><linearGradient id="szFB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--blue);stop-opacity:0.24"/><stop offset="1" style="stop-color:var(--blue);stop-opacity:0.05"/></linearGradient><linearGradient id="szAz" gradientUnits="userSpaceOnUse" x1="30" y1="0" x2="330" y2="0"><stop offset="0" style="stop-color:var(--acid);stop-opacity:0.1"/><stop offset="1" style="stop-color:var(--acid)"/></linearGradient><linearGradient id="szSz" gradientUnits="userSpaceOnUse" x1="30" y1="0" x2="330" y2="0"><stop offset="0" style="stop-color:var(--ink2);stop-opacity:0.1"/><stop offset="1" style="stop-color:var(--ink2)"/></linearGradient><linearGradient id="szRA" gradientUnits="userSpaceOnUse" x1="30" y1="0" x2="330" y2="0"><stop offset="0" style="stop-color:var(--red);stop-opacity:1"/><stop offset="1" style="stop-color:var(--acid)"/></linearGradient><linearGradient id="szWA" gradientUnits="userSpaceOnUse" x1="30" y1="0" x2="330" y2="0"><stop offset="0" style="stop-color:var(--blue);stop-opacity:1"/><stop offset="1" style="stop-color:var(--acid)"/></linearGradient><linearGradient id="szVA" gradientUnits="userSpaceOnUse" x1="30" y1="0" x2="330" y2="0"><stop offset="0" style="stop-color:var(--purple);stop-opacity:1"/><stop offset="1" style="stop-color:var(--acid)"/></linearGradient><linearGradient id="szAzr" gradientUnits="userSpaceOnUse" x1="330" y1="0" x2="30" y2="0"><stop offset="0" style="stop-color:var(--acid);stop-opacity:0.1"/><stop offset="1" style="stop-color:var(--acid)"/></linearGradient><linearGradient id="szLT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--gold);stop-opacity:0.3"/><stop offset="1" style="stop-color:var(--gold);stop-opacity:0"/></linearGradient><linearGradient id="szW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--surface3)"/><stop offset="1" style="stop-color:var(--surface)"/></linearGradient><linearGradient id="szTi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A3047"/><stop offset="1" stop-color="#121F2E"/></linearGradient><clipPath id="szCl"><path d="M0 0H188L172 30L192 52L168 78L186 104L174 132H0Z"/></clipPath><clipPath id="szCr"><path d="M360 0H188L172 30L192 52L168 78L186 104L174 132H360Z"/></clipPath></defs></svg>
 <div class="bp-bg" id="bpBg"><div class="bp" id="bp"></div></div>
 
 <div class="nd-bg" id="ndBg"><div class="nd" id="nd"></div></div>
@@ -6688,7 +6689,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.24.b6808c24';
+const BUILD_VERSION='2026.12.24.47838a53';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -20385,6 +20386,13 @@ function _badgeTakt(rar, rang){
     || (Number.isInteger(rang) && rang >= 150 && rang % 25 === 0);
   return NEWS_BADGE_MARKEN_KLEIN.indexOf(rang) >= 0 || (rar !== 'common' && rang === 1);
 }
+const BADGE_BREAKING = new Set(['perfect_win']);
+function _badgeBreaking(id, rar){ return rar === 'legendary' || BADGE_BREAKING.has(id); }
+function _badgeTitel(namen, id, name){
+  const viele = namen.length > 1;
+  return `${_namenListe(namen)} ` + (id === 'perfect_win' ? (viele ? 'lassen' : 'lässt') + ' kein Game zu' : (viele ? 'holen' : 'holt') + ` „${name}“`);
+}
+const _badgeZeichen = b => /^(perfect_win|mr_perfect)$/.test(b.id) ? 'weisseWeste' : b.ic || 'trophy';
 function _badgeNaechsteMarke(rang){
   const n = Math.max(0, Math.floor(Number(rang) || 0));
   return NEWS_BADGE_MARKEN.find(k => k > n) || Math.max(150, (Math.floor(n / 25) + 1) * 25);
@@ -20413,7 +20421,7 @@ const ANLASS_GEWICHT = {lead_change:96, streak_record:95, top_clash:86, giant_sl
 function anlassGewicht(typ, dt){
   dt = dt || {};
   if(typ === 'win_streak' || typ === 'team_streak') return 46 + 2 * Math.min(17, Number(dt.streak) || 0);
-  if(typ === 'badge_unlocked') return dt.rarity === 'legendary' ? 92 : dt.rarity === 'rare' ? 66 : 50;
+  if(typ === 'badge_unlocked') return BADGE_BREAKING.has(dt.badgeId) ? 96 : dt.rarity === 'legendary' ? 92 : dt.rarity === 'rare' ? 66 : 50;
   if(typ === 'pleiten_ende') return 58 + Math.min(20, Number(dt.n) || 0);
   if(typ === 'duo_pleiten_ende') return 44 + Math.min(16, Number(dt.n) || 0);
   if(typ === 'rueckkehr') return 42 + Math.min(14, Math.floor((Number(dt.tage) || 0) / 7));
@@ -21387,14 +21395,14 @@ function _buildStories(){
         if(!pm[ev.playerId]) return false;
         const wuerde = (typeof BADGE_WUERDE !== 'undefined') && BADGE_WUERDE.has(ev.badge.id);
         const rar = rarityOf(ev.badge.id);
-        if(!wuerde && !_badgeTakt(rar, _bRang(ev))) return false;
+        if(!wuerde && !_badgeBreaking(ev.badge.id, rar) && !_badgeTakt(rar, _bRang(ev))) return false;
         return rar === 'legendary' || rar === 'rare' || NEWS_BADGE_WHITELIST.has(ev.badge.id);
       });
     const list = whitelisted.sort((a,b) => b.when - a.when);
     list.forEach(ev => {
       const rar = rarityOf(ev.badge.id);
       const rarPrio = STORY_PRIO.badge_unlocked
-                    + ({legendary:36, rare:8, common:0, negative:0}[rar] || 0);
+                    + (_badgeBreaking(ev.badge.id, rar) ? 36 : {rare:8, common:0, negative:0}[rar] || 0);
       const _nemOpp = (ev.badge.id === 'nemesis' && ev.meta && ev.meta.oppId) ? ev.meta.oppId : null;
       let _bdesc;
       if(_nemOpp){
@@ -21410,8 +21418,8 @@ function _buildStories(){
       stories.push({
         id: 'badge_'+ev.playerId+'_'+ev.badge.id+'_'+ev.matchId,
         cat: 'badge',
-        ic: ev.badge.ic || 'trophy',
-        title: `${nameOf(ev.playerId)} holt „${ev.badge.name}“`,
+        ic: _badgeZeichen(ev.badge),
+        title: _badgeTitel([nameOf(ev.playerId)], ev.badge.id, ev.badge.name),
         desc: _bdesc,
         when: ev.when,
         prio: rarPrio,
@@ -25005,7 +25013,7 @@ function _consolidateStoriesLegacy(list){
         && BADGES.find(b => b.id === d.badgeId)) || {}).name || 'Auszeichnung';
       result.push(Object.assign({}, rep, {
         id: 'badgegrp_' + d.badgeId + '_' + (d.matchId || ''),
-        title: `${_namenListe(names)} holen „${bn}“`,
+        title: _badgeTitel(names, d.badgeId, bn),
         dataRef: Object.assign({}, d, { playerIds: g.pids, memberIds:g.members.map(m => m.id) })
       }));
       continue;
@@ -25321,8 +25329,9 @@ function _consolidateStoriesLegacy(list){
         && BADGES.find(b => b.id === dt.badgeId)) || {}).name;
       const zahl = x => parseInt(String(x || ''), 10);
       if(dt.type === 'badge_unlocked' && bn){
-        if(ids.length > 1) return `${und(ids)} ${dt.rarity === 'negative' ? 'bekommen' : 'holen'} „${bn}“`;
+        if(ids.length > 1) return dt.rarity === 'negative' ? `${und(ids)} bekommen „${bn}“` : _badgeTitel(ids.map(nm), dt.badgeId, bn);
         if(!dt.playerId) return ti;
+        if(BADGE_BREAKING.has(dt.badgeId)) return _badgeTitel([nm(dt.playerId)], dt.badgeId, bn);
         if(dt.rarity === 'negative') return `${nm(dt.playerId)} bekommt „${bn}“`;
         const klasse = dt.rarity === 'legendary' ? 'die legendäre Auszeichnung '
           : dt.rarity === 'rare' ? 'die seltene Auszeichnung ' : '';
@@ -26342,7 +26351,7 @@ function _isBreaking(s){
     case 'rekorde_eroeffnet':
       return true;
     case 'badge_unlocked':
-      return d.rarity === 'legendary';
+      return _badgeBreaking(d.badgeId, d.rarity);
     case 'insignium_stufe':
       return !!d.oben && !d.wieder;
     case 'insignium_tag':
@@ -26455,8 +26464,14 @@ function _newsCardHtmlM2(s, isRead, istTagesKarte){
   const partieBuendel = d.type === 'sammel' && d.quelle === 'spiel' && d.matchId && !d.bandFremd;
   const spZeilen = partieBuendel || (d.type === 'spiel' && d.matchId && !d.bandFremd)
     ? _spZeilen(d.teile || [], s.title, _spBild(s).occ) : null;
-  const sammelTeile = spZeilen ? spZeilen.zeilen : d.teile;
-  const fz = spZeilen && spZeilen.unter && _spBild(s).fuss ? spZeilen.unter : null;
+  const haupt = brk ? _brkKopfTeil(s) : null;
+  let sammelTeile = spZeilen ? spZeilen.zeilen : d.teile;
+  let fz = spZeilen && spZeilen.unter && _spBild(s).fuss ? spZeilen.unter : null;
+  if(brk && Array.isArray(sammelTeile)){
+    const l = _brkEinmal(sammelTeile.concat(fz || []), !!(haupt && haupt.brk));
+    if(fz) fz = l.pop();
+    sammelTeile = l;
+  }
   const sammelBand = (d.type === 'sammel' || fz)
     ? _newsSammelBand(d.type === 'sammel' ? sammelTeile : [], [s.title], !spZeilen, fz) : '';
 
@@ -26581,7 +26596,6 @@ function _newsCardHtmlM2(s, isRead, istTagesKarte){
     if(String(h || '').trim() !== String(s.desc || '').trim()) brkSub = h;
   }
   const glanz = !negativ && !brk && !gross && _newsGlanz(s, sorte, sorte === 'spiel' && d.matchId ? (_spBild(s).glanz ? 'form' : _spBild(s).key) : '');
-  const haupt = brk ? _brkKopfTeil(s) : null;
   const brkKopf = brk && (sammelBand.indexOf('nf-brk-m') < 0 || !!(haupt && haupt.brk));
   return `<div class="nf-card ${_newsTonKlassen(s, 'nf')} nfc-${esc(s.cat || 'fun')}${negativ?' nf-neg':''}${gross?' nf-gross':''}${glanz?' nf-glanz':''}${isRead?' read':''}" data-sid="${esc(s.id)}"${glanz ? ` style="--gv:${_newsGlanzVersatz(s.id)}s"` : ''}>
     ${gross ? '<div class="nf-gross-band">' + svgI('funkeln') + 'DIE KARTE DES TAGES</div>' : ''}
@@ -26655,6 +26669,14 @@ function _brkMarke(){ return '<span class="nf-brk-m"><i class="nf-brk-punkt"></i
 function _brkKopfTeil(s){
   const kt = String(s.title || '').trim();
   return (((s.dataRef || {}).teile) || []).find(t => t && String(t.titel || '').trim() === kt) || null;
+}
+function _brkEinmal(teile, kopf){
+  let frei = !kopf;
+  return (teile || []).map(t => {
+    if(!t || !t.brk) return t;
+    if(frei){ frei = false; return t; }
+    return Object.assign({}, t, {brk:false});
+  });
 }
 
 function _newsBetont(txt){
@@ -27531,7 +27553,7 @@ function newsKarteHtml(voll, ersatz){
       + ' Ein Tippen öffnet die Story.',
     [
       ['spielfeld', 'Spieltag', 'Jeder Satz als Karte mit Satzstand und Aufstellung, dazu jedes Match mit allen seinen Sätzen.'],
-      ['sirene', 'Breaking', 'Die großen Neuigkeiten: ein neuer Erster, ein Rekord oder eine der obersten Stufen des Insigniums.'],
+      ['sirene', 'Breaking', 'Das Seltenste: ein Satz <b>6:0</b>, eine legendäre Auszeichnung, eine Rekordserie oder eine Stufe des Insigniums zum ersten Mal.'],
       ['tafelStein', 'Tafel', 'Neue Rekorde und Wechsel in der Ewigen Tafel.'],
       ['medal', 'Ehrung', 'Player of the Day, Week und Month und wer neue Auszeichnungen geholt hat.'],
       ['chartBar', 'Liga', `Um <b>${AMBIENT_SLOTS[0]} Uhr</b> ein Fakt über die Liga, an den <b>${AMBIENT_RUHE_TAGE} Tagen</b> nach einem Spieltag.`],
@@ -28041,7 +28063,7 @@ function _spKontext(F){
   if(!FB.kontext || !FB.kontext.has(F.m.id)) _spKontextTag(F.m);
   return FB.kontext.get(F.m.id);
 }
-const SP_ART = {zu_null:{rang:10, ic:'bagel'}, upset:{rang:8, ic:'giantSlayer'}, krimi:{rang:6, ic:'thriller'},
+const SP_ART = {zu_null:{rang:10, ic:'weisseWeste'}, upset:{rang:8, ic:'giantSlayer'}, krimi:{rang:6, ic:'thriller'},
   wende:{rang:5, ic:'wende', art:'eng'}, kanter:{rang:4, ic:'thumbsUp'}, match:{rang:3, ic:'zuNull', art:'kanter'},
   eng:{rang:2, ic:'thriller'}, normal:{rang:0, ic:'padelBall'}};
 const SP_WORTE = {
@@ -28504,8 +28526,8 @@ function _spVisualHash(v){
 }
 function _spScoreSpezial(m){
   const c = _spChance(m);
-  if(c != null && c < CHANCE_UPSET) return {key:'aussenseiter', x:{c}};
   if(_spZuNull(m)) return {key:'zunull', x:{}};
+  if(c != null && c < CHANCE_UPSET) return {key:'aussenseiter', x:{c}};
   if(partie(m).entscheidTb) return {key:'herz', x:{}};
   if(partie(m).deutlich) return {key:'deutlich', x:{}};
   return null;
@@ -28567,7 +28589,7 @@ function _spScoreWahl(m){
     FB.scoreBis = j;
     const publiziert = FB.scorePublished.get(x.id);
     if(publiziert) w = {key:publiziert.score.key, x:{}};
-    else if(spezial && !spur.slice(-2).map(_spAusgang).includes(spezial.key)){
+    else if(spezial && (spezial.key === 'zunull' || !spur.slice(-2).map(_spAusgang).includes(spezial.key))){
       const zwei = SP_KOPF_PAAR[spezial.key];
       w = zwei && spur.lastIndexOf(zwei) < spur.lastIndexOf(spezial.key) ? Object.assign({}, spezial, {key:zwei}) : spezial;
     }
@@ -30841,17 +30863,27 @@ function _skFeld(d, l){
   return _szene('feld', [2, 131], `<path d="M14 12H346V120H14Z" fill="url(#szTi)" stroke="var(--line2)" stroke-width="1.8"/><path d="M42 12V120M318 12V120M42 66H106M254 66H318" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="1.6"/><path d="M180 6V38M180 94V126" stroke="var(--ink2)" stroke-width="2.6" stroke-linecap="round"/>`
     + _szSchein(l.X(88), 66, 84, 'A') + _skStand(l, 180, 81, 42), s.map((x, i) => [x.id, p[i][0], p[i][1], 46, x.w ? 'w' : 'aus']));
 }
+function _skBall(x, y, R, i){
+  const r = _sz1;
+  return `<g class="sz-spur" style="--i:${i}"><ellipse cx="${r(x)}" cy="${r(y + R)}" rx="${r(R * 1.05)}" ry="${r(R * .3)}" fill="#000" opacity=".5"/><circle cx="${r(x)}" cy="${r(y)}" r="${R}" fill="url(#szBu)"/><path d="M${r(x - R * .92)} ${r(y - R * .3)}Q${r(x - R * .1)} ${r(y + R * .1)} ${r(x - R * .28)} ${r(y + R * .95)}M${r(x + R * .3)} ${r(y - R * .95)}Q${r(x + R * .16)} ${r(y - R * .12)} ${r(x + R * .96)} ${r(y + R * .2)}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="${r(R * .17)}"/></g>`;
+}
 function _skZunull(d, l){
-  const bx = l.X(224), zx = l.X(130), r = _sz1;
-  const koerner = [[-64, 1], [-38, -2], [-12, 2], [18, -1], [48, 1], [150, 2], [178, -2], [206, 1], [236, -1]].map(([w, a]) => { const b = (w - 90) * Math.PI / 180, x = bx + Math.cos(b) * (31 + a), y = 78 + Math.sin(b) * (31 + a);
-    return `<path d="M${r(x - 1.7)} ${r(y - 1)}l3.4 2" transform="rotate(${w} ${r(x)} ${r(y)})"/>`; }).join('');
-  return _szene('zunull', [16, 146], `<path d="M96 98H264L388 146H-28Z" fill="url(#szCo)"/><g fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="1.5"><path d="M180 98V146M60 112H300"/></g>`
-    + `<g class="sz-netz" fill="none" stroke="#fff" stroke-opacity=".13"><path d="${Array.from({length:21}, (_, i) => `M${84 + i * 9.6} 74V108`).join('')}${[82, 90, 98, 106].map(y => `M84 ${y}H276`).join('')}"/><path d="M82 74Q180 78 278 74" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/><path d="M82 70V110M278 70V110" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/></g>`
-    + _szSchein(bx, 78, 96, 'G') + `<ellipse cx="${bx}" cy="122" rx="32" ry="5" fill="#000" opacity=".45"/><ellipse cx="${bx}" cy="126" rx="26" ry="9" fill="url(#szSp)"/>`
-    + `<g class="sz-ziel" fill="none"><circle cx="${bx}" cy="78" r="31" stroke="#4d3507" stroke-width="22"/><circle cx="${bx}" cy="77.4" r="31" stroke="url(#szMr)" stroke-width="18.6"/><circle cx="${bx}" cy="77.4" r="22.6" stroke="#4d3507" stroke-opacity=".55" stroke-width="2"/>`
-    + `<path d="M${r(bx - 30.4)} 61.6A34.6 34.6 0 0 1 ${r(bx + 8)} 43.8" stroke="#fff" stroke-opacity=".75" stroke-width="3.4" stroke-linecap="round"/><g stroke="#fff6d8" stroke-width="2.3" stroke-linecap="round">${koerner}</g></g>`
-    + `<g class="sz-satt">${_szT(zx, 104, 74, _spZahl(l.hoch), 'var(--acid)', 'middle')}</g>` + _szT(l.X(172), 96, 42, ':', 'var(--ink2)', 'middle'),
-    _skPaar(l, true, 32, 48, 50, 34, 50).concat(_skPaar(l, false, 334, 48, 42, -22, 50)), `<i class="sz-glanz" style="${_szOrt(bx, 77.4, [16, 146], 80.6)}"></i>`);
+  const x0 = 91, x1 = 269, o = 18, m = 40, u = 114, s = 22, r = _sz1, feld = [6, 152], b = 360 + 2 * SZ_RAND;
+  let netz = '';
+  for(let x = x0 - s + 4; x < x1; x += 7.5) for(const auf of [true, false]){
+    const y = t => auf ? m + (o - m) * t : o + (m - o) * t, a = Math.max(0, (x0 - x) / s), z = Math.min(1, (x1 - x) / s);
+    if(z > a) netz += `M${r(x + a * s)} ${r(y(a))}L${r(x + z * s)} ${r(y(z))}`;
+  }
+  const stab = (x, y, w, h, q) => `<rect x="${r(x)}" y="${r(y)}" width="${r(w)}" height="${r(h)}" rx="${r(Math.min(w, h) / 2)}" fill="url(#szM${q})"/>`, n = Math.min(10, l.hoch), dx = Math.min(21, 150 / n);
+  const zahl = (x, t, art) => `<text class="sz-n" x="${l.X(x)}" y="${l.hoch > 9 ? 100 : 109}" font-size="${l.hoch > 9 ? 50 : 78}" text-anchor="middle" ${art}>${t}</text>`;
+  return _szene('zunull', feld, `<path d="M${x0} ${u}H${x1}L404 158H-44Z" fill="url(#szHa)"/><path d="M180 ${u}V158M58 130H302" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.6"/>`
+    + `<path d="M${x0} ${m}L16 22L-20 146L${x0} ${u}ZM${x1} ${m}L344 22L380 146L${x1} ${u}Z" fill="var(--blue)" fill-opacity=".06"/><path d="M${x0} ${o}L30 -6M${x1} ${o}L330 -6M${x0} ${m}L16 22M${x1} ${m}L344 22M${x0} ${u}L-20 146M${x1} ${u}L380 146" fill="none" stroke="var(--gold)" stroke-opacity=".34" stroke-width="2.4"/>`
+    + `<path d="M${x0} ${m}H${x1}V${u}H${x0}Z" fill="url(#szGl)"/><path class="sz-netz" d="${netz}" fill="none" stroke="#fff" stroke-opacity=".2"/><path d="M${r(x0 + (x1 - x0) / 3)} ${o}V${u}M${r(x1 - (x1 - x0) / 3)} ${o}V${u}" stroke="var(--gold)" stroke-opacity=".28" stroke-width="1.8"/>` + _szSchein(180, 78, 100, 'G')
+    + `<g class="sz-rahmen">${stab(x0 - 3, o - 3, 6, u - o + 6, 'g')}${stab(x1 - 3, o - 3, 6, u - o + 6, 'g')}${stab(x0 - 3, o - 3, x1 - x0 + 6, 6, 'q')}${stab(x0, m - 1.6, x1 - x0, 3.2, 'q')}</g>`
+    + `<g class="sz-ziel">${zahl(143, _spZahl(l.hoch), 'fill="url(#szZi)" stroke="#2c1d04" stroke-width="5" stroke-linejoin="round" paint-order="stroke"')}${zahl(219, '0', 'fill="var(--buehne)" fill-opacity=".35" stroke="var(--ink2)" stroke-opacity=".7" stroke-width="1.8"')}</g><g fill="var(--ink2)" fill-opacity=".8"><circle cx="${l.X(181)}" cy="70" r="4.2"/><circle cx="${l.X(181)}" cy="96" r="4.2"/></g>`
+    + Array.from({length:n}, (_, i) => _skBall(180 + (i - (n - 1) / 2) * dx, 137, 7, i)).join(''),
+    _skPaar(l, true, 28, 45, 50, 31, 47).concat(_skPaar(l, false, 340, 38, 42, -30, 38)),
+    `<i class="sz-glas" style="left:${r((x0 + SZ_RAND) / b * 100)}%;width:${r((x1 - x0) / b * 100)}%;top:${r((m - feld[0]) / (feld[1] - feld[0]) * 100)}%;height:${r((u - m) / (feld[1] - feld[0]) * 100)}%"></i>`);
 }
 
 const SK_BILD = {
@@ -30883,7 +30915,7 @@ function _szOrt(x, y, h, gr){
 const SZ_RUHE = {
   tafel:'streif', strom:'zerren', perlen:'streif', balken:'atem', ticket:'streif', feld:'schweb', tauziehen:'zerren', kreide:'ring', tacho:'atem',
   muenze:'streif', gefaelle:'schweb', schnuppe:'sterne', lampen:'atem', berge:'sterne', herz:'schlag', rennen:'zerren', welle2:'ring', riese:'atem',
-  wippe:'waage', zunull:'streif', zeile:'ring',
+  wippe:'waage', zunull:'funken', zeile:'ring',
   thron:'funken', podest:'streif', treppe:'funken', komet:'funken', riss:'schlag', umlauf:'funken', schub:'zerren', morgen:'atem', domino:'ring',
   welle:'waage', fluss:'atem', fluch:'schlag', duelle:'ring', revanche:'waage', gipfel:'sterne', ueberholt:'zerren', wasser:'schweb', hang:'atem',
   stadt:'sterne', halb:'atem', sterne:'sterne', medaille:'streif', medgross:'sterne', sockel:'streif', saeulen:'funken', skala:'streif', stein:'atem',
@@ -33182,7 +33214,7 @@ function _ndMitteRoh(s){
           <div class="nd-wo">${zeilen}</div>`;
       }
       case 'sammel': {
-        const teile = Array.isArray(d.teile) ? d.teile : [];
+        const teile = _brkEinmal(Array.isArray(d.teile) ? d.teile : [], !!(_brkKopfTeil(s) || {}).brk);
         const jeZeileBand = d.quelle === 'ergebnis';
         const zeileStand = t => {
           if(!t.matchId || t.matchId === d.matchId) return '';

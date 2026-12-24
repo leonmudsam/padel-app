@@ -864,6 +864,35 @@ ok(_insErst.erst.length===1 && /^instag_erst_/.test(_insErst.erst[0].id) && _ins
   && _insErst.tief && !_insErst.grad && !_insErst.spitze,
   `Eine Stufe zum ersten Mal ist Breaking auf eigener Karte, in jeder Stufe; wieder, ein Grad und ein neuer Tabellenführer nicht (${JSON.stringify(_insErst)})`);
 // Was am Ende eines Zeitraums hervorsticht, steht in seiner Zeile statt als
+// ── Ein Satz 6:0 ist Breaking ─────────────────────────────────────────
+// „Bagel serviert" ist selten und nicht legendär, deshalb war das 6:0 kein
+// Breaking, und beim zweiten Mal stand es gar nicht im Feed: über einem 6:0
+// hieß die Karte „Domi feiert den 20. Satz". Drei 6:0 derselben zwei, dazu
+// ein 6:1 und eine andere seltene Auszeichnung. Klasse und Prestige bleiben.
+setNow(new Date(2026, 7, 20, 22, 0).getTime());
+const _bagel = J(`(()=>{const _m=matches,_p=players,_s=seasons;
+  players=['p1','p2','p3','p4','p5','p6'].map((id,i)=>({id,name:['Leon','Domi','Fabio','Niggo','Matti','Alex'][i],hidden:false,elo:0,drive:.5}));seasons=[];
+  const paar=[['p1','p2','p3','p4'],['p1','p3','p2','p4'],['p5','p6','p1','p2'],['p1','p4','p5','p3']], erg={'14-0':[6,0],'16-1':[6,1],'16-3':[6,0],'18-2':[6,0]};
+  matches=[];
+  for(let d=6;d<=18;d+=2) for(let j=0;j<4;j++){const e=erg[d+'-'+j]||[6,3+(j+d)%2], t=paar[e[1]===0?0:(j+d/2)%4];
+    matches.push({id:'z'+d+'_'+j,a1:t[0],a2:t[1],b1:t[2],b2:t[3],a1_side:'reves',a2_side:'drive',b1_side:'reves',b2_side:'drive',
+      ...partieFelder([{a:e[0],b:e[1],art:'n'}]),exp_a:.5,created_at:new Date(2026,7,d,18,j*30).toISOString()});}
+  invalidateCache();const sim=simulateEloWithSliders(matches);matches.forEach((m,i)=>{m.deltas=sim.history[i].deltas;});invalidateCache();_cache._stories=[];
+  const feed=_consolidateStories(_buildStories());
+  const lies=id=>{const s=feed.find(x=>(x.dataRef||{}).matchId===id)||{dataRef:{}}, h=_newsCardHtmlM2(s,false,false,'');
+    const kopf=(h.match(/<div class="nf-gr[^"]* brk brk-gold"/)||[]).length, b=(s.dataRef.teile||[]).filter(t=>/kassiert|Disaster/.test(t.titel||''));
+    return {titel:s.title||'',brk:_isBreaking(s),marken:(h.match(/class="nf-brk-m"/g)||[]).length,kopf,verlierer:b.length,verliererBrk:b.some(t=>t.brk),bild:/szk-zunull/.test(h),ball:(h.match(/url\\(#szBu\\)/g)||[]).length,worte:h.replace(/<[^>]+>/g,' ')};};
+  const k=(badgeId,rarity)=>_isBreaking({dataRef:{type:'badge_unlocked',badgeId,rarity}});
+  const r={null6:['z14_0','z16_3','z18_2'].map(lies),eins:lies('z16_1'),
+    art:[k('perfect_win','rare'),k('perfect_win'),k('streak20','legendary'),k('krimi','rare'),k('perfect_loss','negative')],
+    klasse:rarityOf('perfect_win'),prestige:(PRESTIGE_AUSZEICHNUNG_SPEZIAL.perfect_win||{}).basis};
+  matches=_m;players=_p;seasons=_s;invalidateCache();_cache._stories=[];return r;})()`);
+ok(_bagel.null6.every(x => x.brk && x.marken === 1 && x.kopf === 1 && x.bild) && _bagel.null6.every(x => x.titel === 'Leon und Domi lassen kein Game zu' && x.ball === 6 && !/bagel serviert/i.test(x.worte)),
+  `Jeder Satz 6:0 ist Breaking, auch der dritte derselben zwei: er führt die Karte mit dem, was geschah, trägt sein eigenes Bild und die Marke einmal (${_bagel.null6.map(x => x.titel + ' ' + x.marken).join(' / ')})`);
+ok(!_bagel.eins.brk && _bagel.eins.marken === 0 && _bagel.null6[0].verlierer > 0 && !_bagel.null6.some(x => x.verliererBrk)
+  && _bagel.art.join() === 'true,true,true,false,false' && _bagel.klasse === 'rare' && _bagel.prestige === 20,
+  `Ein 6:1, eine andere seltene Auszeichnung und „Bagel kassiert" sind es nicht; „Bagel serviert" bleibt selten und bringt 20 Prestige (${JSON.stringify([_bagel.eins.brk, _bagel.art, _bagel.klasse, _bagel.prestige])})`);
+
 // Breaking über der ganzen Ehrung: die erste volle Stufe am Ende des Tages
 // vorn und hervorgehoben (ein Grad und ein Wiedererreichen nicht), und die
 // Karte zählt unter „Zeichen" mit; der Monat hebt seine legendären hervor,

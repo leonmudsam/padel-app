@@ -267,6 +267,23 @@ function _badgeTakt(rar, rang){
   // oder negativer Meldungen.
   return NEWS_BADGE_MARKEN_KLEIN.indexOf(rang) >= 0 || (rar !== 'common' && rang === 1);
 }
+// Welche Auszeichnung Breaking ist [§C33]: jede legendäre, und der Satz zu
+// Null. „Bagel serviert" bleibt selten und behält sein Prestige [§C34]; aber
+// ein 6:0 ist in der Liga so selten wie nichts sonst an einer Partie, und
+// die Karte darüber hieß „Leon feiert den 10. Satz". Erzählt wird es jedes
+// Mal: nach dem Takt der seltenen Auszeichnungen meldete sich das zweite 6:0
+// eines Spielers gar nicht und das nächste erst beim fünften Mal.
+const BADGE_BREAKING = new Set(['perfect_win']);
+function _badgeBreaking(id, rar){ return rar === 'legendary' || BADGE_BREAKING.has(id); }
+// Die Schlagzeile und das Zeichen einer Auszeichnung im Feed. Über einem 6:0
+// stand der Name der Auszeichnung („… holen „Bagel serviert“"), daneben ein
+// Ring: beides sagte nur dem etwas, der das Wort kennt. Die Karte sagt, was
+// geschah; der Name steht in ihrem Blatt und im Profil.
+function _badgeTitel(namen, id, name){
+  const viele = namen.length > 1;
+  return `${_namenListe(namen)} ` + (id === 'perfect_win' ? (viele ? 'lassen' : 'lässt') + ' kein Game zu' : (viele ? 'holen' : 'holt') + ` „${name}“`);
+}
+const _badgeZeichen = b => /^(perfect_win|mr_perfect)$/.test(b.id) ? 'weisseWeste' : b.ic || 'trophy';
 function _badgeNaechsteMarke(rang){
   const n = Math.max(0, Math.floor(Number(rang) || 0));
   return NEWS_BADGE_MARKEN.find(k => k > n) || Math.max(150, (Math.floor(n / 25) + 1) * 25);
@@ -378,7 +395,7 @@ const ANLASS_GEWICHT = {lead_change:96, streak_record:95, top_clash:86, giant_sl
 function anlassGewicht(typ, dt){
   dt = dt || {};
   if(typ === 'win_streak' || typ === 'team_streak') return 46 + 2 * Math.min(17, Number(dt.streak) || 0);
-  if(typ === 'badge_unlocked') return dt.rarity === 'legendary' ? 92 : dt.rarity === 'rare' ? 66 : 50;
+  if(typ === 'badge_unlocked') return BADGE_BREAKING.has(dt.badgeId) ? 96 : dt.rarity === 'legendary' ? 92 : dt.rarity === 'rare' ? 66 : 50;
   // Das Ende einer Pleitenserie wiegt mit ihrer Länge: nach zwölf
   // Niederlagen ist der erste Sieg die Nachricht der Partie, nach fünf eine
   // Zeile unter ihr.

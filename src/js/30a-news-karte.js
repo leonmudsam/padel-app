@@ -93,6 +93,18 @@ function _brkKopfTeil(s){
   const kt = String(s.title || '').trim();
   return (((s.dataRef || {}).teile) || []).find(t => t && String(t.titel || '').trim() === kt) || null;
 }
+// Trägt eine Partie zwei Anlässe, die Breaking sind („Bagel serviert" und
+// mit dem zweiten 6:0 der Saison „Bagel-Bäcker"), stand die Marke an
+// beiden. Sie steht einmal: an der Schlagzeile, wenn die es ist (`kopf`),
+// sonst an der ersten Zeile.
+function _brkEinmal(teile, kopf){
+  let frei = !kopf;
+  return (teile || []).map(t => {
+    if(!t || !t.brk) return t;
+    if(frei){ frei = false; return t; }
+    return Object.assign({}, t, {brk:false});
+  });
+}
 
 // ── Fette Akzente ───────────────────────────────────────────────────
 // Der Kartentext trug alles in derselben Stärke, und das Auge fand darin
@@ -1481,7 +1493,7 @@ function newsKarteHtml(voll, ersatz){
       + ' Ein Tippen öffnet die Story.',
     [
       ['spielfeld', 'Spieltag', 'Jeder Satz als Karte mit Satzstand und Aufstellung, dazu jedes Match mit allen seinen Sätzen.'],
-      ['sirene', 'Breaking', 'Die großen Neuigkeiten: ein neuer Erster, ein Rekord oder eine der obersten Stufen des Insigniums.'],
+      ['sirene', 'Breaking', 'Das Seltenste: ein Satz <b>6:0</b>, eine legendäre Auszeichnung, eine Rekordserie oder eine Stufe des Insigniums zum ersten Mal.'],
       ['tafelStein', 'Tafel', 'Neue Rekorde und Wechsel in der Ewigen Tafel.'],
       ['medal', 'Ehrung', 'Player of the Day, Week und Month und wer neue Auszeichnungen geholt hat.'],
       ['chartBar', 'Liga', `Um <b>${AMBIENT_SLOTS[0]} Uhr</b> ein Fakt über die Liga, an den <b>${AMBIENT_RUHE_TAGE} Tagen</b> nach einem Spieltag.`],

@@ -131,7 +131,7 @@ const warte=(page,f,ms=4000)=>page.waitForFunction(f,null,{timeout:ms}).then(()=
   const bilder=async()=>{
     const {browser,page,K}=await createHarness({vorApp});
     try{
-      const html=JSON.parse(await K(`(()=>{const p=players.filter(ligaAktiv).map(x=>x.id),z=/padel/i.test(document.title)?6:10;
+      const html=JSON.parse(await K(`(()=>{const p=players.filter(ligaAktiv).map(x=>x.id),z=typeof partieFelder==='function'?6:10;
         const karte=b=>_newsCardHtmlM2({id:'bild_'+b.f,cat:'history',ic:'trophy',title:'T',desc:'',when:new Date(),dataRef:{type:'ambient',key:'titel_sterne',bild:b}},false);
         const kopf=aw=>'<div class="nf-card nf-s-spiel im-bild">'+_skBild('zunull',{aw,A:[p[0],p[1]],B:[p[2],p[3]],hoch:z,tief:0})+'</div>';
         return JSON.stringify({meister:karte({f:'meister',hl:p[0],m:[['2026-04',p[0],210,p[1],180],['2026-05',p[1],160,p[0],150],['2026-06',p[0],320,p[1],280]],alt:null}),
@@ -142,13 +142,16 @@ const warte=(page,f,ms=4000)=>page.waitForFunction(f,null,{timeout:ms}).then(()=
         for(const k of ['meister','titel']){ w.innerHTML=html[k]; const g=[...w.querySelectorAll('.ff .av')];
           o[k]={gesichter:g.length,wappen:w.querySelectorAll('.ff .rav').length,lose:[...w.querySelectorAll('.ff path,.ff [class*="zn-ti"]')].filter(e=>stern(e)&&!e.closest('.rav')).length}; }
         for(const k of ['links','rechts']){ w.innerHTML=html[k]; await new Promise(f=>setTimeout(f,60)); w.getAnimations({subtree:true}).forEach(a=>{ if(a.effect.getComputedTiming().iterations!==Infinity) a.finish(); });
-          const f=[],g=[...w.querySelectorAll('.sz-g')].map(q),zahl=[...w.querySelectorAll('.sz-satt text')].map(q),nah=(a,b,l)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>l&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>l;
+          const f=[],g=[...w.querySelectorAll('.sz-g')].map(q),zahl=[...w.querySelectorAll('.sz-satt text,.sz-ziel text')].map(q),nah=(a,b,l)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>l&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>l;
           if(g.length!==4||!zahl.length) f.push('unvollständig'); if(g.some(a=>zahl.some(b=>nah(a,b,1)))) f.push('Gesicht auf der Zahl');
-          const ball=w.querySelector('.sz-ball'),glanz=w.querySelector('.sz-glanz'); if(!ball&&!glanz) f.push('nichts bewegt sich');
+          const ball=w.querySelector('.sz-ball'),glas=w.querySelector('.sz-glas'); if(!ball&&!glas) f.push('nichts bewegt sich');
           if(ball){ const a=ball.getAnimations()[0]; a.pause(); let weg=0; const start=q(ball).left;
             for(let i=0;i<=60;i++){ a.currentTime=a.effect.getComputedTiming().delay+6800*i/60; const b=q(ball); weg=Math.max(weg,Math.abs(b.left-start)); const kreis=x=>Math.hypot((x.left+x.right-b.left-b.right)/2,(x.top+x.bottom-b.top-b.bottom)/2)<(x.width+b.width)/2; if(g.some(kreis)) f.push('Ball im Gesicht'); if(zahl.some(z=>nah(b,z,1))) f.push('Ball auf der Zahl'); }
             if(weg<8) f.push('der Ball bleibt liegen'); }
-          if(glanz){ glanz.getAnimations().forEach(a=>a.cancel()); const a=q(glanz),b=q(w.querySelector('.sz-ziel circle')),m=Math.hypot(a.left+a.right-b.left-b.right,a.top+a.bottom-b.top-b.bottom)/2; if(m>3||a.width<b.width*.9||a.width>b.width*1.5) f.push('Licht neben dem Bagel '+[m,a.width,b.width].map(Math.round)); if(g.some(c=>nah(a,c,6))) f.push('Licht im Gesicht'); }
+          // Das Licht zieht über das Glas, nicht daneben und nicht über ein Gesicht; je Game liegt ein Ball da.
+          if(glas){ const a=q(glas),s=q(w.querySelector('.sz-rahmen')); if(a.left<s.left-1||a.right>s.right+1||a.bottom>s.bottom+1||a.width<s.width*.8) f.push('Licht neben dem Glas'); if(g.some(c=>nah(a,c,10))) f.push('Licht im Gesicht');
+            if(getComputedStyle(glas).overflow!=='hidden'||getComputedStyle(glas,'::before').animationName!=='ruheGlas') f.push('das Glas steht still');
+            const baelle=[...w.querySelectorAll('.sz-spur')].map(q); if(baelle.length!==+w.querySelector('.sz-ziel text').textContent) f.push(baelle.length+' Bälle'); if(baelle.some(b=>g.some(c=>nah(b,c,1))||zahl.some(z=>nah(b,z,6)))) f.push('Ball verdeckt'); }
           o[k]=[...new Set(f)]; }
         // Der Lichtstreifen endet an seinen Seiten im Nichts: ein schräger Verlauf
         // in einem geraden Kasten tat das nicht und zog eine Kante übers Bild.

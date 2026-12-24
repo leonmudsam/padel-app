@@ -566,7 +566,7 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
     - Das Blatt
 - **30f-news-bilder.js**
   - §11.6g — Die Köpfe der Partie-Karten [§C33]
-    - Was nur hier so aussieht: Court und Bagel
+    - Was nur hier so aussieht: der Court
 - **30g-news-fuesse.js**
   - §11.6h — Die Szenen unter der Schlagzeile [§C33]
     - Was nach dem Aufbau weiterlebt [§C43]

@@ -35,7 +35,7 @@ function _szOrt(x, y, h, gr){
 const SZ_RUHE = {
   tafel:'streif', strom:'zerren', perlen:'streif', balken:'atem', ticket:'streif', feld:'schweb', tauziehen:'zerren', kreide:'ring', tacho:'atem',
   muenze:'streif', gefaelle:'schweb', schnuppe:'sterne', lampen:'atem', berge:'sterne', herz:'schlag', rennen:'zerren', welle2:'ring', riese:'atem',
-  wippe:'waage', zunull:'streif', zeile:'ring',
+  wippe:'waage', zunull:'funken', zeile:'ring',
   thron:'funken', podest:'streif', treppe:'funken', komet:'funken', riss:'schlag', umlauf:'funken', schub:'zerren', morgen:'atem', domino:'ring',
   welle:'waage', fluss:'atem', fluch:'schlag', duelle:'ring', revanche:'waage', gipfel:'sterne', ueberholt:'zerren', wasser:'schweb', hang:'atem',
   stadt:'sterne', halb:'atem', sterne:'sterne', medaille:'streif', medgross:'sterne', sockel:'streif', saeulen:'funken', skala:'streif', stein:'atem',

@@ -723,7 +723,7 @@ function _buildStories(){
         // beim ersten Mal und an den runden Marken. Eine Liste fuer alle war
         // zu grob — sie liess dreizehn legendaere Erfolge zwischen der
         // zehnten und der fuenfundzwanzigsten Verleihung wegfallen.
-        if(!wuerde && !_badgeTakt(rar, _bRang(ev))) return false;
+        if(!wuerde && !_badgeBreaking(ev.badge.id, rar) && !_badgeTakt(rar, _bRang(ev))) return false;
         return rar === 'legendary' || rar === 'rare' || NEWS_BADGE_WHITELIST.has(ev.badge.id);
       });
     // Jede newswuerdige Verleihung wird gespeichert. Die Match-Zusammenfuehrung
@@ -739,10 +739,11 @@ function _buildStories(){
       // geholt. Sie stand auf 5 und damit unter der Duo-Pleitenserie — mit der
       // alten Begründung, dass Team-News „auch mal oben stehen" sollten, was
       // seit dem chronologischen Feed niemand mehr entscheidet.
-      // Nur die legendäre Auszeichnung ist Breaking [§C33]; die seltene
-      // steht über der gewöhnlichen, verlässt ihr Band aber nicht.
+      // Breaking sind die legendäre Auszeichnung und der Satz zu Null
+      // (`_badgeBreaking`, [§C33]); die übrigen seltenen stehen über der
+      // gewöhnlichen, verlassen ihr Band aber nicht.
       const rarPrio = STORY_PRIO.badge_unlocked
-                    + ({legendary:36, rare:8, common:0, negative:0}[rar] || 0);
+                    + (_badgeBreaking(ev.badge.id, rar) ? 36 : {rare:8, common:0, negative:0}[rar] || 0);
       // v9.7: Angstgegner-News benennt den Gegner (aus fire()-Meta durchgereicht).
       const _nemOpp = (ev.badge.id === 'nemesis' && ev.meta && ev.meta.oppId) ? ev.meta.oppId : null;
       // v9.17: Die Langzeit-Auszeichnungen bekommen einen eigenen Text mit dem
@@ -767,11 +768,11 @@ function _buildStories(){
       stories.push({
         id: 'badge_'+ev.playerId+'_'+ev.badge.id+'_'+ev.matchId,
         cat: 'badge',
-        ic: ev.badge.ic || 'trophy',
+        ic: _badgeZeichen(ev.badge),
         // Kein Etikett mit Doppelpunkt: „Leon: Dominator" las sich wie eine
         // Zelle in einer Tabelle. Dieselbe Form wie die Zeile der kleinen
         // Marken darunter („Leon holt „Carry" zum 5. Mal").
-        title: `${nameOf(ev.playerId)} holt „${ev.badge.name}“`,
+        title: _badgeTitel([nameOf(ev.playerId)], ev.badge.id, ev.badge.name),
         desc: _bdesc,
         when: ev.when,
         prio: rarPrio,

@@ -133,6 +133,7 @@ Ein neuer dauerhafter Wunsch kommt im selben Commit hierher wie die erste
   Kapiteln [§C31](gesetze/C31-rueckblicke.md).
 - Breaking betont nur den Anlass selbst, dezent und doch auffällig, nie die
   ganze Karte mit ihren übrigen Meldungen [§C33](gesetze/C33-feed.md).
+- Jeder Satz 6:0 ist Breaking [§C33](gesetze/C33-feed.md).
 - In Storys steht entweder das ganze Zeichen (Avatar, Insignium, Sterne)
   oder nur der Avatar, je nachdem, was an der Stelle passt
   [§C26](gesetze/C26-das-zeichen.md).

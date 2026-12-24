@@ -809,7 +809,7 @@ function _spKontext(F){
 // jedem Tag an einer anderen Stelle, und keine kommt am selben Tag wieder,
 // bevor alle dran waren. Die Schlüssel stammen aus der Kicker-Liga und
 // stehen in gespeicherten Karten [§1.3].
-const SP_ART = {zu_null:{rang:10, ic:'bagel'}, upset:{rang:8, ic:'giantSlayer'}, krimi:{rang:6, ic:'thriller'},
+const SP_ART = {zu_null:{rang:10, ic:'weisseWeste'}, upset:{rang:8, ic:'giantSlayer'}, krimi:{rang:6, ic:'thriller'},
   wende:{rang:5, ic:'wende', art:'eng'}, kanter:{rang:4, ic:'thumbsUp'}, match:{rang:3, ic:'zuNull', art:'kanter'},
   eng:{rang:2, ic:'thriller'}, normal:{rang:0, ic:'padelBall'}};
 const SP_WORTE = {
@@ -1431,12 +1431,14 @@ function _spVisualHash(v){
   return h >>> 0;
 }
 // Ein besonderer Ausgang hat immer dasselbe Bild und geht nach seinem
-// Vorrang: Außenseitersieg, Doppel-Bagel, Tiebreak, klarer Sieg. Ein
-// Doppel-Bagel ist auch ein klarer Sieg, und die Sonderkarte trägt ihn.
+// Vorrang: Zu Null, Außenseitersieg, Tiebreak, klarer Sieg. Ein 6:0 ist
+// auch ein klarer Sieg, und die Sonderkarte trägt ihn. Es steht vorn, weil
+// es Breaking ist und jedes Mal die Schlagzeile stellt: unter der Wippe des
+// Außenseiters stand „Bagel serviert".
 function _spScoreSpezial(m){
   const c = _spChance(m);
-  if(c != null && c < CHANCE_UPSET) return {key:'aussenseiter', x:{c}};
   if(_spZuNull(m)) return {key:'zunull', x:{}};
+  if(c != null && c < CHANCE_UPSET) return {key:'aussenseiter', x:{c}};
   if(partie(m).entscheidTb) return {key:'herz', x:{}};
   if(partie(m).deutlich) return {key:'deutlich', x:{}};
   return null;
@@ -1463,7 +1465,9 @@ function _spScoreKandidaten(m){
 // Die Wahl des Kopfs, in einem chronologischen Durchlauf je Datenstand.
 // Ein besonderer Ausgang ist selbst die Geschichte und steht oben, außer
 // derselbe stand auf einer der zwei Karten davor: der klare Sieg trifft auf
-// jede fünfte Partie zu und stand sonst viermal hintereinander. Sonst kommt
+// jede fünfte Partie zu und stand sonst viermal hintereinander. Zu null
+// trägt sein Bild immer: über dem zweiten 6:0 eines Tages stand ein
+// gewöhnlicher Kopf, und die Karte ist Breaking. Sonst kommt
 // die Grundansicht, die am längsten nicht dran war, bei Gleichstand die
 // erste des Katalogs. Vorher gewann ein Befund nach Gewicht und Abschlägen,
 // und drei Ansichten (Tacho, Klapptafel, Band) standen auf fast der Hälfte
@@ -1537,7 +1541,7 @@ function _spScoreWahl(m){
     FB.scoreBis = j;
     const publiziert = FB.scorePublished.get(x.id);
     if(publiziert) w = {key:publiziert.score.key, x:{}};
-    else if(spezial && !spur.slice(-2).map(_spAusgang).includes(spezial.key)){
+    else if(spezial && (spezial.key === 'zunull' || !spur.slice(-2).map(_spAusgang).includes(spezial.key))){
       const zwei = SP_KOPF_PAAR[spezial.key];
       w = zwei && spur.lastIndexOf(zwei) < spur.lastIndexOf(spezial.key) ? Object.assign({}, spezial, {key:zwei}) : spezial;
     }

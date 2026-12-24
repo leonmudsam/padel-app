@@ -832,7 +832,7 @@ function _consolidateStoriesLegacy(list){
         && BADGES.find(b => b.id === d.badgeId)) || {}).name || 'Auszeichnung';
       result.push(Object.assign({}, rep, {
         id: 'badgegrp_' + d.badgeId + '_' + (d.matchId || ''),
-        title: `${_namenListe(names)} holen „${bn}“`,
+        title: _badgeTitel(names, d.badgeId, bn),
         dataRef: Object.assign({}, d, { playerIds: g.pids, memberIds:g.members.map(m => m.id) })
       }));
       continue;
@@ -1404,8 +1404,9 @@ function _consolidateStoriesLegacy(list){
         && BADGES.find(b => b.id === dt.badgeId)) || {}).name;
       const zahl = x => parseInt(String(x || ''), 10);
       if(dt.type === 'badge_unlocked' && bn){
-        if(ids.length > 1) return `${und(ids)} ${dt.rarity === 'negative' ? 'bekommen' : 'holen'} „${bn}“`;
+        if(ids.length > 1) return dt.rarity === 'negative' ? `${und(ids)} bekommen „${bn}“` : _badgeTitel(ids.map(nm), dt.badgeId, bn);
         if(!dt.playerId) return ti;
+        if(BADGE_BREAKING.has(dt.badgeId)) return _badgeTitel([nm(dt.playerId)], dt.badgeId, bn);
         if(dt.rarity === 'negative') return `${nm(dt.playerId)} bekommt „${bn}“`;
         const klasse = dt.rarity === 'legendary' ? 'die legendäre Auszeichnung '
           : dt.rarity === 'rare' ? 'die seltene Auszeichnung ' : '';
