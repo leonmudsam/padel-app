@@ -148,7 +148,7 @@ function openNewsDetail(sid){
   // Eine Auszeichnung öffnet ihre Detailansicht über dem Blatt, auch wo sie
   // in einer Zeile steht, die sonst ins Profil führt [§8.5].
   _bpBinden(nd);
-  prestigeZeitLaden(nd, {weiter:_ndWeiter});
+  prestigeZeitLaden(nd, {ort:'story', weiter:_ndWeiter});
   // §13: Titel-Plaketten und der „Ganze Tafel"-Button im Saison-Abschluss
   nd.querySelectorAll('[data-tplayer]').forEach(el => {
     el.onclick = () => {
@@ -1980,7 +1980,7 @@ function _ndMarkenBlatt(s){
 // beides auf derselben Bühne wie Meilenstein und Form. Darunter, was die
 // Zahl einordnet: wer bei einem Rekord dahinter liegt, das Zeichen, wenn es
 // um Prestige geht, sonst die letzten zehn Partien bis zum Tag der Karte.
-// Woher das Prestige im Zeitraum der Karte kam, Tag für Tag, mit dem Namen
+// Woher das Prestige im Zeitraum der Karte kam, der Reihe nach, mit dem Namen
 // dazu: das Bild darüber zeigt mehrere [§13.10b]. Das Bild nennt die Summen,
 // hier steht, was dahinter steckt. Karten, die ihren Zeitraum nicht tragen,
 // bleiben, wie sie waren.

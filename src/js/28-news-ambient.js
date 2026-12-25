@@ -2071,7 +2071,7 @@ function _ambientTemplatePool(now, pm, nameOf){
     const desc = `Dabei ist, wer seit dem ${datumFmt(new Date(abSatz), 'tmx')} mindestens ${FF_MIN.quellen} Prestige geholt hat.` + (haupt ? ` Den größten Teil brachten ${QUELLE_WORT[haupt]}.` : '');
     return {cat:'personal', ic:'peak', prio:5, title, desc,
       dataRef:{ambientPid:c.id, prestige:true, anlass:(basis().je[c.id] || {}).letzt,
-        bild:{f:'quellen', hl:c.id, zt:[c.id, ab, jetzt, c.d], z:r.slice(0, 3).map(x => [x.id, x.d].concat(x.t))}}};
+        bild:{f:'quellen', hl:c.id, zt:[c.id, ab, jetzt], z:r.slice(0, 3).map(x => [x.id, x.d].concat(x.t))}}};
   }});
 
   // ── 32. Das Tempo der Laufbahn: Siege nach gleich vielen Sätzen ─────
