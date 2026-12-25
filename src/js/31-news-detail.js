@@ -284,7 +284,14 @@ const _ND_FF_WEGE = {
   zehner:b => [['profil', b.p]],
   skala:b => [['profil', b.p], ['reiter', 'teams']],
   achterbahn:b => [['profil', b.p], ['reiter', 'ranking']],
-  abstand:b => [['reiter', 'ranking'], ['profil', (b.hl || [])[0]]]
+  abstand:b => [['reiter', 'ranking'], ['profil', (b.hl || [])[0]]],
+  // Die Grundfragen: Ergebnisse und Spieltage in den Verlauf, die Duos in
+  // ihre Liste, zwei Gegner in ihren Vergleich.
+  huegel:() => [['reiter', 'history']],
+  wochen:() => [['reiter', 'history']],
+  paarfeld:() => [['reiter', 'teams']],
+  dabei:b => [['profil', ((b.r || [])[0] || [])[0]], ['reiter', 'history']],
+  duell:b => [['h2h', b.a + '|' + b.b]]
 };
 // Die Wege der Formen, deren Blatt seine Mitte selbst zeichnet
 // (`_ndFaktBlatt`: die Halbzeit ihre Spitze und Chroniken, die übrigen die

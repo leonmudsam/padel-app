@@ -304,12 +304,13 @@ function vMatch(){
       <button class="btn ghost xs" id="addPlayerBtn">+ Spieler anlegen</button>
       <button class="btn ghost xs" id="shuffleBtn">Teams mischen</button>
     </div>
-    <div id="mAnschluss"></div>
     <div id="previewSlot"></div>
     <div class="btn-row" style="margin-top:4px">
       <button class="btn ghost sm" id="clearM" style="flex:0 0 38%">Leeren</button>
       <button class="btn" id="saveM" disabled>Speichern</button>
     </div>
+    ${/* Unter dem Knopf, wo sonst steht, was noch fehlt: darüber schob die
+         Zeile Vorschau und „Speichern“ mit dem ersten fertigen Satz weg. */''}<div id="mAnschluss"></div>
     <div class="m-fehlt" id="mFehlt" aria-live="polite"></div>`;
 }
 
@@ -541,14 +542,18 @@ function updatePreview(){
   const aufgestellt=ids.length===4 && new Set(ids).size===4;
   const c=aufgestellt?_matchInputResult():null;
   if(chanceSlot){
-    const html=c?_matchChanceHtml(c.expA):'';
+    const html=c?_matchChanceHtml(c.expA):_matchChanceLeerHtml();
     if(chanceSlot._matchChanceHtml!==html){chanceSlot.innerHTML=html;chanceSlot._matchChanceHtml=html;}
   }
   if(new Set(ids).size !== ids.length){
     slot.innerHTML = `<div class="preview" style="color:var(--red);font-size:12px;text-align:center">Ein Spieler steht doppelt.</div>`;
     save.disabled = true; return;
   }
-  if(!validM()){slot.innerHTML=''; save.disabled=true; return;}
+  // Ohne Ergebnis steht die Tafel schon da, mit Strichen statt Zahlen: sie
+  // kam mit dem ersten Satz, verschwand, wenn er wieder offen war, und schob
+  // „Speichern“ jedes Mal 200 px hin und her.
+  if(ids.length < 4){slot.innerHTML=''; save.disabled=true; return;}
+  const offen = !validM();
 
   const{teamA, teamB} = teamsFromM();
   // Jeder Satz ist eine eigene Rechnung [§3.6]; neben der Summe steht,
@@ -560,25 +565,25 @@ function updatePreview(){
       <span class="dn">${esc(P[s.id].name)}
         <span class="chip ${s.pos}">${s.pos==='drive'?'R':'L'}</span>
       </span>
-      ${je.length > 1 ? `<span class="delta-saetze num">${je.map(x =>
+      ${je.length > 1 && !offen ? `<span class="delta-saetze num">${je.map(x =>
         `<i class="${vorzTon(x)}">${vz(x)}</i>`).join('')}</span>` : ''}
-      <span class="delta-v ${vorzTon(d)}">${mitVorz(Math.round(d))}</span>
+      <span class="delta-v ${offen ? '' : vorzTon(d)}">${offen ? '–' : mitVorz(Math.round(d))}</span>
     </div>`;
   };
   const n = ((c.saetze && c.saetze[teamA[0].id]) || []).length;
   // Jeder Satz wird eine eigene Partie [§1.3]; die Zahlen davor sind die
   // Elo je Satz, rechts ihre Summe.
   const zusatz = n > 1 ? `${n} Sätze, jeder für sich` : '';
-  const titel = 'Elo';
+  const titel = offen ? 'Elo, sobald ein Satz steht' : 'Elo';
   slot.innerHTML = `<div class="preview">
-    <div class="prob-cap">${titel}${zusatz?' · '+zusatz:''}</div>
+    <div class="prob-cap">${titel}${zusatz && !offen ? ' · '+zusatz : ''}</div>
     <div class="delta-list">
       ${line(teamA[0])}${line(teamA[1])}
       <div class="delta-div"></div>
       ${line(teamB[0])}${line(teamB[1])}
     </div>
   </div>`;
-  save.disabled = !!doSaveMatch._busy;
+  save.disabled = offen || !!doSaveMatch._busy;
 }
 
 // ── Die Siegchance beim Aufstellen [§C27] ────────────────────────────
@@ -594,6 +599,16 @@ function _matchChanceHtml(c){
   return `<div class="m-chance"><div class="m-ch-r">${rcpPaarHtml([M.A1, M.A2], 26)}`
     + `<span class="m-ch-w">${esc(mitte)}</span>${rcpPaarHtml([M.B1, M.B2], 26)}</div>`
     + `<div class="prob"><div class="pa" style="width:${pA}%">${pA} %</div><div class="pb" style="width:${pB}%">${pB} %</div></div></div>`;
+}
+
+// Bevor alle stehen, hält die Siegchance ihren Platz: gewählte Gesichter, für
+// die übrigen ein Kreis, der Balken leer. Sie kam mit dem vierten Spieler aus
+// dem Nichts, und alles darunter rutschte 80 px tiefer.
+function _matchChanceLeerHtml(){
+  const seite = t => `<span class="rcp-paar" style="--rav:26px">${[1, 2].map(n => M[t + n]
+    ? rcpAvHtml(M[t + n], 26, {}) : '<span class="m-ch-platz"></span>').join('')}</span>`;
+  return `<div class="m-chance"><div class="m-ch-r">${seite('A')}<span class="m-ch-w">Siegchance</span>${seite('B')}</div>`
+    + `<div class="m-ch-leer">Sobald vier Spieler stehen</div></div>`;
 }
 
 async function doSaveMatch(){

@@ -588,6 +588,23 @@ function _ndMitteRoh(s){
           [String(x[0]), mitVorz(x[1]) + ' Elo']));
         if(ff.f === 'abstand') return zeilen('Rückstand auf den Führenden', (ff.mon || []).slice().reverse().map(x =>
           [String(seasonLabel(x[0])), `${x[1]} und ${x[2]} Elo`, 'Zweiter und Dritter']));
+        // Die Grundfragen: die Zahlen hinter Kurve, Kalender und Feldern,
+        // die das Bild ohne Ziffern zeigt.
+        const saetze = n => `${n} ${n === 1 ? 'Satz' : 'Sätze'}`;
+        if(ff.f === 'huegel') return zeilen('Sätze je Ergebnis', (ff.e || []).filter(x => x[1]).slice().sort((x, y) => y[1] - x[1])
+          .map(x => [String(x[0]), String(x[1])]));
+        if(ff.f === 'wochen') return zeilen('Nach Wochentag', ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'].map((t, i) => {
+          const v = (ff.v || []).filter((x, k) => x && ((ff.w | 0) + k) % 7 === i);
+          return v.length ? [t, saetze(v.reduce((x, y) => x + y, 0)), v.length === 1 ? 'an einem Spieltag' : `an ${v.length} Spieltagen`] : null; }).filter(Boolean));
+        if(ff.f === 'paarfeld'){
+          const l = []; let k = 0;
+          (ff.p || []).forEach((x, i) => { for(let j = 0; j < i; j++) l.push([x, ff.p[j], (ff.v || [])[k++] | 0]); });
+          const da = l.filter(x => pm[x[0]] && pm[x[1]]), paar = x => `${nameOf(x[0])} und ${nameOf(x[1])}`, leer = da.filter(x => !x[2]);
+          return zeilen('Am häufigsten zusammen', da.filter(x => x[2]).sort((x, y) => y[2] - x[2]).slice(0, 5).map(x => [paar(x), saetze(x[2])]))
+            + (leer.length ? zone(`<div class="nd-section">Noch nie zusammen</div><div class="nd-desc nd-ff-erkl">${esc(leer.map(paar).join(', '))}</div>`) : '');
+        }
+        if(ff.f === 'dabei') return zeilen('Dabei an den Spieltagen', (ff.r || []).filter(x => pm[x[0]]).map(x =>
+          [nameOf(x[0]), `${x[1].reduce((s, w) => s + w, 0)} von ${x[1].length}`]));
         if(zahlenJe){
           let z = null; try { z = zahlenJe(ff); } catch(e){ z = null; }
           // Was Schlagzeile, Bild und Satz darüber schon sagen, steht hier

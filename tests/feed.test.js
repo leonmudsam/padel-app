@@ -149,7 +149,8 @@ const FF_FRAGEN = ['form_aufwind','form_erwartung','form_laufbahn','chronik_reih
   'form_serie','form_wende','spieler_knapp','seite_spitze','duo_spitze','duo_neu','duell_gleichauf','duell_wende','gesamt_tafel',
   'gesamt_wettlauf','gesamt_prestige','saison_stand','saison_vormonat','liga_ergebnisse','liga_tempo','auszeichnung_monat',
   'titel_meister','form_gipfel','partner_netz','duo_lauf','duo_saison','prestige_quellen','laufbahn_tempo','laufbahn_weg','knapp_monat',
-  'tag_stelle','wochentag','reaktion','partner_skala','elo_schwankung','liga_abstand'];
+  'tag_stelle','wochentag','reaktion','partner_skala','elo_schwankung','liga_abstand',
+  'liga_ergebnis','liga_kalender','liga_duos','spieler_dabei','duell_oft'];
 const ffs = J(`(()=>{const pm=pmap(), nameOf=pid=>(pm[pid]||{}).name||'?';
   const falsch=[], countdown=[], absolut=[], gesehen=new Set(), pool=new Set(), karte_satz=[], doppelt=[], blatt=[], ohneWeg=[], ecken=[], formen={}; let karten=0;
   // Eine Linie durch drei und mehr Punkte aus lauter Strecken ist eckig.
@@ -515,7 +516,7 @@ ok(imJahr.mitJahr > 0 && Array.isArray(imJahr.falsch) && !imJahr.falsch.length,
 // dieselbe Person stand nach wenigen Tagen wieder da. Nachgespielt wird die
 // ganze Testliga Tag für Tag, mit dem Bestand der Tage davor.
 const thesen = J(`(()=>{const pm=pmap(), nameOf=id=>(pm[id]||{}).name||'?';
-  const bestand=[], wann={}, falsch=[], frage={}, wieder=[]; let karten=0, folge=0, famVor=null;
+  const bestand=[], wann={}, falsch=[], frage={}, wieder=[], person=[]; let karten=0, folge=0, famVor=null, pidsVor=[];
   for(let t=new Date('2026-04-01T19:00:00').getTime(); t<=new Date('2026-08-15T19:00:00').getTime(); t+=86400000){
     _cache._stories=bestand.map(s=>Object.assign({}, s));
     let neu=[]; try{ neu=_buildAmbientStories(new Date(t), pm, nameOf) || []; }catch(e){ neu=[]; }
@@ -533,6 +534,10 @@ const thesen = J(`(()=>{const pm=pmap(), nameOf=id=>(pm[id]||{}).name||'?';
       if(!/^rueckblick_/.test(d.sub)){ if(frage[d.sub]!=null && tag-frage[d.sub]<30) wieder.push(d.sub+' nach '+(tag-frage[d.sub])+' Tagen'); frage[d.sub]=tag; }
       const bf=(d.bild||{}).f, fam=bf ? ((typeof FF_FAMILIE==='object' && FF_FAMILIE[bf]) || bf) : null;
       if(fam && fam===famVor) folge++; famVor=fam;
+      // Nie zweimal hintereinander dieselbe Person, auch nicht im Duo. Halbzeit
+      // und Jahresblick haben ihren Tag und nennen niemanden.
+      if(!/^rueckblick_/.test(d.sub)) pids.filter(p=>p && pidsVor.includes(p)).forEach(p=>person.push(nameOf(p)+' am '+tagKey+' ('+d.sub+')'));
+      pidsVor=pids;
       if((d.sub==='rueckblick_halbzeit' && tagKey.slice(8)!=='15') || (d.sub==='rueckblick_jahr' && tagKey.slice(5)!=='01-01')) falsch.push(d.sub+' am '+tagKey);
       if(!/^rueckblick_/.test(d.sub)) pids.forEach(pid=>{ const k=d.sub+'|'+pid;
         if(wann[k]!=null && tag-wann[k]<30) falsch.push(k.split('|')[0]+' '+((pm[pid]||{}).name||'')+' nach '+(tag-wann[k])+' Tagen'); wann[k]=tag; });
@@ -540,31 +545,72 @@ const thesen = J(`(()=>{const pm=pmap(), nameOf=id=>(pm[id]||{}).name||'?';
     });
   }
   _cache._stories=[];
-  return {karten, falsch, wieder, folge};})()`);
+  return {karten, falsch, wieder, folge, person};})()`);
+ok(Array.isArray(thesen.person) && !thesen.person.length && thesen.karten >= 55,
+  `Nie zweimal hintereinander dieselbe Person im Fun Fact (${(thesen.person || []).slice(0, 4).join(' · ') || thesen.karten + ' Karten'})`);
 ok(thesen.karten >= 55 && Array.isArray(thesen.falsch) && !thesen.falsch.length,
   `Keine These über dieselbe Person zweimal in 30 Tagen, auch wenn ein Slot dafür leer bleibt (${thesen.karten} Karten${(thesen.falsch || []).length ? ' — ' + thesen.falsch.slice(0, 3).join(' · ') : ''})`);
 
 ok(Array.isArray(thesen.wieder) && !thesen.wieder.length && thesen.folge === 0,
   `Jede Frage höchstens einmal in 30 Tagen, nie dieselbe Bildfamilie hintereinander (${(thesen.wieder || []).slice(0, 3).join(' · ') || 'keine Wiederholung'}, ${thesen.folge} Folgen)`);
 
+// ── Kein fälliger Tag ohne Fun Fact [§C33] ────────────────────────────
+// In den ersten Wochen einer Liga antworten nur wenige Fragen, oft alle mit
+// demselben Namen: an den echten Sätzen blieben zwölf von achtzehn Tagen
+// leer. Nachgespielt werden die ersten 60 Tage der Testliga und eine Liga
+// aus vier Spielern mit kurzen Sätzen, Tag für Tag mit dem Bestand davor: an
+// jedem der drei Tage nach einem Spieltag steht genau ein Fun Fact, nie
+// zweimal dieselbe Frage oder Person in Folge.
+const immer = J(`(()=>{const altM=matches, altP=players, aus={};
+  const spiele=(alleM, tage)=>{ const best=[], leer=[], folge=[]; let vor=null, soll=0;
+    const T=new Set(alleM.map(m=>tagKey(mts(m)))), t0=new Date(mts(alleM[0]));
+    for(let i=1;i<=tage;i++){
+      const tag=new Date(t0.getFullYear(), t0.getMonth(), t0.getDate()+i, 19);
+      if(T.has(tagKey(tag)) || ![1,2,3].some(n=>T.has(tagKey(new Date(tag.getFullYear(), tag.getMonth(), tag.getDate()-n))))) continue;
+      soll++; matches=alleM.filter(m=>mts(m)<=tag.getTime()); invalidateCache(); _cache._stories=best.map(s=>Object.assign({}, s));
+      const pm=pmap(); (_buildAmbientStories(tag, pm, id=>(pm[id]||{}).name||'?')||[]).forEach(x=>{ if(!best.some(b=>b.id===x.id)) best.push(Object.assign({}, x, {prio:20})); });
+      const x=best.find(b=>b.id==='ambient_'+tagKey(tag)+'_15');
+      if(!x){ leer.push(tagKey(tag)); vor=null; continue; }
+      const d=x.dataRef, pids=d.ambientPids||(d.ambientPid?[d.ambientPid]:[]);
+      if(vor && !/^rueckblick_/.test(d.sub) && (vor.sub===d.sub || pids.some(p=>vor.pids.includes(p)))) folge.push(tagKey(tag)+' '+d.sub);
+      vor={sub:d.sub, pids}; }
+    return {soll, leer, folge}; };
+  try{
+    const erste=altM.slice().sort((a,b)=>mts(a)-mts(b)); aus.liga=spiele(erste, 60);
+    const v=altP.slice(0,4).map(p=>p.id); players=altP.filter(p=>v.includes(p.id));
+    const klein=[]; [0,3,6,10,13,17,20].forEach((tg,n)=>{ for(let k=0;k<3;k++) klein.push({id:'vier'+n+k, a1:v[0], a2:v[1+(n+k)%3], b1:v[1+(n+k+1)%3], b2:v[1+(n+k+2)%3],
+      a1_side:'reves', a2_side:'drive', b1_side:'reves', b2_side:'drive', ...partieFelder([n<2 ? {a:2,b:k%2,art:'n'} : {a:6,b:(n+k)%5,art:'n'}]),
+      deltas:{[v[0]]:5,[v[1]]:-5}, exp_a:.5, created_at:new Date(2026,3,1+tg,18,k*20).toISOString()}); });
+    aus.vier=spiele(klein, 23);
+  } finally { matches=altM; players=altP; invalidateCache(); _cache._stories=[]; }
+  return aus;})()`);
+ok(immer.liga && immer.liga.soll >= 15 && immer.vier.soll >= 12 && !immer.liga.leer.length && !immer.vier.leer.length && !immer.liga.folge.length && !immer.vier.folge.length,
+  `An jedem der drei Tage nach einem Spieltag steht ein Fun Fact, auch in den ersten Wochen und zu viert (${JSON.stringify(immer)})`);
+
 // ── Derselbe Stand kommt nicht wieder ─────────────────────────────────
 // Eine Karte, die zeigt, wer vorn steht (`stand`), steht erst wieder, wenn
 // die letzte Karte derselben Frage einen anderen vorn zeigte. Über neun
 // Jahre stand „Clara holte 39 der 107, 108, 109, 110 Meistertitel" jeden
 // Monat, nur mit einer Zahl mehr. Geprüft mit einem Topf aus einer Frage:
-// derselbe Stand wie zuletzt bleibt leer, ein anderer wird gezogen.
+// dazu zwölf Grundfragen, die einspringen: bei demselben Stand wie zuletzt
+// steht eine von ihnen, bei einem anderen die Frage selbst. Mit nur einer
+// kam die Frage trotzdem: ein Tag fällt nie aus, und die letzte Runde fragt
+// nur noch nach den Nachbarn. Davor steht eine dritte
+// Karte, denn die Frage der Karte direkt davor ist ohnehin gesperrt.
 const standSperre = J(`(()=>{const pm=pmap(), nameOf=id=>(pm[id]||{}).name||'?', pid=Object.keys(pm)[0], alt=_ambientTemplatePool;
   const letzt=new Date(Math.max(...matches.map(m=>new Date(m.created_at).getTime())));
-  const tag=new Date(letzt.getFullYear(), letzt.getMonth(), letzt.getDate()+1, 15, 30), vor=new Date(tag.getTime()-60*86400000);
+  const tag=new Date(letzt.getFullYear(), letzt.getMonth(), letzt.getDate()+1, 15, 30), vor=new Date(tag.getTime()-60*86400000), davor=new Date(tag.getTime()-40*86400000);
+  const ersatz=Array.from({length:12}, (_, i)=>({key:'probe_'+i, grund:true, make:()=>({cat:'history', ic:'trophy', prio:3, title:'Ersatz '+i, desc:'Probe.', dataRef:{ambientPids:[], bild:{f:'probe'+i}}})}));
   const vk='ambient_'+tagKey(vor)+'_15';
   const karte=()=>({cat:'history', ic:'trophy', prio:4, title:'Probe', desc:'Probe.',
     dataRef:{ambientPids:[pid], stand:'titel#'+pid, bild:{f:'meister', hl:pid, m:[]}}});
   const lauf=wer=>{ _cache._stories=[{id:vk, when:vor, title:'Probe', desc:'', prio:20, cat:'history', ic:'trophy',
-      dataRef:{type:'ambient', sub:'titel_meister', ambientRubrik:'liga', ambientPids:[wer], stand:'titel#'+wer}}];
+      dataRef:{type:'ambient', sub:'titel_meister', ambientRubrik:'liga', ambientPids:[wer], stand:'titel#'+wer}},
+      {id:'ambient_'+tagKey(davor)+'_15', when:davor, title:'Probe', desc:'', prio:20, cat:'history', ic:'trophy', dataRef:{type:'ambient', sub:'liga_marke', ambientRubrik:'liga', ambientPids:[]}}];
     let neu=[]; try{ neu=_buildAmbientStories(tag, pm, nameOf)||[]; }catch(e){ return String(e); }
     return neu.filter(x=>(x.dataRef||{}).sub==='titel_meister').length; };
   let gleich=null, anders=null;
-  try{ _ambientTemplatePool=()=>[{key:'titel_meister', make:karte}]; gleich=lauf(pid); anders=lauf('niemand'); }
+  try{ _ambientTemplatePool=()=>[{key:'titel_meister', make:karte}, ...ersatz]; gleich=lauf(pid); anders=lauf('niemand'); }
   finally{ _ambientTemplatePool=alt; _cache._stories=[]; }
   return {gleich, anders};})()`);
 ok(standSperre.gleich === 0 && standSperre.anders > 0,

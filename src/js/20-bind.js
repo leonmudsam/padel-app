@@ -163,7 +163,7 @@ function bind(){
     main.querySelectorAll('[data-combo]').forEach(inp=>bindCombo(inp));
     // Seiten tauschen: die Plätze, nicht ein Auswahlfeld [§5.6b].
     main.querySelectorAll('[data-tausch]').forEach(b=>b.onclick=()=>{
-      seitenTauschen(M, b.dataset.tausch); render();
+      seitenTauschen(M, b.dataset.tausch); plaetzeZeigen(b.dataset.tausch);
     });
     satzEditorBinden(document.getElementById('satzSlot'), M, requestMatchPreview);
 
@@ -184,7 +184,7 @@ function bind(){
       [M.A1,M.A2]=setzen(ids[0],ids[1]);
       [M.B1,M.B2]=setzen(ids[2],ids[3]);
       M.fixA=M.fixB=false;
-      toast('Teams gemischt','ok');render();
+      toast('Teams gemischt','ok');plaetzeZeigen('');
     };
     document.getElementById('saveM').onclick=doSaveMatch;
     updatePreview(); requestMatchPreview();
@@ -262,6 +262,15 @@ if(potdRecapDayBtn){
   };
 
 
+// Die Plätze zeigen, wer im Entwurf steht, an Ort und Stelle. Wer die Seiten
+// tauschte oder mischte, bekam die ganze Seite neu: das Feld verlor den Fokus,
+// die Tastatur klappte zu, und alles baute sich noch einmal auf. `team` nennt
+// die Hälfte, leer sind es beide.
+function plaetzeZeigen(team){
+  document.querySelectorAll(`#main [data-combo^="${team}"]`).forEach(f=>{
+    const p=pmap()[M[f.dataset.combo]];f.value=p?p.name:'';f.classList.toggle('filled',!!p);});
+  requestMatchPreview();
+}
 // Combobox: Tippen filtert Spieler, Auswahl setzt M[key]
 function bindCombo(inp){
   const key=inp.dataset.combo;
@@ -278,8 +287,14 @@ function bindCombo(inp){
     if(!inp.isConnected || !ligaAktiv(p) || chosenIds().includes(p.id)) return;
     M[key]=p.id;inp.value=p.name;inp.classList.add('filled');schliessen();
     // Steht das Team komplett, setzt die Gewohnheit die Seiten [§5.6b].
-    if(seitenVorbelegen(M, key[0])){ render(); return; }
+    if(seitenVorbelegen(M, key[0])) plaetzeZeigen(key[0]);
     requestMatchPreview();
+    // Weiter zum nächsten freien Platz, ohne dass die Tastatur zu- und wieder
+    // aufgeht; stehen alle vier, klappt sie zu, und das Ergebnis ist dran.
+    // `preventScroll`: wohin die Seite gehört, entscheidet `_feldSichtbar`.
+    const reihe=['A1','A2','B1','B2'],i=reihe.indexOf(key),frei=[...reihe.slice(i+1),...reihe.slice(0,i)].find(x=>!M[x]);
+    const weiter=frei&&document.querySelector(`#main [data-combo="${frei}"]`);
+    if(weiter) weiter.focus({preventScroll:true}); else inp.blur();
   };
   const renderList=(q)=>{
     const taken=chosenIds();
@@ -305,14 +320,14 @@ function bindCombo(inp){
     };
     list.innerHTML=arr.length ? arr.slice(0,8).map((p,i)=>`<div class="combo-opt" id="match-choice-${key}-${i}" role="option" aria-selected="false" data-pick="${p.id}">${esc(p.name)}<span class="ce">${dispElo(p)}</span></div>`).join('')
       : leer();
-    list.classList.add('show');inp.setAttribute('aria-expanded','true');
+    list.classList.add('show');inp.setAttribute('aria-expanded','true');_listePlatz(list);
     list.querySelectorAll('[data-pick]').forEach(o=>{
       // Den Eingabefokus erhalten; so klappt die Bildschirmtastatur nicht
       // zwischen Vorschlag und Auswahl zu und ein Blur-Timer gewinnt nie.
       o.onpointerdown=e=>e.preventDefault();o.onclick=()=>waehlen(o);
     });
   };
-  inp.onfocus=()=>{clearTimeout(blurTimer);renderList(inp.value && pmap()[M[key]] && pmap()[M[key]].name===inp.value ? '' : inp.value);};
+  inp.onfocus=()=>{clearTimeout(blurTimer);_feldKommt();renderList(inp.value && pmap()[M[key]] && pmap()[M[key]].name===inp.value ? '' : inp.value);};
   inp.oninput=e=>{M[key]='';inp.classList.remove('filled');requestMatchPreview();if(!komposition&&!e.isComposing) renderList(inp.value);};
   inp.addEventListener('compositionstart',()=>{komposition=true;});
   inp.addEventListener('compositionend',()=>{komposition=false;M[key]='';renderList(inp.value);requestMatchPreview();});

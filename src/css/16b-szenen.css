@@ -180,11 +180,27 @@
   .r-waage .sz-g.w > .av{animation:ruheSchweb 5.4s ease-in-out calc(1.2s + var(--rd)) infinite}
   .r-waage .sz-g:not(.w) > .av{animation:ruheSinkt 5.4s ease-in-out calc(1.2s + var(--rd)) infinite}
   /* Ball, Schweif, Einschlag und das Licht im Glas laufen im selben Takt. */
-  .sz-ball{animation:ruheBall 6.8s linear .75s infinite backwards}
-  .sz-ball::before{animation:ruheSchweif 6.8s linear .75s infinite}
-  .sz-schatten{animation:ruheSchatten 6.8s linear .75s infinite backwards}
-  .sz-treffer{animation:ruheTreffer 6.8s linear .75s infinite}
-  .sz-glas::before{animation:ruheGlas 6.8s cubic-bezier(.45,.05,.4,1) 1.15s infinite}
+  /* Ball, Schweif, Einschlag, Glas, Stand und Jubel laufen im selben Takt:
+     `--ab` ist der Abstoß, der Ball schlägt bei vier Prozent ein (0,27 s).
+     Der Stand kommt mit dem Einschlag. Er stand vorher da, bevor der Ball
+     losflog, und von den Gesichtern rührte sich keins. */
+  .szk-zunull{--ab:.2s}
+  .sz-ball{animation:ruheBall 6.8s linear var(--ab) infinite backwards}
+  .sz-ball::before{animation:ruheSchweif 6.8s linear var(--ab) infinite}
+  .sz-schatten{animation:ruheSchatten 6.8s linear var(--ab) infinite backwards}
+  .sz-treffer{animation:ruheTreffer 6.8s linear var(--ab) infinite}
+  .sz-glas::before{animation:ruheGlas 6.8s cubic-bezier(.45,.05,.4,1) calc(var(--ab) + .27s) infinite}
+  .szk-zunull .sz-rahmen{animation-duration:.36s}
+  .szk-zunull .sz-ziel{animation:szDa .36s cubic-bezier(.2,1.6,.4,1) .4s both}
+  .sz-ziel > svg{animation:ruheStand 6.8s linear var(--ab) infinite}
+  .szk-zunull .sz-g.w > .av{animation:ruheJubel 6.8s ease-in-out calc(var(--ab) + var(--i)*.06s) infinite}
+  /* Bis das halbe Bild da ist, wartet, was zum Schuss gehört. Käfig und
+     Gesichter kommen sofort: ein halb hereingescrolltes Bild ohne sie sah
+     leer aus. */
+  .schuss-wartet :is(.sz-spur,.sz-ball,.sz-schatten,.sz-treffer,.sz-glas,.sz-ziel,.sz-ziel > svg,.sz-g.w > .av),.schuss-wartet :is(.sz-ball,.sz-glas)::before{animation-play-state:paused!important}
+  /* Außerhalb des Bildes liegt der Ball, wo er landet; zurück im Bild
+     beginnt der Takt von vorn (`_schussBeobachten`). */
+  .szk-zunull.schuss-weg :is(.sz-ball,.sz-schatten,.sz-treffer,.sz-ziel > svg,.sz-g.w > .av),.schuss-weg :is(.sz-ball,.sz-glas)::before{animation:none}
   .r-zerren .sz-g > .av{animation:ruheRuck 4.4s cubic-bezier(.4,0,.3,1) calc(1.3s + var(--rd)) infinite}
 }
 @keyframes ruheRing{0%{opacity:0;transform:scale(1)}5%{opacity:.6}36%,100%{opacity:0;transform:scale(1.5)}}
@@ -201,13 +217,15 @@
 @keyframes ruheGlas{34%,100%{transform:translateX(360%) skewX(-16deg)}}
 /* Der letzte Ball: von den Siegern in einem Bogen über die Zahl ans Glas, er
    fällt, tupft auf und rollt in die Reihe. Danach ist Ruhe. */
-@keyframes ruheBall{0%{opacity:0;transform:translate(calc(var(--ri)*-41.4cqi),-23.5cqi) rotate(calc(var(--ri)*-14deg)) scale(1.35);animation-timing-function:cubic-bezier(.2,.4,.7,1)}1%{opacity:1}
-  2.9%{transform:translate(calc(var(--ri)*-17.4cqi),-28.2cqi) rotate(0deg) scale(1.08);animation-timing-function:cubic-bezier(.3,0,.8,.7)}5.4%{transform:translate(calc(var(--ri)*4.5cqi),-19.3cqi) rotate(calc(var(--ri)*24deg)) scale(.78);animation-timing-function:cubic-bezier(.4,0,.9,.6)}
-  12%{transform:translate(calc(var(--ri)*2.6cqi),0) rotate(calc(var(--ri)*-60deg)) scale(1);animation-timing-function:cubic-bezier(.1,.5,.5,1)}14.6%{transform:translate(calc(var(--ri)*1.5cqi),-3.8cqi) rotate(calc(var(--ri)*-120deg)) scale(1);animation-timing-function:cubic-bezier(.5,0,.9,.5)}
-  17.2%{transform:translate(calc(var(--ri)*.6cqi),0) rotate(calc(var(--ri)*-180deg)) scale(1);animation-timing-function:ease-out}24%{transform:translate(0,0) rotate(calc(var(--ri)*-360deg)) scale(1)}24.01%,96%{opacity:1;transform:none}100%{opacity:0;transform:none}}
-@keyframes ruheSchweif{0%{opacity:0;transform:scaleX(0)}1%{opacity:1}3%,4.6%{opacity:1;transform:scaleX(var(--ri))}6%,100%{opacity:0;transform:scaleX(calc(var(--ri)*.3))}}
-@keyframes ruheSchatten{0%,8%{opacity:0;transform:translateX(calc(var(--ri)*3.4cqi))}12%{opacity:1;transform:translateX(calc(var(--ri)*2.6cqi))}14.6%{opacity:.5;transform:translateX(calc(var(--ri)*1.5cqi))}17.2%{opacity:1;transform:translateX(calc(var(--ri)*.6cqi));animation-timing-function:ease-out}24%,96%{opacity:1;transform:none}100%{opacity:0;transform:none}}
-@keyframes ruheTreffer{0%,5%{opacity:0;transform:scale(.5)}5.6%{opacity:1;transform:scale(.8);animation-timing-function:cubic-bezier(.1,.7,.4,1)}14%,100%{opacity:0;transform:scale(1.9)}}
+@keyframes ruheBall{0%{opacity:0;transform:translate(calc(var(--ri)*-41.4cqi),-23.5cqi) rotate(calc(var(--ri)*-14deg)) scale(1.35);animation-timing-function:cubic-bezier(.2,.4,.7,1)}.6%{opacity:1}
+  2.1%{transform:translate(calc(var(--ri)*-17.4cqi),-28.2cqi) rotate(0deg) scale(1.08);animation-timing-function:cubic-bezier(.3,0,.8,.7)}4%{transform:translate(calc(var(--ri)*4.5cqi),-19.3cqi) rotate(calc(var(--ri)*24deg)) scale(.78);animation-timing-function:cubic-bezier(.4,0,.9,.6)}
+  9.6%{transform:translate(calc(var(--ri)*2.6cqi),0) rotate(calc(var(--ri)*-60deg)) scale(1);animation-timing-function:cubic-bezier(.1,.5,.5,1)}12%{transform:translate(calc(var(--ri)*1.5cqi),-3.8cqi) rotate(calc(var(--ri)*-120deg)) scale(1);animation-timing-function:cubic-bezier(.5,0,.9,.5)}
+  14.4%{transform:translate(calc(var(--ri)*.6cqi),0) rotate(calc(var(--ri)*-180deg)) scale(1);animation-timing-function:ease-out}20.5%{transform:translate(0,0) rotate(calc(var(--ri)*-360deg)) scale(1)}20.51%,96%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+@keyframes ruheSchweif{0%{opacity:0;transform:scaleX(0)}.7%{opacity:1}2.2%,3.4%{opacity:1;transform:scaleX(var(--ri))}4.6%,100%{opacity:0;transform:scaleX(calc(var(--ri)*.3))}}
+@keyframes ruheSchatten{0%,6.4%{opacity:0;transform:translateX(calc(var(--ri)*3.4cqi))}9.6%{opacity:1;transform:translateX(calc(var(--ri)*2.6cqi))}12%{opacity:.5;transform:translateX(calc(var(--ri)*1.5cqi))}14.4%{opacity:1;transform:translateX(calc(var(--ri)*.6cqi));animation-timing-function:ease-out}20.5%,96%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+@keyframes ruheTreffer{0%,3.7%{opacity:0;transform:scale(.5)}4.1%{opacity:1;transform:scale(.8);animation-timing-function:cubic-bezier(.1,.7,.4,1)}12.5%,100%{opacity:0;transform:scale(1.9)}}
+@keyframes ruheStand{0%,3.9%,10.5%,100%{transform:none}4.9%{transform:scale(1.06)}7.2%{transform:scale(.985)}}
+@keyframes ruheJubel{0%,4.4%,9.2%,13%,100%{transform:none}6.6%{transform:translateY(-1.5cqi)}11%{transform:translateY(-.6cqi)}}
 @keyframes szDa{from{opacity:0;transform:scale(.55)}}
 @keyframes szAn{from{opacity:0}}
 @keyframes szHoch{from{opacity:0;transform:translateY(22px)}}
