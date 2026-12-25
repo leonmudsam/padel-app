@@ -54,10 +54,12 @@ geliehen bekommen). `_tastaturSteht` leert `_tastaturKommt` und `_seiteZiel`,
 sobald alles steht, und gibt den Platz zurück, wenn sie zu ist.
 
 `laufbahnOffen` nennt die aufgeklappten Abschnitte der Laufbahn (`stufen`,
-`aura`). `showLaufbahn` leert es bei jedem neuen Öffnen, außer wenn ein Blatt
-darüber geschlossen wird (`_sheetPopping`): die Vitrine zeigt die Leiter
-schon, frisch geöffnet stehen beide zu, und wer aus dem Regel-Blatt
-zurückkommt, findet sie, wie er sie verließ.
+`aura`, `finger`), `laufbahnTage`, wie viele Tage ihrer Zeitleiste offen sind
+(0 heißt die ersten fünf). `showLaufbahn` leert beide bei jedem neuen Öffnen,
+außer wenn ein Blatt darüber geschlossen wird (`_sheetPopping`): die Vitrine
+zeigt die Leiter schon, frisch geöffnet stehen alle drei zu, und wer aus dem
+Regel-Blatt oder einem Rekord zurückkommt, findet die Laufbahn, wie er sie
+verließ. In einem Story-Blatt merkt sich die Zeitleiste nichts.
 
 Der Schnellstart [§C42] hält drei Werte in `06c-stand.js`: `_standOffen`
 (nur der erste `loadAll`-Durchlauf darf den gespeicherten Stand zeigen),
@@ -378,6 +380,13 @@ vergleicht die Felder der Zeile, nicht ihr JSON; die Begegnung eines Satzes
 (`_statTeilMemo`, Schlüssel Teilmenge, Länge und `_cache.version`) stehen
 in einer `WeakMap` an ihrer Liste.
 
+Die Zeitleiste des Prestiges (`_pzRechnung`, `_cache._pz`, Deckel 12) hält je
+Spieler und Zeitraum den Fortschritt ihrer Rechnung: die Schnitte, die schon
+fertigen Tage und den Stand, bei dem sie steht. „Frühere anzeigen“ rechnet
+dort weiter, und nach dem Zurück steht sie im selben Bild wieder da. Der
+Schlüssel trägt Spieler, Zeitraum, die Zahl der Karte, die Zahl der Sätze
+und `_cache.version`; die Stände selbst kommen aus `prestigeOf`.
+
 **Ein früherer Schnitt überlebt neue Sätze** (`_schnittGedaechtnis`,
 `_schnittGemerkt`, `_schnittMerken`, `04-cache.js`). Prestige, Allzeit-Rekorde
 und Monatstitel an einem Schnitt (`prestigeTabelle(bis)`, `allChronicles(bis)`,
@@ -557,6 +566,13 @@ Feld frei liegt: 140 ms nach der letzten Änderung ihrer Höhe, 320 ms nach
 einem Fokuswechsel, 700 ms, wenn sie noch gar nicht da ist, und 420 ms später
 noch einmal, falls die Seite gerade fährt. Höchstens einer ist offen, der
 nächste ersetzt ihn.
+
+Die Zeitleiste des Prestiges (`prestigeZeitLaden`, `35d-prestige-zeit.js`)
+rechnet nach dem Öffnen, 360 ms später, einen Tag je Aufgabe (`setTimeout` 0
+dazwischen): ein Stand kostet auf einem langsamen Telefon über 100 ms, und
+fünf am Stück hielten das Blatt an. Der erste rechnet manches für die
+folgenden mit und bekommt deshalb seine eigene Aufgabe. Was schon gerechnet
+ist, steht sofort da; ist das Blatt weg, hört sie auf.
 
 Zwei Zeitgeber laufen dauerhaft (`37-boot.js`): `_tickDaten` alle dreißig
 Sekunden, `_tickVersion` alle fünf Minuten. Beide **ruhen, solange die Seite

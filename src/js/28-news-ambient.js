@@ -559,6 +559,7 @@ const FF_MIN = {
   schwankTage:4,      // Spieltage in dreißig Tagen für eine Schwankung
   abstandSaetze:3,    // Sätze im Monat, damit jemand vorn mitzählt
   quellen:150,        // Prestige in vierzehn Tagen, damit es eine Geschichte ist
+  zeitleiste:20,      // Prestige, ab dem das Blatt der Prestige-Tafel sagt, woher es kam
   tempoSchritt:25,    // die runden Zahlen der Sätze, nach denen verglichen wird
   tempoMin:50,        // ab so vielen Sätzen
   tempoVergleich:3,   // so viele andere, die so weit kamen
@@ -1686,8 +1687,10 @@ function _ambientTemplatePool(now, pm, nameOf){
       // Kein Abstand im Satz: er traf die Ziffern der Plätze auf dem Podest
       // („3 mehr" über Platz 3), und beide Stände stehen im Bild.
       desc:`Prestige gibt es für Auszeichnungen, Monatschroniken und Rekorde. Je mehr, desto höher die Stufe des Insigniums.`,
+      // `zt`: die vierzehn Tage des Ersten als Zeitleiste im Blatt. Kam kaum
+      // etwas dazu, stünde dort nur „3 kleine Auszeichnungen“.
       dataRef:{ambientPid:r[0][0], prestige:true, stand:'prestige#' + r[0][0], anlass:null,
-        bild:{f:'insleiter', r:r.slice(0, 3).map(z => z.concat(lage(z[1])))}}};
+        bild:{f:'insleiter', zt:Math.abs(r[0][1] - prestigeOf(r[0][0], ab - 1).punkte) >= FF_MIN.zeitleiste ? [r[0][0], ab, jetzt] : null, r:r.slice(0, 3).map(z => z.concat(lage(z[1])))}}};
   }});
 
   // ── 20. Die Spitze des Monats: der Verlauf der Plätze ───────────────
@@ -2068,7 +2071,7 @@ function _ambientTemplatePool(now, pm, nameOf){
     const desc = `Dabei ist, wer seit dem ${datumFmt(new Date(abSatz), 'tmx')} mindestens ${FF_MIN.quellen} Prestige geholt hat.` + (haupt ? ` Den größten Teil brachten ${QUELLE_WORT[haupt]}.` : '');
     return {cat:'personal', ic:'peak', prio:5, title, desc,
       dataRef:{ambientPid:c.id, prestige:true, anlass:(basis().je[c.id] || {}).letzt,
-        bild:{f:'quellen', hl:c.id, z:r.slice(0, 3).map(x => [x.id, x.d].concat(x.t))}}};
+        bild:{f:'quellen', hl:c.id, zt:[c.id, ab, jetzt, c.d], z:r.slice(0, 3).map(x => [x.id, x.d].concat(x.t))}}};
   }});
 
   // ── 32. Das Tempo der Laufbahn: Siege nach gleich vielen Sätzen ─────

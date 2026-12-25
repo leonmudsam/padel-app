@@ -148,6 +148,7 @@ function openNewsDetail(sid){
   // Eine Auszeichnung öffnet ihre Detailansicht über dem Blatt, auch wo sie
   // in einer Zeile steht, die sonst ins Profil führt [§8.5].
   _bpBinden(nd);
+  prestigeZeitLaden(nd, {weiter:_ndWeiter});
   // §13: Titel-Plaketten und der „Ganze Tafel"-Button im Saison-Abschluss
   nd.querySelectorAll('[data-tplayer]').forEach(el => {
     el.onclick = () => {
@@ -1979,6 +1980,14 @@ function _ndMarkenBlatt(s){
 // beides auf derselben Bühne wie Meilenstein und Form. Darunter, was die
 // Zahl einordnet: wer bei einem Rekord dahinter liegt, das Zeichen, wenn es
 // um Prestige geht, sonst die letzten zehn Partien bis zum Tag der Karte.
+// Woher das Prestige im Zeitraum der Karte kam, Tag für Tag, mit dem Namen
+// dazu: das Bild darüber zeigt mehrere [§13.10b]. Das Bild nennt die Summen,
+// hier steht, was dahinter steckt. Karten, die ihren Zeitraum nicht tragen,
+// bleiben, wie sie waren.
+function _ndZeitleiste(b){
+  const p = Array.isArray(b.zt) && pmap()[b.zt[0]], html = p ? prestigeZeitPlatz(...b.zt) : '';
+  return html ? `<div class="nd-section">Die letzten Punkte von ${esc(p.name)}</div>${html}` : '';
+}
 function _ndFaktBlatt(s){
   const d = s.dataRef || {}, pm = pmap(), pid = d.ambientPid;
   // Der Satz eines Fun Facts steht unter der Bühne, nicht auf der Karte
@@ -2008,7 +2017,7 @@ function _ndFaktBlatt(s){
         ? `<div class="ff ff-rennen gross">${_ffRennen({r:(b.tab || []).filter(x => pm[x[0]]).map(x => ({p:x[0],
           w:Math.max(0, x[1]) / Math.max(1, ...(b.tab || []).map(y => y[1])), t:x[1] + ' Elo'}))})}</div>` : '')
       + ab('Die Monatschroniken', b.tafel ? `<div class="ff ff-tafel gross">${_ffTafel(b.tafel)}</div>` : '');
-    else if(d.prestige && pid && pm[pid]) mitte = ab('Der Stand am Zeichen', _newsInsigniumBlock(pid));
+    else if(d.prestige && pid && pm[pid]) mitte = _ndZeitleiste(b) + ab('Der Stand am Zeichen', _newsInsigniumBlock(pid));
     // Wessen Sätze es sind, steht dabei: „Die letzten zehn Sätze" unter
     // einer Karte über die ganze Liga las sich als die der Liga.
     else if(pid && pm[pid]) mitte = ab('Die letzten zehn Sätze von ' + pm[pid].name, _ndFaktLauf(pid, s));

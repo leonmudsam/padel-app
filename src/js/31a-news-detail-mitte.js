@@ -549,7 +549,7 @@ function _ndMitteRoh(s){
           const rest = x => { const st = x[2] | 0, z = insigniumGradSchwellen(st).concat(INSIGNIEN[st + 1] ? [INSIGNIEN[st + 1].min] : []).find(v => v > x[1]);
             return z == null ? '–' : 'noch ' + _ffZl(z - x[1]); };
           return liste('Die Prestige-Rangliste', r.map(x => ({id:x[0], wert:x[1], zahl:_ffZl(x[1]), neben:rest(x)})),
-            {kopf:['Prestige', 'zum Grad'], max:Math.max(1, ...r.map(x => x[1])), hervor:(r[0] || [])[0]});
+            {kopf:['Prestige', 'zum Grad'], max:Math.max(1, ...r.map(x => x[1])), hervor:(r[0] || [])[0]}) + _ndZeitleiste(ff);
         }
         // Die Hantel zeigt die Quoten nur als Punkte; ihr Blatt nennt sie je
         // Spieler als Rangliste der vierzehn Tage, die Laufbahn daneben
